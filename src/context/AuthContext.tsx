@@ -2,10 +2,9 @@ import React from 'react';
 
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 
-import { ApiContext } from './ApiContext';
-import { TimerContext } from './TimerContext';
-
 import { AuthProviderProps, AuthContextType } from '../types/AuthContext'
+
+import { ApiContext } from './ApiContext';
 
 export const AuthContext = React.createContext<AuthContextType>({
     isLoggedIn: false,
@@ -40,12 +39,10 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
     const { 
         loginStatusFetchApi,
-        csrfTokenFetchApi
-    } = React.useContext(ApiContext);
+        csrfTokenFetchApi,
 
-    const { 
         startTokenExpirationTimer
-    } = React.useContext(TimerContext);
+    } = React.useContext(ApiContext);
 
     const [isLoggedIn, setLoggedIn]         = React.useState<boolean>(false);
     const [authIsAdmin, authSetIsAdmin]     = React.useState<boolean>(false);

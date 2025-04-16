@@ -18,5 +18,13 @@ export type ApiContextType = {
     csrfTokenFetchApi: (
         fetchDomain: string,
         fetchUrl: string
-    ) => Promise<void>;  
+    ) => Promise<void>;
+
+    validationCodeFetchApi: (
+        fetchDomain: string,
+        fetchUrl: string,
+        email: string
+    ) => Promise<void>;
+
+    startTokenExpirationTimer: (expiresIn: number) => void;
 };

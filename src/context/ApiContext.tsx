@@ -5,12 +5,14 @@ import { ApiProviderProps, ApiContextType } from '../types/ApiContext';
 
 import { LoadingContext } from './LoadingContext';
 import { AuthContext } from './AuthContext';
-import { TimerContext } from './TimerContext';
 
 export const ApiContext = React.createContext<ApiContextType>({
     signupFetchApi: async (fetchDomain: string, fetchUrl: string, email: string, password: string) => {},
     loginStatusFetchApi: async (fetchDomain: string, fetchUrl: string) => {},
     csrfTokenFetchApi: async (fetchDomain: string, fetchUrl: string) => {},
+    validationCodeFetchApi: async (fetchDomain: string, fetchUrl: string, email: string) => {},
+
+    startTokenExpirationTimer: (expiresIn: number) => {}
 });
 
 export const ApiProvider = ({ children }: ApiProviderProps) => {
@@ -36,9 +38,70 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
         setAwsCloudElbListenerRuleCsrfToken
     } = React.useContext(AuthContext);
 
-    const { 
-        startTokenExpirationTimer
-    } = React.useContext(TimerContext);
+    const [timerId, setTimerId] = React.useState<number | null>(null);
+
+    /**
+     * 
+     * @param fetchDomain 
+     * @param fetchUrl 
+     * @param email 
+     * 
+     * 이메일 인증 코드를 전송하고 인증 코드를 반환하는 API 호출 템플릿
+     */
+    const validationCodeFetchApi = async (
+        fetchDomain: string,
+        fetchUrl: string,
+        email: string
+    ) => {
+        console.log('[debug2] validationCodeFetchApi 호출됨!');
+        try {
+            await validationCodeTask1 (
+                fetchDomain,
+                fetchUrl,
+                email
+            );
+        } catch (error) {
+            toast.error(`에러 발생: ${error || '알 수 없는 오류'}`);
+        } finally {
+        }
+    };
+
+        const validationCodeTask1 = async (
+            fetchDomain: string,
+            fetchUrl: string,
+            email: string
+        ) => {
+            try {
+                const [
+                    response1
+                ] = await Promise.all([
+                    // response1
+                    fetch(`https://${fetchDomain}${fetchUrl}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            "email": email
+                        }),
+                        // credentials: 'include'
+                    })
+                ]);
+                if (response1.ok) {
+                    const data = await response1.json();
+                    console.log(`${data.validationCode}, [must] 상태 값으로 저장해야 함`);
+                    toast.success(`인증 메일을 ${email} 주소로 전송했습니다!`);
+                } else if (response1.status === 500) {
+                    const data = await response1.json();
+                    toast.error(`${data}, Please try again. The email format is incorrect.`);
+                } else {
+                    toast.error("Please try again. Resend the validation code.");
+                }
+            } catch (error) {
+                toast.error(`에러 발생: ${error || '알 수 없는 오류'}`);
+            } finally {
+            }
+        };
 
     /**
      * 
@@ -265,11 +328,32 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             }
         };
 
+    const startTokenExpirationTimer = (expiresIn: number) => {
+        console.log("expiresIn: ", (expiresIn / (1000 * 60)).toFixed(2), "분");
+        if (timerId) {
+            clearTimeout(timerId);
+        }
+        const newTimerId = window.setTimeout(
+            () => {
+                loginStatusFetchApi(
+                    'java-sso.opentofu.click:1443',
+                    '/api/v1/auth/login-check'
+                );
+            },
+            expiresIn
+        );
+
+        setTimerId(newTimerId);
+    };
+
     return (
         <ApiContext.Provider value={{
             signupFetchApi,
             loginStatusFetchApi,
-            csrfTokenFetchApi
+            csrfTokenFetchApi,
+            validationCodeFetchApi,
+
+            startTokenExpirationTimer
         }}>
             {children}
         </ApiContext.Provider>

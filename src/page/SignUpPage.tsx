@@ -1,9 +1,15 @@
 import React, { useState } from 'react';
 import { toast } from 'react-toastify';
 
+import { ApiContext } from '../context/ApiContext';
+
 import '../css/signup-page.css';
 
 const SignUpPage: React.FC = () => {
+
+    const {
+        validationCodeFetchApi
+    } = React.useContext(ApiContext);
 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -128,9 +134,14 @@ const SignUpPage: React.FC = () => {
     };
 
     const handleSendVerification = () => {
-        toast.success(`인증 메일을 ${email} 주소로 전송했습니다!`);
         setShowVerificationInput(true);
         setIsEmailLocked(true);
+        console.log('[debug] validationCodeFetchApi 호출됨!');
+        validationCodeFetchApi(
+            'java-sso.opentofu.click:1443',
+            '/api/v1/auth/email/send-validation-code',
+            email
+        );
     };
     
     const handleResetEmail = () => {
