@@ -1,0 +1,32 @@
+html, body {
+    min-height: 100vh;
+    width: 100%;
+
+    margin: 0px;
+    background: linear-gradient(135deg, #0b0f1a, #0f2a4a);
+
+    scrollbar-width: none;       /* Firefox */
+    -ms-overflow-style: none;    /* IE, Edge */
+    font-family: verdana;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;               /* Chrome, Safari, Opera */
+}
+
+
+@media (max-width: 1000px) {
+    /* body {
+    } */
+}
+
+@media (min-width: 1001px) and (max-width: 1400px) {
+    /* body {
+    } */
+}
+
+@media (min-width: 1401px) {
+    /* body {
+    } */
+}

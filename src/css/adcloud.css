@@ -1,0 +1,42 @@
+.adcloud-section-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    background: linear-gradient(135deg, #0b0f1a, #0f2a4a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    z-index: 0;
+}
+
+.adcloud-content {
+    background: rgba(30, 30, 50, 0.7);
+    padding: 3rem;
+    border-radius: 1rem;
+    box-shadow: 0 0 30px rgba(120, 0, 255, 0.25);
+    text-align: center;
+    color: white;
+    max-width: 600px;
+}
+
+.adcloud-content h2 {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+}
+
+.adcloud-content p {
+    font-size: 1.1rem;
+    margin-bottom: 2rem;
+    opacity: 0.85;
+}
+
+.adcloud-button {
+    padding: 0.75rem 1.5rem;
+    background: linear-gradient(to right, #7f5af0, #5eead4);
+    border: none;
+    border-radius: 0.5rem;
+    color: black;
+    font-weight: bold;
+    cursor: pointer;
+}
