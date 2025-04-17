@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { toast } from 'react-toastify';
 
+import { GlobalContext } from '../context/GlobalContext';
 import { ApiContext } from '../context/ApiContext';
 
 import '../css/signup-page.css';
@@ -8,22 +9,50 @@ import '../css/signup-page.css';
 const SignUpPage: React.FC = () => {
 
     const {
-        validationCodeFetchApi
+        validationCodeFetchApi,
+
+        emailVerificationCode,
+        setEmailVerificationCode
     } = React.useContext(ApiContext);
 
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const [confirmPassword, setConfirmPassword] = useState('');
+    const {
+        emailCodeTimerActive,
+        setEmailCodeTimerActive
+    } = React.useContext(GlobalContext);
 
-    const [isEmailValid, setIsEmailValid] = useState(false);
-    const [isPasswordValid, setIsPasswordValid] = useState(false);
+    const [email, setEmail]                     = React.useState('');
+    const [password, setPassword]               = React.useState('');
+    const [confirmPassword, setConfirmPassword] = React.useState('');
 
-    const [showVerificationInput, setShowVerificationInput] = useState(false);
-    const [verificationCode, setVerificationCode] = useState('');
+    const [isEmailValid, setIsEmailValid]       = React.useState(false);
+    const [isPasswordValid, setIsPasswordValid] = React.useState(false);
 
-    const [isEmailLocked, setIsEmailLocked] = useState(false);
-    const [isVerified, setIsVerified] = useState(false);
-    const [isPasswordMatch, setIsPasswordMatch] = useState(false);
+    const [showVerificationInput, setShowVerificationInput] = React.useState(false);
+    const [verificationCode, setVerificationCode]           = React.useState('');
+
+    const [isEmailLocked, setIsEmailLocked]     = React.useState(false);
+    const [isVerified, setIsVerified]           = React.useState(false);
+    const [isPasswordMatch, setIsPasswordMatch] = React.useState(false);
+
+    const [timer, setTimer]             = React.useState<number>(180);
+
+    React.useEffect(() => {
+        let interval: NodeJS.Timeout;
+    
+        if (emailCodeTimerActive && timer > 0) {
+            interval = setInterval(() => {
+                setTimer(prev => prev - 1);
+            }, 1000);
+        } else if (timer === 0) {
+            setEmailCodeTimerActive(false);
+            setEmailVerificationCode('');
+            if (emailCodeTimerActive) {
+                toast.error('인증 시간이 만료되었습니다. 다시 시도해주세요.');
+            }
+        }
+    
+        return () => clearInterval(interval);
+    }, [emailCodeTimerActive, timer]);    
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -133,15 +162,22 @@ const SignUpPage: React.FC = () => {
         setter(filtered);
     };
 
-    const handleSendVerification = () => {
+    const handleSendVerification = async () => {
         setShowVerificationInput(true);
         setIsEmailLocked(true);
-        console.log('[debug] validationCodeFetchApi 호출됨!');
-        validationCodeFetchApi(
-            'java-sso.opentofu.click:1443',
-            '/api/v1/auth/email/send-validation-code',
-            email
-        );
+        setTimer(180);
+        try {
+            await validationCodeFetchApi(
+                'java-sso.opentofu.click:1443',
+                '/api/v1/auth/email/send-validation-code',
+                email
+            );
+        } catch (error) {
+            toast.error('인증 메일 전송에 실패했습니다. 다시 시도해주세요.');
+            setShowVerificationInput(false);
+            setIsEmailLocked(false);
+            setEmailCodeTimerActive(false);
+        }
     };
     
     const handleResetEmail = () => {
@@ -201,25 +237,49 @@ const SignUpPage: React.FC = () => {
                     }
                     {
                         showVerificationInput && !isVerified && (
-                            <input
-                                type="text"
-                                placeholder="인증 코드 입력"
-                                value={verificationCode}
-                                onChange={(e) => handleVerificationCodeChange(e.target.value)}
-                                required
-                            />
-                        )
-                    }
-                    {
-                        showVerificationInput && (
-                            <button
-                                type="button"
-                                onClick={handleResetEmail}
-                                className="verify-button"
-                                style={{ backgroundColor: '#999' }}
-                            >
-                                이메일 다시 입력하기
-                            </button>
+                            <>
+                                <input
+                                    type="text"
+                                    placeholder={
+                                        emailCodeTimerActive
+                                            ? `남은 시간: ${Math.floor(timer / 60)}:${(timer % 60).toString().padStart(2, '0')}`
+                                            : '인증 코드 입력'
+                                    }
+                                    value={verificationCode}
+                                    onChange={(e) => handleVerificationCodeChange(e.target.value)}
+                                    disabled={!emailCodeTimerActive || isVerified}
+                                />
+                                {
+                                    verificationCode.length === 6 ? (
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                console.log("입력값: ", verificationCode);
+                                                console.log("인증값: ", emailVerificationCode);
+                                                if (verificationCode === emailVerificationCode) {
+                                                    toast.success('이메일 인증이 완료되었습니다!');
+                                                    setIsVerified(true);
+                                                    setEmailCodeTimerActive(false);
+                                                } else {
+                                                    toast.error('인증 코드가 올바르지 않습니다.');
+                                                }
+                                            }}
+                                            className="verify-button"
+                                        >
+                                            인증하기
+                                        </button>
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            onClick={handleResetEmail}
+                                            className="verify-button"
+                                            style={{ backgroundColor: '#999' }}
+                                        >
+                                            이메일 다시 입력하기
+                                        </button>
+                                    )
+                                }
+                            </>
                         )
                     }
                     <input

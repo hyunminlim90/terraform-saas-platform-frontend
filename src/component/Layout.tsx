@@ -15,6 +15,7 @@ const Layout: React.FC = () => {
     const { isLoading }   = React.useContext(LoadingContext);
 
     const [showBlur, setShowBlur] = React.useState(false);
+    const [progress, setProgress] = React.useState(0);
 
     React.useEffect(() => {
         if (hoveredItem) {
@@ -27,13 +28,51 @@ const Layout: React.FC = () => {
         }
     }, [hoveredItem]);
 
+    React.useEffect(() => {
+        let interval: NodeJS.Timeout | undefined;
+        let timeout: NodeJS.Timeout | undefined;
+    
+        if (isLoading) {
+            setProgress(0);
+    
+            interval = setInterval(() => {
+                setProgress(prev => {
+                    if (prev < 60) return prev + 0.3;
+                    if (prev < 85) return prev + 0.5;
+                    if (prev < 95) return prev + 0.3;
+                    return prev;
+                });
+            }, 20);
+        } else {
+            if (interval) clearInterval(interval);
+    
+            interval = setInterval(() => {
+                setProgress(prev => {
+                    if (prev < 100) return prev + 1;
+                    clearInterval(interval!);
+                    timeout = setTimeout(() => {
+                        setProgress(0);
+                    }, 300);
+                    return 100;
+                });
+            }, 16);
+    
+        }
+    
+        return () => {
+            if (interval) clearInterval(interval);
+            if (timeout) clearTimeout(timeout);
+        };
+    }, [isLoading]);    
+    
     return (
         <div className='layout-component'>
             <Nav />
             {
                 isLoading && (
-                    <div className="global-loading-overlay">
-                        <div className="spinner" />
+                    <div className="top-loading-bar-container">
+                        <div className="top-loading-bar" style={{ width: `${progress}%` }}></div>
+                        <span className="loading-percent-text">{Math.floor(progress)}%</span>
                     </div>
                 )
             }

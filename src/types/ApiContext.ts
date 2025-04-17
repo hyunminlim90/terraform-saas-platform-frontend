@@ -27,4 +27,7 @@ export type ApiContextType = {
     ) => Promise<void>;
 
     startTokenExpirationTimer: (expiresIn: number) => void;
+
+    emailVerificationCode: string | null;
+    setEmailVerificationCode: React.Dispatch<React.SetStateAction<string | null>>;
 };

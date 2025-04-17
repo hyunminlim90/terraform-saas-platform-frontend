@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
+import { GlobalProvider } from './context/GlobalContext';
 import { NavProvider } from './context/NavContext';
 import { LoadingProvider } from './context/LoadingContext';
 import { AuthProvider } from './context/AuthContext';
@@ -15,26 +16,28 @@ import Layout from './component/Layout'
 function App() {
     return (
         <Router>
-            <LoadingProvider>
-                <AuthProvider>
-                    <ApiProvider>
-                        <NavProvider>
+            <GlobalProvider>
+                <LoadingProvider>
+                    <AuthProvider>
+                        <ApiProvider>
+                            <NavProvider>
 
-                            <Routes>
-                                <Route path="/" element={<Layout />}> 
-                                    <Route index element={<MainPage />} />
-                                    <Route path="login" element={<LoginPage />} />
-                                    <Route path="signup" element={<SignUpPage />} />
+                                <Routes>
+                                    <Route path="/" element={<Layout />}> 
+                                        <Route index element={<MainPage />} />
+                                        <Route path="login" element={<LoginPage />} />
+                                        <Route path="signup" element={<SignUpPage />} />
 
 
-                                    <Route path="*" element={<ErrorPage />} />
-                                </Route>
-                            </Routes>
+                                        <Route path="*" element={<ErrorPage />} />
+                                    </Route>
+                                </Routes>
 
-                        </NavProvider>
-                    </ApiProvider>
-                </AuthProvider>
-            </LoadingProvider>
+                            </NavProvider>
+                        </ApiProvider>
+                    </AuthProvider>
+                </LoadingProvider>
+            </GlobalProvider>
         </Router>
     );
 }

@@ -3,6 +3,7 @@ import { toast } from 'react-toastify';
 
 import { ApiProviderProps, ApiContextType } from '../types/ApiContext';
 
+import { GlobalContext } from '../context/GlobalContext';
 import { LoadingContext } from './LoadingContext';
 import { AuthContext } from './AuthContext';
 
@@ -12,7 +13,9 @@ export const ApiContext = React.createContext<ApiContextType>({
     csrfTokenFetchApi: async (fetchDomain: string, fetchUrl: string) => {},
     validationCodeFetchApi: async (fetchDomain: string, fetchUrl: string, email: string) => {},
 
-    startTokenExpirationTimer: (expiresIn: number) => {}
+    startTokenExpirationTimer: (expiresIn: number) => {},
+    emailVerificationCode: null,
+    setEmailVerificationCode: () => {}
 });
 
 export const ApiProvider = ({ children }: ApiProviderProps) => {
@@ -38,7 +41,12 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
         setAwsCloudElbListenerRuleCsrfToken
     } = React.useContext(AuthContext);
 
+    const {
+        setEmailCodeTimerActive
+    } = React.useContext(GlobalContext);
+
     const [timerId, setTimerId] = React.useState<number | null>(null);
+    const [emailVerificationCode, setEmailVerificationCode] = React.useState<string | null>(null);
 
     /**
      * 
@@ -53,7 +61,6 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
         fetchUrl: string,
         email: string
     ) => {
-        console.log('[debug2] validationCodeFetchApi 호출됨!');
         try {
             await validationCodeTask1 (
                 fetchDomain,
@@ -61,7 +68,8 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 email
             );
         } catch (error) {
-            toast.error(`에러 발생: ${error || '알 수 없는 오류'}`);
+            setEmailCodeTimerActive(false)
+            toast.error(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
         } finally {
         }
     };
@@ -71,6 +79,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             fetchUrl: string,
             email: string
         ) => {
+            setIsLoading(true);
             try {
                 const [
                     response1
@@ -88,17 +97,23 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     })
                 ]);
                 if (response1.ok) {
+                    setIsLoading(false);
+                    setEmailCodeTimerActive(true)
                     const data = await response1.json();
-                    console.log(`${data.validationCode}, [must] 상태 값으로 저장해야 함`);
+                    setEmailVerificationCode(data.validationCode);
                     toast.success(`인증 메일을 ${email} 주소로 전송했습니다!`);
                 } else if (response1.status === 500) {
+                    setIsLoading(false);
                     const data = await response1.json();
-                    toast.error(`${data}, Please try again. The email format is incorrect.`);
+                    toast.error("다시 시도해주세요. 이메일 형식이 올바르지 않습니다.");
                 } else {
-                    toast.error("Please try again. Resend the validation code.");
+                    setIsLoading(false);
+                    toast.error("다시 시도해주세요. 인증 코드를 재전송 해주세요.");
                 }
             } catch (error) {
-                toast.error(`에러 발생: ${error || '알 수 없는 오류'}`);
+                setIsLoading(false);
+                setEmailCodeTimerActive(false)
+                toast.error(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
             } finally {
             }
         };
@@ -122,7 +137,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 fetchUrl
             );
         } catch (error) {
-            console.log(`에러 발생: ${error || '알 수 없는 오류'}`);
+            console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
         } finally {
         }
     };
@@ -164,7 +179,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     console.log(`Failed to retrieve the CSRF token. (from ${fetchDomain}${fetchUrl})`);
                 }
             } catch (error) {
-                console.log(`에러 발생: ${error || '알 수 없는 오류'}`);
+                console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
             } finally {
             }
         };
@@ -187,7 +202,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 fetchUrl
             );
         } catch (error) {
-            toast.error(`에러 발생: ${error || '알 수 없는 오류'}`);
+            toast.error(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
         } finally {
         }
     };
@@ -253,7 +268,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     setInitialLoad(false);
                 }
             } catch (error) {
-                toast.error(`에러 발생: ${error || '알 수 없는 오류'}`);
+                toast.error(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
                 setIsLoading(false);
                 setInitialLoad(false);
             } finally {
@@ -285,7 +300,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 password
             );
         } catch (error) {
-            toast.error(`에러 발생: ${error || '알 수 없는 오류'}`);
+            toast.error(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
         } finally {
         }
     };
@@ -322,7 +337,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     toast.error(`${data}, 🎉 회원가입이 실패했습니다.`);
                 }
             } catch (error) {
-                toast.error(`에러 발생: ${error || '알 수 없는 오류'}`);
+                toast.error(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
             } finally {
                 setIsLoading(false);
             }
@@ -353,7 +368,10 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             csrfTokenFetchApi,
             validationCodeFetchApi,
 
-            startTokenExpirationTimer
+            startTokenExpirationTimer,
+            
+            emailVerificationCode,
+            setEmailVerificationCode
         }}>
             {children}
         </ApiContext.Provider>
