@@ -1,15 +1,89 @@
 import React from 'react';
+import { toast } from 'react-toastify';
+
+import { GlobalContext } from '../context/GlobalContext';
+import { FormValidationContext } from '../context/FormValidationContext';
+import { ApiContext } from '../context/ApiContext';
 
 import '../css/login-page.css';
 
 const LoginPage: React.FC = () => {
 
-    const [email, setEmail] = React.useState('');
-    const [password, setPassword] = React.useState('');
+    const {
+        loginFetchApi
+    } = React.useContext(ApiContext);
+
+    const {
+        xssSafeInput,
+        isValidLoginId,
+        isValidPassword,
+
+        handlePasswordChange
+    } = React.useContext(FormValidationContext);
+
+    const {
+        authEmail,
+        authSetEmail,
+
+        authPassword,
+        authSetPassword,
+    } = React.useContext(GlobalContext);
+
+    const handleLoginIdChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const original = e.target.value;
+        const safe = xssSafeInput(original);
+    
+        let filtered = safe;
+    
+        if (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(filtered)) {
+            toast.error('이메일에는 한글을 입력할 수 없습니다.');
+        }
+            
+        if (/\s/.test(filtered)) {
+            toast.error('이메일에는 공백을 입력할 수 없습니다.');
+        }
+    
+        filtered = filtered.replace(/[ㄱ-ㅎㅏ-ㅣ가-힣]/g, '').replace(/\s/g, '');
+    
+        if (/@/.test(filtered)) {
+            toast.error('아이디에는 @를 입력할 수 없습니다.');
+            filtered = filtered.replace(/@/g, '');
+        }
+    
+        const invalidChars = /[^a-zA-Z0-9._-]/g;
+        if (invalidChars.test(filtered)) {
+            toast.error('아이디에는 영문, 숫자, 특수문자(._-)만 입력 가능합니다.');
+        }
+    
+        filtered = filtered.replace(invalidChars, '');
+
+        authSetEmail(filtered);
+    };
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        console.log('로그인 요청:', { email, password });
+        
+        if (!authEmail || !authPassword) {
+            toast.error('아이디와 비밀번호를 모두 입력해주세요.');
+            return;
+        }
+    
+        if (!isValidLoginId(authEmail)) {
+            toast.error('아이디 형식이 올바르지 않습니다.');
+            return;
+        }
+    
+        if (!isValidPassword(authPassword)) {
+            toast.error('비밀번호는 최소 8자 이상이며, 영문자와 특수문자를 포함해야 합니다.');
+            return;
+        }
+    
+        loginFetchApi(
+            'java-sso.opentofu.click:1443',
+            '/api/v1/auth/login',
+            authEmail,
+            authPassword
+        );
     };
 
     return (
@@ -18,17 +92,21 @@ const LoginPage: React.FC = () => {
                 <h1>🔐 로그인</h1>
                 <form onSubmit={handleSubmit}>
                     <input
-                        type="email"
-                        placeholder="이메일 주소"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        type="text"
+                        className={isValidLoginId(authEmail) ? 'valid-id' : ''}
+                        placeholder="이메일 앞부분만 적어주세요 :)"
+                        value={authEmail}
+                        onChange={handleLoginIdChange}
                         required
                     />
                     <input
                         type="password"
+                        className={isValidPassword(authPassword) ? 'valid-password' : ''}
                         placeholder="비밀번호"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
+                        value={authPassword}
+                        onChange={(e) =>
+                            handlePasswordChange(authSetPassword, e.target.value, 'password')
+                        }
                         required
                     />
                     <button type="submit">로그인</button>

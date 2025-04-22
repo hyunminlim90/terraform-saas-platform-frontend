@@ -1,0 +1,85 @@
+.sts-token-list-container {    
+    padding: 100px 2rem 2rem 2rem;
+    background: #ffffff;
+    color: #000000;
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.sts-token-list-container h2 {
+    font-size: 1.4rem;
+    margin-bottom: 3rem;
+    text-align: center;
+    color: #333;
+}
+
+.sts-token-list-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid #ccc;
+    font-size: 0.9rem;
+}
+
+.sts-token-list-table th,
+.sts-token-list-table td {
+    padding: 0.4rem 0.6rem;
+    border: 1px solid #ccc;
+    text-align: center;
+}
+
+.sts-token-list-table th {
+    background-color: #f0f0f0;
+    font-weight: bold;
+    color: #333;
+}
+
+.sts-token-list-table tr:hover {
+    background-color: #fafafa;
+}
+
+.sts-token-list-container button {
+    background: #e0e0e0;
+    color: #000;
+    border: 1px solid #ccc;
+    padding: 4px 10px;
+    border-radius: 3px;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.sts-token-list-container button:hover {
+    background: #d5d5d5;
+}
+
+.sts-token-list-container .sts-token-list-delete-btn {
+    background: #f3d6d8;
+    border-color: #e0bfc2;
+    color: #333;
+}
+
+.sts-token-list-container .sts-token-list-delete-btn:hover {
+    background: #e9c3c6;
+}
+
+.validate-all-btn-container {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 2rem 0;
+    height: 50px;
+}
+
+.validate-all-btn {   
+    background: #d1e7dd;
+    border-color: #badbcc;
+    color: #000;
+}
+
+.validate-all-btn:hover {
+    background: #c7dfd5;
+}
+
+.sts-token-list-empty-p {
+    text-align: center;
+}

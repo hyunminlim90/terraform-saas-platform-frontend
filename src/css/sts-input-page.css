@@ -1,0 +1,171 @@
+.sts-input-token-section-container {
+    position: relative;
+    padding: 100px 0;
+    width: 100vw;
+    height: 100vh;
+    background: linear-gradient(135deg, #0b0f1a, #1f2937);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.sts-input-token-content {
+    background: rgba(30, 30, 50, 0.75);
+    padding: 3rem;
+    border-radius: 1rem;
+    box-shadow: 0 0 30px rgba(120, 0, 255, 0.2);
+    text-align: center;
+    color: white;
+    max-width: 500px;
+    width: 90%;
+}
+
+.sts-input-token-content h2 {
+    font-size: 1.8rem;
+    margin-bottom: 0.8rem;
+}
+
+.sts-input-token-content p {
+    font-size: 1rem;
+    margin-bottom: 1.5rem;
+    opacity: 0.9;
+}
+
+.sts-input-token-button {
+    padding: 0.75rem 1.5rem;
+    margin-top: 20px;
+    background: linear-gradient(to right, #7f5af0, #5eead4);
+    border: none;
+    border-radius: 0.5rem;
+    color: black;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.sts-input-token-submitted-msg {
+    margin-top: 1.2rem;
+    font-size: 0.95rem;
+    color: #a0f0c0;
+}
+
+.sts-input-token-input {
+    width: 100%;
+    max-width: 480px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+}
+
+.sts-input-guide-box {
+    margin-bottom: 1.5rem;
+    background-color: rgba(255, 255, 255, 0.05);
+    padding: 1rem;
+    border-radius: 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    text-align: left;
+}
+
+.sts-input-guide-title {
+    color: #cbd5e1;
+    font-size: 0.95rem;
+    margin-bottom: 0.5rem;
+    text-align: center;
+}
+
+.sts-input-command-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #1e1e2f;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.sts-input-command-container::-webkit-scrollbar {
+    display: none;
+}
+
+.sts-input-command {
+    font-family: 'Courier New', monospace;
+    font-size: 0.85rem;
+    color: #93c5fd;
+    flex: 1;
+    white-space: nowrap;
+}
+
+.sts-input-copy-btn {
+    width: 100px;
+    margin-left: 1rem;
+    background-color: #007bff;
+    color: white;
+    font-size: 0.8rem;
+    font-weight: bold;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 0.4rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.sts-input-copy-btn.copied {
+    background-color: #28a745;
+    color: #fff;
+}
+
+.sts-input-iam-guide-box {
+    margin: 2rem 0;
+    padding: 1.5rem;
+    border-radius: 0.75rem;
+    background-color: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #f1f5f9;
+    text-align: left;
+}
+
+.sts-input-iam-guide-title {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    text-align: center;
+    color: #93c5fd;
+}
+
+.sts-input-iam-guide-desc {
+    font-size: 0.95rem;
+    color: #cbd5e1;
+    margin-bottom: 1rem;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.sts-input-iam-role-name {
+    font-weight: 600;
+    color: #7dd3fc;
+}
+
+.sts-input-iam-steps {
+    font-size: 0.85rem;
+    padding-left: 1.2rem;
+    list-style: none;
+}
+
+.sts-input-iam-steps li {
+    margin-bottom: 0.5rem;
+    line-height: 1.5;
+}
+
+.sts-input-step-num {
+    display: inline-block;
+    width: 1.2rem;
+    font-weight: bold;
+    color: #7dd3fc;
+}

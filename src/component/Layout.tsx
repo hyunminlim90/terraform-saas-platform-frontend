@@ -37,12 +37,12 @@ const Layout: React.FC = () => {
     
             interval = setInterval(() => {
                 setProgress(prev => {
-                    if (prev < 60) return prev + 0.3;
-                    if (prev < 85) return prev + 0.5;
-                    if (prev < 95) return prev + 0.3;
+                    if (prev < 65) return prev + 0.6;
+                    if (prev < 85) return prev + 0.6;
+                    if (prev < 95) return prev + 0.6;
                     return prev;
                 });
-            }, 20);
+            }, 10);
         } else {
             if (interval) clearInterval(interval);
     

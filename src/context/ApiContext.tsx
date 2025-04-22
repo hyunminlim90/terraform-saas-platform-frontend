@@ -1,52 +1,438 @@
 import React from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
 
 import { ApiProviderProps, ApiContextType } from '../types/ApiContext';
+import { Token } from '../types/GlobalContext';
 
 import { GlobalContext } from '../context/GlobalContext';
 import { LoadingContext } from './LoadingContext';
-import { AuthContext } from './AuthContext';
 
 export const ApiContext = React.createContext<ApiContextType>({
     signupFetchApi: async (fetchDomain: string, fetchUrl: string, email: string, password: string) => {},
-    loginStatusFetchApi: async (fetchDomain: string, fetchUrl: string) => {},
-    csrfTokenFetchApi: async (fetchDomain: string, fetchUrl: string) => {},
     validationCodeFetchApi: async (fetchDomain: string, fetchUrl: string, email: string) => {},
+    loginFetchApi: async (fetchDomain: string, fetchUrl: string, email: string, password: string) => {},
+    addStsTokenFetchApi: async (fetchDomain: string, fetchUrl: string, email: string, accessKey: string, secretKey: string, sessionToken: string) => {},
+    loadStsTokensFetchApi: async (fetchDomain: string, fetchUrl: string, email: string) => {},
+    autoClearFetchApi: async (fetchDomain: string, fetchUrl: string, tokens: Token[]) => {},
+    deleteTokenFetchApi: async (fetchDomain: string, fetchUrl: string, accountId: string) => {},
 
-    startTokenExpirationTimer: (expiresIn: number) => {},
     emailVerificationCode: null,
     setEmailVerificationCode: () => {}
 });
 
 export const ApiProvider = ({ children }: ApiProviderProps) => {
 
+    const navigate = useNavigate();
+    const location = useLocation(); 
+    const from = location.state?.from?.pathname || '/';
+
     const { 
         setIsLoading
     } = React.useContext(LoadingContext);
 
     const {
-        isLoggedIn,
+        setEmailCodeTimerActive,
+
         setLoggedIn,
 
-        authSetIsAdmin,
-
-        authSetIsEnabled,
-
-        authSetDbTable,
-
+        authEmail,
         authSetEmail,
 
-        setInitialLoad,
+        authSetIsAdmin,
+        authSetIsEnabled,
 
-        setAwsCloudElbListenerRuleCsrfToken
-    } = React.useContext(AuthContext);
+        awsCloudStsCsrfToken,
 
-    const {
-        setEmailCodeTimerActive
+        startTokenExpirationTimer,
+
+        csrfTokenFetchApi,
+
+        setTokens
     } = React.useContext(GlobalContext);
 
-    const [timerId, setTimerId] = React.useState<number | null>(null);
     const [emailVerificationCode, setEmailVerificationCode] = React.useState<string | null>(null);
+
+    const handleLoginSuccess = (expiresIn: number) => {
+        // console.log("called 'handleLoginSuccess()' ");
+        // console.log("expiresIn: ", expiresIn);
+
+        startTokenExpirationTimer(expiresIn);
+    };
+
+    /**
+     * 
+     * @param fetchDomain 
+     * @param fetchUrl 
+     * @param accountId 
+     * 
+     * sts 토큰을 삭제하는 API 호출 템플릿
+     */
+    const deleteTokenFetchApi = async (
+        fetchDomain: string,
+        fetchUrl: string,
+        accountId: string
+    ) => {
+        try {
+            await deleteTokenTask1 (
+                fetchDomain,
+                fetchUrl,
+                accountId
+            );
+        } catch (error) {
+            // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
+        } finally {
+        }
+    };
+
+        const deleteTokenTask1 = async (
+            fetchDomain: string,
+            fetchUrl: string,
+            accountId: string
+        ) => {
+            setIsLoading(true);
+            try {
+                const [
+                    response1
+                ] = await Promise.all([
+                    // response1
+                    fetch(`https://${fetchDomain}${fetchUrl}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-XSRF-TOKEN': awsCloudStsCsrfToken
+                        },
+                        body: JSON.stringify({
+                            "account_id": accountId
+                        }),
+                        credentials: 'include'
+                    })
+                ]);
+                if (response1.ok) {
+                    toast.success(`🎉 ${accountId.split(',')[0]} 계정 삭제가 완료됐어요.`);
+                } else {
+                    toast.error(`${accountId.split(',')[0]} 계정 삭제에 실패했어요. 다시 시도해 주세요.`);
+                }
+            } catch (error) {
+                // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+    /**
+     * 
+     * @param fetchDomain 
+     * @param fetchUrl 
+     * @param tokens 
+     * 
+     * 전체 계정 유효성 검사를 실행하는 API 호출 템플릿 (병렬 처리)
+     */
+    const autoClearFetchApi = async (
+        fetchDomain: string,
+        fetchUrl: string,
+        tokens: Token[]
+    ) => {
+        setIsLoading(true);
+        try {
+            if (tokens.length === 0) {
+                toast.error(`🎉 계정이 없습니다. 계정을 추가해주세요.`);
+                return;
+            }
+            let responses: Response[] = [];
+            if (tokens.length >= 2) {
+                responses = await Promise.all(
+                    tokens.map(
+                        (object) => {
+                            return autoClearTask1(fetchDomain, fetchUrl, object);
+                        }
+                    )
+                );
+            } else {
+                const response = await autoClearTask1(fetchDomain, fetchUrl, tokens[0]);
+                responses.push(response);
+            }
+            const allSuccess = responses.every((res) => { return res.ok; });
+            if (allSuccess) {
+                toast.success(`🎉 전체 계정 유효성 검사가 완료됐어요.`);
+            } else {
+                toast.error(`🎉 전체 계정 유효성 검사가 실패했어요. 다시 시도해 주세요.`);
+            }
+        } catch (error) {
+            // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
+        } finally {
+            setIsLoading(false);
+            
+        }
+    };
+
+        const autoClearTask1 = async (
+            fetchDomain: string,
+            fetchUrl: string,
+            token: Token
+        ): Promise<Response> => {
+            try {
+                return await fetch(`https://${fetchDomain}${fetchUrl}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-XSRF-TOKEN': awsCloudStsCsrfToken
+                    },
+                    body: JSON.stringify({
+                        "account_id": token.accountId,
+                        "alias": token.alias,
+                        "role_name": token.roleName,
+                        "auth_email_id": token.authEmailId,
+                        "aws_access_key": token.awsAccessKey,
+                        "aws_secret_accessKey": token.awsSecretAccessKey,
+                        "aws_session_token": token.awsSessionToken,
+                        "created_at": token.createdAt,
+                        "updated_at": token.updatedAt
+                    }),
+                    credentials: 'include'
+                });
+            } catch (error) {
+                // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
+                throw new Error('Request failed');
+            } finally {
+            }
+        };
+
+    /**
+     * 
+     * @param fetchDomain 
+     * @param fetchUrl 
+     * @param email 
+     * 
+     * aws sts token 리스트를 가져오는 API 호출 템플릿
+     */
+    const loadStsTokensFetchApi = async (
+        fetchDomain: string,
+        fetchUrl: string,
+        email: string
+    ) => {
+        try {
+            await loadStsTokensTask1 (
+                fetchDomain,
+                fetchUrl,
+                email
+            );
+        } catch (error) {
+            // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
+        } finally {
+        }
+    };
+
+        const loadStsTokensTask1 = async (
+            fetchDomain: string,
+            fetchUrl: string,
+            email: string
+        ) => {
+            setIsLoading(true);
+            try {
+                const [
+                    response1
+                ] = await Promise.all([
+                    // response1
+                    fetch(`https://${fetchDomain}${fetchUrl}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-XSRF-TOKEN': awsCloudStsCsrfToken
+                        },
+                        body: JSON.stringify({
+                            "auth_email_id": email
+                        }),
+                        credentials: 'include'
+                    })
+                ]);
+                if (response1.ok) {
+                    return response1.json()
+                    .then((data) => {
+                        setTokens(data.AwsAccountList);
+                    })
+                } else if (response1.status === 500) {
+                    console.log(`임시 자격 증명이 존재하지 않습니다.`);
+                    setTokens([]);
+                } else {
+                    setTokens([]);
+                }
+            } catch (error) {
+                // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+    /**
+     * 
+     * @param fetchDomain 
+     * @param fetchUrl 
+     * @param email 
+     * @param accessKey 
+     * @param secretKey 
+     * @param sessionToken 
+     * 
+     * aws sts token 등록 API 호출 템플릿
+     */
+    const addStsTokenFetchApi = async (
+        fetchDomain: string,
+        fetchUrl: string,
+        email: string,
+        accessKey: string,
+        secretKey: string,
+        sessionToken: string
+    ) => {
+        try {
+            await addStsTokenTask1 (
+                fetchDomain,
+                fetchUrl,
+                email,
+                accessKey,
+                secretKey,
+                sessionToken
+            );
+        } catch (error) {
+            // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
+        } finally {
+        }
+    };
+
+        const addStsTokenTask1 = async (
+            fetchDomain: string,
+            fetchUrl: string,
+            email: string,
+            accessKey: string,
+            secretKey: string,
+            sessionToken: string
+        ) => {
+            setIsLoading(true);
+            try {
+                const [
+                    response1
+                ] = await Promise.all([
+                    // response1
+                    fetch(`https://${fetchDomain}${fetchUrl}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-XSRF-TOKEN': awsCloudStsCsrfToken
+                        },
+                        body: JSON.stringify({
+                            "auth_email_id": email,
+                            "aws_access_key": accessKey,
+                            "aws_secret_access_key": secretKey,
+                            "aws_session_token": sessionToken
+                        }),
+                        credentials: 'include'
+                    })
+                ]);
+                if (response1.ok) {
+                    toast.success(`🎉 토큰이 정상적으로 제출되었습니다.`);
+                } else if (
+                    response1.status === 401 ||
+                    response1.status === 403 ||
+                    response1.status === 500
+                ) {
+                    toast.error(`유효하지 않은 토큰입니다. 다시 시도해 주세요.`);
+                }
+            } catch (error) {
+                // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+    /**
+     * 
+     * @param fetchDomain 
+     * @param fetchUrl 
+     * @param email 
+     * @param password 
+     * 
+     * 로그인 API 호출 템플릿
+     */
+    const loginFetchApi = async (
+        fetchDomain: string,
+        fetchUrl: string,
+        email: string,
+        password: string
+    ) => {
+        try {
+            await loginTask1 (
+                fetchDomain,
+                fetchUrl,
+                email,
+                password
+            );
+        } catch (error) {
+            // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
+        } finally {
+        }
+    };
+
+        const loginTask1 = async (
+            fetchDomain: string,
+            fetchUrl: string,
+            email: string,
+            password: string
+        ) => {
+            setIsLoading(true);
+            try {
+                const [
+                    response1
+                ] = await Promise.all([
+                    // response1
+                    fetch(`https://${fetchDomain}${fetchUrl}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            "email": email,
+                            "password": password
+                        }),
+                        credentials: 'include'
+                    })
+                ]);
+                if (response1.ok) {
+                    const data = await response1.json();
+                    if (data.isLoggedIn) {
+                        authSetEmail(data.email);
+                        authSetIsAdmin(data.isAdmin);
+                        authSetIsEnabled(data.isEnabled);
+                        setLoggedIn(true);
+                        handleLoginSuccess(10 * 60 * 1000 + 500);
+                        navigate(from, { replace: true }); 
+                        setTimeout(() => {
+                            toast.success('🎉 로그인에 성공했습니다! 즐겁게 이용해주세요 :)');
+                        }, 100);
+                        csrfTokenFetchApi(
+                            'java-sts.opentofu.click:2443',
+                            '/api/v1/auth/csrf-token'
+                        );
+                        
+                        // csrfTokenFetchApi(
+                        //     'java-lb-listener-rule.opentofu.click:5443',
+                        //     '/api/v1/auth/csrf-token'
+                        // );
+                    }
+                } else {
+                    const data = await response1.json();
+                    if (!data.isEmail) {
+                        toast.error(`이메일이 존재하지 않습니다. 다시 시도해 주세요.`);
+                    } else if (!data.isPassword) {
+                        toast.error(`비밀번호가 일치하지 않습니다. 다시 시도해 주세요.`);
+                    } else if (!data.isLoggedIn) {
+                        toast.error(`로그인 시도가 실패했습니다. 다시 시도해 주세요.`);
+                    }
+                }
+            } catch (error) {
+                // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
+            } finally {
+                setIsLoading(false);
+            }
+        };
 
     /**
      * 
@@ -120,164 +506,6 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
 
     /**
      * 
-     * @param fetchDomain 
-     * @param fetchUrl 
-     * 
-     * @returns csrfToken
-     * 
-     * 각 백엔드 서버에서 csrf 토큰을 가져오는 API 호출 템플릿
-     */
-    const csrfTokenFetchApi = async (
-        fetchDomain: string,
-        fetchUrl: string
-    ) => {
-        try {
-            await csrfTokenTask1 (
-                fetchDomain,
-                fetchUrl
-            );
-        } catch (error) {
-            console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
-        } finally {
-        }
-    };
-
-        const csrfTokenTask1 = async (
-            fetchDomain: string,
-            fetchUrl: string
-        ) => {
-            try {
-                const [
-                    response1
-                ] = await Promise.all([
-                    // response1
-                    fetch(`https://${fetchDomain}${fetchUrl}`, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify({
-                        }),
-                        credentials: 'include'
-                    })
-                ]);
-                if (response1.ok) {
-                    const csrfToken = response1.headers.get('X-CSRF-TOKEN');
-                    if (csrfToken) {
-                        console.log(`The CSRF token has been successfully retrieved. (from ${fetchDomain}${fetchUrl})`);
-                        switch (fetchDomain) {
-                            case 'java-elb-listener-rule.opentofu.click:5443':
-                                setAwsCloudElbListenerRuleCsrfToken(csrfToken);
-                                return;
-                            default:
-                                return;
-                        }
-                    } else {
-                        console.log(`CSRF token cannot be found in the response header. (from ${fetchDomain}${fetchUrl})`);
-                    }
-                } else {
-                    console.log(`Failed to retrieve the CSRF token. (from ${fetchDomain}${fetchUrl})`);
-                }
-            } catch (error) {
-                console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
-            } finally {
-            }
-        };
-
-    /**
-     * 
-     * @param fetchDomain 
-     * @param fetchUrl 
-     * 
-     * 로그인 상태 확인 및 토큰 만료 시간 갱신 API 호출 템플릿
-     */
-
-    const loginStatusFetchApi = async (
-        fetchDomain: string,
-        fetchUrl: string
-    ) => {
-        try {
-            await loginStatusTask1 (
-                fetchDomain,
-                fetchUrl
-            );
-        } catch (error) {
-            toast.error(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
-        } finally {
-        }
-    };
-
-        const loginStatusTask1 = async (
-            fetchDomain: string,
-            fetchUrl: string
-        ) => {
-            setIsLoading(true);
-            try {
-                const [
-                    response1
-                ] = await Promise.all([
-                    fetch(`https://${fetchDomain}${fetchUrl}`, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify({
-                        }),
-                        credentials: 'include'
-                    })
-                ]);
-                if (response1.ok) {
-                    const data = await response1.json();
-                    setLoggedIn(false);
-                    if (data.isEmail) {
-                        setLoggedIn(true);
-                        authSetEmail(data.email);
-                        authSetIsAdmin(data.isAdmin);
-                        authSetIsEnabled(data.isEnabled);
-                        authSetDbTable(data.organization);
-                    }
-                    setIsLoading(false);
-                    setInitialLoad(false);
-                    if (data.remainingTimeInMillis) {
-                        startTokenExpirationTimer(data.remainingTimeInMillis);
-                    } else {
-                        toast.error('토큰 만료 시간 정보를 불러오지 못했습니다. 관리자에게 문의해주세요.');
-                    }
-                    if (data.refreshTokenRemainingTime) {
-                        console.log("jwtRefreshToken: " + (data.refreshTokenRemainingTime / (1000 * 60)).toFixed(2) + "분");
-                    } else {
-                        toast.error('인증 정보가 누락되었습니다. 다시 로그인 후 이용해주세요.');
-                    }
-                } else if (response1.status === 401) {
-                    const data = await response1.json();
-                    setLoggedIn(false);
-                    if (isLoggedIn && data.message === 'jwtAccessTokenUserEmailDoesNotExist') {
-                        toast.error('회원 정보를 확인할 수 없습니다. 다시 로그인해주세요.');
-                    } else if (isLoggedIn && data.message === 'invalidJwtRefreshToken') {
-                        toast.error('인증 정보가 유효하지 않습니다. 다시 로그인해주세요.');
-                    } else if (isLoggedIn && data.message === 'expiredJwtRefreshToken') {
-                        toast.error('세션이 만료되었습니다. 다시 로그인해주세요.');
-                    } else if (isLoggedIn && data.message === 'jwtRefreshTokenUserEmailDoesNotExist') {
-                        toast.error('세션 정보가 유효하지 않습니다. 다시 로그인해주세요.');
-                    } else if (isLoggedIn && data.message === 'jwtTokenUserEmailNotMatching') {
-                        toast.error('세션 정보가 올바르지 않습니다. 다시 로그인해주세요.');
-                    } else if (isLoggedIn && data.message === 'jwtTokenUnknownError') {
-                        toast.error('세션 오류가 발생했습니다. 다시 로그인해주세요.');
-                    }
-                    setIsLoading(false);
-                    setInitialLoad(false);
-                }
-            } catch (error) {
-                toast.error(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
-                setIsLoading(false);
-                setInitialLoad(false);
-            } finally {
-                setIsLoading(false);
-            }
-        };
-
-    /**
-     * 
      * @param csrfToken 
      * @param fetchDomain 
      * @param fetchUrl 
@@ -331,10 +559,16 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 ]);
                 if (response1.ok) {
                     const data = await response1.json();
-                    toast.success(`${data}, 🎉 회원가입이 완료되었습니다!`);
+                    if (data.isRegistered) {
+                        toast.success(`🎉 ${email.split('@')[0]} 님, 회원가입이 완료되었습니다!`);
+                        navigate('/login');
+                        authSetEmail(authEmail.split('@')[0])
+                    }
                 } else {
                     const data = await response1.json();
-                    toast.error(`${data}, 🎉 회원가입이 실패했습니다.`);
+                    if (data.isEmail) {
+                        toast.error(`회원가입에 실패했습니다. 다시 시도해 주세요.`);
+                    }
                 }
             } catch (error) {
                 toast.error(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
@@ -343,33 +577,16 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             }
         };
 
-    const startTokenExpirationTimer = (expiresIn: number) => {
-        console.log("expiresIn: ", (expiresIn / (1000 * 60)).toFixed(2), "분");
-        if (timerId) {
-            clearTimeout(timerId);
-        }
-        const newTimerId = window.setTimeout(
-            () => {
-                loginStatusFetchApi(
-                    'java-sso.opentofu.click:1443',
-                    '/api/v1/auth/login-check'
-                );
-            },
-            expiresIn
-        );
-
-        setTimerId(newTimerId);
-    };
-
     return (
         <ApiContext.Provider value={{
             signupFetchApi,
-            loginStatusFetchApi,
-            csrfTokenFetchApi,
             validationCodeFetchApi,
+            loginFetchApi,
+            addStsTokenFetchApi,
+            loadStsTokensFetchApi,
+            autoClearFetchApi,
+            deleteTokenFetchApi,
 
-            startTokenExpirationTimer,
-            
             emailVerificationCode,
             setEmailVerificationCode
         }}>

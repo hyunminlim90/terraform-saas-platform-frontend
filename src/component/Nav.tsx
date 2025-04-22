@@ -1,14 +1,28 @@
 import React from 'react';
+import { toast } from 'react-toastify';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 
+import { GlobalContext } from '../context/GlobalContext';
 import { NavContext } from '../context/NavContext';
 
 import '../css/nav.css';
 
 const Nav: React.FC = () => {
 
-    const { hoveredItem, setHoveredItem } = React.useContext(NavContext);
+    const navigate = useNavigate();
+
+    const {
+        isLoggedIn,
+        setLoggedIn
+    } = React.useContext(GlobalContext);
+
+    const {
+        hoveredItem,
+        setHoveredItem
+    } = React.useContext(NavContext);
+
     const navWrapperRef = React.useRef<HTMLDivElement | null>(null);
+    
     const [isFadingOut, setIsFadingOut] = React.useState(false);
 
     React.useEffect(() => {
@@ -32,6 +46,40 @@ const Nav: React.FC = () => {
             document.removeEventListener('mousemove', handleOutsideMouse);
         };
     }, [hoveredItem]);
+
+    const handleLogout = () => {
+        toast(
+            ({ closeToast }) => (
+                <div className="logout-toast">
+                    <p className="logout-message">정말 로그아웃 하시겠어요?</p>
+                    <div className="logout-buttons">
+                        <button 
+                            className="logout-confirm-btn"
+                            onClick={() => {
+                                setLoggedIn(false);
+                                logoutFetchApi();
+                                closeToast();
+                            }}
+                        >
+                                확인
+                        </button>
+                        <button 
+                            className="logout-cancel-btn"
+                            onClick={closeToast}
+                        >
+                            취소
+                        </button>
+                    </div>
+                </div>
+            ),
+            {
+                autoClose: false,
+                closeOnClick: false,
+                draggable: false,
+                className: 'logout-toast-wrapper'
+            }
+        );
+    };
 
     const navItems = [
         {
@@ -65,30 +113,90 @@ const Nav: React.FC = () => {
     ];
 
     const dropdownItems = navItems.find((item) => item.title === hoveredItem)?.children.map((child) => {
+
+        let label = child;
+
+        if (hoveredItem === '계정') {
+            if (child === '로그인' && isLoggedIn) label = '로그아웃';
+            if (child === '회원가입' && isLoggedIn) label = '보안 설정';
+        }
+    
         let linkTo: string | null = null;
     
-        switch (child) {
+        switch (label) {
             case '로그인':
                 linkTo = 'login';
                 break;
             case '회원가입':
                 linkTo = 'signup';
                 break;
+            case '임시 토큰 입력':
+                linkTo = 'sts/input';
+                break;
+            case '만료 시간 확인':
+                linkTo = 'sts/token-list';
+                break;
+            case '상태 보기':
+                linkTo = 'aws/resource/state';
+                break;
+            case '생성하기':
+                linkTo = 'aws/resource/create';
+                break;
             default:
                 linkTo = null;
         }
+
+        if (label === '로그아웃') {
+            return (
+                <div key={child} className="dropdown-item" onClick={handleLogout}>
+                    <div className="dropdown-label">{label}</div>
+                </div>
+            );
+        }        
     
         return linkTo ? (
             <Link key={child} to={linkTo} className="dropdown-item">
-                <div className="dropdown-label">{child}</div>
+                <div className="dropdown-label">{label}</div>
             </Link>
         ) : (
             <div key={child} className="dropdown-item">
-                <div className="dropdown-label">{child}</div>
+                <div className="dropdown-label">{label}</div>
             </div>
         );
     });
-    
+
+    /**
+     * 로그아웃 API 호출 템플릿
+     */
+    const logoutFetchApi = () => {
+        fetch("https://java-sso.opentofu.click:1443/api/v1/auth/logout", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+            }),
+            credentials: 'include'
+        })
+        .then((response) => {
+            if (response.ok) {
+                return response.json()
+                .then((data) => {
+                    toast.success('다음에 또 만나요!');
+                    navigate("/login"); 
+                })
+            } else if (response.status === 401) {
+                return response.json()
+                .then((data) => {
+                    toast.error(`로그아웃 시도가 실패했습니다. 다시 시도해 주세요.`);
+                })
+            }
+        })
+        .catch((error) => {
+            toast.error(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
+        });
+    };
+
     return (
         <div className="navbar-wrapper" ref={navWrapperRef}>
             <nav className="navbar">

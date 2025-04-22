@@ -31,7 +31,7 @@
 .login-page-content input {
     padding: 0.75rem;
     border-radius: 8px;
-    border: none;
+    border: 0.5px solid rgba(255, 94, 94, 0.5);
     background-color: rgba(255, 255, 255, 0.1);
     color: white;
     outline: none;
@@ -68,4 +68,10 @@
 
 .login-page-link:hover {
     text-decoration: underline;
+}
+
+.login-page-content input.valid-id,
+.login-page-content input.valid-password {
+    border: 2px solid #007bff;
+    transition: border-color 0.3s ease;
 }

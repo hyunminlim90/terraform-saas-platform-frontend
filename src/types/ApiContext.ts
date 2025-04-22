@@ -1,3 +1,5 @@
+import { Token } from '../types/GlobalContext';
+
 export interface ApiProviderProps {
     children: React.ReactNode;
 }
@@ -9,16 +11,6 @@ export type ApiContextType = {
         email: string,
         password: string
     ) => Promise<void>;
-    
-    loginStatusFetchApi: (
-        fetchDomain: string,
-        fetchUrl: string
-    ) => Promise<void>;
-
-    csrfTokenFetchApi: (
-        fetchDomain: string,
-        fetchUrl: string
-    ) => Promise<void>;
 
     validationCodeFetchApi: (
         fetchDomain: string,
@@ -26,7 +18,39 @@ export type ApiContextType = {
         email: string
     ) => Promise<void>;
 
-    startTokenExpirationTimer: (expiresIn: number) => void;
+    loginFetchApi: (
+        fetchDomain: string,
+        fetchUrl: string,
+        email: string,
+        password: string
+    ) => Promise<void>;
+
+    addStsTokenFetchApi: (
+        fetchDomain: string,
+        fetchUrl: string,
+        email: string,
+        accessKey: string,
+        secretKey: string,
+        sessionToken: string
+    ) => Promise<void>;
+
+    loadStsTokensFetchApi: (
+        fetchDomain: string,
+        fetchUrl: string,
+        email: string
+    ) => Promise<void>;
+
+    autoClearFetchApi: (
+        fetchDomain: string,
+        fetchUrl: string,
+        tokens: Token[]
+    ) => Promise<void>;
+
+    deleteTokenFetchApi: (
+        fetchDomain: string,
+        fetchUrl: string,
+        accountId: string
+    ) => Promise<void>;
 
     emailVerificationCode: string | null;
     setEmailVerificationCode: React.Dispatch<React.SetStateAction<string | null>>;

@@ -137,3 +137,67 @@
         padding: 0 1rem;
     }
 }
+
+.delete-token-toast-wrapper,
+.logout-toast-wrapper {
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    padding: 20px 24px;
+    max-width: 360px;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.delete-token-toast,
+.logout-toast
+{
+    font-size: 14px;
+}
+
+.delete-token-message,
+.logout-message
+{
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+    color: #333;
+}
+
+.delete-token-buttons,
+.logout-buttons
+{
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.delete-token-confirm-btn,
+.delete-token-cancel-btn,
+.logout-confirm-btn,
+.logout-cancel-btn
+{
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.delete-token-confirm-btn,
+.logout-confirm-btn
+{
+    background-color: #ff4d4f;
+    color: #fff;
+}
+
+.delete-token-cancel-btn,
+.logout-cancel-btn 
+{
+    background-color: #f0f0f0;
+    color: #333;
+}
