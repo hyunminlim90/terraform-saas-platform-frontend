@@ -1,122 +1,143 @@
-.aws-resource-page-container {
+.aws-resource-state-page-container {
   display: flex;
   height: 100vh;
   padding-top: 44px;
   background-color: #f5f5f5;
 }
 
-.aws-sidebar {
+.aws-resource-state-page-sidebar {
   width: 300px;
   padding: 20px;
   background-color: #fff;
   box-shadow: 2px 0px 5px rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
 }
 
-h3 {
+.aws-resource-state-page-sidebar h3 {
   font-size: 1.5rem;
   margin-bottom: 1rem;
 }
 
-.aws-dropdown-group {
+.aws-resource-state-page-account-dropdown-group,
+.aws-resource-state-page-region-dropdown-group,
+.aws-resource-state-page-service-dropdown-group {
   margin-bottom: 20px;
 }
 
-label {
+.aws-resource-state-page-account-dropdown-group label,
+.aws-resource-state-page-region-dropdown-group label,
+.aws-resource-state-page-service-dropdown-group label {
   font-size: 1.1rem;
   display: block;
   margin-bottom: 5px;
 }
 
-select {
+.aws-resource-state-page-account-dropdown-group select,
+.aws-resource-state-page-region-dropdown-group select,
+.aws-resource-state-page-service-dropdown-group select {
   width: 100%;
   padding: 8px;
   border-radius: 5px;
   border: 1px solid #ccc;
 }
 
-.aws-detail-panel {
+/* 상세 정보 영역 */
+.aws-resource-state-page-detail-panel {
   flex-grow: 1;
-  padding: 20px;
+  padding: 2rem;
   background-color: #fff;
   box-shadow: -2px 0px 5px rgba(0, 0, 0, 0.1);
   overflow-y: auto;
+  color: #000;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
-.aws-detail-card {
-  background-color: #f9f9f9;
-  padding: 20px;
-  border-radius: 12px;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
-  margin-bottom: 1rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.aws-detail-card h4 {
-  margin-top: 1rem;
-  font-size: 1.2rem;
+.aws-resource-state-page-detail-panel h2 {
+  font-size: 1.4rem;
+  margin-bottom: 3rem;
+  text-align: center;
   color: #333;
 }
 
-.aws-detail-card-left {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.aws-detail-card-right {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+/* 테이블 스타일 */
+.aws-resource-state-page-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #ccc;
   font-size: 0.9rem;
+  margin-bottom: 2rem;
 }
 
-.aws-detail-card-icon {
-  width: 40px;
-  height: 40px;
-  margin-right: 20px;
-  background-color: #6c757d;
-  border-radius: 50%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  color: white;
-  font-size: 1.2rem;
+.aws-resource-state-page-table th,
+.aws-resource-state-page-table td {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #ccc;
+  text-align: center;
+  white-space: nowrap;
 }
 
-.aws-detail-card .card-header {
-  display: flex;
-  align-items: center;
+.aws-resource-state-page-table th {
+  background-color: #f0f0f0;
+  font-weight: bold;
+  color: #333;
 }
 
-.aws-detail-card-left span,
-.aws-detail-card-right span {
-  margin-bottom: 5px;
-  color: #666;
+.aws-resource-state-page-table tr:hover {
+  background-color: #fafafa;
 }
 
+/* 반응형 스타일 */
 @media (max-width: 768px) {
-  .aws-resource-page-container {
+  .aws-resource-state-page-container {
     flex-direction: column;
   }
 
-  .aws-sidebar {
+  .aws-resource-state-page-sidebar {
     width: 100%;
     margin-bottom: 20px;
   }
 
-  .aws-detail-panel {
+  .aws-resource-state-page-detail-panel {
     margin-left: 0;
   }
 }
 
 @media (max-width: 480px) {
-  h3 {
+  .aws-resource-state-page-sidebar h3 {
     font-size: 1.2rem;
   }
 
-  .aws-dropdown-group {
+  .aws-resource-state-page-account-dropdown-group,
+  .aws-resource-state-page-region-dropdown-group,
+  .aws-resource-state-page-service-dropdown-group {
     margin-bottom: 15px;
   }
+}
+
+.aws-resource-state-page-sidebar-toggle-button {
+  background-color: transparent;
+  color: inherit;
+  border: 1px solid #ccc;
+  border-radius: 0;
+  padding: 5px 16px;
+  cursor: pointer;
+  position: fixed;
+  z-index: 9999;
+  transition: border-color 0.2s ease;
+}
+
+.aws-resource-state-page-sidebar-toggle-button:hover {
+  background-color: transparent;
+  border-color: #aaa;
+}
+
+.aws-resource-state-page-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 20px 0;
+}
+.aws-resource-state-page-pagination button {
+    padding: 5px 10px;
+    margin: 0 5px;
 }
