@@ -51,7 +51,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns1',
                     query_string: 'query_string1',
                     source_ips: 'source_ips1',
-                    tags: 'tags1',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags1',
                 },
                 { 
                     name: '2',
@@ -92,7 +92,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '3',
@@ -133,7 +133,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-2{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '4',
@@ -174,7 +174,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-4{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '5',
@@ -215,7 +215,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-5{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '6',
@@ -256,7 +256,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-6{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '7',
@@ -297,7 +297,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '8',
@@ -338,7 +338,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '9',
@@ -379,7 +379,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '10',
@@ -420,7 +420,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '11',
@@ -461,7 +461,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '12',
@@ -502,7 +502,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '13',
@@ -543,7 +543,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '14',
@@ -584,7 +584,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '15',
@@ -625,7 +625,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '16',
@@ -666,7 +666,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '17',
@@ -707,7 +707,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '18',
@@ -748,7 +748,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '19',
@@ -789,7 +789,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '20',
@@ -830,7 +830,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '21',
@@ -871,7 +871,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '22',
@@ -912,7 +912,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '23',
@@ -953,7 +953,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '24',
@@ -994,7 +994,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags24',
                 },
                 { 
                     name: '25',
@@ -1035,7 +1035,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags25',
                 },
                 { 
                     name: '26',
@@ -1076,7 +1076,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}ap-northest-2-26',
                 },
                 { 
                     name: '27',
@@ -1117,7 +1117,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}eu-central-1-27',
                 },
                 { 
                     name: '28',
@@ -1158,7 +1158,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}us-east-2-28',
                 },
                 { 
                     name: '29',
@@ -1199,7 +1199,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '30',
@@ -1240,7 +1240,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '31',
@@ -1281,7 +1281,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '32',
@@ -1322,7 +1322,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '33',
@@ -1363,7 +1363,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '34',
@@ -1404,7 +1404,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '35',
@@ -1445,7 +1445,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '36',
@@ -1486,7 +1486,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '37',
@@ -1527,7 +1527,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '38',
@@ -1568,7 +1568,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '39',
@@ -1609,7 +1609,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '40',
@@ -1650,7 +1650,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '41',
@@ -1691,7 +1691,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '42',
@@ -1732,7 +1732,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '43',
@@ -1773,7 +1773,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '44',
@@ -1814,7 +1814,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '45',
@@ -1855,7 +1855,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-45{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '46',
@@ -1896,7 +1896,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '47',
@@ -1937,7 +1937,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '48',
@@ -1978,7 +1978,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '49',
@@ -2019,7 +2019,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '50',
@@ -2060,7 +2060,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '51',
@@ -2101,7 +2101,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '52',
@@ -2142,7 +2142,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '53',
@@ -2183,7 +2183,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '54',
@@ -2224,7 +2224,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '55',
@@ -2265,7 +2265,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '56',
@@ -2306,7 +2306,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '57',
@@ -2347,7 +2347,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '58',
@@ -2388,7 +2388,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '59',
@@ -2429,7 +2429,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '60',
@@ -2470,7 +2470,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '61',
@@ -2511,7 +2511,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '62',
@@ -2552,7 +2552,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '63',
@@ -2593,7 +2593,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '64',
@@ -2634,7 +2634,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags2',
                 },
                 { 
                     name: '65',
@@ -2675,7 +2675,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns2',
                     query_string: 'query_string2',
                     source_ips: 'source_ips2',
-                    tags: 'tags2',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-65{{__,__}}Env{{__:__}}tags2',
                 }
             ]
         },
@@ -2720,7 +2720,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns1',
                     query_string: 'query_string1',
                     source_ips: 'source_ips1',
-                    tags: 'tags1',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags1',
                 }
             ]
         },
@@ -2765,7 +2765,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns1',
                     query_string: 'query_string1',
                     source_ips: 'source_ips1',
-                    tags: 'tags1',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags1',
                 }
             ]
         }
@@ -2812,7 +2812,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns1',
                     query_string: 'query_string1',
                     source_ips: 'source_ips1',
-                    tags: 'tags1',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags1',
                 }
             ]
         },
@@ -2857,7 +2857,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns1',
                     query_string: 'query_string1',
                     source_ips: 'source_ips1',
-                    tags: 'tags1',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags1',
                 }
             ]
         },
@@ -2902,7 +2902,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns1',
                     query_string: 'query_string1',
                     source_ips: 'source_ips1',
-                    tags: 'tags1',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags1',
                 }
             ]
         }
@@ -2949,7 +2949,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns1',
                     query_string: 'query_string1',
                     source_ips: 'source_ips1',
-                    tags: 'tags1',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags1',
                 }
             ]
         },
@@ -2994,7 +2994,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns1',
                     query_string: 'query_string1',
                     source_ips: 'source_ips1',
-                    tags: 'tags1',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags1',
                 }
             ]
         },
@@ -3039,7 +3039,7 @@ const mockData: AwsResourceData = {
                     path_patterns: 'path_patterns1',
                     query_string: 'query_string1',
                     source_ips: 'source_ips1',
-                    tags: 'tags1',
+                    tags: 'Name{{__:__}}elb-listener-rule-name-1{{__,__}}Env{{__:__}}tags1',
                 }
             ]
         }
@@ -3061,6 +3061,8 @@ const AwsResourceStatePage: React.FC = () => {
     const [isSidebarOpen, setIsSidebarOpen] = React.useState(true);
 
     const [currentPage, setCurrentPage] = React.useState(1);
+
+    const [resourceSearchTerm, setResourceSearchTerm] = React.useState("");
 
     const [selectedAccount, setSelectedAccount] = React.useState<string>('----선택하세요----');
     const [selectedRegion, setSelectedRegion] = React.useState<string>('');
@@ -3128,6 +3130,21 @@ const AwsResourceStatePage: React.FC = () => {
         : 
         null;
 
+    const filteredResourceItems = React.useMemo(() => {
+        if (!resource || !resource[tab]) return [];
+        if (!resourceSearchTerm.trim()) return resource[tab];
+    
+        const filtered = resource[tab].filter(item =>
+            item?.tags?.toLowerCase().includes(resourceSearchTerm.toLowerCase())
+        );
+
+        if (currentPage !== 1) {
+            setCurrentPage(1);
+        }
+
+        return filtered;
+    }, [resource, tab, resourceSearchTerm]);
+
     const itemsPerPage = 20;
 
     const paginate = <T,>(array: T[], page: number, pageSize: number): T[] => {
@@ -3149,6 +3166,7 @@ const AwsResourceStatePage: React.FC = () => {
     };    
 
     const awsLbListenerRuleColumns = [
+        'name',
         'listener_arn',
         'priority',
         'action_type',
@@ -3286,11 +3304,23 @@ const AwsResourceStatePage: React.FC = () => {
             }
 
             {/* 리소스 상세 정보 */}
-            <div className="aws-resource-state-page-detail-panel">
+            <div className="aws-resource-state-page-detail-panel" style={{ marginLeft: isSidebarOpen ? '340px' : '0' }}>
                 {
                     resource && (
                         <>
+                            
                             <h2>📄 {`${selectedRegion.split(' (')[1].slice(0, -1)}`} 리소스 정보</h2>
+
+                            {/* ⭐ 검색 입력창 */}
+                            <div className="aws-resource-state-page-search-box">
+                                <input
+                                    type="text"
+                                    placeholder="🔍 태그 검색..."
+                                    value={resourceSearchTerm}
+                                    onChange={(e) => setResourceSearchTerm(e.target.value)}
+                                    className="aws-resource-state-page-search-content-input"
+                                />
+                            </div>
 
                             {   
                                 tab === 'awsLbListenerRule' && (
@@ -3323,10 +3353,11 @@ const AwsResourceStatePage: React.FC = () => {
                                         </thead>
                                         <tbody>
                                             {
-                                                paginate(resource.awsLbListenerRule, currentPage, itemsPerPage).map(
+                                                paginate(filteredResourceItems, currentPage, itemsPerPage).map(
                                                     (rule, index) => (
                                                         <tr key={rule.name}>
                                                             <td>{String((currentPage - 1) * itemsPerPage + index + 1).padStart(3, '0')}</td>
+                                                            <td>{rule.tags.split('{{__,__}}').find((tag: string) => tag.startsWith('Name{{__:__}}'))?.split('{{__:__}}')[1]}</td>
                                                             <td>{rule.listener_arn}</td>
                                                             <td>{rule.priority}</td>
                                                             <td>{rule.action_type}</td>
@@ -3376,7 +3407,7 @@ const AwsResourceStatePage: React.FC = () => {
 
                             {/* 🔽 페이지네이션 UI */}
                             {
-                                resource && resource[tab]?.length > itemsPerPage && (
+                                filteredResourceItems.length > itemsPerPage && (
                                     <div className="aws-resource-state-page-pagination">
                                         <button 
                                             disabled={currentPage === 1}

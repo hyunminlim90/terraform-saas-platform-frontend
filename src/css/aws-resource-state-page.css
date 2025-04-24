@@ -6,11 +6,18 @@
 }
 
 .aws-resource-state-page-sidebar {
-  width: 300px;
-  padding: 20px;
-  background-color: #fff;
-  box-shadow: 2px 0px 5px rgba(0, 0, 0, 0.1);
-  flex-shrink: 0;
+    width: 300px;
+    padding: 20px;
+    background-color: #fff;
+    box-shadow: 2px 0px 5px rgba(0, 0, 0, 0.1);
+    flex-shrink: 0;
+
+    position: fixed;
+    top: 44px;
+    left: 0;
+    bottom: 0;
+    overflow-y: auto;
+    z-index: 999;
 }
 
 .aws-resource-state-page-sidebar h3 {
@@ -48,6 +55,7 @@
   background-color: #fff;
   box-shadow: -2px 0px 5px rgba(0, 0, 0, 0.1);
   overflow-y: auto;
+  overflow-x: auto;
   color: #000;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
@@ -61,11 +69,12 @@
 
 /* 테이블 스타일 */
 .aws-resource-state-page-table {
-  width: 100%;
-  border-collapse: collapse;
-  border: 1px solid #ccc;
-  font-size: 0.9rem;
-  margin-bottom: 2rem;
+    width: max-content;
+    min-width: 100%;
+    border-collapse: collapse;
+    border: 1px solid #ccc;
+    font-size: 0.9rem;
+    margin-bottom: 2rem;
 }
 
 .aws-resource-state-page-table th,
@@ -140,4 +149,32 @@
 .aws-resource-state-page-pagination button {
     padding: 5px 10px;
     margin: 0 5px;
+}
+
+.aws-resource-state-page-search-box {
+    text-align: center;
+}
+
+.aws-resource-state-page-search-content-input {
+    width: 30%;
+    padding: 6px 16px;
+    margin-bottom: 3rem;
+    font-size: 16px;
+    font-weight: 500;
+    border: 2px solid transparent;
+    border-radius: 25px;
+    background: linear-gradient(to right, #f7f9fc, #eaeff5);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    color: #495057;
+    transition: all 0.3s ease-in-out;
+}
+.aws-resource-state-page-search-content-input:focus {
+    outline: none;
+    border: 2px solid #90caf9;
+    background: linear-gradient(to right, #f0f4f8, #ffffff);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+.aws-resource-state-page-search-content-input::placeholder {
+    color: #adb5bd;
+    font-style: italic;
 }
