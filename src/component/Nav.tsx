@@ -139,6 +139,9 @@ const Nav: React.FC = () => {
             case '상태 보기':
                 linkTo = 'aws/resource/state';
                 break;
+            case '수정하기':
+                linkTo = 'aws/resource/update';
+                break;
             case '생성하기':
                 linkTo = 'aws/resource/create';
                 break;

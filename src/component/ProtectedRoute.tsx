@@ -21,45 +21,15 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
         isLoggedIn
     } = React.useContext(GlobalContext);
 
+    React.useEffect(() => {
+        if (!authChecked) {
+            setIsLoading(true);
+        } else {
+            setIsLoading(false);
+        }
+    }, [authChecked]);
+
     const location = useLocation();
-
-    // React.useEffect(() => {
-    //     if (
-    //         !initialLoad &&
-    //         location.pathname !== '/' &&
-    //         location.pathname !== '/login' &&
-    //         location.pathname !== '/signup'
-    //     ) {
-    //         loginStatusFetchApi();
-    //     } 
-    // }, [location]);
-
-    // React.useEffect(() => { loginStatusFetchApi(); }, []);
-
-    // const loginStatusFetchApi = () => {
-    //     fetch("https://java-sso.opentofu.click:1443/api/v1/auth/login-check", {
-    //         method: 'POST',
-    //         headers: {
-    //             'Content-Type': 'application/json'
-    //         },
-    //         body: JSON.stringify({
-    //         }),
-    //         credentials: 'include'
-    //     })
-    //     .then((response) => {
-    //         if (response.ok) {
-    //             setLoggedIn(true);
-    //         } else if (response.status === 401) {
-    //             setLoggedIn(false);
-    //         }
-    //     })
-    //     .catch((error) => {
-    //     });
-    // };
-
-    if (!authChecked) {
-        return <></>
-    }
     
     if (!isLoggedIn) {
         return <Navigate to="/login" state={{ from: location }} replace />;

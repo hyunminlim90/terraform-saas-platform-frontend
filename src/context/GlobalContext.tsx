@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
 
-import { GlobalProviderProps, GlobalContextType, Token } from '../types/GlobalContext';
+import { GlobalProviderProps, GlobalContextType, Token, ApiConfig } from '../types/GlobalContext';
 
 export const GlobalContext = React.createContext<GlobalContextType>({
     emailCodeTimerActive: null,
@@ -28,12 +28,16 @@ export const GlobalContext = React.createContext<GlobalContextType>({
     authDbTable: '',
     authSetDbTable: () => {},
 
+    authUserIndex: '',
+    authSetUserIndex: () => {},
+
     isLoggedIn: false,
     setLoggedIn: () => {},
 
     awsCloudStsCsrfToken: '',
-
-    setAwsCloudElbListenerRuleCsrfToken: () => {},
+    setAwsCloudStsCsrfToken: () => {},
+    awsCloudLbListenerRuleCsrfToken: '',
+    setAwsCloudLbListenerRuleCsrfToken: () => {},
 
     startTokenExpirationTimer: (expiresIn: number) => {},
 
@@ -41,6 +45,22 @@ export const GlobalContext = React.createContext<GlobalContextType>({
 
     tokens: [],
     setTokens: () => {},
+
+    resource: null,
+    setResource: () => {},
+
+    selectedAccount: '----선택하세요----',
+    setSelectedAccount: () => {},
+
+    selectedRegion: '',
+    setSelectedRegion: () => {},
+
+    tab: '',
+    setTab: () => {},
+
+    resolveResourceApiConfig: () => { throw new Error("Context not initialized"); },
+
+    regions: []
 });
 
 export const GlobalProvider = ({ children }: GlobalProviderProps) => {
@@ -61,11 +81,18 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
     const [authIsAdmin, authSetIsAdmin]     = React.useState<boolean>(false);
     const [authIsEnabled, authSetIsEnabled] = React.useState<boolean>(false);
     const [authDbTable, authSetDbTable]     = React.useState<string>('');
+    const [authUserIndex, authSetUserIndex] = React.useState<string>('');
 
     const [tokens, setTokens] = React.useState<Token[]>([]);
 
-    const [awsCloudStsCsrfToken, setAwsCloudStsCsrfToken]                         = React.useState<string>('');
-    const [awsCloudElbListenerRuleCsrfToken, setAwsCloudElbListenerRuleCsrfToken] = React.useState<string>('');
+    const [awsCloudStsCsrfToken, setAwsCloudStsCsrfToken]                       = React.useState<string>('');
+    const [awsCloudLbListenerRuleCsrfToken, setAwsCloudLbListenerRuleCsrfToken] = React.useState<string>('');
+
+    const [resource, setResource] = React.useState<Record<string, any> | null>(null);
+
+    const [selectedAccount, setSelectedAccount] = React.useState<string>('----선택하세요----');
+    const [selectedRegion, setSelectedRegion]   = React.useState<string>('');
+    const [tab, setTab]                         = React.useState<string>('');
 
     React.useEffect(() => {
         if (
@@ -81,11 +108,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                 'java-sts.opentofu.click:2443',
                 '/api/v1/auth/csrf-token'
             );
-
-            // csrfTokenFetchApi (
-            //     'java-lb-listener-rule.opentofu.click:5443',
-            //     '/api/v1/auth/csrf-token'
-            // );
+            csrfTokenFetchApi (
+                'java-lb-listener-rule.opentofu.click:5443',
+                '/api/v1/auth/csrf-token'
+            );
         } 
     }, [location]);
 
@@ -94,29 +120,23 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             'java-sts.opentofu.click:2443',
             '/api/v1/auth/csrf-token'
         );
-
-        // csrfTokenFetchApi (
-        //     'java-lb-listener-rule.opentofu.click:5443',
-        //     '/api/v1/auth/csrf-token'
-        // );
-
+        csrfTokenFetchApi (
+            'java-lb-listener-rule.opentofu.click:5443',
+            '/api/v1/auth/csrf-token'
+        );
         loginStatusFetchApi();
     }, []);
 
     React.useEffect(() => {
         if (!isLoggedIn) {
-            setAwsCloudElbListenerRuleCsrfToken('');
+            setAwsCloudStsCsrfToken('');
+            setAwsCloudLbListenerRuleCsrfToken('');
         }
-    }, [isLoggedIn]);
+    }, [isLoggedIn]); 
 
-    if (
-        isLoggedIn &&
-        (location.pathname === '/login' || location.pathname === '/signup')
-    ) {
-        // console.log('로그인 상태 + 로그인 페이지 = 이전 페이지 이동');
-        navigate(-1);
-        return null;
-    }
+    React.useEffect(() => {
+        setResource(null);
+    }, [selectedAccount, selectedRegion, tab]);
 
     const startTokenExpirationTimer = (expiresIn: number) => {
         console.log("expiresIn: ", (expiresIn / (1000 * 60)).toFixed(2), "분");
@@ -132,6 +152,58 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
 
         setTimerId(newTimerId);
     };
+
+    const resolveResourceApiConfig = (resourceType: string): ApiConfig => {
+        switch (resourceType) {
+            case 'awsLbListenerRule':
+                return {
+                    fetchDomain: 'java-lb-listener-rule.opentofu.click:5443',
+                    fetchUrl: 'aws_lb_listener_rule',
+                    csrf: awsCloudLbListenerRuleCsrfToken
+                };
+            
+            default:
+                throw new Error(`지원하지 않는 리소스 타입: ${resourceType}`);
+        }
+    };
+
+    const regions = selectedAccount && selectedAccount !== '----선택하세요----' ? 
+        [
+            'us-east-1 (US East [N. Virginia])',
+            'us-east-2 (US East [Ohio])',
+            'us-west-1 (US West [N. California])',
+            'us-west-2 (US West [Oregon])',
+            'ap-south-1 (Asia Pacific [Mumbai])',
+            'ap-northeast-3 (Asia Pacific [Osaka])',
+            'ap-northeast-2 (Asia Pacific [Seoul])',
+            'ap-southeast-1 (Asia Pacific [Singapore])',
+            'ap-southeast-2 (Asia Pacific [Sydney])',
+            'ap-northeast-1 (Asia Pacific [Tokyo])',
+            'ca-central-1 (Canada [Central])',
+            'eu-central-1 (Europe [Frankfurt])',
+            'eu-west-1 (Europe [Ireland])',
+            'eu-west-2 (Europe [London])',
+            'eu-west-3 (Europe [Paris])',
+            'eu-north-1 (Europe [Stockholm])',
+            'sa-east-1 (South America [São Paulo])',
+            // 'ap-east-1 (Asia Pacific (Hong Kong))',
+            // 'ap-south-2 (Asia Pacific (Hyderabad))',
+            // 'ap-southeast-3 (Asia Pacific (Jakarta))',
+            // 'ap-southeast-4 (Asia Pacific (Melbourne))',
+            // 'ap-southeast-5 (Asia Pacific (Malaysia))',
+            // 'ca-west-1 (Canada West (Calgary))',
+            // 'cn-north-1 (China (Beijing))',
+            // 'cn-northwest-1 (China (Ningxia))',
+            // 'eu-central-2 (Europe (Zurich))',
+            // 'eu-south-1 (Europe (Milan))',
+            // 'eu-south-2 (Europe (Spain))',
+            // 'il-central-1 (Israel (Tel Aviv))',
+            // 'me-south-1 (Middle East (Bahrain))',
+            // 'me-central-1 (Middle East (UAE))',
+            // 'af-south-1 (Africa (Cape Town))',
+        ]
+        : 
+        [];
 
     /**
      * 
@@ -163,6 +235,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                         authSetIsAdmin(data.isAdmin);
                         authSetIsEnabled(data.isEnabled);
                         authSetDbTable(data.dbTable);
+                        authSetUserIndex(data.userIndex);
                     }
                     setInitialLoad(false);
                     if (data.remainingTimeInMillis) {
@@ -237,9 +310,9 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                         case 'java-sts.opentofu.click:2443':
                             setAwsCloudStsCsrfToken(csrfToken);
                             return;
-                        // case 'java-elb-listener-rule.opentofu.click:5443':
-                        //     setAwsCloudElbListenerRuleCsrfToken(csrfToken);
-                        //     return;
+                        case 'java-lb-listener-rule.opentofu.click:5443':
+                            setAwsCloudLbListenerRuleCsrfToken(csrfToken);
+                            return;
                         default:
                             return;
                     };
@@ -255,6 +328,14 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
         .finally(() => {
         });
     };
+
+    if (
+        isLoggedIn &&
+        (location.pathname === '/login' || location.pathname === '/signup')
+    ) {
+        navigate(-1);
+        return null;
+    }
 
     return (
         <GlobalContext.Provider value={{
@@ -284,16 +365,36 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             authPassword,
             authSetPassword,
 
-            awsCloudStsCsrfToken,
+            authUserIndex,
+            authSetUserIndex,
 
-            setAwsCloudElbListenerRuleCsrfToken,
+            awsCloudStsCsrfToken,
+            setAwsCloudStsCsrfToken,
+            awsCloudLbListenerRuleCsrfToken,
+            setAwsCloudLbListenerRuleCsrfToken,
 
             startTokenExpirationTimer,
 
             csrfTokenFetchApi,
 
             tokens,
-            setTokens
+            setTokens,
+
+            resource,
+            setResource,
+
+            selectedAccount,
+            setSelectedAccount,
+
+            selectedRegion,
+            setSelectedRegion,
+
+            tab,
+            setTab,
+
+            resolveResourceApiConfig,
+
+            regions
         }}>
             {children}
         </GlobalContext.Provider>

@@ -5,6 +5,7 @@
       "./src/types"
     ],
     "types": [
+      "react",
       "custom"
     ],
     "target": "es5",

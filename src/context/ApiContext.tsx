@@ -16,6 +16,7 @@ export const ApiContext = React.createContext<ApiContextType>({
     loadStsTokensFetchApi: async (fetchDomain: string, fetchUrl: string, email: string) => {},
     autoClearFetchApi: async (fetchDomain: string, fetchUrl: string, tokens: Token[]) => {},
     deleteTokenFetchApi: async (fetchDomain: string, fetchUrl: string, accountId: string) => {},
+    loadResourceFetchApi: async (matchedToken: Token, regionCode: string, authUserIndex: string, tab: string) => {},
 
     emailVerificationCode: null,
     setEmailVerificationCode: () => {}
@@ -42,13 +43,21 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
         authSetIsAdmin,
         authSetIsEnabled,
 
+        authSetUserIndex,
+
         awsCloudStsCsrfToken,
 
         startTokenExpirationTimer,
 
         csrfTokenFetchApi,
 
-        setTokens
+        setTokens,
+
+        setResource,
+
+        setTab,
+
+        resolveResourceApiConfig
     } = React.useContext(GlobalContext);
 
     const [emailVerificationCode, setEmailVerificationCode] = React.useState<string | null>(null);
@@ -59,6 +68,79 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
 
         startTokenExpirationTimer(expiresIn);
     };
+
+    /**
+     * 
+     * @param matchedToken 
+     * @param regionCode 
+     * @param authUserIndex 
+     * @param tab 
+     * 
+     * Aws Resource Data 를 가져오는 API 호출 템플릿
+     */
+    const loadResourceFetchApi = async (
+        matchedToken: Token,
+        regionCode: string,
+        authUserIndex: string,
+        tab: string
+    ) => {
+        try {
+            await loadResourceTask1 (
+                matchedToken,
+                regionCode,
+                authUserIndex,
+                tab
+            );
+        } catch (error) {
+            // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
+        } finally {
+        }
+    };
+
+        const loadResourceTask1 = async (
+            matchedToken: Token,
+            regionCode: string,
+            authUserIndex: string,
+            tab: string
+        ) => {
+            setIsLoading(true);
+            try {
+                const config = resolveResourceApiConfig(tab);
+                const [
+                    response1
+                ] = await Promise.all([
+                    // response1
+                    fetch(`https://${config.fetchDomain}/api/v1/request/aws-resources/load-resource/${config.fetchUrl}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-XSRF-TOKEN': config.csrf
+                        },
+                        body: JSON.stringify({
+                            'token': matchedToken,
+                            'region_code': regionCode,
+                            'auth_user_index': authUserIndex
+                        }),
+                        credentials: 'include'
+                    })
+                ]);
+                if (response1.ok) {
+                    return response1.json()
+                    .then((data) => {
+                        setResource({ [tab]: data.result });
+                        toast.success(`리소스 데이터를 정상적으로 불러왔어요.`);
+                    })
+                } else {
+                    toast.error(`리소스 데이터를 불러오는데 실패했어요. 다시 시도해 주세요.`);
+                    setResource(null);
+                    setTab('');
+                }
+            } catch (error) {
+                // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
+            } finally {
+                setIsLoading(false);
+            }
+        };
 
     /**
      * 
@@ -398,6 +480,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 if (response1.ok) {
                     const data = await response1.json();
                     if (data.isLoggedIn) {
+                        authSetUserIndex(data.userIndex);
                         authSetEmail(data.email);
                         authSetIsAdmin(data.isAdmin);
                         authSetIsEnabled(data.isEnabled);
@@ -411,11 +494,10 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                             'java-sts.opentofu.click:2443',
                             '/api/v1/auth/csrf-token'
                         );
-                        
-                        // csrfTokenFetchApi(
-                        //     'java-lb-listener-rule.opentofu.click:5443',
-                        //     '/api/v1/auth/csrf-token'
-                        // );
+                        csrfTokenFetchApi(
+                            'java-lb-listener-rule.opentofu.click:5443',
+                            '/api/v1/auth/csrf-token'
+                        );
                     }
                 } else {
                     const data = await response1.json();
@@ -586,6 +668,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             loadStsTokensFetchApi,
             autoClearFetchApi,
             deleteTokenFetchApi,
+            loadResourceFetchApi,
 
             emailVerificationCode,
             setEmailVerificationCode

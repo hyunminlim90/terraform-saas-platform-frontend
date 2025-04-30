@@ -29,10 +29,14 @@ export type GlobalContextType = {
     authPassword: string;
     authSetPassword: React.Dispatch<React.SetStateAction<string>>;
 
-    awsCloudStsCsrfToken: string;
+    authUserIndex: string;
+    authSetUserIndex: React.Dispatch<React.SetStateAction<string>>;
 
-    // awsCloudElbListenerRuleCsrfToken: string;
-    setAwsCloudElbListenerRuleCsrfToken: React.Dispatch<React.SetStateAction<string>>;
+    awsCloudStsCsrfToken: string;
+    setAwsCloudStsCsrfToken: React.Dispatch<React.SetStateAction<string>>;
+
+    awsCloudLbListenerRuleCsrfToken: string;
+    setAwsCloudLbListenerRuleCsrfToken: React.Dispatch<React.SetStateAction<string>>;
 
     startTokenExpirationTimer: (expiresIn: number) => void;
 
@@ -40,6 +44,22 @@ export type GlobalContextType = {
 
     tokens: Token[];
     setTokens: React.Dispatch<React.SetStateAction<Token[]>>;
+
+    resource: Record<string, any> | null;
+    setResource: React.Dispatch<React.SetStateAction<Record<string, any> | null>>;
+
+    selectedAccount: string;
+    setSelectedAccount: React.Dispatch<React.SetStateAction<string>>;
+
+    selectedRegion: string;
+    setSelectedRegion: React.Dispatch<React.SetStateAction<string>>;
+
+    tab: string;
+    setTab: React.Dispatch<React.SetStateAction<string | ''>>;
+
+    resolveResourceApiConfig: (resourceType: string) => ApiConfig;
+
+    regions: string[];
 };
 
 export interface Token {
@@ -53,3 +73,9 @@ export interface Token {
     roleName: string;
     updatedAt: string;
 }
+
+export type ApiConfig = {
+    fetchDomain: string;
+    fetchUrl: string;
+    csrf: string;
+};
