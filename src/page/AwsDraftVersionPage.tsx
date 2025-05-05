@@ -2,158 +2,155 @@ import React from 'react';
 import { toast } from 'react-toastify';
 
 import '../css/aws-draft-version-page.css';
-import '../css/nav.css';
 
-import { ApiContext } from '../context/ApiContext';
+import { AwsHandleContext } from '../context/AwsHandleContext';
 import { GlobalContext } from '../context/GlobalContext';
 
 const AwsDraftVersionPage: React.FC = () => {
 
-    const { 
-        // loadFetchApi,
-        // deleteFetchApi
-    } = React.useContext(ApiContext);
+    const {
+        handleLoadDraftVersion,
+
+        accounts,
+
+        handleChangeTab,
+
+        toggleSidebar,
+
+        isSidebarOpen
+    } = React.useContext(AwsHandleContext);
 
     const { 
-        tokens
+        selectedAccount,
+        setSelectedAccount,
+
+        selectedRegion,
+        setSelectedRegion,
+
+        tab,
+
+        regions,
+
+        draftVersion
     } = React.useContext(GlobalContext);
 
+
+
+
+
+
+
+    // delete me
     React.useEffect(() => {
-        // loadDraftVersionFetchApi(
-        //     'java-sts.opentofu.click:2443',
-        //     '/api/v1/request/aws-accounts',
-        //     authEmail
-        // );
-    }, []);
+        console.log(draftVersion);
+    }, [draftVersion]);
 
-    const handleValidateAll = async () => {
-        // await autoClearFetchApi(
-        //     'java-sts.opentofu.click:2443',
-        //     '/api/v1/request/aws-accounts/auto-clear/parallel',
-        //     tokens
-        // );
-        // loadStsTokensFetchApi(
-        //     'java-sts.opentofu.click:2443',
-        //     '/api/v1/request/aws-accounts',
-        //     authEmail
-        // );
-    };
 
-    const handleDelete = async (accountId: string) => {
-        const handleConfirm = async (closeToast: () => void) => {
-            try {
-                // await deleteTokenFetchApi(
-                //     'java-sts.opentofu.click:2443',
-                //     '/api/v1/request/aws-account/delete',
-                //     accountId
-                // );
-                // loadStsTokensFetchApi(
-                //     'java-sts.opentofu.click:2443',
-                //     '/api/v1/request/aws-accounts',
-                //     authEmail
-                // );
-                closeToast();
-            } catch (error) {
-            }
-        };
+
+
     
-        toast(({ closeToast }) => (
-            <div className="delete-token-toast">
-                <p className="delete-token-message">정말 삭제하시겠어요?</p>
-                <div className="delete-token-buttons">
-                    <button 
-                        className="delete-token-confirm-btn"
-                        onClick={() => handleConfirm(closeToast)}
-                    >
-                        확인
-                    </button>
-                    <button 
-                        className="delete-token-cancel-btn"
-                        onClick={closeToast}
-                    >
-                        취소
-                    </button>
-                </div>
-            </div>
-        ), {
-            autoClose: false,
-            closeOnClick: false,
-            draggable: false,
-            className: 'delete-token-toast-wrapper'
-        });
-    };
+
+
 
     return (
-        <div className="sts-token-list-container">
-            <h2>🔍 수정 버전 관리 목록</h2>
+        <div className="aws-draft-version-page-container">
+
+            {/* 사이드바 토글 버튼 */}
+            <button 
+                className="aws-draft-version-page-sidebar-toggle-button" 
+                onClick={toggleSidebar}
+                style={{
+                    left: isSidebarOpen ? '270px' : '10px',
+                    top: isSidebarOpen ? '55px' : '9px'
+                }}
+            >
+                {isSidebarOpen ? '닫기' : '열기'}
+            </button>
+
             {
-                tokens.length === 0 ? (
-                    <p className='sts-token-list-empty-p'>등록된 토큰이 없습니다.</p>
-                ) : (
-                    <>
-                        <table className="sts-token-list-table">
-                            <thead>
-                                <tr>
-                                    <th>일련 번호</th>
-                                    <th>계정</th>
-                                    <th>별칭</th>
-                                    <th>역할 이름</th>
-                                    <th>생성 시간</th>
-                                    <th>업데이트 시간</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {tokens.map((token, index) => (
-                                    <tr key={index}>
-                                        <td>{String(index + 1).padStart(3, '0')}</td>
-                                        <td>{token.accountId.split(",")[0]}</td>
-                                        <td>{token.alias}</td>
-                                        <td>{token.roleName}</td>
-
-                                        <td>
-                                            {
-                                                new Date(token.createdAt).toLocaleString(undefined, {
-                                                    year: 'numeric',
-                                                    month: 'numeric',
-                                                    day: 'numeric',
-                                                    hour: '2-digit',
-                                                    minute: '2-digit',
-                                                    hour12: false
-                                                })
-                                            }
-                                        </td>
-                                        <td>
-                                            {
-                                                new Date(token.updatedAt).toLocaleString(undefined, {
-                                                    year: 'numeric',
-                                                    month: 'numeric',
-                                                    day: 'numeric',
-                                                    hour: '2-digit',
-                                                    minute: '2-digit',
-                                                    hour12: false
-                                                })
-                                            }
-                                        </td>
-                                        <td>
-                                            <button 
-                                                className="sts-token-list-delete-btn"
-                                                onClick={() => {handleDelete(token.accountId);}}
-                                            >
-                                                삭제
-                                            </button>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-
-                        <div className="validate-all-btn-container">
-                            <button onClick={handleValidateAll} className="validate-all-btn">
-                                전체 계정 유효성 검사
-                            </button>
+                isSidebarOpen && (
+                    <div className='aws-draft-version-page-sidebar'>
+            
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                            <h3>AWS 설정</h3>
+                            <h5 style={{ paddingTop: '6px' }}>[변경 적용하기]</h5>
                         </div>
-                    </>
+
+                        {/* 계정 선택 */}
+                        <div className="aws-draft-version-page-account-dropdown-group">
+                            <label>계정 선택</label>
+                            <select
+                                value={selectedAccount}
+                                onChange={
+                                    (e) => {
+                                        setSelectedAccount(e.target.value);
+                                        setSelectedRegion('');
+                                    }
+                                }
+                            >
+                                {
+                                    accounts.map(
+                                        (acc, index) => (
+                                            <option 
+                                                key={index}
+                                                value={acc.value}>
+                                                    {acc.label}
+                                            </option>
+                                        )
+                                    )
+                                }
+                            </select>
+                        </div>
+
+                        {/* 리전 선택 */}
+                        <div className="aws-draft-version-page-region-dropdown-group">
+                            <label>리전 선택</label>
+                            <select
+                                value={selectedRegion}
+                                onChange={(e) => setSelectedRegion(e.target.value)}
+                                disabled={!selectedAccount || selectedAccount === '----선택하세요----'}
+                            >
+                                <option value="">
+                                    ----선택하세요----
+                                </option>
+                                {
+                                    regions.map(
+                                        (region, index) => (
+                                            <option 
+                                                key={index}
+                                                value={region}>
+                                                    {region}
+                                            </option>
+                                        )
+                                    )
+                                }
+                            </select>
+                        </div>
+
+                        {/* 서비스 선택 */}
+                        {
+                            selectedAccount !== '----선택하세요----' && selectedRegion !== '' && (
+                                <div className="aws-draft-version-page-service-dropdown-group">
+                                    <label>서비스 선택</label>
+                                    <select value={tab} onChange={handleChangeTab}>
+                                        <option value="">----선택하세요----</option>
+                                        <option value="awsLbListenerRule">ELb Listener Rule</option>
+                                    </select>
+                                </div>
+                            )
+                        }
+
+                        {/* 임시 리소스 불러오기 버튼 */}
+                        {
+                            selectedAccount !== '----선택하세요----' && selectedRegion !== '' && tab !== '' && (
+                                <div style={{ marginTop: '20px' }}>
+                                    <button onClick={handleLoadDraftVersion}>
+                                        임시 리소스 불러오기
+                                    </button>
+                                </div>
+                            )
+                        }
+                    </div>
                 )
             }
         </div>

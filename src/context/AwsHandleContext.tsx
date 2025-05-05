@@ -17,13 +17,15 @@ export const AwsHandleContext = React.createContext<AwsHandleContextType>({
     isSidebarOpen: true,
     setIsSidebarOpen: () => {},
     resourceSearchTerm: '',
-    setResourceSearchTerm: () => {}
+    setResourceSearchTerm: () => {},
+    handleLoadDraftVersion: () => {}
 });
 
 export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
 
     const {
-        loadResourceFetchApi
+        loadResourceFetchApi,
+        loadDraftVersionFetchApi
     } = React.useContext(ApiContext);
 
     const {
@@ -35,6 +37,8 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
         authUserIndex,
 
         tokens,
+
+        setDraftVersion,
         
         resource,
         setResource,
@@ -135,6 +139,37 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
         );
     };
 
+    const handleLoadDraftVersion = () => {
+        const accountId = selectedAccount.split(',')[0];
+        const regionCode = selectedRegion.split(' ')[0];
+    
+        if (
+            selectedAccount === '----선택하세요----' ||
+            selectedRegion === '' ||
+            tab === '' ||
+            !accountId ||
+            !regionCode
+        ) {
+            toast.error("계정, 리전, 서비스 모두 선택해 주세요.");
+            return;
+        }
+    
+        const matchedToken = tokens.find((token) => { return token.accountId === selectedAccount } );
+    
+        if (!matchedToken) {
+            toast.error("선택된 계정에 대한 자격 증명 토큰이 없습니다. 다시 시도해 주세요.");
+            return;
+        }
+    
+        setDraftVersion([]);
+        loadDraftVersionFetchApi(
+            matchedToken,
+            regionCode,
+            authUserIndex,
+            tab
+        );
+    };
+
     const handleChangeTab = (e: React.ChangeEvent<HTMLSelectElement>) => {
         setTab(e.target.value);
     };
@@ -156,7 +191,9 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
             setIsSidebarOpen,
 
             resourceSearchTerm,
-            setResourceSearchTerm
+            setResourceSearchTerm,
+
+            handleLoadDraftVersion
         }}> 
             {children} 
         </AwsHandleContext.Provider>

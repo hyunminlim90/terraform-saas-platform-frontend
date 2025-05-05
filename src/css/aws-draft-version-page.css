@@ -1,85 +1,127 @@
-.sts-token-list-container {    
-    padding: 100px 2rem 2rem 2rem;
-    background: #ffffff;
-    color: #000000;
-    min-height: 100vh;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
-
-.sts-token-list-container h2 {
-    font-size: 1.4rem;
-    margin-bottom: 3rem;
-    text-align: center;
-    color: #333;
-}
-
-.sts-token-list-table {
-    width: 100%;
-    border-collapse: collapse;
-    border: 1px solid #ccc;
-    font-size: 0.9rem;
-}
-
-.sts-token-list-table th,
-.sts-token-list-table td {
-    padding: 0.4rem 0.6rem;
-    border: 1px solid #ccc;
-    text-align: center;
-}
-
-.sts-token-list-table th {
-    background-color: #f0f0f0;
-    font-weight: bold;
-    color: #333;
-}
-
-.sts-token-list-table tr:hover {
-    background-color: #fafafa;
-}
-
-.sts-token-list-container button {
-    background: #e0e0e0;
-    color: #000;
-    border: 1px solid #ccc;
-    padding: 4px 10px;
-    border-radius: 3px;
-    font-size: 0.85rem;
-    cursor: pointer;
-}
-
-.sts-token-list-container button:hover {
-    background: #d5d5d5;
-}
-
-.sts-token-list-container .sts-token-list-delete-btn {
-    background: #f3d6d8;
-    border-color: #e0bfc2;
-    color: #333;
-}
-
-.sts-token-list-container .sts-token-list-delete-btn:hover {
-    background: #e9c3c6;
-}
-
-.validate-all-btn-container {
-    width: 100%;
+.aws-draft-version-page-container {
     display: flex;
-    justify-content: center;
-    align-items: center;
-    margin: 2rem 0;
-    height: 50px;
+    height: 100vh;
+    padding-top: 44px;
+    background-color: #f5f5f5;
 }
 
-.validate-all-btn {   
-    background: #d1e7dd;
-    border-color: #badbcc;
-    color: #000;
+.aws-draft-version-page-sidebar-toggle-button {
+    background-color: transparent;
+    color: inherit;
+    border: 1px solid #ccc;
+    border-radius: 0;
+    padding: 5px 16px;
+    cursor: pointer;
+    position: fixed;
+    z-index: 9999;
+    transition: border-color 0.2s ease;
+  }
+  
+  .aws-draft-version-page-sidebar-toggle-button:hover {
+    background-color: transparent;
+    border-color: #aaa;
+  }
+
+  .aws-draft-version-page-sidebar {
+    width: 300px;
+    padding: 20px;
+    background-color: #fff;
+    box-shadow: 2px 0px 5px rgba(0, 0, 0, 0.1);
+    flex-shrink: 0;
+
+    position: fixed;
+    top: 44px;
+    left: 0;
+    bottom: 0;
+    overflow-y: auto;
+    z-index: 999;
 }
 
-.validate-all-btn:hover {
-    background: #c7dfd5;
+.aws-draft-version-page-sidebar h3 {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
 }
 
-.sts-token-list-empty-p {
-    text-align: center;
+.aws-draft-version-page-account-dropdown-group,
+.aws-draft-version-page-region-dropdown-group,
+.aws-draft-version-page-service-dropdown-group {
+  margin-bottom: 20px;
+}
+
+.aws-draft-version-page-account-dropdown-group label,
+.aws-draft-version-page-region-dropdown-group label,
+.aws-draft-version-page-service-dropdown-group label {
+  font-size: 1.1rem;
+  display: block;
+  margin-bottom: 5px;
+}
+
+.aws-draft-version-page-account-dropdown-group select,
+.aws-draft-version-page-region-dropdown-group select,
+.aws-draft-version-page-service-dropdown-group select {
+  width: 100%;
+  padding: 8px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@media (max-width: 768px) {
+    .aws-draft-version-page-container {
+      flex-direction: column;
+    }
+  
+    .aws-draft-version-page-sidebar {
+      width: 100%;
+      margin-bottom: 20px;
+    }
+  
+    .aws-draft-version-page-detail-panel {
+      margin-left: 0;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .aws-draft-version-page-sidebar h3 {
+      font-size: 1.2rem;
+    }
+  
+    .aws-draft-version-page-account-dropdown-group,
+    .aws-draft-version-page-region-dropdown-group,
+    .aws-draft-version-page-service-dropdown-group {
+      margin-bottom: 15px;
+    }
 }

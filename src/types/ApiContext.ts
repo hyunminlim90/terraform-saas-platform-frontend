@@ -68,6 +68,13 @@ export type ApiContextType = {
         resource: Record<string, any> | null
     ) => Promise<void>;
 
+    loadDraftVersionFetchApi: (
+        matchedToken: Token,
+        regionCode: string,
+        authUserIndex: string,
+        tab: string
+    ) => Promise<void>;
+
     emailVerificationCode: string | null;
     setEmailVerificationCode: React.Dispatch<React.SetStateAction<string | null>>;
 };

@@ -18,6 +18,7 @@ export const ApiContext = React.createContext<ApiContextType>({
     deleteTokenFetchApi: async (fetchDomain: string, fetchUrl: string, accountId: string) => {},
     loadResourceFetchApi: async (matchedToken: Token, regionCode: string, authUserIndex: string, tab: string) => {},
     saveResourceFetchApi: async (matchedToken: Token, regionCode: string, authUserIndex: string, tab: string, resourceSaveName: string, resource: Record<string, any> | null) => {},
+    loadDraftVersionFetchApi: async (matchedToken: Token, regionCode: string, authUserIndex: string, tab: string) => {},
 
     emailVerificationCode: null,
     setEmailVerificationCode: () => {}
@@ -58,6 +59,8 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
 
         setTab,
 
+        setDraftVersion,
+
         resolveResourceApiConfig,
 
         setShowSaveModal,
@@ -70,6 +73,79 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
     const handleLoginSuccess = (expiresIn: number) => {
         startTokenExpirationTimer(expiresIn);
     };
+
+    /**
+     * 
+     * @param matchedToken 
+     * @param regionCode 
+     * @param authUserIndex 
+     * @param tab 
+     * 
+     * Aws Draft Version Data 를 가져오는 API 호출 템플릿
+     */
+    const loadDraftVersionFetchApi = async (
+        matchedToken: Token,
+        regionCode: string,
+        authUserIndex: string,
+        tab: string
+    ) => {
+        try {
+            await loadDraftVersionTask1 (
+                matchedToken,
+                regionCode,
+                authUserIndex,
+                tab
+            );
+        } catch (error) {
+            // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
+        } finally {
+        }
+    };
+
+        const loadDraftVersionTask1 = async (
+            matchedToken: Token,
+            regionCode: string,
+            authUserIndex: string,
+            tab: string
+        ) => {
+            setIsLoading(true);
+            try {
+                const config = resolveResourceApiConfig(tab);
+                const [
+                    response1
+                ] = await Promise.all([
+                    // response1
+                    fetch(`https://${config.fetchDomain}/api/v1/request/aws-resources/load-draft-version/${config.fetchUrl}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-XSRF-TOKEN': config.csrf
+                        },
+                        body: JSON.stringify({
+                            'token': matchedToken,
+                            'region_code': regionCode,
+                            'auth_user_index': authUserIndex
+                        }),
+                        credentials: 'include'
+                    })
+                ]);
+                if (response1.ok) {
+                    return response1.json()
+                    .then((data) => {
+                        setDraftVersion( data.result );
+                        toast.success(`임시 리소스 데이터를 정상적으로 불러왔어요.`);
+                    })
+                } else {
+                    toast.error(`임시 리소스 데이터를 불러오는데 실패했어요. 다시 시도해 주세요.`);
+                    setDraftVersion([]);
+                    setTab('');
+                }
+            } catch (error) {
+                // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
+            } finally {
+                setIsLoading(false);
+            }
+        };
 
     /**
      * 
@@ -754,6 +830,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             deleteTokenFetchApi,
             loadResourceFetchApi,
             saveResourceFetchApi,
+            loadDraftVersionFetchApi,
 
             emailVerificationCode,
             setEmailVerificationCode

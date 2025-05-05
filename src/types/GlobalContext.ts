@@ -45,6 +45,9 @@ export type GlobalContextType = {
     tokens: Token[];
     setTokens: React.Dispatch<React.SetStateAction<Token[]>>;
 
+    draftVersion: DraftVersion[];
+    setDraftVersion: React.Dispatch<React.SetStateAction<DraftVersion[]>>;
+
     resource: Record<string, any> | null;
     setResource: React.Dispatch<React.SetStateAction<Record<string, any> | null>>;
 
@@ -80,6 +83,13 @@ export interface Token {
     createdAt: string;
     roleName: string;
     updatedAt: string;
+}
+
+export interface DraftVersion {
+    accountId: string;
+    alias: string;
+    resourceSaveName: string;
+    createdAt: string;
 }
 
 export type ApiConfig = {

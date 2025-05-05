@@ -13,4 +13,5 @@ export interface AwsHandleContextType {
     setIsSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
     resourceSearchTerm: string;
     setResourceSearchTerm: React.Dispatch<React.SetStateAction<string>>;
+    handleLoadDraftVersion: () => void;
 }
