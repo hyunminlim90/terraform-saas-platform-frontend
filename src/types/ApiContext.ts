@@ -59,6 +59,15 @@ export type ApiContextType = {
         tab: string
     ) => Promise<void>;
 
+    saveResourceFetchApi: (
+        matchedToken: Token,
+        regionCode: string,
+        authUserIndex: string,
+        tab: string,
+        resourceSaveName: string,
+        resource: Record<string, any> | null
+    ) => Promise<void>;
+
     emailVerificationCode: string | null;
     setEmailVerificationCode: React.Dispatch<React.SetStateAction<string | null>>;
 };

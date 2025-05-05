@@ -60,7 +60,15 @@ export const GlobalContext = React.createContext<GlobalContextType>({
 
     resolveResourceApiConfig: () => { throw new Error("Context not initialized"); },
 
-    regions: []
+    regions: [],
+
+    showSaveModal: false,
+    setShowSaveModal: () => {},
+
+    resourceSaveName: '',
+    setResourceSaveName: () => {},
+
+    toBoolean: () => false
 });
 
 export const GlobalProvider = ({ children }: GlobalProviderProps) => {
@@ -93,6 +101,9 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
     const [selectedAccount, setSelectedAccount] = React.useState<string>('----선택하세요----');
     const [selectedRegion, setSelectedRegion]   = React.useState<string>('');
     const [tab, setTab]                         = React.useState<string>('');
+
+    const [showSaveModal, setShowSaveModal]       = React.useState(false);
+    const [resourceSaveName, setResourceSaveName] = React.useState('');
 
     React.useEffect(() => {
         if (
@@ -139,7 +150,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
     }, [selectedAccount, selectedRegion, tab]);
 
     const startTokenExpirationTimer = (expiresIn: number) => {
-        console.log("expiresIn: ", (expiresIn / (1000 * 60)).toFixed(2), "분");
+        // console.log("expiresIn: ", (expiresIn / (1000 * 60)).toFixed(2), "분");
         if (timerId) {
             clearTimeout(timerId);
         }
@@ -165,6 +176,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             default:
                 throw new Error(`지원하지 않는 리소스 타입: ${resourceType}`);
         }
+    };
+
+    const toBoolean = (value: string): boolean => {
+        return value.toLowerCase() === 'true';
     };
 
     const regions = selectedAccount && selectedAccount !== '----선택하세요----' ? 
@@ -394,7 +409,15 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
 
             resolveResourceApiConfig,
 
-            regions
+            regions,
+
+            showSaveModal,
+            setShowSaveModal,
+
+            resourceSaveName,
+            setResourceSaveName,
+
+            toBoolean
         }}>
             {children}
         </GlobalContext.Provider>

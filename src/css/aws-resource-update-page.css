@@ -48,16 +48,15 @@
   border: 1px solid #ccc;
 }
 
-/* 상세 정보 영역 */
 .aws-resource-update-page-detail-panel {
-  flex-grow: 1;
-  padding: 2rem;
-  background-color: #fff;
-  box-shadow: -2px 0px 5px rgba(0, 0, 0, 0.1);
-  overflow-y: auto;
-  overflow-x: auto;
-  color: #000;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    flex-grow: 1;
+    padding: 2rem;
+    background-color: #fff;
+    box-shadow: -2px 0px 5px rgba(0, 0, 0, 0.1);
+    overflow-x: auto;
+    overflow-y: auto;
+    color: #000;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 .aws-resource-update-page-detail-panel h2 {
@@ -141,10 +140,13 @@
 }
 
 .aws-resource-update-page-pagination {
+    position: sticky;
+    left: 0;
     display: flex;
     justify-content: center;
     align-items: center;
-    margin: 20px 0;
+    margin: 50px 0;
+    bottom: 0;
 }
 .aws-resource-update-page-pagination button {
     padding: 5px 10px;
@@ -152,10 +154,16 @@
 }
 
 .aws-resource-update-page-search-box {
-    text-align: center;
+    position: sticky;
+    left: 0;
+    display: flex;
 }
-
+.aws-resource-update-page-search {
+    display: flex;
+    width: 33.3%;
+}
 .aws-resource-update-page-search-content-input {
+    flex: 1;
     width: 30%;
     padding: 6px 16px;
     margin-bottom: 3rem;
@@ -177,4 +185,73 @@
 .aws-resource-update-page-search-content-input::placeholder {
     color: #adb5bd;
     font-style: italic;
+}
+.aws-resource-update-page-search.right {
+    display: flex;
+    justify-content: flex-end;
+}
+.aws-resource-update-page-save-button {
+    align-self: center;
+    margin-bottom: 3rem;   
+}
+
+.aws-resource-update-page-modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-color: rgba(0, 0, 0, 0.4);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 150px;
+  z-index: 9999;
+}
+.aws-resource-update-page-save-name-modal-wrapper {
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  padding: 20px 24px;
+  width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.aws-resource-update-page-save-name-message {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: #333;
+}
+.aws-resource-update-page-save-name-input {
+  padding: 8px;
+  font-size: 14px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  outline: none;
+}
+.aws-resource-update-page-save-name-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+}
+.aws-resource-update-page-save-name-confirm-btn,
+.aws-resource-update-page-save-name-cancel-btn
+{
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.aws-resource-update-page-save-name-confirm-btn {
+  background-color: #1890ff;
+  color: #fff;
+}
+.aws-resource-update-page-save-name-cancel-btn {
+  background-color: #f0f0f0;
+  color: #333;
+}
+.aws-resource-update-page-centered-element {
+    left: 0;
+    position: sticky;
 }

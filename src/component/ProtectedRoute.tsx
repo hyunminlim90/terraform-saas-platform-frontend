@@ -3,7 +3,6 @@ import { Navigate, useLocation } from 'react-router-dom';
 
 import { ProtectedRouteProps } from '../types/ProtectedRoute';
 
-import { AuthContext } from '../context/AuthContext';
 import { LoadingContext } from '../context/LoadingContext';
 import { GlobalContext } from '../context/GlobalContext';
 

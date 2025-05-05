@@ -17,6 +17,7 @@ export const ApiContext = React.createContext<ApiContextType>({
     autoClearFetchApi: async (fetchDomain: string, fetchUrl: string, tokens: Token[]) => {},
     deleteTokenFetchApi: async (fetchDomain: string, fetchUrl: string, accountId: string) => {},
     loadResourceFetchApi: async (matchedToken: Token, regionCode: string, authUserIndex: string, tab: string) => {},
+    saveResourceFetchApi: async (matchedToken: Token, regionCode: string, authUserIndex: string, tab: string, resourceSaveName: string, resource: Record<string, any> | null) => {},
 
     emailVerificationCode: null,
     setEmailVerificationCode: () => {}
@@ -57,17 +58,100 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
 
         setTab,
 
-        resolveResourceApiConfig
+        resolveResourceApiConfig,
+
+        setShowSaveModal,
+
+        setResourceSaveName
     } = React.useContext(GlobalContext);
 
     const [emailVerificationCode, setEmailVerificationCode] = React.useState<string | null>(null);
 
     const handleLoginSuccess = (expiresIn: number) => {
-        // console.log("called 'handleLoginSuccess()' ");
-        // console.log("expiresIn: ", expiresIn);
-
         startTokenExpirationTimer(expiresIn);
     };
+
+    /**
+     * 
+     * @param matchedToken 
+     * @param regionCode 
+     * @param authUserIndex 
+     * @param tab 
+     * @param resourceSaveName 
+     * @param resource 
+     * 
+     * Aws Resource Data 를 저장하는 API 호출 템플릿
+     */
+    const saveResourceFetchApi = async (
+        matchedToken: Token,
+        regionCode: string,
+        authUserIndex: string,
+        tab: string,
+        resourceSaveName: string,
+        resource: Record<string, any> | null
+    ) => {
+        try {
+            await saveResourceTask1 (
+                matchedToken,
+                regionCode,
+                authUserIndex,
+                tab,
+                resourceSaveName,
+                resource
+            );
+        } catch (error) {
+            // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
+        } finally {
+        }
+    };
+
+        const saveResourceTask1 = async (
+            matchedToken: Token,
+            regionCode: string,
+            authUserIndex: string,
+            tab: string,
+            resourceSaveName: string,
+            resource: Record<string, any> | null
+        ) => {
+            setIsLoading(true);
+            try {
+                const config = resolveResourceApiConfig(tab);
+                const [
+                    response1
+                ] = await Promise.all([
+                    // response1
+                    fetch(`https://${config.fetchDomain}/api/v1/request/aws-resources/save-resource/${config.fetchUrl}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-XSRF-TOKEN': config.csrf
+                        },
+                        body: JSON.stringify({
+                            'token': matchedToken,
+                            'region_code': regionCode,
+                            'auth_user_index': authUserIndex,
+                            'resource_save_name': resourceSaveName,
+                            'resource': resource
+                        }),
+                        credentials: 'include'
+                    })
+                ]);
+                if (response1.ok) {
+                    return response1.json()
+                    .then((data) => {
+                        setShowSaveModal(false);
+                        setResourceSaveName('');
+                        toast.success(`리소스 데이터를 정상적으로 저장했어요.`);
+                    })
+                } else {
+                    toast.error(`리소스 데이터를 저장하는데 실패했어요. 다시 시도해 주세요.`);
+                }
+            } catch (error) {
+                // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
+            } finally {
+                setIsLoading(false);
+            }
+        };
 
     /**
      * 
@@ -669,6 +753,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             autoClearFetchApi,
             deleteTokenFetchApi,
             loadResourceFetchApi,
+            saveResourceFetchApi,
 
             emailVerificationCode,
             setEmailVerificationCode

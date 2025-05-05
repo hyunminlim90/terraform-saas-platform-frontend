@@ -7,7 +7,8 @@ export interface AwsInlineEditingContextType {
         index: number,
         compareKey: string,
         renderValue: string | undefined,
-        onCommitEdit: (value: string) => void
+        onCommitEdit: (value: string) => void,
+        placeholder: string
     ) => React.ReactElement;
 
     handleInlineEdit: (

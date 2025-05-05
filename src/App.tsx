@@ -20,6 +20,7 @@ import StsTokenListPage from "./page/StsTokenListPage";
 import AwsResourceStatePage from "./page/AwsResourceStatePage";
 import AwsResourceUpdatePage from "./page/AwsResourceUpdatePage";
 import AwsResourceCreatePage from "./page/AwsResourceCreatePage";
+import AwsDraftVersionPage from "./page/AwsDraftVersionPage";
 
 import Layout from './component/Layout'
 import ProtectedRoute from './component/ProtectedRoute'
@@ -70,6 +71,12 @@ function App() {
                                                             <Route path="aws/resource/create" element={
                                                                 <ProtectedRoute>
                                                                     <AwsResourceCreatePage />
+                                                                </ProtectedRoute>
+                                                            } />
+
+                                                            <Route path="aws/draft/version" element={
+                                                                <ProtectedRoute>
+                                                                    <AwsDraftVersionPage />
                                                                 </ProtectedRoute>
                                                             } />
 

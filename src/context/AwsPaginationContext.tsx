@@ -12,7 +12,7 @@ export const AwsPaginationContext = React.createContext<AwsPaginationContextType
 export const AwsPaginationProvider = ({ children }: AwsPaginationProviderProps) => {
 
     const [currentPage, setCurrentPage] = React.useState(1);
-
+    
     const paginate = <T,>(array: T[] | undefined, page: number, pageSize: number): T[] => {
         if (!array || !Array.isArray(array)) return [];
         const start = (page - 1) * pageSize;

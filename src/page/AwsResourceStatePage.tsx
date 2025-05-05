@@ -30,7 +30,7 @@ const AwsResourceStatePage: React.FC = () => {
     } = React.useContext(AwsHandleContext);
 
     const {
-        loadStsTokensFetchApi
+        loadStsTokensFetchApi,
     } = React.useContext(ApiContext);
 
     const {
@@ -48,6 +48,7 @@ const AwsResourceStatePage: React.FC = () => {
         authEmail,
         
         resource,
+        setResource,
 
         selectedAccount,
         setSelectedAccount,
@@ -56,7 +57,6 @@ const AwsResourceStatePage: React.FC = () => {
         setSelectedRegion,
 
         tab,
-        setTab,
 
         regions
     } = React.useContext(GlobalContext);
@@ -67,6 +67,7 @@ const AwsResourceStatePage: React.FC = () => {
             '/api/v1/request/aws-accounts',
             authEmail
         );
+        setResource(null);
     }, []);
 
     React.useEffect(() => {
@@ -96,7 +97,7 @@ const AwsResourceStatePage: React.FC = () => {
             
                         <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
                             <h3>AWS 설정</h3>
-                            <h5 style={{ paddingTop: '6px' }}>[상태 보기]</h5>
+                            <h5 style={{ paddingTop: '6px' }}>[리소스 보기]</h5>
                         </div>
 
                         {/* 계정 선택 */}

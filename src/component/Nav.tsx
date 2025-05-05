@@ -84,11 +84,11 @@ const Nav: React.FC = () => {
     const navItems = [
         {
             title: '리소스 관리',
-            children: ['생성하기', '수정하기', '삭제하기', '상태 보기', '로그 보기']
+            children: ['생성하기', '수정하기', '삭제하기', '리소스 보기', '변경 적용하기']
         },
         {
-            title: '모듈 설정',
-            children: ['OpenTofu 설정', '프로젝트 구성', '파라미터 관리', '백엔드 저장소', '모듈 가져오기']
+            title: '로그 관리',
+            children: ['로그 보기', '프로젝트 구성', '파라미터 관리', '백엔드 저장소', '모듈 가져오기']
         },
         {
             title: '계정',
@@ -96,7 +96,7 @@ const Nav: React.FC = () => {
         },
         {
             title: '자격 증명',
-            children: ['임시 토큰 입력', '만료 시간 확인', '자격 검증', '환경 변수 설정', '키 교체하기']
+            children: ['임시 토큰 입력', '임시 토큰 관리', '자격 검증', '환경 변수 설정', '키 교체하기']
         },
         {
             title: '지원',
@@ -133,10 +133,10 @@ const Nav: React.FC = () => {
             case '임시 토큰 입력':
                 linkTo = 'sts/input';
                 break;
-            case '만료 시간 확인':
+            case '임시 토큰 관리':
                 linkTo = 'sts/token-list';
                 break;
-            case '상태 보기':
+            case '리소스 보기':
                 linkTo = 'aws/resource/state';
                 break;
             case '수정하기':
@@ -144,6 +144,9 @@ const Nav: React.FC = () => {
                 break;
             case '생성하기':
                 linkTo = 'aws/resource/create';
+                break;
+            case '변경 적용하기':
+                linkTo = 'aws/draft/version';
                 break;
             default:
                 linkTo = null;
