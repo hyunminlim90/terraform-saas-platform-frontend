@@ -112,7 +112,8 @@ export const AwsInlineEditingProvider = ({ children }: AwsInlineEditingProviderP
                                             compareKey === 'http_request_method' ||
                                             compareKey === 'path_pattern' ||
                                             compareKey === 'query_string' ||
-                                            compareKey === 'source_ip' ?
+                                            compareKey === 'source_ip' ||
+                                            compareKey === 'tags' ?
                                                 { minWidth: '400px' }
                                                 :
                                                 (
