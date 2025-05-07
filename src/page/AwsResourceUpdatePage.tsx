@@ -8,6 +8,7 @@ import { AwsHandleContext } from '../context/AwsHandleContext';
 import { ApiContext } from '../context/ApiContext';
 import { FormValidationContext } from '../context/FormValidationContext';
 import { AwsPaginationContext } from '../context/AwsPaginationContext';
+import { SearchContext } from '../context/SearchContext';
 import { AwsColumnContext } from '../context/AwsColumnContext';
 import { GlobalContext } from '../context/GlobalContext';
 
@@ -20,18 +21,13 @@ const AwsResourceUpdatePage: React.FC = () => {
 
         accounts,
 
-        filteredResourceItems,
-
         handleColumnCopy,
 
         handleChangeTab,
 
         toggleSidebar,
 
-        isSidebarOpen,
-
-        resourceSearchTerm,
-        setResourceSearchTerm
+        isSidebarOpen
     } = React.useContext(AwsHandleContext);
 
     const {
@@ -49,6 +45,13 @@ const AwsResourceUpdatePage: React.FC = () => {
 
         paginate
     } = React.useContext(AwsPaginationContext);
+
+    const {
+        resourceSearchTerm,
+        setResourceSearchTerm,
+
+        filteredResourceItems
+    } = React.useContext(SearchContext);
 
     const { 
         awsLbListenerRuleColumns

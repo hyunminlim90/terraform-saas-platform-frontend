@@ -151,8 +151,8 @@ const StsTokenListPage: React.FC = () => {
                             </tbody>
                         </table>
 
-                        <div className="validate-all-btn-container">
-                            <button onClick={handleValidateAll} className="validate-all-btn">
+                        <div className="sts-token-list-validate-all-btn-container">
+                            <button onClick={handleValidateAll} className="sts-token-list-validate-all-btn">
                                 전체 계정 유효성 검사
                             </button>
                         </div>

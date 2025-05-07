@@ -132,12 +132,23 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 if (response1.ok) {
                     return response1.json()
                     .then((data) => {
-                        setDraftVersion( data.result );
+                        const groupedByResourceSaveName = data.result.reduce((acc: any, item:any) => {
+                            const key = item.resourceSaveName;
+                        
+                            if (!acc[key]) {
+                                acc[key] = [];
+                            }
+                        
+                            acc[key].push(item);
+                            return acc;
+                        }, {} as Record<string, any[]>);
+                          
+                        setDraftVersion(groupedByResourceSaveName);
                         toast.success(`임시 리소스 데이터를 정상적으로 불러왔어요.`);
                     })
                 } else {
                     toast.error(`임시 리소스 데이터를 불러오는데 실패했어요. 다시 시도해 주세요.`);
-                    setDraftVersion([]);
+                    setDraftVersion({});
                     setTab('');
                 }
             } catch (error) {

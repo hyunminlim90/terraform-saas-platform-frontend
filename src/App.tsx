@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
 import { GlobalProvider } from './context/GlobalContext';
 import { AwsColumnProvider } from './context/AwsColumnContext';
+import { SearchProvider } from './context/SearchContext';
 import { AwsPaginationProvider } from './context/AwsPaginationContext';
 import { NavProvider } from './context/NavContext';
 import { LoadingProvider } from './context/LoadingContext';
@@ -30,68 +31,70 @@ function App() {
         <Router>
             <GlobalProvider>
                 <AwsColumnProvider>
-                    <AwsPaginationProvider>
-                        <LoadingProvider>
-                            <FormValidationProvider>
-                                <AuthProvider>
-                                    <ApiProvider>
-                                        <AwsHandleProvider>
-                                            <AwsInlineEditingProvider>
-                                                <NavProvider>
+                    <SearchProvider>
+                        <AwsPaginationProvider>
+                            <LoadingProvider>
+                                <FormValidationProvider>
+                                    <AuthProvider>
+                                        <ApiProvider>
+                                            <AwsHandleProvider>
+                                                <AwsInlineEditingProvider>
+                                                    <NavProvider>
 
-                                                    <Routes>
-                                                        <Route path="/" element={<Layout />}> 
-                                                            <Route index element={<MainPage />} />
-                                                            <Route path="login" element={<LoginPage />} />
-                                                            <Route path="signup" element={<SignUpPage />} />
+                                                        <Routes>
+                                                            <Route path="/" element={<Layout />}> 
+                                                                <Route index element={<MainPage />} />
+                                                                <Route path="login" element={<LoginPage />} />
+                                                                <Route path="signup" element={<SignUpPage />} />
 
-                                                            <Route path="sts/input" element={
-                                                                <ProtectedRoute>
-                                                                    <StsInputPage />
-                                                                </ProtectedRoute>
-                                                            } />
-                                                            <Route path="sts/token-list" element={
-                                                                <ProtectedRoute>
-                                                                    <StsTokenListPage />
-                                                                </ProtectedRoute>
-                                                            } />
+                                                                <Route path="sts/input" element={
+                                                                    <ProtectedRoute>
+                                                                        <StsInputPage />
+                                                                    </ProtectedRoute>
+                                                                } />
+                                                                <Route path="sts/token-list" element={
+                                                                    <ProtectedRoute>
+                                                                        <StsTokenListPage />
+                                                                    </ProtectedRoute>
+                                                                } />
 
-                                                            <Route path="aws/resource/state" element={
-                                                                <ProtectedRoute>
-                                                                    <AwsResourceStatePage />
-                                                                </ProtectedRoute>
-                                                            } />
+                                                                <Route path="aws/resource/state" element={
+                                                                    <ProtectedRoute>
+                                                                        <AwsResourceStatePage />
+                                                                    </ProtectedRoute>
+                                                                } />
 
-                                                            <Route path="aws/resource/update" element={
-                                                                <ProtectedRoute>
-                                                                    <AwsResourceUpdatePage />
-                                                                </ProtectedRoute>
-                                                            } />
+                                                                <Route path="aws/resource/update" element={
+                                                                    <ProtectedRoute>
+                                                                        <AwsResourceUpdatePage />
+                                                                    </ProtectedRoute>
+                                                                } />
 
-                                                            <Route path="aws/resource/create" element={
-                                                                <ProtectedRoute>
-                                                                    <AwsResourceCreatePage />
-                                                                </ProtectedRoute>
-                                                            } />
+                                                                <Route path="aws/resource/create" element={
+                                                                    <ProtectedRoute>
+                                                                        <AwsResourceCreatePage />
+                                                                    </ProtectedRoute>
+                                                                } />
 
-                                                            <Route path="aws/draft/version" element={
-                                                                <ProtectedRoute>
-                                                                    <AwsDraftVersionPage />
-                                                                </ProtectedRoute>
-                                                            } />
+                                                                <Route path="aws/draft/version" element={
+                                                                    <ProtectedRoute>
+                                                                        <AwsDraftVersionPage />
+                                                                    </ProtectedRoute>
+                                                                } />
 
-                                                            <Route path="*" element={<ErrorPage />} />
-                                                        </Route>
-                                                    </Routes>
+                                                                <Route path="*" element={<ErrorPage />} />
+                                                            </Route>
+                                                        </Routes>
 
-                                                </NavProvider>
-                                            </AwsInlineEditingProvider>
-                                        </AwsHandleProvider>
-                                    </ApiProvider>
-                                </AuthProvider>
-                            </FormValidationProvider>
-                        </LoadingProvider>
-                    </AwsPaginationProvider>
+                                                    </NavProvider>
+                                                </AwsInlineEditingProvider>
+                                            </AwsHandleProvider>
+                                        </ApiProvider>
+                                    </AuthProvider>
+                                </FormValidationProvider>
+                            </LoadingProvider>
+                        </AwsPaginationProvider>
+                    </SearchProvider>
                 </AwsColumnProvider>
             </GlobalProvider>
         </Router>

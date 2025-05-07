@@ -4,20 +4,18 @@ import { toast } from 'react-toastify';
 import { AwsHandleProviderProps, AwsHandleContextType } from '../types/AwsHandleContext'
 
 import { GlobalContext } from '../context/GlobalContext';
-import { AwsPaginationContext } from '../context/AwsPaginationContext';
 import { ApiContext } from '../context/ApiContext';
 
 export const AwsHandleContext = React.createContext<AwsHandleContextType>({
     handleLoadResource: () => {},
     accounts: [],
-    filteredResourceItems: [],
     handleColumnCopy: () => {},
     handleChangeTab: () => {},
     toggleSidebar: () => {},
     isSidebarOpen: true,
     setIsSidebarOpen: () => {},
-    resourceSearchTerm: '',
-    setResourceSearchTerm: () => {},
+    hasClickedLoadDraft: false,
+    setHasClickedLoadDraft: () => {},
     handleLoadDraftVersion: () => {}
 });
 
@@ -28,11 +26,6 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
         loadDraftVersionFetchApi
     } = React.useContext(ApiContext);
 
-    const {
-        currentPage,
-        setCurrentPage
-    } = React.useContext(AwsPaginationContext);
-
     const { 
         authUserIndex,
 
@@ -40,7 +33,6 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
 
         setDraftVersion,
         
-        resource,
         setResource,
 
         selectedAccount,
@@ -51,14 +43,8 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
         setTab,    
     } = React.useContext(GlobalContext);
 
-    const [isSidebarOpen, setIsSidebarOpen]           = React.useState(true);
-    const [resourceSearchTerm, setResourceSearchTerm] = React.useState("");
-
-    React.useEffect(() => {
-        if (currentPage !== 1) {
-            setCurrentPage(1);
-        }
-    }, [resource, tab, resourceSearchTerm]);
+    const [isSidebarOpen, setIsSidebarOpen]             = React.useState(true);
+    const [hasClickedLoadDraft, setHasClickedLoadDraft] = React.useState(false);
 
     const handleColumnCopy = (rows: NodeListOf<HTMLTableRowElement>, columnIndex: number) => {
         const columnData = Array.from(rows)
@@ -68,29 +54,6 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
             .then(() => toast.success('컬럼 값들이 복사되었습니다!'))
             .catch(() => toast.error('복사 실패! 다시 시도해 주세요.'));
     };
-
-    const filteredResourceItems: any[] = React.useMemo(() => {
-
-        if (!resource || !tab || !(tab in resource)) return [];
-
-        const tabKey = tab
-
-        if (!resourceSearchTerm.trim()) return resource[tabKey] || [];
-
-        const filtered = (resource[tabKey] as any[]).filter((item: any) => {
-
-            return Object.entries(item?.tags || {})
-
-                .map(([key, value]) => `${key} ${value}`)
-
-                .join(" ") 
-                
-                .toLowerCase().includes(resourceSearchTerm.toLowerCase()
-            )
-        });
-
-        return filtered;
-    }, [resource, tab, resourceSearchTerm]);
 
     const accounts = [
         { 
@@ -140,6 +103,8 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
     };
 
     const handleLoadDraftVersion = () => {
+        setHasClickedLoadDraft(true);
+        
         const accountId = selectedAccount.split(',')[0];
         const regionCode = selectedRegion.split(' ')[0];
     
@@ -161,7 +126,7 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
             return;
         }
     
-        setDraftVersion([]);
+        setDraftVersion({});
         loadDraftVersionFetchApi(
             matchedToken,
             regionCode,
@@ -182,7 +147,6 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
         <AwsHandleContext.Provider value={{
             handleLoadResource,
             accounts,
-            filteredResourceItems,
             handleColumnCopy,
             handleChangeTab,
             toggleSidebar,
@@ -190,8 +154,8 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
             isSidebarOpen,
             setIsSidebarOpen,
 
-            resourceSearchTerm,
-            setResourceSearchTerm,
+            hasClickedLoadDraft,
+            setHasClickedLoadDraft,
 
             handleLoadDraftVersion
         }}> 

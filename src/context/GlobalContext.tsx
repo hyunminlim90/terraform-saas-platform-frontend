@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
 
-import { GlobalProviderProps, GlobalContextType, Token, ApiConfig, DraftVersion } from '../types/GlobalContext';
+import { GlobalProviderProps, GlobalContextType, Token, ApiConfig } from '../types/GlobalContext';
 
 export const GlobalContext = React.createContext<GlobalContextType>({
     emailCodeTimerActive: null,
@@ -46,7 +46,7 @@ export const GlobalContext = React.createContext<GlobalContextType>({
     tokens: [],
     setTokens: () => {},
 
-    draftVersion: [],
+    draftVersion: {},
     setDraftVersion: () => {},
 
     resource: null,
@@ -95,7 +95,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
     const [authUserIndex, authSetUserIndex] = React.useState<string>('');
 
     const [tokens, setTokens]             = React.useState<Token[]>([]);
-    const [draftVersion, setDraftVersion] = React.useState<DraftVersion[]>([]);
+    const [draftVersion, setDraftVersion] = React.useState<Record<string, any[]>>({});
 
     const [awsCloudStsCsrfToken, setAwsCloudStsCsrfToken]                       = React.useState<string>('');
     const [awsCloudLbListenerRuleCsrfToken, setAwsCloudLbListenerRuleCsrfToken] = React.useState<string>('');

@@ -61,7 +61,7 @@
     background: #e9c3c6;
 }
 
-.validate-all-btn-container {
+.sts-token-list-validate-all-btn-container {
     width: 100%;
     display: flex;
     justify-content: center;
@@ -70,13 +70,13 @@
     height: 50px;
 }
 
-.validate-all-btn {   
+.sts-token-list-validate-all-btn {   
     background: #d1e7dd;
     border-color: #badbcc;
     color: #000;
 }
 
-.validate-all-btn:hover {
+.sts-token-list-validate-all-btn:hover {
     background: #c7dfd5;
 }
 
