@@ -3,8 +3,9 @@ export interface SearchProviderProps {
 }
 
 export interface SearchContextType {
-    resourceSearchTerm: string;
-    setResourceSearchTerm: React.Dispatch<React.SetStateAction<string>>;
+    searchTerm: string;
+    setSearchTerm: React.Dispatch<React.SetStateAction<string>>;
 
     filteredResourceItems: any[];
+    filteredDraftItems: [string, any[]][];
 }

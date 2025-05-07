@@ -37,8 +37,8 @@ const AwsResourceStatePage: React.FC = () => {
     } = React.useContext(AwsPaginationContext);
 
     const {
-        resourceSearchTerm,
-        setResourceSearchTerm,
+        searchTerm,
+        setSearchTerm,
 
         filteredResourceItems
     } = React.useContext(SearchContext);
@@ -203,8 +203,8 @@ const AwsResourceStatePage: React.FC = () => {
                             <input
                                 type="text"
                                 placeholder="🔍 태그 검색..."
-                                value={resourceSearchTerm}
-                                onChange={(e) => setResourceSearchTerm(e.target.value)}
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
                                 className="aws-resource-state-page-search-content-input"
                             />
                         </div>

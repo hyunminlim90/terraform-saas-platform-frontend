@@ -45,8 +45,8 @@ export type GlobalContextType = {
     tokens: Token[];
     setTokens: React.Dispatch<React.SetStateAction<Token[]>>;
 
-    draftVersion: Record<string, any[]>;
-    setDraftVersion: React.Dispatch<React.SetStateAction<Record<string, any[]>>>;
+    draftVersion: Record<string, any[]> | null;
+    setDraftVersion: React.Dispatch<React.SetStateAction<Record<string, any[]> | null>>;
 
     resource: Record<string, any> | null;
     setResource: React.Dispatch<React.SetStateAction<Record<string, any> | null>>;

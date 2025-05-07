@@ -47,8 +47,8 @@ const AwsResourceUpdatePage: React.FC = () => {
     } = React.useContext(AwsPaginationContext);
 
     const {
-        resourceSearchTerm,
-        setResourceSearchTerm,
+        searchTerm,
+        setSearchTerm,
 
         filteredResourceItems
     } = React.useContext(SearchContext);
@@ -91,8 +91,10 @@ const AwsResourceUpdatePage: React.FC = () => {
     }, []);
 
     React.useEffect(() => {
-        setCurrentPage(1);
-    }, [tab]);
+        if (currentPage !== 1) {
+            setCurrentPage(1);
+        }
+    }, [resource, tab, searchTerm]);
 
     const itemsPerPage = 5;
 
@@ -301,8 +303,8 @@ const AwsResourceUpdatePage: React.FC = () => {
                                     className="aws-resource-update-page-search-content-input"
                                     type="text"
                                     placeholder="🔍 태그 검색..."
-                                    value={resourceSearchTerm}
-                                    onChange={(e) => setResourceSearchTerm(e.target.value)}
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
                                 />
                             </div>
                             <div className='aws-resource-update-page-search right'>

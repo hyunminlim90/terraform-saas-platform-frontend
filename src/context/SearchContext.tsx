@@ -1,24 +1,35 @@
 import React from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 
-import { GlobalContext } from '../context/GlobalContext';
 import { SearchProviderProps, SearchContextType } from '../types/SearchContext'
 
-export const SearchContext = React.createContext<SearchContextType>({
-    resourceSearchTerm: '',
-    setResourceSearchTerm: () => {},
+import { GlobalContext } from '../context/GlobalContext';
 
-    filteredResourceItems: []
+export const SearchContext = React.createContext<SearchContextType>({
+    searchTerm: '',
+    setSearchTerm: () => {},
+
+    filteredResourceItems: [],
+    filteredDraftItems: []
 });
 
 export const SearchProvider = ({ children }: SearchProviderProps) => {
 
+    const location = useLocation();
+
     const {        
         resource,
 
-        tab
+        tab,
+
+        draftVersion
     } = React.useContext(GlobalContext);
 
-    const [resourceSearchTerm, setResourceSearchTerm] = React.useState("");
+    const [searchTerm, setSearchTerm] = React.useState('');
+
+    React.useEffect(() => {
+        setSearchTerm('');
+    }, [location]);
 
     const filteredResourceItems: any[] = React.useMemo(() => {
 
@@ -26,7 +37,7 @@ export const SearchProvider = ({ children }: SearchProviderProps) => {
 
         const tabKey = tab
 
-        if (!resourceSearchTerm.trim()) return resource[tabKey] || [];
+        if (!searchTerm.trim()) return resource[tabKey] || [];
 
         const filtered = (resource[tabKey] as any[]).filter((item: any) => {
 
@@ -36,19 +47,36 @@ export const SearchProvider = ({ children }: SearchProviderProps) => {
 
                 .join(" ") 
                 
-                .toLowerCase().includes(resourceSearchTerm.toLowerCase()
+                .toLowerCase().includes(searchTerm.toLowerCase()
             )
         });
 
         return filtered;
-    }, [resource, tab, resourceSearchTerm]);
+    }, [resource, tab, searchTerm]);
+
+    const filteredDraftItems: [string, any[]][] = React.useMemo(() => {
+
+        if (!draftVersion || !tab || typeof draftVersion !== 'object') return [];
+
+        if (!searchTerm.trim()) return Object.entries(draftVersion);
+    
+        const filtered = Object.entries(draftVersion).filter(([resourceSaveName, items]) => {
+            
+            return resourceSaveName
+                .toLowerCase()
+                .includes(searchTerm.toLowerCase());
+        });
+    
+        return filtered;
+    }, [draftVersion, tab, searchTerm]);
 
     return (
         <SearchContext.Provider value={{
-            resourceSearchTerm,
-            setResourceSearchTerm,
+            searchTerm,
+            setSearchTerm,
 
-            filteredResourceItems
+            filteredResourceItems,
+            filteredDraftItems
         }}> 
             {children} 
         </SearchContext.Provider>
@@ -56,10 +84,3 @@ export const SearchProvider = ({ children }: SearchProviderProps) => {
 };
 
 export default SearchContext;
-/**
-
-
-
-
-
- */

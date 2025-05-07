@@ -6,6 +6,8 @@ import '../css/aws-draft-version-page.css';
 import { ApiContext } from '../context/ApiContext';
 import { AwsHandleContext } from '../context/AwsHandleContext';
 import { LoadingContext } from '../context/LoadingContext';
+import { AwsPaginationContext } from '../context/AwsPaginationContext';
+import { SearchContext } from '../context/SearchContext';
 import { GlobalContext } from '../context/GlobalContext';
 
 const AwsDraftVersionPage: React.FC = () => {
@@ -19,9 +21,7 @@ const AwsDraftVersionPage: React.FC = () => {
 
         toggleSidebar,
 
-        isSidebarOpen,
-
-        hasClickedLoadDraft
+        isSidebarOpen
     } = React.useContext(AwsHandleContext);
 
     const {
@@ -31,6 +31,20 @@ const AwsDraftVersionPage: React.FC = () => {
     const { 
         isLoading
     } = React.useContext(LoadingContext);
+
+    const {
+        currentPage,
+        setCurrentPage,
+
+        paginate
+    } = React.useContext(AwsPaginationContext);
+
+    const {
+        searchTerm,
+        setSearchTerm,
+
+        filteredDraftItems
+    } = React.useContext(SearchContext);
 
     const { 
         authEmail,
@@ -55,6 +69,14 @@ const AwsDraftVersionPage: React.FC = () => {
             authEmail
         );
     }, []);
+
+    React.useEffect(() => {
+        if (currentPage !== 1) {
+            setCurrentPage(1);
+        }
+    }, [draftVersion, tab, searchTerm]);
+
+    const itemsPerPage = 5;
 
     return (
         <div className="aws-draft-version-page-container">
@@ -158,191 +180,118 @@ const AwsDraftVersionPage: React.FC = () => {
                 )
             }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
             {/** 임시 저장 리소스 목록 */}
             <div className="aws-draft-version-page-resource-list-container" style={{ marginLeft: isSidebarOpen ? '340px' : '0' }}>
 
                 {
-                    isLoading ? null : (
-
-                        !hasClickedLoadDraft ? 
-                        (<p className='aws-draft-version-page-empty-p-guide'>임시 저장된 리소스 목록을 불러오려면 계정, 리전, 서비스를 먼저 선택해주세요.</p>) 
-                        :
-                        (
-                            Object.keys(draftVersion).length === 0 ?
-                                (
-                                    <p className='aws-draft-version-page-empty-p'>저장된 임시 리소스 목록이 없습니다.</p>
-                                ) 
-                                :
-                                (
-                                    <>
-                                        <h2>🔍 임시 저장 리소스 목록</h2>
+                    draftVersion && !isLoading && (
+                        <>
+                            <h2>
+                                🔍&nbsp;
+                                {
+                                    selectedRegion && selectedRegion.includes(' (') ?
+                                        `${selectedRegion.split(' (')[1].slice(0, -1)}`
+                                        : 
+                                        ''
+                                }
+                                &nbsp;임시 저장 리소스 목록
+                            </h2>
 
 
+                            {/* ⭐ 검색 입력창 */}
+                            <div className="aws-draft-version-page-search-box">
+                                <input
+                                    className="aws-draft-version-page-search-content-input"
+                                    type="text"
+                                    placeholder="🔍 임시 저장 이름 검색..."
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                />
+                            </div>
 
-
-
-
-
-
-
-
-
-
-
-
-                                        {/* ⭐ 검색 입력창 */}
-                                        <div className="aws-draft-version-page-search-box">
-                                            <input
-                                                className="aws-draft-version-page-search-content-input"
-                                                type="text"
-                                                placeholder="🔍 임시 저장 이름 검색..."
-                                                // value={resourceSearchTerm}
-                                                // onChange={(e) => setResourceSearchTerm(e.target.value)}
-                                            />
-                                        </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                        <table className="aws-draft-version-page-table">
-                                            <thead>
-                                                <tr>
-                                                    <th>일련 번호</th>
-                                                    <th>임시 저장 이름</th>
-                                                    <th>생성 시간</th>
-                                                    <th>플랜</th>
-                                                    <th>배포</th>
-                                                    <th></th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                            {
-                                                Object.entries(draftVersion).map(([resourceSaveName, items], index) =>
-                                                        <tr key={index}>
-                                                            <td>{String(index + 1).padStart(3, '0')}</td>
-                                                            <td>{resourceSaveName}</td>
-                                                            <td>
-                                                                {
-                                                                    new Date(items[0]?.createdAt).toLocaleString(undefined, {
-                                                                        year: 'numeric',
-                                                                        month: 'numeric',
-                                                                        day: 'numeric',
-                                                                        hour: '2-digit',
-                                                                        minute: '2-digit',
-                                                                        hour12: false
-                                                                    })
-                                                                }
-                                                            </td>
-                                                            <td>
-                                                                <button 
-                                                                    className="aws-draft-version-page-delete-btn"
-                                                                    // onClick={() => {handleDelete(item.accountId);}}
-                                                                >
-                                                                    테스트
-                                                                </button>
-                                                            </td>
-                                                            <td>
-                                                                <button 
-                                                                    className="aws-draft-version-page-delete-btn"
-                                                                    // onClick={() => {handleDelete(item.accountId);}}
-                                                                >
-                                                                    적용
-                                                                </button>
-                                                            </td>
-                                                            <td>
-                                                                <button 
-                                                                    className="aws-draft-version-page-delete-btn"
-                                                                    // onClick={() => {handleDelete(item.accountId);}}
-                                                                >
-                                                                    삭제
-                                                                </button>
-                                                            </td>
-                                                        </tr>
-                                                    )}
-                                            </tbody>
-                                        </table>
-                                        
-        
-                                        <div className="aws-draft-version-page-validate-all-btn-container">
-                                            <button 
-                                                // onClick={handleValidateAll} 
-                                                className="aws-draft-version-page-validate-all-btn"
-                                            >
-                                                전체 임시 리소스 삭제
-                                            </button>
-                                        </div>
-                                    </>
+                            <table className="aws-draft-version-page-table">
+                                <thead>
+                                    <tr>
+                                        <th>일련 번호</th>
+                                        <th>임시 저장 이름</th>
+                                        <th>생성 시간</th>
+                                        <th>플랜</th>
+                                        <th>배포</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {
+                                        paginate(filteredDraftItems, currentPage, itemsPerPage).map(([resourceSaveName, items], index) => (
+                                            <tr key={index}>
+                                                <td>{String((currentPage - 1) * itemsPerPage + index + 1).padStart(3, '0')}</td>
+                                                <td>{resourceSaveName}</td>
+                                                <td>
+                                                    {
+                                                        new Date(items[0]?.createdAt).toLocaleString(undefined, {
+                                                            year: 'numeric',
+                                                            month: 'numeric',
+                                                            day: 'numeric',
+                                                            hour: '2-digit',
+                                                            minute: '2-digit',
+                                                            hour12: false
+                                                        })
+                                                    }
+                                                </td>
+                                                <td>
+                                                    <button 
+                                                        className="aws-draft-version-page-delete-btn"
+                                                        // onClick={() => {handleDelete(item.accountId);}}
+                                                    >
+                                                        테스트
+                                                    </button>
+                                                </td>
+                                                <td>
+                                                    <button 
+                                                        className="aws-draft-version-page-delete-btn"
+                                                        // onClick={() => {handleDelete(item.accountId);}}
+                                                    >
+                                                        적용
+                                                    </button>
+                                                </td>
+                                                <td>
+                                                    <button 
+                                                        className="aws-draft-version-page-delete-btn"
+                                                        // onClick={() => {handleDelete(item.accountId);}}
+                                                    >
+                                                        삭제
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        ))
+                                    }
+                                </tbody>
+                            </table>
+                            
+                            {/* 🔽 페이지네이션 UI */}
+                            {
+                                filteredDraftItems.length > itemsPerPage && (
+                                    <div className="aws-draft-version-page-pagination">
+                                        <button 
+                                            disabled={currentPage === 1}
+                                            onClick={() => setCurrentPage(prev => prev - 1)}
+                                        >
+                                            ◀ 이전
+                                        </button>
+                                        <span style={{ margin: '0 10px' }}>{currentPage}</span>
+                                        <button 
+                                            disabled={ !tab || currentPage >= Math.ceil((filteredDraftItems.length) / itemsPerPage) }
+                                            onClick={() => setCurrentPage(prev => prev + 1)}
+                                        >
+                                            다음 ▶
+                                        </button>
+                                    </div>
                                 )
-                        )
+                            }
+                        </>
                     )
                 }
             </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         </div>
     );
 };

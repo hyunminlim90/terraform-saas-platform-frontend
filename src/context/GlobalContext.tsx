@@ -95,7 +95,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
     const [authUserIndex, authSetUserIndex] = React.useState<string>('');
 
     const [tokens, setTokens]             = React.useState<Token[]>([]);
-    const [draftVersion, setDraftVersion] = React.useState<Record<string, any[]>>({});
+    const [draftVersion, setDraftVersion] = React.useState<Record<string, any[]> | null>(null);
 
     const [awsCloudStsCsrfToken, setAwsCloudStsCsrfToken]                       = React.useState<string>('');
     const [awsCloudLbListenerRuleCsrfToken, setAwsCloudLbListenerRuleCsrfToken] = React.useState<string>('');
@@ -151,6 +151,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
 
     React.useEffect(() => {
         setResource(null);
+        setDraftVersion(null);
     }, [selectedAccount, selectedRegion, tab]);
 
     const startTokenExpirationTimer = (expiresIn: number) => {

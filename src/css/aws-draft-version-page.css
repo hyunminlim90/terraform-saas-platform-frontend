@@ -83,34 +83,18 @@ text-align: center;
 color: #333;
 }
 
-.aws-draft-version-page-resource-list-container button {
-  background: #e0e0e0;
-  color: #000;
-  border: 1px solid #ccc;
+.aws-draft-version-page-resource-list-container .aws-draft-version-page-delete-btn {
+  background: #f3d6d8;
+  color: #333;
+  border: 1px solid #e0bfc2;
   padding: 4px 10px;
   border-radius: 3px;
   font-size: 0.85rem;
   cursor: pointer;
 }
 
-.aws-draft-version-page-resource-list-container button:hover {
-  background: #d5d5d5;
-}
-
-.aws-draft-version-page-resource-list-container .aws-draft-version-page-delete-btn {
-  background: #f3d6d8;
-  border-color: #e0bfc2;
-  color: #333;
-}
-
 .aws-draft-version-page-resource-list-container .aws-draft-version-page-delete-btn:hover {
   background: #e9c3c6;
-}
-
-.aws-draft-version-page-empty-p,
-.aws-draft-version-page-empty-p-guide
-{
-  text-align: center;
 }
 
 .aws-draft-version-page-table {
@@ -135,25 +119,6 @@ color: #333;
 
 .aws-draft-version-page-table tr:hover {
   background-color: #fafafa;
-}
-
-.aws-draft-version-page-validate-all-btn-container {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin: 2rem 0;
-  height: 50px;
-}
-
-.aws-draft-version-page-validate-all-btn {   
-  background: #d1e7dd;
-  border-color: #badbcc;
-  color: #000;
-}
-
-.aws-draft-version-page-validate-all-btn:hover {
-  background: #c7dfd5;
 }
 
 .aws-draft-version-page-search-box {
@@ -184,6 +149,20 @@ color: #333;
 .aws-draft-version-page-search-content-input::placeholder {
   color: #adb5bd;
   font-style: italic;
+}
+
+.aws-draft-version-page-pagination {
+  position: sticky;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 50px 0;
+  bottom: 0;
+}
+.aws-draft-version-page-pagination button {
+  padding: 5px 10px;
+  margin: 0 5px;
 }
 
 @media (max-width: 768px) {
