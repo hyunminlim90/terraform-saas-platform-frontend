@@ -7,6 +7,7 @@ import { Token } from '../types/GlobalContext';
 
 import { GlobalContext } from '../context/GlobalContext';
 import { LoadingContext } from './LoadingContext';
+import { EmitterContext } from './EmitterContext';
 
 export const ApiContext = React.createContext<ApiContextType>({
     signupFetchApi: async (fetchDomain: string, fetchUrl: string, email: string, password: string) => {},
@@ -19,6 +20,7 @@ export const ApiContext = React.createContext<ApiContextType>({
     loadResourceFetchApi: async (matchedToken: Token, regionCode: string, authUserIndex: string, tab: string) => {},
     saveResourceFetchApi: async (matchedToken: Token, regionCode: string, authUserIndex: string, tab: string, resourceSaveName: string, resource: Record<string, any> | null) => {},
     loadDraftVersionFetchApi: async (matchedToken: Token, regionCode: string, authUserIndex: string, tab: string) => {},
+    execTofuCmdFetchApi: async (matchedToken: Token, regionCode: string, authUserIndex: string, tab: string, items: any[], cmd: string) => {},
 
     emailVerificationCode: null,
     setEmailVerificationCode: () => {}
@@ -29,6 +31,12 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
     const navigate = useNavigate();
     const location = useLocation(); 
     const from = location.state?.from?.pathname || '/';
+
+    const { 
+        emitterUniqueIdRef,
+
+        connectStream
+    } = React.useContext(EmitterContext);
 
     const { 
         setIsLoading
@@ -73,6 +81,183 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
     const handleLoginSuccess = (expiresIn: number) => {
         startTokenExpirationTimer(expiresIn);
     };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    /** ======================================================================== */
+
+    const execTofuCmdFetchApi = async (
+        matchedToken: Token,
+        regionCode: string,
+        authUserIndex: string,
+        tab: string,
+        items: any[],
+        cmd: string
+    ) => {
+        try {
+            await execTofuCmdTask1 (
+                matchedToken,
+                regionCode,
+                authUserIndex,
+                tab,
+                items,
+                cmd
+            );
+        } catch (error) {
+            // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
+        } finally {
+        }
+    };
+
+        const execTofuCmdTask1 = async (
+            matchedToken: Token,
+            regionCode: string,
+            authUserIndex: string,
+            tab: string,
+            items: any[],
+            cmd: string
+        ) => {
+            // setIsLoading(true);
+            try {
+                const config = resolveResourceApiConfig(tab);
+                
+                const response1 = await fetch(`https://${config.fetchDomain}/api/v1/request/aws-resources/issue-unique-id/${config.fetchUrl}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-XSRF-TOKEN': config.csrf
+                    },
+                    body: JSON.stringify({
+                        'token': matchedToken
+                    }),
+                    credentials: 'include'
+                })
+
+                if (response1.ok) {
+                    const data = await response1.json();
+                    emitterUniqueIdRef.current = data.result;
+                    // console.log('유니크 아이디를 정상적으로 발급받았습니다.');
+                    
+                    if (emitterUniqueIdRef.current) {
+                        console.log('connectStram 호출');
+                        connectStream(config.fetchDomain, emitterUniqueIdRef.current);
+                    }
+                } else {
+                    console.log(`유니크 아이디를 발급받지 못했습니다.`);
+                }
+
+                const response2 = await fetch(`https://${config.fetchDomain}/api/v1/request/aws-resources/exec-tofu-${cmd}/${config.fetchUrl}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-XSRF-TOKEN': config.csrf
+                    },
+                    body: JSON.stringify({
+                        'token': matchedToken,
+                        'region_code': regionCode,
+                        'auth_user_index': authUserIndex,
+                        'draft_version': items,
+                        'unique_id': emitterUniqueIdRef.current
+                    }),
+                    credentials: 'include'
+                })
+                
+                if (response2.ok) {
+                    const data = await response2.json();
+                    console.log(data.result);
+                } else {
+                    console.log(``);
+                }
+
+
+
+
+
+
+
+
+
+            } catch (error) {
+                // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
+            } finally {
+                // setIsLoading(false);
+            }
+        };
+
+    /** ======================================================================== */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     /**
      * 
@@ -842,6 +1027,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             loadResourceFetchApi,
             saveResourceFetchApi,
             loadDraftVersionFetchApi,
+            execTofuCmdFetchApi,
 
             emailVerificationCode,
             setEmailVerificationCode

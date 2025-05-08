@@ -1,8 +1,8 @@
 import React from 'react';
-import { toast } from 'react-toastify';
 
 import '../css/aws-draft-version-page.css';
 
+import { TofuExecutorContext } from '../context/TofuExecutorContext';
 import { ApiContext } from '../context/ApiContext';
 import { AwsHandleContext } from '../context/AwsHandleContext';
 import { LoadingContext } from '../context/LoadingContext';
@@ -23,6 +23,10 @@ const AwsDraftVersionPage: React.FC = () => {
 
         isSidebarOpen
     } = React.useContext(AwsHandleContext);
+
+    const {
+        handleTofuCmd
+    } = React.useContext(TofuExecutorContext);
 
     const {
         loadStsTokensFetchApi
@@ -240,15 +244,15 @@ const AwsDraftVersionPage: React.FC = () => {
                                                 </td>
                                                 <td>
                                                     <button 
-                                                        className="aws-draft-version-page-delete-btn"
-                                                        // onClick={() => {handleDelete(item.accountId);}}
+                                                        className="aws-draft-version-page-cmd-btn"
+                                                        onClick={() => { handleTofuCmd(items, 'plan'); }}
                                                     >
                                                         테스트
                                                     </button>
                                                 </td>
                                                 <td>
                                                     <button 
-                                                        className="aws-draft-version-page-delete-btn"
+                                                        className="aws-draft-version-page-cmd-btn"
                                                         // onClick={() => {handleDelete(item.accountId);}}
                                                     >
                                                         적용

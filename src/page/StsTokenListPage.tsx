@@ -42,7 +42,7 @@ const StsTokenListPage: React.FC = () => {
         );
     };
 
-    const handleDelete = async (accountId: string) => {
+    const handleTokenDelete = async (accountId: string) => {
         const handleConfirm = async (closeToast: () => void) => {
             try {
                 await deleteTokenFetchApi(
@@ -141,7 +141,7 @@ const StsTokenListPage: React.FC = () => {
                                         <td>
                                             <button 
                                                 className="sts-token-list-delete-btn"
-                                                onClick={() => {handleDelete(token.accountId);}}
+                                                onClick={() => {handleTokenDelete(token.accountId);}}
                                             >
                                                 삭제
                                             </button>

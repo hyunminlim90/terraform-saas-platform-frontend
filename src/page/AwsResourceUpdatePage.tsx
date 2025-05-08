@@ -94,7 +94,7 @@ const AwsResourceUpdatePage: React.FC = () => {
         if (currentPage !== 1) {
             setCurrentPage(1);
         }
-    }, [resource, tab, searchTerm]);
+    }, [tab, searchTerm]);
 
     const itemsPerPage = 5;
 

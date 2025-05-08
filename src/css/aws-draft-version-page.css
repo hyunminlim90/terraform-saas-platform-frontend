@@ -83,7 +83,9 @@ text-align: center;
 color: #333;
 }
 
-.aws-draft-version-page-resource-list-container .aws-draft-version-page-delete-btn {
+.aws-draft-version-page-resource-list-container .aws-draft-version-page-delete-btn,
+.aws-draft-version-page-resource-list-container .aws-draft-version-page-cmd-btn
+{
   background: #f3d6d8;
   color: #333;
   border: 1px solid #e0bfc2;
@@ -93,7 +95,9 @@ color: #333;
   cursor: pointer;
 }
 
-.aws-draft-version-page-resource-list-container .aws-draft-version-page-delete-btn:hover {
+.aws-draft-version-page-resource-list-container .aws-draft-version-page-delete-btn:hover,
+.aws-draft-version-page-resource-list-container .aws-draft-version-page-cmd-btn:hover
+{
   background: #e9c3c6;
 }
 

@@ -75,6 +75,15 @@ export type ApiContextType = {
         tab: string
     ) => Promise<void>;
 
+    execTofuCmdFetchApi: (
+        matchedToken: Token,
+        regionCode: string,
+        authUserIndex: string,
+        tab: string,
+        items: any[],
+        cmd: string
+    ) => Promise<void>;
+
     emailVerificationCode: string | null;
     setEmailVerificationCode: React.Dispatch<React.SetStateAction<string | null>>;
 };

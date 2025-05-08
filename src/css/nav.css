@@ -139,12 +139,16 @@
 }
 
 .delete-token-toast-wrapper,
-.logout-toast-wrapper {
+.logout-toast-wrapper,
+.tofu-executor-toast-wrapper
+{
     background-color: #fff;
     border-radius: 8px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     padding: 20px 24px;
     max-width: 360px;
+    min-width: 280px;
+    width: fit-content;
     margin: auto;
     display: flex;
     flex-direction: column;
@@ -152,13 +156,15 @@
 }
 
 .delete-token-toast,
-.logout-toast
+.logout-toast,
+.tofu-executor-toast
 {
     font-size: 14px;
 }
 
 .delete-token-message,
-.logout-message
+.logout-message,
+.tofu-executor-message
 {
     margin: 0;
     font-size: 15px;
@@ -167,18 +173,21 @@
 }
 
 .delete-token-buttons,
-.logout-buttons
+.logout-buttons,
+.tofu-executor-buttons
 {
     display: flex;
-    justify-content: flex-end;
+    justify-content: center;
     gap: 10px;
-    margin-top: 12px;
+    margin-top: 20px;
 }
 
 .delete-token-confirm-btn,
 .delete-token-cancel-btn,
 .logout-confirm-btn,
-.logout-cancel-btn
+.logout-cancel-btn,
+.tofu-executor-confirm-btn,
+.tofu-executor-cancel-btn
 {
     border: none;
     padding: 8px 16px;
@@ -189,14 +198,16 @@
 }
 
 .delete-token-confirm-btn,
-.logout-confirm-btn
+.logout-confirm-btn,
+.tofu-executor-confirm-btn
 {
     background-color: #ff4d4f;
     color: #fff;
 }
 
 .delete-token-cancel-btn,
-.logout-cancel-btn 
+.logout-cancel-btn,
+.tofu-executor-cancel-btn
 {
     background-color: #f0f0f0;
     color: #333;
