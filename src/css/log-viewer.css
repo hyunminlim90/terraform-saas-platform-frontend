@@ -1,0 +1,118 @@
+.log-viewer-modal {
+    position: fixed;
+    inset: 5vh 0 0 0;
+    margin: auto;
+  
+    width: 95vw;
+    height: 90vh;
+  
+    background-color: #000;
+    color: #DCDCDC;
+    font-family: 'Courier New', Courier, monospace;
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+  
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 9999;
+}
+  
+.log-viewer-header {
+    position: sticky;
+    top: 0;
+    background-color: #000;
+    z-index: 100;
+    padding: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    background-image: 
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.08) 0, rgba(255,255,255,0.08) 1px, transparent 1px, transparent 8px),
+      repeating-linear-gradient(-45deg, rgba(255,255,255,0.08) 0, rgba(255,255,255,0.08) 1px, transparent 1px, transparent 8px);
+}
+  
+.log-viewer-container {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 10px;
+    background: #000;
+    white-space: pre-wrap;
+    font-size: 14px;
+    line-height: 1.4;
+    color: #b0ffb0;
+    word-wrap: break-word;
+    position: relative;
+}
+  
+.log-viewer-container pre {
+    margin: 0;
+    padding: 0;
+    font-family: 'Courier New', Courier, monospace;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+  
+.log-viewer-content {
+    margin: 0;
+    padding: 0;
+    color: #DCDCDC;
+    font-family: inherit;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+  
+.log-viewer-close-button {
+    background-color: #333;
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: bold;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+  
+.log-viewer-close-button:hover {
+    background-color: #ff3b3b;
+    transform: scale(1.05);
+}
+  
+.log-viewer-close-button:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px #ff3b3b;
+}
+  
+.log-viewer-close-button:active {
+    background-color: #cc2a2a;
+}
+  
+.log-viewer-header-title {
+    text-align: center;
+    font-weight: bold;
+    color: #fff;
+}  
+
+.log-viewer-header-spacer,
+.log-viewer-header-title,
+.log-viewer-close-btn-wrapper {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.log-viewer-close-btn-wrapper { 
+    display: flex;
+    justify-content: flex-end;
+}
+
+@media (max-width: 600px) {
+    .log-viewer-modal {
+        width: 100vw;
+        height: 100vh;
+        border-radius: 0;
+    }
+}

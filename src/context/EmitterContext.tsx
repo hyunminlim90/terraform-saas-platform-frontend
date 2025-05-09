@@ -2,44 +2,58 @@ import React from 'react';
 
 import { EmitterProviderProps, EmitterContextType } from '../types/EmitterContext'
 
+import { LoadingContext } from './LoadingContext';
+
 export const EmitterContext = React.createContext<EmitterContextType>({
     emitterUniqueIdRef: { current: null },
 
-    emitterLogs: [],
-    setEmitterLogs: () => {},
+    emitterSubscribe: () => {},
+    emitterUnsubscribe: () => {},
+
+    logVisible: false,
+    setLogVisible: () => {},
 
     connectStream: (fetchDomain: string, uniqueId: string) => {},
     stopStream: () => {},
+
+    handleCloseLogViewer: () => {}
 });
 
 export const EmitterProvider = ({ children }: EmitterProviderProps) => {
 
-    const [emitterLogs, setEmitterLogs] = React.useState<string[]>([]);
+    const { 
+        setIsLoading
+    } = React.useContext(LoadingContext);
 
-    const retryCountRef      = React.useRef<number>(0);
-    const evtSourceRef       = React.useRef<EventSource | null>(null);
-    const emitterUniqueIdRef = React.useRef<string | null>(null);
+    const [logVisible, setLogVisible]   = React.useState<boolean>(false);
+
+    const emitterUniqueIdRef    = React.useRef<string | null>(null);
+    const emitterSubscribersRef = React.useRef<Array<(log: string) => void>>([]);
+    const evtSourceRef          = React.useRef<EventSource | null>(null);
+
+    const emitterSubscribe = (callback: (log: string) => void) => {
+        emitterSubscribersRef.current.push(callback);
+    };
+
+    const emitterUnsubscribe = (callback: (log: string) => void) => {
+        emitterSubscribersRef.current = emitterSubscribersRef.current.filter((cb) => cb !== callback);
+    };
 
     const MAX_RETRIES: number = 3
-
+    const retryCountRef = React.useRef<number>(0);
+    
     const connectStream = (fetchDomain: string, uniqueId: string) => {
-
-        console.log('connectStream 호출 성공');
-
+        setIsLoading(false);
+        setLogVisible(true);
         const evtSource = new EventSource(`https://${fetchDomain}/api/v1/request/aws-resources/stream-emitter?uniqueId=${uniqueId}`);
-
         evtSourceRef.current = evtSource;
 
-        console.log(evtSourceRef.current);
-
         evtSourceRef.current.onopen = () => {
-            console.log("스트림 연결에 성공했습니다.");
             retryCountRef.current = 0;
         };
 
         evtSourceRef.current.onmessage = (event) => {
-            console.log(event.data);
-            setEmitterLogs((prevLogs) => [...prevLogs, event.data])
+            emitterSubscribersRef.current.forEach((cb) => cb(event.data));
         };
 
         evtSourceRef.current.onerror = () => {
@@ -54,7 +68,6 @@ export const EmitterProvider = ({ children }: EmitterProviderProps) => {
                         }
                     }, 3000);
                 } else {
-                    console.log('스트림 연결에 실패했습니다.');
                     evtSourceRef.current?.close();
                 }
             } else if (evtSourceRef.current?.readyState === EventSource.CLOSED) {
@@ -63,31 +76,32 @@ export const EmitterProvider = ({ children }: EmitterProviderProps) => {
         };
     };
 
-    /**
-     * 
-     * [must] 로그 중지 버튼
-     * 
-     * 클라이언트에서 stopStream() 호출 시, 서버 프로세스도 함께 종료되게 하려면:
-     * 서버에서 클라이언트 연결 종료를 감지
-     * 프로세스 수동 종료 로직을 구현해야 합니다.
-     */
     const stopStream = () => {
         if (evtSourceRef.current) {
             evtSourceRef.current.close();
             evtSourceRef.current = null;
-            console.log("스트림 수동 종료됐습니다.");
         }
+    };
+
+    const handleCloseLogViewer = () => {
+        stopStream();
+        setLogVisible(false);
     };
 
     return (
         <EmitterContext.Provider value={{
             emitterUniqueIdRef,
 
-            emitterLogs,
-            setEmitterLogs,
+            emitterSubscribe,
+            emitterUnsubscribe,
+
+            logVisible,
+            setLogVisible,
 
             connectStream,
-            stopStream
+            stopStream,
+
+            handleCloseLogViewer
         }}> 
             {children} 
         </EmitterContext.Provider>

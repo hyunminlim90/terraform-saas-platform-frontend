@@ -49,9 +49,9 @@ export const TofuExecutorProvider = ({ children }: TofuExecutorProviderProps) =>
             return;
         }
 
-        const handleConfirm = async (closeToast: () => void) => {
+        const handleConfirm = (closeToast: () => void) => {
             try {
-                await execTofuCmdFetchApi(
+                execTofuCmdFetchApi(
                     matchedToken,
                     regionCode,
                     authUserIndex,

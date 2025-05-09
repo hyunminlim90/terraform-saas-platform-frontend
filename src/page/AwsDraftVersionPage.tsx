@@ -1,14 +1,18 @@
 import React from 'react';
+import { AnimatePresence } from 'framer-motion';
 
 import '../css/aws-draft-version-page.css';
 
+import { AwsHandleContext } from '../context/AwsHandleContext';
 import { TofuExecutorContext } from '../context/TofuExecutorContext';
 import { ApiContext } from '../context/ApiContext';
-import { AwsHandleContext } from '../context/AwsHandleContext';
+import { EmitterContext } from '../context/EmitterContext';
 import { LoadingContext } from '../context/LoadingContext';
 import { AwsPaginationContext } from '../context/AwsPaginationContext';
 import { SearchContext } from '../context/SearchContext';
 import { GlobalContext } from '../context/GlobalContext';
+
+import LogViewer from '../component/LogViewer';
 
 const AwsDraftVersionPage: React.FC = () => {
 
@@ -31,6 +35,12 @@ const AwsDraftVersionPage: React.FC = () => {
     const {
         loadStsTokensFetchApi
     } = React.useContext(ApiContext);
+
+    const { 
+        logVisible,
+        
+        handleCloseLogViewer
+    } = React.useContext(EmitterContext);
 
     const { 
         isLoading
@@ -296,6 +306,16 @@ const AwsDraftVersionPage: React.FC = () => {
                     )
                 }
             </div>
+
+            {/** 로그 스트림 뷰어 */}
+            <AnimatePresence>
+                {
+                    logVisible && (
+                        <LogViewer onClose={handleCloseLogViewer} />
+                    )
+                }
+            </AnimatePresence>
+
         </div>
     );
 };

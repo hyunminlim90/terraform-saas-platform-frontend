@@ -82,32 +82,17 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
         startTokenExpirationTimer(expiresIn);
     };
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    /** ======================================================================== */
-
+    /**
+     * 
+     * @param matchedToken 
+     * @param regionCode 
+     * @param authUserIndex 
+     * @param tab 
+     * @param items 
+     * @param cmd 
+     * 
+     * tofu 명령어를 실행하는 API 호출 템플릿
+     */
     const execTofuCmdFetchApi = async (
         matchedToken: Token,
         regionCode: string,
@@ -139,7 +124,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             items: any[],
             cmd: string
         ) => {
-            // setIsLoading(true);
+            setIsLoading(true);
             try {
                 const config = resolveResourceApiConfig(tab);
                 
@@ -157,18 +142,15 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
 
                 if (response1.ok) {
                     const data = await response1.json();
-                    emitterUniqueIdRef.current = data.result;
-                    // console.log('유니크 아이디를 정상적으로 발급받았습니다.');
-                    
+                    emitterUniqueIdRef.current = data.result;                    
                     if (emitterUniqueIdRef.current) {
-                        console.log('connectStram 호출');
                         connectStream(config.fetchDomain, emitterUniqueIdRef.current);
                     }
                 } else {
                     console.log(`유니크 아이디를 발급받지 못했습니다.`);
                 }
 
-                const response2 = await fetch(`https://${config.fetchDomain}/api/v1/request/aws-resources/exec-tofu-${cmd}/${config.fetchUrl}`, {
+                await fetch(`https://${config.fetchDomain}/api/v1/request/aws-resources/exec-tofu-${cmd}/${config.fetchUrl}`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -183,81 +165,12 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     }),
                     credentials: 'include'
                 })
-                
-                if (response2.ok) {
-                    const data = await response2.json();
-                    console.log(data.result);
-                } else {
-                    console.log(``);
-                }
-
-
-
-
-
-
-
-
-
             } catch (error) {
                 // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
             } finally {
                 // setIsLoading(false);
             }
         };
-
-    /** ======================================================================== */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     /**
      * 
