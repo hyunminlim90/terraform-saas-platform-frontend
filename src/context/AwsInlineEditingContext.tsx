@@ -61,7 +61,8 @@ export const AwsInlineEditingProvider = ({ children }: AwsInlineEditingProviderP
                 {
                     editingCell?.rowIndex === index && editingCell.columnKey === compareKey ? 
                         (
-                            compareKey === 'arn' ? 
+                            compareKey === 'arn' ||
+                            compareKey === 'query_string' ? 
                             (
                                 <textarea
                                     style={{
@@ -108,10 +109,9 @@ export const AwsInlineEditingProvider = ({ children }: AwsInlineEditingProviderP
                                             compareKey === 'cognito_authentication_request_extra_params' ||
                                             compareKey === 'oidc_authentication_request_extra_params' ||
                                             compareKey === 'host_header' ||
-                                            compareKey === 'http_header' ||
+                                            compareKey === 'http_header_name' ||
                                             compareKey === 'http_request_method' ||
                                             compareKey === 'path_pattern' ||
-                                            compareKey === 'query_string' ||
                                             compareKey === 'source_ip' ||
                                             compareKey === 'tags' ?
                                                 { minWidth: '400px' }
@@ -121,7 +121,12 @@ export const AwsInlineEditingProvider = ({ children }: AwsInlineEditingProviderP
                                                     compareKey === 'weight' ?
                                                         { minWidth: '475px' }
                                                         :
-                                                        {}
+                                                        (
+                                                            compareKey === 'http_header' ?
+                                                                { minWidth: '600px' }
+                                                                :
+                                                                {}
+                                                        )
                                                 )
                                         )
                                     }}

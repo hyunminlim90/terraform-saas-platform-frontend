@@ -466,26 +466,26 @@ const AwsLbListenerRuleRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
                 editableTd(
                     index,
                     'http_header_name',
-                    rule.http_header_name || '',
+                    rule.http_header_name?.join(', ') || '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'http_header_name', updatedValue);
+                        const cleanedValue = updatedValue.endsWith(',') ?
+                            updatedValue.slice(0, -1)
+                            : 
+                            updatedValue
+                        handleInlineEdit(rule, 'http_header_name', cleanedValue.replace(/\s+/g, '').split(','));
                     },
-                    ''
+                    'http header name 값을 쉼표로 구분해 입력해주세요.'
                 )
             }
             {
                 editableTd(
                     index,
                     'http_header',
-                    rule.http_header?.join(', ') || '',
+                    rule.http_header?.join('{{__,__}}') || '',
                     (updatedValue: string) => {
-                        const cleanedValue = updatedValue.endsWith(',') ?
-                            updatedValue.slice(0, -1)
-                            : 
-                            updatedValue
-                        handleInlineEdit(rule, 'http_header', cleanedValue.replace(/\s+/g, '').split(','));
+                        handleInlineEdit(rule, 'http_header', updatedValue.replace(/\s+/g, '').split('{{__,__}}'));
                     },
-                    'http header 값을 쉼표로 구분해 입력해주세요.'
+                    '입력한 http_header_name 순서대로 값을 입력해주세요. 예: v1-1{{__&__}}v1-2{{__,__}}v2 ...'
                 )
             }
             {
@@ -522,11 +522,11 @@ const AwsLbListenerRuleRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
                 editableTd(
                     index,
                     'query_string',
-                    rule.query_string?.join('{{__,__}}') || '',
+                    rule.query_string?.join('\n') || '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'query_string', updatedValue.split('{{__,__}}'));
+                        handleInlineEdit(rule, 'query_string', updatedValue.split('\n').filter(Boolean));
                     },
-                    '예: key{{__:__}}value{{__,__}}valueOnly'
+                    'query string 값을 한 줄에 하나씩 입력하세요. 예: k{{__:__}}v{{__,__}}vOnly ... (Enter로 줄바꿈)'
                 )
             }
             {

@@ -38,18 +38,17 @@ export const EmitterProvider = ({ children }: EmitterProviderProps) => {
     const emitterUnsubscribe = (callback: (log: string) => void) => {
         emitterSubscribersRef.current = emitterSubscribersRef.current.filter((cb) => cb !== callback);
     };
-
-    const MAX_RETRIES: number = 3
-    const retryCountRef = React.useRef<number>(0);
     
     const connectStream = (fetchDomain: string, uniqueId: string) => {
+        if (evtSourceRef.current && evtSourceRef.current.readyState === EventSource.OPEN) { console.log('이미 연결된 스트림이 존재합니다.'); return; }
+        
         setIsLoading(false);
         setLogVisible(true);
         const evtSource = new EventSource(`https://${fetchDomain}/api/v1/request/aws-resources/stream-emitter?uniqueId=${uniqueId}`);
         evtSourceRef.current = evtSource;
 
         evtSourceRef.current.onopen = () => {
-            retryCountRef.current = 0;
+            console.log('스트림이 연결됐습니다.');
         };
 
         evtSourceRef.current.onmessage = (event) => {
@@ -57,22 +56,8 @@ export const EmitterProvider = ({ children }: EmitterProviderProps) => {
         };
 
         evtSourceRef.current.onerror = () => {
-            if (evtSourceRef.current?.readyState === EventSource.CONNECTING) {
-                if (retryCountRef.current < MAX_RETRIES) {
-                    retryCountRef.current++;
-                    console.log(`재시도 #${retryCountRef.current}...`);
-                    setTimeout(() => {
-                        evtSourceRef.current?.close();
-                        if (retryCountRef.current < MAX_RETRIES) {
-                            connectStream(fetchDomain, uniqueId); 
-                        }
-                    }, 3000);
-                } else {
-                    evtSourceRef.current?.close();
-                }
-            } else if (evtSourceRef.current?.readyState === EventSource.CLOSED) {
-                console.log('스트림 연결이 닫혔습니다.');
-            }
+            if (evtSourceRef.current?.readyState !== EventSource.CLOSED) { evtSourceRef.current?.close(); evtSourceRef.current = null; }
+            console.log('스트림 연결이 닫혔습니다.');
         };
     };
 
