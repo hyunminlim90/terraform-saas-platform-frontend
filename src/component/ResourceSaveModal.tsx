@@ -1,0 +1,153 @@
+import React from 'react';
+import { toast } from 'react-toastify';
+
+import '../css/resource-save-modal.css';
+
+import { GlobalContext } from '../context/GlobalContext';
+import { ApiContext } from '../context/ApiContext';
+import { FormValidationContext } from '../context/FormValidationContext';
+import { LoadingContext } from '../context/LoadingContext';
+
+const ResourceSaveModal: React.FC = () => {
+
+    const {
+        authUserIndexRef,
+
+        resourceSaveName,
+        setResourceSaveName,
+
+        setShowSaveModal,
+
+        selectedAccount,
+        selectedRegion,
+        tab,
+
+        tokens,
+
+        resource
+    } = React.useContext(GlobalContext);
+
+    const {
+        saveResourceFetchApi
+    } = React.useContext(ApiContext);
+
+    const {
+        xssSafeInput
+    } = React.useContext(FormValidationContext);
+
+    const {
+        setIsLoading
+    } = React.useContext(LoadingContext);
+
+    const handleSaveNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const original = e.target.value;
+        const safe = xssSafeInput(original);
+    
+        let filtered = safe;
+    
+        if (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(filtered)) {
+            toast.error('저장할 이름에는 한글을 입력할 수 없습니다.');
+        }
+    
+        if (/\s/.test(filtered)) {
+            toast.error('저장할 이름에는 공백을 입력할 수 없습니다.');
+        }
+    
+        filtered = filtered.replace(/[ㄱ-ㅎㅏ-ㅣ가-힣]/g, '').replace(/\s/g, '');
+    
+        if (/@/.test(filtered)) {
+            toast.error('저장할 이름에는 @를 입력할 수 없습니다.');
+            filtered = filtered.replace(/@/g, '');
+        }
+    
+        const invalidChars = /[^a-zA-Z0-9._-]/g;
+        if (invalidChars.test(filtered)) {
+            toast.error('저장할 이름에는 영문, 숫자, 특수문자(._-)만 입력 가능합니다.');
+        }
+    
+        filtered = filtered.replace(invalidChars, '');
+
+        if (filtered.length > 40) {
+            toast.error('파일 이름은 40자 이하로 입력해주세요.');
+            return;
+        }
+    
+        setResourceSaveName(filtered);
+    };
+
+    const handleSaveResource = async () => {
+    
+        setIsLoading(true);
+
+        if (!resourceSaveName.trim()) {
+            toast.error("저장할 이름을 입력해주세요.");
+            return;
+        }
+
+        const accountId = selectedAccount.split(',')[0];
+        const regionCode = selectedRegion.split(' ')[0];
+    
+        if (
+            selectedAccount === '----선택하세요----' ||
+            selectedRegion === '' ||
+            tab === '' ||
+            !accountId ||
+            !regionCode
+        ) {
+            toast.error("계정, 리전, 서비스 모두 선택해 주세요.");
+            return;
+        }
+    
+        const matchedToken = tokens.find((token) => { return token.accountId === selectedAccount } );
+    
+        if (!matchedToken) {
+            toast.error("선택된 계정에 대한 자격 증명 토큰이 없습니다. 다시 시도해 주세요.");
+            return;
+        }
+        
+        if (authUserIndexRef.current !== null) {
+            await saveResourceFetchApi(
+                matchedToken,
+                regionCode,
+                authUserIndexRef.current,
+                tab,
+                resourceSaveName,
+                resource
+            );
+        }
+
+        setIsLoading(false);
+    };
+
+    console.log("ResourceSaveModal 렌더링됨");
+    return (
+        <div className="resource-save-modal-overlay">
+            <div className="resource-save-modal-save-name-wrapper">
+                <p className="resource-save-modal-save-name-message">저장할 이름을 입력하세요</p>
+                <input
+                    type="text"
+                    className="resource-save-modal-save-name-input"
+                    value={resourceSaveName}
+                    onChange={handleSaveNameChange}
+                    placeholder="예: my-aws-resource-task-v1"
+                />
+                <div className="resource-save-modal-save-name-buttons">
+                    <button
+                        className="resource-save-modal-save-name-cancel-btn"
+                        onClick={() => setShowSaveModal(false)}
+                    >
+                        취소
+                    </button>
+                    <button
+                        className="resource-save-modal-save-name-confirm-btn"
+                        onClick={handleSaveResource}
+                    >
+                        저장
+                    </button>
+                </div>
+            </div>
+        </div>
+    )
+}
+
+export default ResourceSaveModal;

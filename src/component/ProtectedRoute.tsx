@@ -3,7 +3,6 @@ import { Navigate, useLocation } from 'react-router-dom';
 
 import { ProtectedRouteProps } from '../types/ProtectedRoute';
 
-import { LoadingContext } from '../context/LoadingContext';
 import { GlobalContext } from '../context/GlobalContext';
 
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {

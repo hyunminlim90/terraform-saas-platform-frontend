@@ -116,33 +116,45 @@ color: #333;
 }
 
 .aws-resource-delete-page-search-box {
-  position: sticky;
-  left: 0;
+    position: sticky;
+    left: 0;
+    display: flex;
+}
+.aws-resource-delete-page-search {
   display: flex;
-  justify-content: center;
+  width: 33.3%;
 }
 .aws-resource-delete-page-search-content-input {
-  width: 30%;
-  padding: 6px 16px;
-  margin-bottom: 3rem;
-  font-size: 16px;
-  font-weight: 500;
-  border: 2px solid transparent;
-  border-radius: 25px;
-  background: linear-gradient(to right, #f7f9fc, #eaeff5);
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-  color: #495057;
-  transition: all 0.3s ease-in-out;
+    flex: 1;
+    width: 30%;
+    padding: 6px 16px;
+    margin-bottom: 3rem;
+    font-size: 16px;
+    font-weight: 500;
+    border: 2px solid transparent;
+    border-radius: 25px;
+    background: linear-gradient(to right, #f7f9fc, #eaeff5);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    color: #495057;
+    transition: all 0.3s ease-in-out;
 }
 .aws-resource-delete-page-search-content-input:focus {
-  outline: none;
-  border: 2px solid #90caf9;
-  background: linear-gradient(to right, #f0f4f8, #ffffff);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    outline: none;
+    border: 2px solid #90caf9;
+    background: linear-gradient(to right, #f0f4f8, #ffffff);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 .aws-resource-delete-page-search-content-input::placeholder {
-  color: #adb5bd;
-  font-style: italic;
+    color: #adb5bd;
+    font-style: italic;
+}
+.aws-resource-delete-page-search.right {
+  display: flex;
+  justify-content: flex-end;
+}
+.aws-resource-delete-page-save-button {
+  align-self: center;
+  margin-bottom: 3rem;   
 }
 
 .aws-resource-delete-page-table {

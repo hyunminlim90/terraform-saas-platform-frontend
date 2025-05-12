@@ -1,19 +1,19 @@
 import React from 'react';
 import { toast } from 'react-toastify';
-import { AnimatePresence } from 'framer-motion';
 
 import '../css/aws-resource-delete-page.css';
 import '../css/nav.css';
 
 import { AwsHandleContext } from '../context/AwsHandleContext';
 import { ApiContext } from '../context/ApiContext';
+import { TofuExecutorContext } from '../context/TofuExecutorContext';
 import { EmitterContext } from '../context/EmitterContext';
 import { LoadingContext } from '../context/LoadingContext';
 import { SearchContext } from '../context/SearchContext';
 import { AwsPaginationContext } from '../context/AwsPaginationContext';
 import { GlobalContext } from '../context/GlobalContext';
 
-import LogViewer from '../component/LogViewer';
+import ResourceSaveModal from '../component/ResourceSaveModal';
 
 const AwsResourceDeletePage: React.FC = () => {
 
@@ -31,7 +31,10 @@ const AwsResourceDeletePage: React.FC = () => {
 
         tab,
 
-        regions
+        regions,
+
+        showSaveModal,
+        setShowSaveModal
     } = React.useContext(GlobalContext);
 
     const {
@@ -44,6 +47,10 @@ const AwsResourceDeletePage: React.FC = () => {
 
         filteredResourceItems
     } = React.useContext(SearchContext);
+
+    const {
+        handleTofuCmd
+    } = React.useContext(TofuExecutorContext);
 
     const {
         currentPage,
@@ -276,13 +283,24 @@ const AwsResourceDeletePage: React.FC = () => {
 
                             {/* ⭐ 검색 입력창 */}
                             <div className="aws-resource-delete-page-search-box">
-                                <input
-                                    className="aws-resource-delete-page-search-content-input"
-                                    type="text"
-                                    placeholder="🔍 태그 검색..."
-                                    value={searchTerm}
-                                    onChange={(e) => setSearchTerm(e.target.value)}
-                                />
+                                <div className='aws-resource-delete-page-search left' />
+                                <div className='aws-resource-delete-page-search center'>
+                                    <input
+                                        className="aws-resource-delete-page-search-content-input"
+                                        type="text"
+                                        placeholder="🔍 태그 검색..."
+                                        value={searchTerm}
+                                        onChange={(e) => setSearchTerm(e.target.value)}
+                                    />
+                                </div>
+                                <div className='aws-resource-delete-page-search right'>
+                                    <button
+                                        className="aws-resource-delete-page-save-button"
+                                        onClick={() => setShowSaveModal(true)}
+                                    >
+                                        💾 리소스 임시 저장
+                                    </button>
+                                </div>
                             </div>
 
                             <table className="aws-resource-delete-page-table">
@@ -292,8 +310,6 @@ const AwsResourceDeletePage: React.FC = () => {
                                         <th>태그 이름</th>
                                         <th>리소스 아이디</th>
                                         <th>리소스 제거</th>
-                                        <th>플랜</th>
-                                        <th>배포</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -301,7 +317,7 @@ const AwsResourceDeletePage: React.FC = () => {
                                         paginate(filteredResourceItems, currentPage, itemsPerPage).length === 0 ?
                                             (
                                                 <tr>
-                                                     <td colSpan={6} style={{ textAlign: 'center', padding: '10px' }}>
+                                                     <td colSpan={5} style={{ textAlign: 'center', padding: '10px' }}>
                                                         <strong>데이터가 없습니다.</strong>
                                                     </td>
                                                 </tr>
@@ -329,22 +345,21 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                 삭제
                                                             </button>
                                                         </td>
-                                                        <td>
+                                                        {/* <td>
                                                             <button 
                                                                 className="aws-resource-delete-page-plan-btn"
-                                                                // onClick={() => { handleTofuCmd(items, 'plan', resourceSaveName); }}
+                                                                onClick={() => { 
+                                                                    const resList = resource?.[tab];
+                                                                    if (!Array.isArray(resList)) {
+                                                                        toast.error("유효하지 않은 리소스입니다. 다시 시도해 주세요.");
+                                                                        return;
+                                                                    }
+                                                                    handleTofuCmd(resList, 'plan', '');
+                                                                }}
                                                             >
-                                                                테스트
+                                                                저장
                                                             </button>
-                                                        </td>
-                                                        <td>
-                                                            <button
-                                                                className="aws-resource-delete-page-cmd-btn"
-                                                                // onClick={() => { handleDraftDelete(resourceSaveName); }}
-                                                            >
-                                                                디스트로이
-                                                            </button>
-                                                        </td>
+                                                        </td> */}
                                                     </tr>
                                                 ))
                                             )
@@ -375,16 +390,12 @@ const AwsResourceDeletePage: React.FC = () => {
                         </>
                     )
                 }
-            </div>
 
-            {/** 로그 스트림 뷰어 */}
-            <AnimatePresence>
+                {/** 임시 저장 버튼 모달 */}
                 {
-                    logVisible && (
-                        <LogViewer onClose={handleCloseLogViewer} />
-                    )
+                    showSaveModal && (<ResourceSaveModal/>)
                 }
-            </AnimatePresence>
+            </div>
         </div>
     )
 }
