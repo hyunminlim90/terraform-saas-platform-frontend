@@ -141,7 +141,8 @@
 .delete-token-toast-wrapper,
 .logout-toast-wrapper,
 .tofu-executor-toast-wrapper,
-.aws-draft-version-page-toast-wrapper
+.aws-draft-version-page-toast-wrapper,
+.aws-resource-delete-page-toast-wrapper
 {
     background-color: #fff;
     border-radius: 8px;
@@ -159,7 +160,8 @@
 .delete-token-toast,
 .logout-toast,
 .tofu-executor-toast,
-.aws-draft-version-page-toast
+.aws-draft-version-page-toast,
+.aws-resource-delete-page-toast
 {
     font-size: 14px;
 }
@@ -167,7 +169,8 @@
 .delete-token-message,
 .logout-message,
 .tofu-executor-message,
-.aws-draft-version-page-message
+.aws-draft-version-page-message,
+.aws-resource-delete-page-message
 {
     margin: 0;
     font-size: 15px;
@@ -178,7 +181,8 @@
 .delete-token-buttons,
 .logout-buttons,
 .tofu-executor-buttons,
-.aws-draft-version-page-buttons
+.aws-draft-version-page-buttons,
+.aws-resource-delete-page-buttons
 {
     display: flex;
     justify-content: center;
@@ -193,7 +197,9 @@
 .tofu-executor-confirm-btn,
 .tofu-executor-cancel-btn,
 .aws-draft-version-page-confirm-btn,
-.aws-draft-version-page-cancel-btn
+.aws-draft-version-page-cancel-btn,
+.aws-resource-delete-page-confirm-btn,
+.aws-resource-delete-page-cancel-btn
 {
     border: none;
     padding: 8px 16px;
@@ -206,7 +212,8 @@
 .delete-token-confirm-btn,
 .logout-confirm-btn,
 .tofu-executor-confirm-btn,
-.aws-draft-version-page-confirm-btn
+.aws-draft-version-page-confirm-btn,
+.aws-resource-delete-page-confirm-btn
 {
     background-color: #ff4d4f;
     color: #fff;
@@ -215,7 +222,8 @@
 .delete-token-cancel-btn,
 .logout-cancel-btn,
 .tofu-executor-cancel-btn,
-.aws-draft-version-page-cancel-btn
+.aws-draft-version-page-cancel-btn,
+.aws-resource-delete-page-cancel-btn
 {
     background-color: #f0f0f0;
     color: #333;

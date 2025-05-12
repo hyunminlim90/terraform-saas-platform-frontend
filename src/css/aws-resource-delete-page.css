@@ -1,0 +1,228 @@
+.aws-resource-delete-page-container {
+    display: flex;
+    height: 100vh;
+    padding-top: 44px;
+    background-color: #f5f5f5;
+  }
+
+  .aws-resource-delete-page-sidebar-toggle-button {
+    background-color: transparent;
+    color: inherit;
+    border: 1px solid #ccc;
+    border-radius: 0;
+    padding: 5px 16px;
+    cursor: pointer;
+    position: fixed;
+    z-index: 9999;
+    transition: border-color 0.2s ease;
+  }
+  
+  .aws-resource-delete-page-sidebar-toggle-button:hover {
+    background-color: transparent;
+    border-color: #aaa;
+  }
+
+  .aws-resource-delete-page-sidebar {
+    width: 300px;
+    padding: 20px;
+    background-color: #fff;
+    box-shadow: 2px 0px 5px rgba(0, 0, 0, 0.1);
+    flex-shrink: 0;
+
+    position: fixed;
+    top: 44px;
+    left: 0;
+    bottom: 0;
+    overflow-y: auto;
+    z-index: 999;
+}
+
+.aws-resource-delete-page-sidebar h3 {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.aws-resource-delete-page-account-dropdown-group,
+.aws-resource-delete-page-region-dropdown-group,
+.aws-resource-delete-page-service-dropdown-group {
+  margin-bottom: 20px;
+}
+
+.aws-resource-delete-page-account-dropdown-group label,
+.aws-resource-delete-page-region-dropdown-group label,
+.aws-resource-delete-page-service-dropdown-group label {
+  font-size: 1.1rem;
+  display: block;
+  margin-bottom: 5px;
+}
+
+.aws-resource-delete-page-account-dropdown-group select,
+.aws-resource-delete-page-region-dropdown-group select,
+.aws-resource-delete-page-service-dropdown-group select {
+  width: 100%;
+  padding: 8px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+}
+
+
+.aws-resource-delete-page-resource-list-container {
+  flex-grow: 1;
+  padding: 2rem;
+  background-color: #fff;
+  box-shadow: -2px 0px 5px rgba(0, 0, 0, 0.1);
+  overflow-x: auto;
+  overflow-y: auto;
+  color: #000;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.aws-resource-delete-page-resource-list-container h2 {
+font-size: 1.4rem;
+margin-bottom: 3rem;
+text-align: center;
+color: #333;
+}
+
+.aws-resource-delete-page-resource-list-container .aws-resource-delete-page-delete-btn,
+.aws-resource-delete-page-resource-list-container .aws-resource-delete-page-cmd-btn
+{
+  background: #f3d6d8;
+  color: #333;
+  border: 1px solid #e0bfc2;
+  padding: 4px 10px;
+  border-radius: 3px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.aws-resource-delete-page-resource-list-container .aws-resource-delete-page-delete-btn:hover,
+.aws-resource-delete-page-resource-list-container .aws-resource-delete-page-cmd-btn:hover
+{
+  background: #e9c3c6;
+}
+
+.aws-resource-delete-page-resource-list-container .aws-resource-delete-page-plan-btn {
+  background: #d0e7f9; 
+  border: 1px solid #a4c8e1;
+  color: #1e3a5f; 
+  padding: 4px 10px;
+  border-radius: 3px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.aws-resource-delete-page-resource-list-container .aws-resource-delete-page-plan-btn:hover {
+  background: #c0dbef;
+}
+
+.aws-resource-delete-page-search-box {
+  position: sticky;
+  left: 0;
+  display: flex;
+  justify-content: center;
+}
+.aws-resource-delete-page-search-content-input {
+  width: 30%;
+  padding: 6px 16px;
+  margin-bottom: 3rem;
+  font-size: 16px;
+  font-weight: 500;
+  border: 2px solid transparent;
+  border-radius: 25px;
+  background: linear-gradient(to right, #f7f9fc, #eaeff5);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  color: #495057;
+  transition: all 0.3s ease-in-out;
+}
+.aws-resource-delete-page-search-content-input:focus {
+  outline: none;
+  border: 2px solid #90caf9;
+  background: linear-gradient(to right, #f0f4f8, #ffffff);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+.aws-resource-delete-page-search-content-input::placeholder {
+  color: #adb5bd;
+  font-style: italic;
+}
+
+.aws-resource-delete-page-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #ccc;
+  font-size: 0.9rem;
+}
+
+.aws-resource-delete-page-table th,
+.aws-resource-delete-page-table td {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #ccc;
+  text-align: center;
+}
+
+.aws-resource-delete-page-table th {
+  background-color: #f0f0f0;
+  font-weight: bold;
+  color: #333;
+}
+
+.aws-resource-delete-page-table tr:hover {
+  background-color: #fafafa;
+}
+
+.aws-resource-delete-page-pagination {
+  position: sticky;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 50px 0;
+  bottom: 0;
+}
+.aws-resource-delete-page-pagination button {
+  padding: 5px 10px;
+  margin: 0 5px;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+  /* 반응형 스타일 */
+@media (max-width: 768px) {
+    .aws-resource-delete-page-container {
+      flex-direction: column;
+    }
+  
+    .aws-resource-delete-page-sidebar {
+      width: 100%;
+      margin-bottom: 20px;
+    }
+  
+    .aws-resource-delete-page-detail-panel {
+      margin-left: 0;
+    }
+
+    .aws-resource-delete-page-resource-list-container {
+      margin-left: 0;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .aws-resource-delete-page-sidebar h3 {
+      font-size: 1.2rem;
+    }
+  
+    .aws-resource-delete-page-account-dropdown-group,
+    .aws-resource-delete-page-region-dropdown-group,
+    .aws-resource-delete-page-service-dropdown-group {
+      margin-bottom: 15px;
+    }
+  }
