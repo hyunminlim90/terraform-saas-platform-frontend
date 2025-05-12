@@ -122,6 +122,7 @@ const AwsResourceCreatePage: React.FC = () => {
     }
   };
 
+  console.log("AwsResourceCreatePage 렌더링됨");
   return (
     <div className="aws-resource-create-page-container">
       <div className="aws-sidebar">

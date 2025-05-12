@@ -11,8 +11,13 @@ import '../css/layout.css';
 
 const Layout: React.FC = () => {
 
-    const { hoveredItem } = React.useContext(NavContext);
-    const { isLoading }   = React.useContext(LoadingContext);
+    const { 
+        hoveredItem
+    } = React.useContext(NavContext);
+
+    const { 
+        isLoading
+     } = React.useContext(LoadingContext);
 
     const [showBlur, setShowBlur] = React.useState(false);
     const [progress, setProgress] = React.useState(0);
@@ -26,37 +31,25 @@ const Layout: React.FC = () => {
             }, 0);
             return () => clearTimeout(timeout);
         }
-    }, [hoveredItem]);
+    }, [hoveredItem]);    
 
     React.useEffect(() => {
-        let interval: NodeJS.Timeout | undefined;
-        let timeout: NodeJS.Timeout | undefined;
+        let interval: NodeJS.Timeout | null = null;
+        let timeout: NodeJS.Timeout | null = null;
     
         if (isLoading) {
-            setProgress(0);
-    
             interval = setInterval(() => {
                 setProgress(prev => {
-                    if (prev < 65) return prev + 0.6;
-                    if (prev < 85) return prev + 0.6;
-                    if (prev < 95) return prev + 0.6;
-                    return prev;
-                });
-            }, 10);
-        } else {
-            if (interval) clearInterval(interval);
-    
-            interval = setInterval(() => {
-                setProgress(prev => {
-                    if (prev < 100) return prev + 1;
-                    clearInterval(interval!);
-                    timeout = setTimeout(() => {
-                        setProgress(0);
-                    }, 300);
-                    return 100;
+                    const next = Math.min(prev + 1, 100);
+                    return next;
                 });
             }, 16);
-    
+        } else {
+            setProgress(prev => (prev < 100 ? 100 : prev));
+
+            timeout = setTimeout(() => {
+                setProgress(0);
+            }, 500);
         }
     
         return () => {
@@ -64,6 +57,8 @@ const Layout: React.FC = () => {
             if (timeout) clearTimeout(timeout);
         };
     }, [isLoading]);    
+
+    console.log("Layout 렌더링됨, isLoading =", isLoading);
     
     return (
         <div className='layout-component'>

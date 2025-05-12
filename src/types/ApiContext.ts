@@ -84,6 +84,14 @@ export type ApiContextType = {
         cmd: string
     ) => Promise<void>;
 
+    draftDeleteFetchApi: (
+        matchedToken: Token,
+        regionCode: string,
+        authUserIndex: string,
+        tab: string,
+        resourceSaveName: string
+    ) => Promise<void>;
+
     emailVerificationCode: string | null;
     setEmailVerificationCode: React.Dispatch<React.SetStateAction<string | null>>;
 };

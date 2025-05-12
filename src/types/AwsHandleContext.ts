@@ -3,14 +3,12 @@ export interface AwsHandleProviderProps {
 }
 
 export interface AwsHandleContextType {
-    handleLoadResource: () => void;
+    handleLoadResource: () => Promise<void>;
     accounts: { label: string, value: string }[];
     handleColumnCopy: (rows: NodeListOf<HTMLTableRowElement>, columnIndex: number) => void;
     handleChangeTab: (e: React.ChangeEvent<HTMLSelectElement>) => void;
     toggleSidebar: () => void;
     isSidebarOpen: boolean;
     setIsSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
-    hasClickedLoadDraft: boolean;
-    setHasClickedLoadDraft: React.Dispatch<React.SetStateAction<boolean>>;
-    handleLoadDraftVersion: () => void;
+    handleLoadDraftVersion: () => Promise<void>;
 }

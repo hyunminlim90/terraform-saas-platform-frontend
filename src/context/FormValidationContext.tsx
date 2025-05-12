@@ -153,6 +153,7 @@ export const FormValidationProvider = ({ children }: FormValidationProviderProps
         setVerificationCode(numericOnly);
     };
 
+    console.log("FormValidationContext 렌더링됨");
     return (
         <FormValidationContext.Provider value={{
             xssSafeInput,

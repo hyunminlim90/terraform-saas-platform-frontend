@@ -9,28 +9,20 @@ import { GlobalContext } from '../context/GlobalContext';
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
 
     const {
-        setIsLoading
-    } = React.useContext(LoadingContext);
+        authIsEnabledRef,
 
-    const {
-        authIsEnabled,
+        authCheckedRef,
 
-        authChecked,
-
-        isLoggedIn
+        isLoggedInRef
     } = React.useContext(GlobalContext);
 
-    React.useEffect(() => {
-        if (!authChecked) {
-            setIsLoading(true);
-        } else {
-            setIsLoading(false);
-        }
-    }, [authChecked]);
-
     const location = useLocation();
+
+    if (!authCheckedRef.current) {
+        return <Navigate to={location.pathname} replace />
+    }
     
-    if (!isLoggedIn) {
+    if (!isLoggedInRef.current) {
         return <Navigate to="/login" state={{ from: location }} replace />;
     }
 
@@ -41,6 +33,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
     //     return <>{children}</>;
     // }
     
+    console.log("ProtectedRoute 렌더링됨");
     return <>{children}</>;
 }
 

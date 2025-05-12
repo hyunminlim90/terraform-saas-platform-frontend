@@ -11,6 +11,7 @@ export const NavProvider = ({ children }: NavProviderProps) => {
     
     const [hoveredItem, setHoveredItem] = React.useState<string | null>(null);
 
+    console.log("NavContext 렌더링됨");
     return (
         <NavContext.Provider value={{ hoveredItem, setHoveredItem }}>
             {children}

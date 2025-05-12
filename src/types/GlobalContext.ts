@@ -3,14 +3,13 @@ export interface GlobalProviderProps {
 }
 
 export type GlobalContextType = {
-    isLoggedIn: boolean;
-    setLoggedIn: React.Dispatch<React.SetStateAction<boolean>>;
-
-    initialLoad: boolean;
-    setInitialLoad: React.Dispatch<React.SetStateAction<boolean>>;
-
-    authChecked: boolean;
-    setAuthChecked: React.Dispatch<React.SetStateAction<boolean>>;
+    authCheckedRef: React.RefObject<boolean | null>;
+    isLoggedInRef: React.RefObject<boolean | null>;
+    authIsAdminRef: React.RefObject<boolean | null>;
+    authIsEnabledRef: React.RefObject<boolean | null>;
+    authDbTableRef: React.RefObject<string | null>;
+    authUserIndexRef: React.RefObject<string | null>;
+    initialLoadRef: React.RefObject<boolean | null>;
 
     emailCodeTimerActive: boolean | null;
     setEmailCodeTimerActive: React.Dispatch<React.SetStateAction<boolean | null>>;
@@ -18,19 +17,8 @@ export type GlobalContextType = {
     authEmail: string;
     authSetEmail: React.Dispatch<React.SetStateAction<string>>;
 
-    authSetIsAdmin: React.Dispatch<React.SetStateAction<boolean>>;
-
-    authIsEnabled: boolean;
-    authSetIsEnabled: React.Dispatch<React.SetStateAction<boolean>>;
-
-    authDbTable: string;
-    authSetDbTable: React.Dispatch<React.SetStateAction<string>>;
-
     authPassword: string;
     authSetPassword: React.Dispatch<React.SetStateAction<string>>;
-
-    authUserIndex: string;
-    authSetUserIndex: React.Dispatch<React.SetStateAction<string>>;
 
     awsCloudStsCsrfToken: string;
     setAwsCloudStsCsrfToken: React.Dispatch<React.SetStateAction<string>>;

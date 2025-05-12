@@ -1,7 +1,9 @@
 import React from 'react';
+import { toast } from 'react-toastify';
 import { AnimatePresence } from 'framer-motion';
 
 import '../css/aws-draft-version-page.css';
+import '../css/nav.css';
 
 import { AwsHandleContext } from '../context/AwsHandleContext';
 import { TofuExecutorContext } from '../context/TofuExecutorContext';
@@ -33,7 +35,9 @@ const AwsDraftVersionPage: React.FC = () => {
     } = React.useContext(TofuExecutorContext);
 
     const {
-        loadStsTokensFetchApi
+        loadStsTokensFetchApi,
+        loadDraftVersionFetchApi,
+        draftDeleteFetchApi
     } = React.useContext(ApiContext);
 
     const { 
@@ -43,7 +47,8 @@ const AwsDraftVersionPage: React.FC = () => {
     } = React.useContext(EmitterContext);
 
     const { 
-        isLoading
+        isLoading,
+        setIsLoading
     } = React.useContext(LoadingContext);
 
     const {
@@ -62,6 +67,9 @@ const AwsDraftVersionPage: React.FC = () => {
 
     const { 
         authEmail,
+        authUserIndexRef,
+
+        tokens,
 
         selectedAccount,
         setSelectedAccount,
@@ -73,7 +81,8 @@ const AwsDraftVersionPage: React.FC = () => {
 
         regions,
 
-        draftVersion
+        draftVersion,
+        setDraftVersion
     } = React.useContext(GlobalContext);
 
     React.useEffect(() => {
@@ -90,8 +99,86 @@ const AwsDraftVersionPage: React.FC = () => {
         }
     }, [draftVersion, tab, searchTerm]);
 
+    const handleDraftDelete = async (resourceSaveName: string) => {
+
+        setIsLoading(true);
+
+        const accountId = selectedAccount.split(',')[0];
+        const regionCode = selectedRegion.split(' ')[0];
+
+        if (
+            selectedAccount === '----선택하세요----' ||
+            selectedRegion === '' ||
+            tab === '' ||
+            !accountId ||
+            !regionCode
+        ) {
+            toast.error("계정, 리전, 서비스 모두 선택해 주세요.");
+            return;
+        }
+
+        const matchedToken = tokens.find((token) => { return token.accountId === selectedAccount } );
+    
+        if (!matchedToken) {
+            toast.error("선택된 계정에 대한 자격 증명 토큰이 없습니다. 다시 시도해 주세요.");
+            return;
+        }
+
+        const handleConfirm = async (closeToast: () => void) => {
+            try {
+                if (authUserIndexRef.current !== null) {
+                    await draftDeleteFetchApi(
+                        matchedToken,
+                        regionCode,
+                        authUserIndexRef.current,
+                        tab,
+                        resourceSaveName
+                    );
+
+                    setDraftVersion({});
+                    await loadDraftVersionFetchApi(
+                        matchedToken,
+                        regionCode,
+                        authUserIndexRef.current,
+                        tab
+                    );
+                }
+                closeToast();
+            } catch (error) {
+            }
+        };
+
+        toast(({ closeToast }) => (
+            <div className="aws-draft-version-page-toast">
+                <p className="aws-draft-version-page-message"><strong>[{tab}]</strong>&nbsp;&nbsp;&nbsp;›&nbsp;&nbsp;&nbsp;{resourceSaveName} 버전을 삭제하시겠어요?</p>
+                <div className="aws-draft-version-page-buttons">
+                    <button 
+                        className="aws-draft-version-page-confirm-btn"
+                        onClick={() => handleConfirm(closeToast)}
+                    >
+                        확인
+                    </button>
+                    <button 
+                        className="aws-draft-version-page-cancel-btn"
+                        onClick={closeToast}
+                    >
+                        취소
+                    </button>
+                </div>
+            </div>
+        ), {
+            autoClose: false,
+            closeOnClick: false,
+            draggable: false,
+            className: 'aws-draft-version-page-toast-wrapper'
+        });
+
+        setIsLoading(false);
+    };
+
     const itemsPerPage = 5;
 
+    console.log("AwsDraftVersionPage 렌더링됨");
     return (
         <div className="aws-draft-version-page-container">
 
@@ -231,53 +318,64 @@ const AwsDraftVersionPage: React.FC = () => {
                                         <th>생성 시간</th>
                                         <th>플랜</th>
                                         <th>배포</th>
-                                        <th></th>
+                                        <th>버전 삭제</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {
-                                        paginate(filteredDraftItems, currentPage, itemsPerPage).map(([resourceSaveName, items], index) => (
-                                            <tr key={index}>
-                                                <td>{String((currentPage - 1) * itemsPerPage + index + 1).padStart(3, '0')}</td>
-                                                <td>{resourceSaveName}</td>
-                                                <td>
-                                                    {
-                                                        new Date(items[0]?.createdAt).toLocaleString(undefined, {
-                                                            year: 'numeric',
-                                                            month: 'numeric',
-                                                            day: 'numeric',
-                                                            hour: '2-digit',
-                                                            minute: '2-digit',
-                                                            hour12: false
-                                                        })
-                                                    }
-                                                </td>
-                                                <td>
-                                                    <button 
-                                                        className="aws-draft-version-page-cmd-btn"
-                                                        onClick={() => { handleTofuCmd(items, 'plan'); }}
-                                                    >
-                                                        테스트
-                                                    </button>
-                                                </td>
-                                                <td>
-                                                    <button 
-                                                        className="aws-draft-version-page-cmd-btn"
-                                                        // onClick={() => {handleDelete(item.accountId);}}
-                                                    >
-                                                        적용
-                                                    </button>
-                                                </td>
-                                                <td>
-                                                    <button 
-                                                        className="aws-draft-version-page-delete-btn"
-                                                        // onClick={() => {handleDelete(item.accountId);}}
-                                                    >
-                                                        삭제
-                                                    </button>
-                                                </td>
-                                            </tr>
-                                        ))
+                                        paginate(filteredDraftItems, currentPage, itemsPerPage).length === 0 ?
+                                            (
+                                                <tr>
+                                                     <td colSpan={6} style={{ textAlign: 'center', padding: '10px' }}>
+                                                        <strong>데이터가 없습니다.</strong>
+                                                    </td>
+                                                </tr>
+                                            )
+                                            :
+                                            (
+                                                paginate(filteredDraftItems, currentPage, itemsPerPage).map(([resourceSaveName, items], index) => (
+                                                    <tr key={index}>
+                                                        <td>{String((currentPage - 1) * itemsPerPage + index + 1).padStart(3, '0')}</td>
+                                                        <td>{resourceSaveName}</td>
+                                                        <td>
+                                                            {
+                                                                new Date(items[0]?.createdAt).toLocaleString(undefined, {
+                                                                    year: 'numeric',
+                                                                    month: 'numeric',
+                                                                    day: 'numeric',
+                                                                    hour: '2-digit',
+                                                                    minute: '2-digit',
+                                                                    hour12: false
+                                                                })
+                                                            }
+                                                        </td>
+                                                        <td>
+                                                            <button 
+                                                                className="aws-draft-version-page-plan-btn"
+                                                                onClick={() => { handleTofuCmd(items, 'plan', resourceSaveName); }}
+                                                            >
+                                                                테스트
+                                                            </button>
+                                                        </td>
+                                                        <td>
+                                                            <button 
+                                                                className="aws-draft-version-page-cmd-btn"
+                                                                onClick={() => { handleTofuCmd(items, 'apply', resourceSaveName); }}
+                                                            >
+                                                                적용
+                                                            </button>
+                                                        </td>
+                                                        <td>
+                                                            <button
+                                                                className="aws-draft-version-page-delete-btn"
+                                                                onClick={() => { handleDraftDelete(resourceSaveName); }}
+                                                            >
+                                                                삭제
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                ))
+                                            )
                                     }
                                 </tbody>
                             </table>

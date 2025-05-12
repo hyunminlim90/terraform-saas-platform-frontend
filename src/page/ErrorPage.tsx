@@ -9,6 +9,7 @@ import '../css/error-page.css';
 
 const ErrorPage: React.FC = () => {
 
+    console.log("ErrorPage 렌더링됨");
     return (
         <div className="error-page-group">
             <div className="error-page-content">

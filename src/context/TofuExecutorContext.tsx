@@ -9,7 +9,7 @@ import { GlobalContext } from '../context/GlobalContext';
 import { ApiContext } from '../context/ApiContext';
 
 export const TofuExecutorContext = React.createContext<TofuExecutorContextType>({
-    handleTofuCmd: async (items: any[], cmd: string) => {}
+    handleTofuCmd: async (items: any[], cmd: string, resourceSaveName: string) => {}
 });
 
 export const TofuExecutorProvider = ({ children }: TofuExecutorProviderProps) => {
@@ -19,14 +19,15 @@ export const TofuExecutorProvider = ({ children }: TofuExecutorProviderProps) =>
         selectedRegion,
         tab,
         tokens,
-        authUserIndex
+
+        authUserIndexRef
     } = React.useContext(GlobalContext);
 
     const { 
         execTofuCmdFetchApi
     } = React.useContext(ApiContext);
 
-    const handleTofuCmd = async (items: any[], cmd: string) => {
+    const handleTofuCmd = async (items: any[], cmd: string, resourceSaveName: string) => {
 
         const accountId = selectedAccount.split(',')[0];
         const regionCode = selectedRegion.split(' ')[0];
@@ -51,15 +52,16 @@ export const TofuExecutorProvider = ({ children }: TofuExecutorProviderProps) =>
 
         const handleConfirm = (closeToast: () => void) => {
             try {
-                execTofuCmdFetchApi(
-                    matchedToken,
-                    regionCode,
-                    authUserIndex,
-                    tab,
-                    items,
-                    cmd
-                );
-                
+                if (authUserIndexRef.current !== null) {
+                    execTofuCmdFetchApi(
+                        matchedToken,
+                        regionCode,
+                        authUserIndexRef.current,
+                        tab,
+                        items,
+                        cmd
+                    );
+                }
                 closeToast();
             } catch (error) {
             }
@@ -67,7 +69,12 @@ export const TofuExecutorProvider = ({ children }: TofuExecutorProviderProps) =>
     
         toast(({ closeToast }) => (
             <div className="tofu-executor-toast">
-                <p className="tofu-executor-message">{tab} 변경 계획을 확인하시겠어요?</p>
+                {
+                    cmd === "plan" ?
+                    (<p className="tofu-executor-message"><strong>[{tab}]</strong>&nbsp;&nbsp;&nbsp;›&nbsp;&nbsp;&nbsp;{resourceSaveName} 버전을 확인하시겠어요?</p>)
+                    :
+                    (<p className="tofu-executor-message"><strong>[{tab}]</strong>&nbsp;&nbsp;&nbsp;›&nbsp;&nbsp;&nbsp;{resourceSaveName} 버전을 적용하시겠어요? 신중히 결정해주세요.</p>)
+                }
                 <div className="tofu-executor-buttons">
                     <button 
                         className="tofu-executor-confirm-btn"
@@ -91,6 +98,7 @@ export const TofuExecutorProvider = ({ children }: TofuExecutorProviderProps) =>
         });
     };
 
+    console.log("TofuExecutorContext 렌더링됨");
     return (
         <TofuExecutorContext.Provider value={{
             handleTofuCmd

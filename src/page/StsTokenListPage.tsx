@@ -4,10 +4,15 @@ import { toast } from 'react-toastify';
 import '../css/sts-token-list-page.css';
 import '../css/nav.css';
 
+import { LoadingContext } from '../context/LoadingContext';
 import { ApiContext } from '../context/ApiContext';
 import { GlobalContext } from '../context/GlobalContext';
 
 const StsTokenListPage: React.FC = () => {
+
+    const {
+        setIsLoading
+    } = React.useContext(LoadingContext);
 
     const { 
         loadStsTokensFetchApi,
@@ -30,19 +35,28 @@ const StsTokenListPage: React.FC = () => {
     }, []);
 
     const handleValidateAll = async () => {
+
+        setIsLoading(true);
+
         await autoClearFetchApi(
             'java-sts.opentofu.click:2443',
             '/api/v1/request/aws-accounts/auto-clear/parallel',
             tokens
         );
-        loadStsTokensFetchApi(
+
+        await loadStsTokensFetchApi(
             'java-sts.opentofu.click:2443',
             '/api/v1/request/aws-accounts',
             authEmail
         );
+
+        setIsLoading(false);
     };
 
     const handleTokenDelete = async (accountId: string) => {
+
+        setIsLoading(true);
+
         const handleConfirm = async (closeToast: () => void) => {
             try {
                 await deleteTokenFetchApi(
@@ -84,8 +98,11 @@ const StsTokenListPage: React.FC = () => {
             draggable: false,
             className: 'delete-token-toast-wrapper'
         });
+
+        setIsLoading(false);
     };
 
+    console.log("StsTokenListPage 렌더링됨");
     return (
         <div className="sts-token-list-container">
             <h2>🔍 임시 자격 증명 목록</h2>

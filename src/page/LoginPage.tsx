@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 import { GlobalContext } from '../context/GlobalContext';
 import { FormValidationContext } from '../context/FormValidationContext';
 import { ApiContext } from '../context/ApiContext';
+import { LoadingContext } from '../context/LoadingContext';
 
 import '../css/login-page.css';
 
@@ -12,6 +13,10 @@ const LoginPage: React.FC = () => {
     const {
         loginFetchApi
     } = React.useContext(ApiContext);
+
+    const {
+        setIsLoading
+    } = React.useContext(LoadingContext);
 
     const {
         xssSafeInput,
@@ -60,7 +65,10 @@ const LoginPage: React.FC = () => {
         authSetEmail(filtered);
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
+
+        setIsLoading(true);
+
         e.preventDefault();
         
         if (!authEmail || !authPassword) {
@@ -78,14 +86,17 @@ const LoginPage: React.FC = () => {
             return;
         }
     
-        loginFetchApi(
+        await loginFetchApi(
             'java-sso.opentofu.click:1443',
             '/api/v1/auth/login',
             authEmail,
             authPassword
         );
+
+        setIsLoading(false);
     };
 
+    console.log("LoginPage 렌더링됨");
     return (
         <div className="login-page-group">
             <div className="login-page-content">

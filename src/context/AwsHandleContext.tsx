@@ -5,18 +5,17 @@ import { AwsHandleProviderProps, AwsHandleContextType } from '../types/AwsHandle
 
 import { GlobalContext } from '../context/GlobalContext';
 import { ApiContext } from '../context/ApiContext';
+import { LoadingContext } from '../context/LoadingContext';
 
 export const AwsHandleContext = React.createContext<AwsHandleContextType>({
-    handleLoadResource: () => {},
+    handleLoadResource: async () => {},
     accounts: [],
     handleColumnCopy: () => {},
     handleChangeTab: () => {},
     toggleSidebar: () => {},
     isSidebarOpen: true,
     setIsSidebarOpen: () => {},
-    hasClickedLoadDraft: false,
-    setHasClickedLoadDraft: () => {},
-    handleLoadDraftVersion: () => {}
+    handleLoadDraftVersion: async () => {}
 });
 
 export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
@@ -26,8 +25,12 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
         loadDraftVersionFetchApi
     } = React.useContext(ApiContext);
 
+    const {
+        setIsLoading
+    } = React.useContext(LoadingContext);
+
     const { 
-        authUserIndex,
+        authUserIndexRef,
 
         tokens,
 
@@ -43,8 +46,7 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
         setTab,    
     } = React.useContext(GlobalContext);
 
-    const [isSidebarOpen, setIsSidebarOpen]             = React.useState(true);
-    const [hasClickedLoadDraft, setHasClickedLoadDraft] = React.useState(false);
+    const [isSidebarOpen, setIsSidebarOpen] = React.useState(true);
 
     const handleColumnCopy = (rows: NodeListOf<HTMLTableRowElement>, columnIndex: number) => {
         const columnData = Array.from(rows)
@@ -71,7 +73,10 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
         )  
     ];
 
-    const handleLoadResource = () => {
+    const handleLoadResource = async () => {
+
+        setIsLoading(true);
+
         const accountId = selectedAccount.split(',')[0];
         const regionCode = selectedRegion.split(' ')[0];
     
@@ -94,17 +99,22 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
         }
     
         setResource(null);
-        loadResourceFetchApi(
-            matchedToken,
-            regionCode,
-            authUserIndex,
-            tab
-        );
+        if (authUserIndexRef.current !== null) {
+            await loadResourceFetchApi(
+                matchedToken,
+                regionCode,
+                authUserIndexRef.current,
+                tab
+            );
+        }
+
+        setIsLoading(false);
     };
 
-    const handleLoadDraftVersion = () => {
-        setHasClickedLoadDraft(true);
-        
+    const handleLoadDraftVersion = async () => {
+
+        setIsLoading(true);
+
         const accountId = selectedAccount.split(',')[0];
         const regionCode = selectedRegion.split(' ')[0];
     
@@ -127,12 +137,16 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
         }
     
         setDraftVersion({});
-        loadDraftVersionFetchApi(
-            matchedToken,
-            regionCode,
-            authUserIndex,
-            tab
-        );
+        if (authUserIndexRef.current !== null) {
+            await loadDraftVersionFetchApi(
+                matchedToken,
+                regionCode,
+                authUserIndexRef.current,
+                tab
+            );
+        }
+
+        setIsLoading(false);
     };
 
     const handleChangeTab = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -143,6 +157,7 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
         setIsSidebarOpen(prevState => !prevState);
     };
 
+    console.log("AwsHandleContext 렌더링됨");
     return (
         <AwsHandleContext.Provider value={{
             handleLoadResource,
@@ -153,9 +168,6 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
 
             isSidebarOpen,
             setIsSidebarOpen,
-
-            hasClickedLoadDraft,
-            setHasClickedLoadDraft,
 
             handleLoadDraftVersion
         }}> 

@@ -5,6 +5,7 @@ import { Tooltip } from 'react-tooltip';
 import '../css/aws-resource-update-page.css';
 
 import { AwsHandleContext } from '../context/AwsHandleContext';
+import { LoadingContext } from '../context/LoadingContext';
 import { ApiContext } from '../context/ApiContext';
 import { FormValidationContext } from '../context/FormValidationContext';
 import { AwsPaginationContext } from '../context/AwsPaginationContext';
@@ -29,6 +30,10 @@ const AwsResourceUpdatePage: React.FC = () => {
 
         isSidebarOpen
     } = React.useContext(AwsHandleContext);
+
+    const {
+        setIsLoading
+    } = React.useContext(LoadingContext);
 
     const {
         loadStsTokensFetchApi,
@@ -59,7 +64,7 @@ const AwsResourceUpdatePage: React.FC = () => {
 
     const { 
         authEmail,
-        authUserIndex,
+        authUserIndexRef,
         
         resource,
 
@@ -98,7 +103,10 @@ const AwsResourceUpdatePage: React.FC = () => {
 
     const itemsPerPage = 5;
 
-    const handleSaveResource = () => {
+    const handleSaveResource = async () => {
+
+        setIsLoading(true);
+
         if (!resourceSaveName.trim()) {
             toast.error("저장할 이름을 입력해주세요.");
             return;
@@ -124,15 +132,19 @@ const AwsResourceUpdatePage: React.FC = () => {
             toast.error("선택된 계정에 대한 자격 증명 토큰이 없습니다. 다시 시도해 주세요.");
             return;
         }
-    
-        saveResourceFetchApi(
-            matchedToken,
-            regionCode,
-            authUserIndex,
-            tab,
-            resourceSaveName,
-            resource
-        );
+        
+        if (authUserIndexRef.current !== null) {
+            await saveResourceFetchApi(
+                matchedToken,
+                regionCode,
+                authUserIndexRef.current,
+                tab,
+                resourceSaveName,
+                resource
+            );
+        }
+
+        setIsLoading(false);
     };
 
     const handleSaveNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -175,6 +187,7 @@ const AwsResourceUpdatePage: React.FC = () => {
         console.log(resource);
     }, [resource]);
 
+    console.log("AwsResourceUpdatePage 렌더링됨");
     return (
         <div className="aws-resource-update-page-container">
 
@@ -353,16 +366,28 @@ const AwsResourceUpdatePage: React.FC = () => {
                                         </thead>
                                         <tbody>
                                             {
-                                                paginate(filteredResourceItems, currentPage, itemsPerPage).map(
-                                                    (rule, index) => (
-                                                        <AwsLbListenerRuleRows
-                                                            key={index}
-                                                            index={index}
-                                                            rule={rule}
-                                                            itemsPerPage={itemsPerPage}
-                                                        />                                                        
+
+                                                paginate(filteredResourceItems, currentPage, itemsPerPage).length === 0 ? 
+                                                    (
+                                                        <tr>
+                                                            <td colSpan={awsLbListenerRuleColumns.length + 1} style={{ textAlign: 'left', textIndent: '420px', padding: '10px' }}>
+                                                                <strong>데이터가 없습니다...</strong>
+                                                            </td>
+                                                        </tr>
                                                     )
-                                                )
+                                                    :
+                                                    (
+                                                        paginate(filteredResourceItems, currentPage, itemsPerPage).map(
+                                                            (rule, index) => (
+                                                                <AwsLbListenerRuleRows
+                                                                    key={index}
+                                                                    index={index}
+                                                                    rule={rule}
+                                                                    itemsPerPage={itemsPerPage}
+                                                                />                                                        
+                                                            )
+                                                        )
+                                                    )
                                             }
                                         </tbody>
                                     </table>

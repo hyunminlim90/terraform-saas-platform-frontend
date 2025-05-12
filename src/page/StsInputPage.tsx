@@ -6,6 +6,7 @@ import '../css/sts-input-page.css';
 import { GlobalContext } from '../context/GlobalContext';
 import { FormValidationContext } from '../context/FormValidationContext';
 import { ApiContext } from '../context/ApiContext';
+import { LoadingContext } from '../context/LoadingContext';
 
 const StsInputPage: React.FC = () => {
 
@@ -21,6 +22,10 @@ const StsInputPage: React.FC = () => {
         addStsTokenFetchApi
     } = React.useContext(ApiContext);
 
+    const {
+        setIsLoading
+    } = React.useContext(LoadingContext);
+
     const [copied, setCopied] = React.useState<boolean>(false);
 
     const [accessKey, setAccessKey]       = React.useState<string>('');
@@ -35,6 +40,7 @@ const StsInputPage: React.FC = () => {
     };
 
     const handleSubmit = async () => {
+        setIsLoading(true);
         await addStsTokenFetchApi(
             'java-sts.opentofu.click:2443',
             '/api/v1/register/temporary-credential',
@@ -44,9 +50,10 @@ const StsInputPage: React.FC = () => {
             sessionToken
         );
 
-        setAccessKey('');
-        setSecretKey('');
-        setSessionToken('');
+        // setAccessKey('');
+        // setSecretKey('');
+        // setSessionToken('');
+        setIsLoading(false);
     };
 
     const handleTokenInputChange = (
@@ -69,7 +76,8 @@ const StsInputPage: React.FC = () => {
     
         setter(value);
     };
-    
+
+    console.log("StsInputPage 렌더링됨");
     return (
         <div className="sts-input-token-section-container">
             <div className="sts-input-token-content">

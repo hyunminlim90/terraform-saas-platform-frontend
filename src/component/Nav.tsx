@@ -12,8 +12,7 @@ const Nav: React.FC = () => {
     const navigate = useNavigate();
 
     const {
-        isLoggedIn,
-        setLoggedIn
+        isLoggedInRef
     } = React.useContext(GlobalContext);
 
     const {
@@ -56,7 +55,7 @@ const Nav: React.FC = () => {
                         <button 
                             className="logout-confirm-btn"
                             onClick={() => {
-                                setLoggedIn(false);
+                                isLoggedInRef.current = false;
                                 logoutFetchApi();
                                 closeToast();
                             }}
@@ -84,7 +83,7 @@ const Nav: React.FC = () => {
     const navItems = [
         {
             title: '리소스 관리',
-            children: ['생성하기', '수정하기', '삭제하기', '리소스 보기', '변경 적용하기']
+            children: ['생성하기', '수정하기', '변경 적용하기', '삭제하기', '리소스 보기']
         },
         {
             title: '로그 관리',
@@ -117,8 +116,8 @@ const Nav: React.FC = () => {
         let label = child;
 
         if (hoveredItem === '계정') {
-            if (child === '로그인' && isLoggedIn) label = '로그아웃';
-            if (child === '회원가입' && isLoggedIn) label = '보안 설정';
+            if (child === '로그인' && isLoggedInRef.current) label = '로그아웃';
+            if (child === '회원가입' && isLoggedInRef.current) label = '보안 설정';
         }
     
         let linkTo: string | null = null;
@@ -147,6 +146,9 @@ const Nav: React.FC = () => {
                 break;
             case '변경 적용하기':
                 linkTo = 'aws/draft/version';
+                break;
+            case '삭제하기':
+                linkTo = 'aws/resource/delete';
                 break;
             default:
                 linkTo = null;
@@ -203,6 +205,7 @@ const Nav: React.FC = () => {
         });
     };
 
+    console.log("Nav 렌더링됨");
     return (
         <div className="navbar-wrapper" ref={navWrapperRef}>
             <nav className="navbar">

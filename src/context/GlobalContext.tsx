@@ -7,32 +7,20 @@ import { GlobalProviderProps, GlobalContextType, Token, ApiConfig } from '../typ
 export const GlobalContext = React.createContext<GlobalContextType>({
     emailCodeTimerActive: null,
     setEmailCodeTimerActive: () => {},
-
-    initialLoad: true,
-    setInitialLoad: () => {},
     
-    authChecked: false,
-    setAuthChecked: () => {},
+    authCheckedRef: { current: null },
+    isLoggedInRef: { current: null },
+    authIsAdminRef: { current: null },
+    authIsEnabledRef: { current: null },
+    authDbTableRef: { current: null },
+    authUserIndexRef: { current: null },
+    initialLoadRef: { current: null },
 
     authEmail: '',
     authSetEmail: () => {},
 
-    authSetIsAdmin: () => {},
-
-    authIsEnabled: false,
-    authSetIsEnabled: () => {},
-
     authPassword: '',
     authSetPassword: () => {},
-
-    authDbTable: '',
-    authSetDbTable: () => {},
-
-    authUserIndex: '',
-    authSetUserIndex: () => {},
-
-    isLoggedIn: false,
-    setLoggedIn: () => {},
 
     awsCloudStsCsrfToken: '',
     setAwsCloudStsCsrfToken: () => {},
@@ -79,20 +67,19 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
     const navigate = useNavigate();
     const location = useLocation();
 
-    const [authChecked, setAuthChecked] = React.useState(false);
-    const [initialLoad, setInitialLoad] = React.useState(true);
+    const authCheckedRef   = React.useRef<boolean | null>(false);
+    const isLoggedInRef    = React.useRef<boolean | null>(false);
+    const authIsAdminRef   = React.useRef<boolean | null>(false);
+    const authIsEnabledRef = React.useRef<boolean | null>(false);
+    const authDbTableRef   = React.useRef<string | null>('');
+    const authUserIndexRef = React.useRef<string | null>('');
+    const initialLoadRef   = React.useRef<boolean | null>(true);
 
     const [emailCodeTimerActive, setEmailCodeTimerActive] = React.useState<boolean | null>(false);
     const [timerId, setTimerId]                           = React.useState<number | null>(null);
 
-    const [authEmail, authSetEmail]         = React.useState<string>('');
-    const [authPassword, authSetPassword]   = React.useState<string>('');
-
-    const [isLoggedIn, setLoggedIn]         = React.useState<boolean>(false);
-    const [authIsAdmin, authSetIsAdmin]     = React.useState<boolean>(false);
-    const [authIsEnabled, authSetIsEnabled] = React.useState<boolean>(false);
-    const [authDbTable, authSetDbTable]     = React.useState<string>('');
-    const [authUserIndex, authSetUserIndex] = React.useState<string>('');
+    const [authEmail, authSetEmail]       = React.useState<string>('');
+    const [authPassword, authSetPassword] = React.useState<string>('');
 
     const [tokens, setTokens]             = React.useState<Token[]>([]);
     const [draftVersion, setDraftVersion] = React.useState<Record<string, any[]> | null>(null);
@@ -111,7 +98,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
 
     React.useEffect(() => {
         if (
-            !initialLoad &&
+            !initialLoadRef.current &&
             location.pathname !== '/' &&
             location.pathname !== '/login' &&
             location.pathname !== '/signup'
@@ -143,11 +130,11 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
     }, []);
 
     React.useEffect(() => {
-        if (!isLoggedIn) {
+        if (!isLoggedInRef.current) {
             setAwsCloudStsCsrfToken('');
             setAwsCloudLbListenerRuleCsrfToken('');
         }
-    }, [isLoggedIn]); 
+    }, [isLoggedInRef]); 
 
     React.useEffect(() => {
         setResource(null);
@@ -234,7 +221,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
      */
     const loginStatusFetchApi = () => {
 
-        setAuthChecked(false);
+        authCheckedRef.current = false;
 
         fetch("https://java-sso.opentofu.click:1443/api/v1/auth/login-check", {
             method: 'POST',
@@ -249,15 +236,15 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             if (response.ok) {
                 return response.json()
                 .then((data) => {
-                    setLoggedIn(true);
+                    isLoggedInRef.current = true;
                     if (data.isEmail) {
                         authSetEmail(data.email);
-                        authSetIsAdmin(data.isAdmin);
-                        authSetIsEnabled(data.isEnabled);
-                        authSetDbTable(data.dbTable);
-                        authSetUserIndex(data.userIndex);
+                        authIsAdminRef.current = data.isAdmin;
+                        authIsEnabledRef.current = data.isEnabled;
+                        authDbTableRef.current = data.dbTable;
+                        authUserIndexRef.current = data.userIndex;
                     }
-                    setInitialLoad(false);
+                    initialLoadRef.current = false;
                     if (data.remainingTimeInMillis) {
                         startTokenExpirationTimer(data.remainingTimeInMillis);
                     } else {
@@ -272,30 +259,31 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             } else if (response.status === 401) {
                 return response.json()
                 .then((data) => {
-                    setLoggedIn(false);
-                    if (isLoggedIn && data.message === 'jwtAccessTokenUserEmailDoesNotExist') {
+                    isLoggedInRef.current = false;
+                    if (data.message === 'jwtAccessTokenUserEmailDoesNotExist') {
                         toast.error('회원 정보를 확인할 수 없습니다. 다시 로그인해주세요.');
-                    } else if (isLoggedIn && data.message === 'invalidJwtRefreshToken') {
+                    } else if (data.message === 'invalidJwtRefreshToken') {
                         toast.error('인증 정보가 유효하지 않습니다. 다시 로그인해주세요.');
-                    } else if (isLoggedIn && data.message === 'expiredJwtRefreshToken') {
-                        toast.error('세션이 만료되었습니다. 다시 로그인해주세요.');
-                    } else if (isLoggedIn && data.message === 'jwtRefreshTokenUserEmailDoesNotExist') {
+                    } else if (data.message === 'expiredJwtRefreshToken') {
+                        console.log('세션이 만료되었습니다. 다시 로그인해주세요.');
+                    } else if (data.message === 'jwtRefreshTokenUserEmailDoesNotExist') {
                         toast.error('세션 정보가 유효하지 않습니다. 다시 로그인해주세요.');
-                    } else if (isLoggedIn && data.message === 'jwtTokenUserEmailNotMatching') {
+                    } else if (data.message === 'jwtTokenUserEmailNotMatching') {
                         toast.error('세션 정보가 올바르지 않습니다. 다시 로그인해주세요.');
-                    } else if (isLoggedIn && data.message === 'jwtTokenUnknownError') {
+                    } else if (data.message === 'jwtTokenUnknownError') {
                         toast.error('세션 오류가 발생했습니다. 다시 로그인해주세요.');
                     }
-                    setInitialLoad(false);
+                    initialLoadRef.current = false;
+                    navigate('/login');
                 })
             }
         })
         .catch((error) => {
             // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 로그인을 시도해 주세요.`);
-            setInitialLoad(false);
+            initialLoadRef.current = false;
         })
         .finally(() => {
-            setAuthChecked(true);
+            authCheckedRef.current = true;
         });
     };
 
@@ -350,23 +338,23 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
     };
 
     if (
-        isLoggedIn &&
+        isLoggedInRef.current &&
         (location.pathname === '/login' || location.pathname === '/signup')
     ) {
         navigate(-1);
         return null;
     }
 
+    console.log("GlobalContext 렌더링됨");
     return (
         <GlobalContext.Provider value={{
-            isLoggedIn,
-            setLoggedIn,
-
-            authChecked,
-            setAuthChecked,
-
-            initialLoad,
-            setInitialLoad,
+            authCheckedRef,
+            isLoggedInRef,
+            authIsAdminRef,
+            authIsEnabledRef,
+            authDbTableRef,
+            authUserIndexRef,
+            initialLoadRef,
 
             emailCodeTimerActive,
             setEmailCodeTimerActive,
@@ -374,19 +362,8 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             authEmail,
             authSetEmail,
 
-            authSetIsAdmin,
-
-            authIsEnabled,
-            authSetIsEnabled,
-
-            authDbTable,
-            authSetDbTable,
-
             authPassword,
             authSetPassword,
-
-            authUserIndex,
-            authSetUserIndex,
 
             awsCloudStsCsrfToken,
             setAwsCloudStsCsrfToken,

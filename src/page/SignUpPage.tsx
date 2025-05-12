@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 import { GlobalContext } from '../context/GlobalContext';
 import { FormValidationContext } from '../context/FormValidationContext';
 import { ApiContext } from '../context/ApiContext';
+import { LoadingContext } from '../context/LoadingContext';
 
 import '../css/signup-page.css';
 
@@ -49,6 +50,10 @@ const SignUpPage: React.FC = () => {
         setEmailVerificationCode
     } = React.useContext(ApiContext);
 
+    const {
+        setIsLoading
+    } = React.useContext(LoadingContext);
+
     const [showVerificationInput, setShowVerificationInput] = React.useState(false);
     const [isEmailLocked, setIsEmailLocked]                 = React.useState(false);
     const [isVerified, setIsVerified]                       = React.useState(false);
@@ -72,7 +77,10 @@ const SignUpPage: React.FC = () => {
         return () => clearInterval(interval);
     }, [emailCodeTimerActive, timer]);    
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
+
+        setIsLoading(true);
+
         e.preventDefault();
     
         if (!authEmail || !authPassword || !confirmPassword) {
@@ -95,13 +103,15 @@ const SignUpPage: React.FC = () => {
             return;
         }
 
-        signupFetchApi(
+        await signupFetchApi(
             'java-sso.opentofu.click:1443',
             '/api/v1/auth/sign-up',
             authEmail,
             authPassword
         );
-    };   
+
+        setIsLoading(false);
+    };
 
     const handleSendVerification = async () => {
         setShowVerificationInput(true);
@@ -130,6 +140,7 @@ const SignUpPage: React.FC = () => {
         setIsEmailLocked(false);
     };
     
+    console.log("SignUpPage 렌더링됨");
     return (
         <div className="signup-page-group">
             <div className="signup-page-content">

@@ -101,6 +101,19 @@ color: #333;
   background: #e9c3c6;
 }
 
+.aws-draft-version-page-resource-list-container .aws-draft-version-page-plan-btn {
+  background: #d0e7f9; 
+  border: 1px solid #a4c8e1;
+  color: #1e3a5f; 
+  padding: 4px 10px;
+  border-radius: 3px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.aws-draft-version-page-resource-list-container .aws-draft-version-page-plan-btn:hover {
+  background: #c0dbef;
+}
+
 .aws-draft-version-page-table {
   width: 100%;
   border-collapse: collapse;

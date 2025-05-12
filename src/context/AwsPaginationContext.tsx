@@ -19,6 +19,7 @@ export const AwsPaginationProvider = ({ children }: AwsPaginationProviderProps) 
         return array.slice(start, start + pageSize);
     };
 
+    console.log("AwsPaginationContext 렌더링됨");
     return (
         <AwsPaginationContext.Provider value={{
             currentPage,

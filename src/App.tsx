@@ -24,6 +24,7 @@ import AwsResourceStatePage from "./page/AwsResourceStatePage";
 import AwsResourceUpdatePage from "./page/AwsResourceUpdatePage";
 import AwsResourceCreatePage from "./page/AwsResourceCreatePage";
 import AwsDraftVersionPage from "./page/AwsDraftVersionPage";
+import AwsResourceDeletePage from "./page/AwsResourceDeletePage";
 
 import Layout from './component/Layout'
 import ProtectedRoute from './component/ProtectedRoute'
@@ -83,6 +84,12 @@ function App() {
                                                                         <Route path="aws/draft/version" element={
                                                                             <ProtectedRoute>
                                                                                 <AwsDraftVersionPage />
+                                                                            </ProtectedRoute>
+                                                                        } />
+
+                                                                        <Route path="aws/resource/delete" element={
+                                                                            <ProtectedRoute>
+                                                                                <AwsResourceDeletePage />
                                                                             </ProtectedRoute>
                                                                         } />
 

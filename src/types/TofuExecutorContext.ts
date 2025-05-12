@@ -3,5 +3,5 @@ export interface TofuExecutorProviderProps {
 }
 
 export interface TofuExecutorContextType {
-    handleTofuCmd: (items: any[], cmd: string) => Promise<void>;
+    handleTofuCmd: (items: any[], cmd: string, resourceSaveName: string) => Promise<void>;
 }

@@ -7,6 +7,7 @@ import '../css/main-page.css';
 
 const MainPage: React.FC = () => {
     
+    console.log("MainPage 렌더링됨");
     return (
         <div className="main-page-group">
             <div className="main-page-content">

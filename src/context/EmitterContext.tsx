@@ -2,8 +2,6 @@ import React from 'react';
 
 import { EmitterProviderProps, EmitterContextType } from '../types/EmitterContext'
 
-import { LoadingContext } from './LoadingContext';
-
 export const EmitterContext = React.createContext<EmitterContextType>({
     emitterUniqueIdRef: { current: null },
 
@@ -20,10 +18,6 @@ export const EmitterContext = React.createContext<EmitterContextType>({
 });
 
 export const EmitterProvider = ({ children }: EmitterProviderProps) => {
-
-    const { 
-        setIsLoading
-    } = React.useContext(LoadingContext);
 
     const [logVisible, setLogVisible]   = React.useState<boolean>(false);
 
@@ -42,7 +36,6 @@ export const EmitterProvider = ({ children }: EmitterProviderProps) => {
     const connectStream = (fetchDomain: string, uniqueId: string) => {
         if (evtSourceRef.current && evtSourceRef.current.readyState === EventSource.OPEN) { console.log('이미 연결된 스트림이 존재합니다.'); return; }
         
-        setIsLoading(false);
         setLogVisible(true);
         const evtSource = new EventSource(`https://${fetchDomain}/api/v1/request/aws-resources/stream-emitter?uniqueId=${uniqueId}`);
         evtSourceRef.current = evtSource;
@@ -73,6 +66,7 @@ export const EmitterProvider = ({ children }: EmitterProviderProps) => {
         setLogVisible(false);
     };
 
+    console.log("EmitterContext 렌더링됨");
     return (
         <EmitterContext.Provider value={{
             emitterUniqueIdRef,

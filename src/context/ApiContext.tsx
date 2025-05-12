@@ -6,8 +6,8 @@ import { ApiProviderProps, ApiContextType } from '../types/ApiContext';
 import { Token } from '../types/GlobalContext';
 
 import { GlobalContext } from '../context/GlobalContext';
-import { LoadingContext } from './LoadingContext';
 import { EmitterContext } from './EmitterContext';
+import { LoadingContext } from './LoadingContext';
 
 export const ApiContext = React.createContext<ApiContextType>({
     signupFetchApi: async (fetchDomain: string, fetchUrl: string, email: string, password: string) => {},
@@ -21,6 +21,7 @@ export const ApiContext = React.createContext<ApiContextType>({
     saveResourceFetchApi: async (matchedToken: Token, regionCode: string, authUserIndex: string, tab: string, resourceSaveName: string, resource: Record<string, any> | null) => {},
     loadDraftVersionFetchApi: async (matchedToken: Token, regionCode: string, authUserIndex: string, tab: string) => {},
     execTofuCmdFetchApi: async (matchedToken: Token, regionCode: string, authUserIndex: string, tab: string, items: any[], cmd: string) => {},
+    draftDeleteFetchApi: async (matchedToken: Token, regionCode: string, authUserIndex: string, tab: string, resourceSaveName: string) => {},
 
     emailVerificationCode: null,
     setEmailVerificationCode: () => {}
@@ -35,7 +36,8 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
     const { 
         emitterUniqueIdRef,
 
-        connectStream
+        connectStream,
+        handleCloseLogViewer
     } = React.useContext(EmitterContext);
 
     const { 
@@ -45,15 +47,13 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
     const {
         setEmailCodeTimerActive,
 
-        setLoggedIn,
-
         authEmail,
         authSetEmail,
 
-        authSetIsAdmin,
-        authSetIsEnabled,
-
-        authSetUserIndex,
+        isLoggedInRef,
+        authIsAdminRef,
+        authIsEnabledRef,
+        authUserIndexRef,
 
         awsCloudStsCsrfToken,
 
@@ -88,6 +88,78 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
      * @param regionCode 
      * @param authUserIndex 
      * @param tab 
+     * @param resourceSaveName 
+     * 
+     * Aws Draft Version 을 삭제하는 API 호출 템플릿
+     */
+    const draftDeleteFetchApi = async (
+        matchedToken: Token,
+        regionCode: string,
+        authUserIndex: string,
+        tab: string,
+        resourceSaveName: string
+    ) => {
+        try {
+            await draftDeleteTask1 (
+                matchedToken,
+                regionCode,
+                authUserIndex,
+                tab,
+                resourceSaveName
+            );
+        } catch (error) {
+            // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+        const draftDeleteTask1 = async (
+            matchedToken: Token,
+            regionCode: string,
+            authUserIndex: string,
+            tab: string,
+            resourceSaveName: string
+        ) => {
+            try {
+                const config = resolveResourceApiConfig(tab);
+                const [
+                    response1
+                ] = await Promise.all([
+                    // response1
+                    fetch(`https://${config.fetchDomain}/api/v1/request/aws-resources/delete-draft/${config.fetchUrl}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-XSRF-TOKEN': config.csrf
+                        },
+                        body: JSON.stringify({
+                            'token': matchedToken,
+                            'region_code': regionCode,
+                            'auth_user_index': authUserIndex,
+                            'resource_save_name': resourceSaveName
+                        }),
+                        credentials: 'include'
+                    })
+                ]);
+                if (response1.ok) {
+                    const data = response1.json()
+                    toast.success(`[${tab}]   ›   ${resourceSaveName} 버전을 정상적으로 삭제했습니다.`);
+                } else {
+                    toast.error(`[${tab}]   ›   ${resourceSaveName} 버전을 삭제하는데 실패했습니다. 다시 시도해 주세요.`);
+                }
+            } catch (error) {
+                // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
+            } finally {
+            }
+        };
+
+    /**
+     * 
+     * @param matchedToken 
+     * @param regionCode 
+     * @param authUserIndex 
+     * @param tab 
      * @param items 
      * @param cmd 
      * 
@@ -113,6 +185,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
         } catch (error) {
             // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
         } finally {
+            setIsLoading(false);
         }
     };
 
@@ -124,7 +197,6 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             items: any[],
             cmd: string
         ) => {
-            setIsLoading(true);
             try {
                 const config = resolveResourceApiConfig(tab);
                 
@@ -150,7 +222,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     console.log(`유니크 아이디를 발급받지 못했습니다.`);
                 }
 
-                await fetch(`https://${config.fetchDomain}/api/v1/request/aws-resources/exec-tofu-${cmd}/${config.fetchUrl}`, {
+                const response2 = await fetch(`https://${config.fetchDomain}/api/v1/request/aws-resources/exec-tofu-${cmd}/${config.fetchUrl}`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -165,10 +237,21 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     }),
                     credentials: 'include'
                 })
+
+                if (response2.ok) {
+                    const data = await response2.json();
+                } else {
+                    const errorData = await response2.json();
+                    // console.log(errorData.result);
+                    toast.error('입력하신 파라미터에 문제가 있어 작업이 실패했습니다. 올바른 값으로 다시 시도해 주세요 😊');
+                    if (errorData.status === 500) {
+                        handleCloseLogViewer();
+                    }
+                }
+
             } catch (error) {
                 // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
             } finally {
-                // setIsLoading(false);
             }
         };
 
@@ -197,6 +280,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
         } catch (error) {
             // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
         } finally {
+            setIsLoading(false);
         }
     };
 
@@ -206,7 +290,6 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             authUserIndex: string,
             tab: string
         ) => {
-            setIsLoading(true);
             try {
                 const config = resolveResourceApiConfig(tab);
                 const [
@@ -252,7 +335,6 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             } catch (error) {
                 // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
             } finally {
-                setIsLoading(false);
             }
         };
 
@@ -287,6 +369,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
         } catch (error) {
             // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
         } finally {
+            setIsLoading(false);
         }
     };
 
@@ -298,7 +381,6 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             resourceSaveName: string,
             resource: Record<string, any> | null
         ) => {
-            setIsLoading(true);
             try {
                 const config = resolveResourceApiConfig(tab);
                 const [
@@ -334,7 +416,6 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             } catch (error) {
                 // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
             } finally {
-                setIsLoading(false);
             }
         };
 
@@ -363,6 +444,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
         } catch (error) {
             // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
         } finally {
+            setIsLoading(false);
         }
     };
 
@@ -372,7 +454,6 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             authUserIndex: string,
             tab: string
         ) => {
-            setIsLoading(true);
             try {
                 const config = resolveResourceApiConfig(tab);
                 const [
@@ -407,7 +488,6 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             } catch (error) {
                 // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
             } finally {
-                setIsLoading(false);
             }
         };
 
@@ -433,6 +513,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
         } catch (error) {
             // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
         } finally {
+            setIsLoading(false);
         }
     };
 
@@ -441,7 +522,6 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             fetchUrl: string,
             accountId: string
         ) => {
-            setIsLoading(true);
             try {
                 const [
                     response1
@@ -467,7 +547,6 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             } catch (error) {
                 // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
             } finally {
-                setIsLoading(false);
             }
         };
 
@@ -484,7 +563,6 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
         fetchUrl: string,
         tokens: Token[]
     ) => {
-        setIsLoading(true);
         try {
             if (tokens.length === 0) {
                 toast.error(`🎉 계정이 없습니다. 계정을 추가해주세요.`);
@@ -513,7 +591,6 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
         } finally {
             setIsLoading(false);
-            
         }
     };
 
@@ -571,6 +648,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
         } catch (error) {
             // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
         } finally {
+            setIsLoading(false);
         }
     };
 
@@ -579,7 +657,6 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             fetchUrl: string,
             email: string
         ) => {
-            setIsLoading(true);
             try {
                 const [
                     response1
@@ -611,7 +688,6 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             } catch (error) {
                 // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
             } finally {
-                setIsLoading(false);
             }
         };
 
@@ -646,6 +722,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
         } catch (error) {
             // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
         } finally {
+            setIsLoading(false);
         }
     };
 
@@ -657,7 +734,6 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             secretKey: string,
             sessionToken: string
         ) => {
-            setIsLoading(true);
             try {
                 const [
                     response1
@@ -690,7 +766,6 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             } catch (error) {
                 // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
             } finally {
-                setIsLoading(false);
             }
         };
 
@@ -719,6 +794,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
         } catch (error) {
             // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
         } finally {
+            setIsLoading(false);
         }
     };
 
@@ -728,7 +804,6 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             email: string,
             password: string
         ) => {
-            setIsLoading(true);
             try {
                 const [
                     response1
@@ -749,11 +824,11 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 if (response1.ok) {
                     const data = await response1.json();
                     if (data.isLoggedIn) {
-                        authSetUserIndex(data.userIndex);
+                        authUserIndexRef.current = data.userIndex;
                         authSetEmail(data.email);
-                        authSetIsAdmin(data.isAdmin);
-                        authSetIsEnabled(data.isEnabled);
-                        setLoggedIn(true);
+                        authIsAdminRef.current = data.isAdmin;
+                        authIsEnabledRef.current = data.isEnabled;
+                        isLoggedInRef.current = true;
                         handleLoginSuccess(10 * 60 * 1000 + 500);
                         navigate(from, { replace: true }); 
                         setTimeout(() => {
@@ -781,7 +856,6 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             } catch (error) {
                 // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
             } finally {
-                setIsLoading(false);
             }
         };
 
@@ -808,6 +882,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             setEmailCodeTimerActive(false)
             toast.error(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
         } finally {
+            setIsLoading(false);
         }
     };
 
@@ -816,7 +891,6 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             fetchUrl: string,
             email: string
         ) => {
-            setIsLoading(true);
             try {
                 const [
                     response1
@@ -834,21 +908,17 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     })
                 ]);
                 if (response1.ok) {
-                    setIsLoading(false);
                     setEmailCodeTimerActive(true)
                     const data = await response1.json();
                     setEmailVerificationCode(data.validationCode);
                     toast.success(`인증 메일을 ${email} 주소로 전송했습니다!`);
                 } else if (response1.status === 500) {
-                    setIsLoading(false);
                     const data = await response1.json();
                     toast.error("다시 시도해주세요. 이메일 형식이 올바르지 않습니다.");
                 } else {
-                    setIsLoading(false);
                     toast.error("다시 시도해주세요. 인증 코드를 재전송 해주세요.");
                 }
             } catch (error) {
-                setIsLoading(false);
                 setEmailCodeTimerActive(false)
                 toast.error(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
             } finally {
@@ -881,6 +951,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
         } catch (error) {
             toast.error(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
         } finally {
+            setIsLoading(false);
         }
     };
 
@@ -890,7 +961,6 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             email: string,
             password: string
         ) => {
-            setIsLoading(true);
             try {
                 const [
                     response1
@@ -913,7 +983,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     if (data.isRegistered) {
                         toast.success(`🎉 ${email.split('@')[0]} 님, 회원가입이 완료되었습니다!`);
                         navigate('/login');
-                        authSetEmail(authEmail.split('@')[0])
+                        authSetEmail(authEmail.split('@')[0]);
                     }
                 } else {
                     const data = await response1.json();
@@ -924,10 +994,10 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             } catch (error) {
                 toast.error(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
             } finally {
-                setIsLoading(false);
             }
         };
 
+    console.log("ApiContext 렌더링됨");
     return (
         <ApiContext.Provider value={{
             signupFetchApi,
@@ -941,6 +1011,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             saveResourceFetchApi,
             loadDraftVersionFetchApi,
             execTofuCmdFetchApi,
+            draftDeleteFetchApi,
 
             emailVerificationCode,
             setEmailVerificationCode
