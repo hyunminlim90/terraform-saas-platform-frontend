@@ -144,7 +144,7 @@
 .aws-draft-version-page-toast-wrapper,
 .aws-resource-delete-page-toast-wrapper
 {
-    top: 5rem;
+    top: 3.5rem;
     background-color: #fff;
     border-radius: 8px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);

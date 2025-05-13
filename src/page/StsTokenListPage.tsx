@@ -7,8 +7,13 @@ import '../css/nav.css';
 import { LoadingContext } from '../context/LoadingContext';
 import { ApiContext } from '../context/ApiContext';
 import { GlobalContext } from '../context/GlobalContext';
+import { ToastContext } from '../context/ToastContext';
 
 const StsTokenListPage: React.FC = () => {
+
+    const {
+        toastOptions
+    } = React.useContext(ToastContext);
 
     const {
         setIsLoading
@@ -93,9 +98,7 @@ const StsTokenListPage: React.FC = () => {
                 </div>
             </div>
         ), {
-            autoClose: false,
-            closeOnClick: false,
-            draggable: false,
+            ...toastOptions.modal,
             className: 'delete-token-toast-wrapper'
         });
 

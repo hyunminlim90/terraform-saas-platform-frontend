@@ -1,6 +1,7 @@
 import React from 'react';
 import { toast } from 'react-toastify';
 import { AnimatePresence } from 'framer-motion';
+import { cloneDeep, camelCase, isPlainObject, mapKeys } from 'lodash';
 
 import '../css/aws-resource-delete-page.css';
 import '../css/nav.css';
@@ -102,6 +103,13 @@ const AwsResourceDeletePage: React.FC = () => {
 
     const itemsPerPage = 5;
 
+    const convertTopLevelKeysToCamelCase = (obj: any): any => {
+        if (isPlainObject(obj)) {
+            return mapKeys(obj, (_value, key) => camelCase(key));
+        }
+        return obj;
+    };
+
     const deleteResourceItem = (idToDelete: string, tagName: string) => {
         try {
             setResource((prevResource) => {
@@ -128,11 +136,15 @@ const AwsResourceDeletePage: React.FC = () => {
                     toast.info(`${tagName} 리소스를 삭제 리스트에 추가했어요.`, toastOptions.message);
 
                     if (toDelete) {
+                        const clonedToDelete = cloneDeep(toDelete);
+
+                        const camelCasedToDelete = convertTopLevelKeysToCamelCase(clonedToDelete);
+
                         setResourcesToDelete((prev) => {
                             if (!prev) {
-                                return [toDelete];
+                                return [camelCasedToDelete];
                             }
-                            return [...prev, toDelete];
+                            return [...prev, camelCasedToDelete];
                         });
                     }
                 }
