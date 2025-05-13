@@ -5,6 +5,7 @@ import { toast } from 'react-toastify';
 import { ApiProviderProps, ApiContextType } from '../types/ApiContext';
 import { Token } from '../types/GlobalContext';
 
+import { ToastContext } from '../context/ToastContext';
 import { GlobalContext } from '../context/GlobalContext';
 import { EmitterContext } from './EmitterContext';
 import { LoadingContext } from './LoadingContext';
@@ -32,6 +33,10 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
     const navigate = useNavigate();
     const location = useLocation(); 
     const from = location.state?.from?.pathname || '/';
+
+    const {
+        toastOptions
+    } = React.useContext(ToastContext);
 
     const { 
         emitterUniqueIdRef,
@@ -144,9 +149,9 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 ]);
                 if (response1.ok) {
                     const data = response1.json()
-                    toast.success(`[${tab}]   ›   ${resourceSaveName} 버전을 정상적으로 삭제했습니다.`);
+                    toast.success(`[${tab}]   ›   ${resourceSaveName} 버전을 정상적으로 삭제했습니다.`, toastOptions.message);
                 } else {
-                    toast.error(`[${tab}]   ›   ${resourceSaveName} 버전을 삭제하는데 실패했습니다. 다시 시도해 주세요.`);
+                    toast.error(`[${tab}]   ›   ${resourceSaveName} 버전을 삭제하는데 실패했습니다. 다시 시도해 주세요.`, toastOptions.message);
                 }
             } catch (error) {
                 // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
@@ -241,10 +246,14 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 if (response2.ok) {
                     const data = await response2.json();
                 } else {
-                    const errorData = await response2.json();
+                    const data = await response2.json();
+
+
+                    console.log(data);
+
                     // console.log(errorData.result);
-                    toast.error('입력하신 파라미터에 문제가 있어 작업이 실패했습니다. 올바른 값으로 다시 시도해 주세요 😊');
-                    if (errorData.status === 500) {
+                    toast.error('입력하신 파라미터에 문제가 있어 작업이 실패했습니다. 올바른 값으로 다시 시도해 주세요 😊', toastOptions.message);
+                    if (data.status === 500) {
                         handleCloseLogViewer();
                     }
                 }
@@ -325,10 +334,10 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                         }, {} as Record<string, any[]>);
                           
                         setDraftVersion(groupedByResourceSaveName);
-                        toast.success(`임시 리소스 데이터를 정상적으로 불러왔어요.`);
+                        toast.success(`임시 리소스 데이터를 정상적으로 불러왔어요.`, toastOptions.message);
                     })
                 } else {
-                    toast.error(`임시 리소스 데이터를 불러오는데 실패했어요. 다시 시도해 주세요.`);
+                    toast.error(`임시 리소스 데이터를 불러오는데 실패했어요. 다시 시도해 주세요.`, toastOptions.message);
                     setDraftVersion({});
                     setTab('');
                 }
@@ -408,10 +417,10 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     .then((data) => {
                         setShowSaveModal(false);
                         setResourceSaveName('');
-                        toast.success(`리소스 데이터를 정상적으로 저장했어요.`);
+                        toast.success(`리소스 데이터를 정상적으로 저장했어요.`, toastOptions.message);
                     })
                 } else {
-                    toast.error(`리소스 데이터를 저장하는데 실패했어요. 다시 시도해 주세요.`);
+                    toast.error(`리소스 데이터를 저장하는데 실패했어요. 다시 시도해 주세요.`, toastOptions.message);
                 }
             } catch (error) {
                 // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
@@ -475,13 +484,17 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     })
                 ]);
                 if (response1.ok) {
-                    return response1.json()
-                    .then((data) => {
-                        setResource({ [tab]: data.result });
-                        toast.success(`리소스 데이터를 정상적으로 불러왔어요.`);
-                    })
+                    const data = await response1.json();
+                    setResource({ [tab]: data.result });
+                    toast.success(`리소스 데이터를 정상적으로 불러왔어요.`, toastOptions.message);
                 } else {
-                    toast.error(`리소스 데이터를 불러오는데 실패했어요. 다시 시도해 주세요.`);
+                    const data = await response1.json();
+                    const message = typeof data?.result === 'string' ? data.result.split(' ').pop() : null;
+                    if (message === 'python_load_resource_process_exit_value') {
+                        toast.error('임시 자격 증명이 만료됐어요. 인증 절차를 완료해 주세요.', toastOptions.message);
+                    } else {
+                        toast.error('리소스 데이터를 불러오는데 실패했어요. 다시 시도해 주세요.', toastOptions.message);
+                    }
                     setResource(null);
                     setTab('');
                 }
@@ -540,9 +553,9 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     })
                 ]);
                 if (response1.ok) {
-                    toast.success(`🎉 ${accountId.split(',')[0]} 계정 삭제가 완료됐어요.`);
+                    toast.success(`🎉 ${accountId.split(',')[0]} 계정 삭제가 완료됐어요.`, toastOptions.message);
                 } else {
-                    toast.error(`${accountId.split(',')[0]} 계정 삭제에 실패했어요. 다시 시도해 주세요.`);
+                    toast.error(`${accountId.split(',')[0]} 계정 삭제에 실패했어요. 다시 시도해 주세요.`, toastOptions.message);
                 }
             } catch (error) {
                 // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
@@ -565,7 +578,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
     ) => {
         try {
             if (tokens.length === 0) {
-                toast.error(`🎉 계정이 없습니다. 계정을 추가해주세요.`);
+                toast.error(`🎉 계정이 없습니다. 계정을 추가해주세요.`, toastOptions.message);
                 return;
             }
             let responses: Response[] = [];
@@ -583,9 +596,9 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             }
             const allSuccess = responses.every((res) => { return res.ok; });
             if (allSuccess) {
-                toast.success(`🎉 전체 계정 유효성 검사가 완료됐어요.`);
+                toast.success(`🎉 전체 계정 유효성 검사가 완료됐어요.`, toastOptions.message);
             } else {
-                toast.error(`🎉 전체 계정 유효성 검사가 실패했어요. 다시 시도해 주세요.`);
+                toast.error(`🎉 전체 계정 유효성 검사가 실패했어요. 다시 시도해 주세요.`, toastOptions.message);
             }
         } catch (error) {
             // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
@@ -755,13 +768,13 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     })
                 ]);
                 if (response1.ok) {
-                    toast.success(`🎉 토큰이 정상적으로 제출되었습니다.`);
+                    toast.success(`🎉 토큰이 정상적으로 제출되었습니다.`, toastOptions.message);
                 } else if (
                     response1.status === 401 ||
                     response1.status === 403 ||
                     response1.status === 500
                 ) {
-                    toast.error(`유효하지 않은 토큰입니다. 다시 시도해 주세요.`);
+                    toast.error(`유효하지 않은 토큰입니다. 다시 시도해 주세요.`, toastOptions.message);
                 }
             } catch (error) {
                 // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
@@ -832,7 +845,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                         handleLoginSuccess(10 * 60 * 1000 + 500);
                         navigate(from, { replace: true }); 
                         setTimeout(() => {
-                            toast.success('🎉 로그인에 성공했습니다! 즐겁게 이용해주세요 :)');
+                            toast.success('🎉 로그인에 성공했습니다! 즐겁게 이용해주세요 :)', toastOptions.message);
                         }, 100);
                         csrfTokenFetchApi(
                             'java-sts.opentofu.click:2443',
@@ -846,11 +859,11 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 } else {
                     const data = await response1.json();
                     if (!data.isEmail) {
-                        toast.error(`이메일이 존재하지 않습니다. 다시 시도해 주세요.`);
+                        toast.error(`이메일이 존재하지 않습니다. 다시 시도해 주세요.`, toastOptions.message);
                     } else if (!data.isPassword) {
-                        toast.error(`비밀번호가 일치하지 않습니다. 다시 시도해 주세요.`);
+                        toast.error(`비밀번호가 일치하지 않습니다. 다시 시도해 주세요.`, toastOptions.message);
                     } else if (!data.isLoggedIn) {
-                        toast.error(`로그인 시도가 실패했습니다. 다시 시도해 주세요.`);
+                        toast.error(`로그인 시도가 실패했습니다. 다시 시도해 주세요.`, toastOptions.message);
                     }
                 }
             } catch (error) {
@@ -880,7 +893,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             );
         } catch (error) {
             setEmailCodeTimerActive(false)
-            toast.error(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
+            toast.error(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`, toastOptions.message);
         } finally {
             setIsLoading(false);
         }
@@ -911,16 +924,16 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     setEmailCodeTimerActive(true)
                     const data = await response1.json();
                     setEmailVerificationCode(data.validationCode);
-                    toast.success(`인증 메일을 ${email} 주소로 전송했습니다!`);
+                    toast.success(`인증 메일을 ${email} 주소로 전송했습니다!`, toastOptions.message);
                 } else if (response1.status === 500) {
                     const data = await response1.json();
-                    toast.error("다시 시도해주세요. 이메일 형식이 올바르지 않습니다.");
+                    toast.error("다시 시도해주세요. 이메일 형식이 올바르지 않습니다.", toastOptions.message);
                 } else {
-                    toast.error("다시 시도해주세요. 인증 코드를 재전송 해주세요.");
+                    toast.error("다시 시도해주세요. 인증 코드를 재전송 해주세요.", toastOptions.message);
                 }
             } catch (error) {
                 setEmailCodeTimerActive(false)
-                toast.error(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
+                toast.error(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`, toastOptions.message);
             } finally {
             }
         };
@@ -949,7 +962,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 password
             );
         } catch (error) {
-            toast.error(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
+            toast.error(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`, toastOptions.message);
         } finally {
             setIsLoading(false);
         }
@@ -981,23 +994,23 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 if (response1.ok) {
                     const data = await response1.json();
                     if (data.isRegistered) {
-                        toast.success(`🎉 ${email.split('@')[0]} 님, 회원가입이 완료되었습니다!`);
+                        toast.success(`🎉 ${email.split('@')[0]} 님, 회원가입이 완료되었습니다!`, toastOptions.message);
                         navigate('/login');
                         authSetEmail(authEmail.split('@')[0]);
                     }
                 } else {
                     const data = await response1.json();
                     if (data.isEmail) {
-                        toast.error(`회원가입에 실패했습니다. 다시 시도해 주세요.`);
+                        toast.error(`회원가입에 실패했습니다. 다시 시도해 주세요.`, toastOptions.message);
                     }
                 }
             } catch (error) {
-                toast.error(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
+                // toast.error(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
             } finally {
             }
         };
 
-    console.log("ApiContext 렌더링됨");
+    // console.log("ApiContext 렌더링됨");
     return (
         <ApiContext.Provider value={{
             signupFetchApi,

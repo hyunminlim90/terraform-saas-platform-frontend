@@ -1,6 +1,7 @@
 import React from 'react';
 import { toast } from 'react-toastify';
 
+import { ToastContext } from '../context/ToastContext';
 import { GlobalContext } from '../context/GlobalContext';
 import { FormValidationContext } from '../context/FormValidationContext';
 import { ApiContext } from '../context/ApiContext';
@@ -9,6 +10,10 @@ import { LoadingContext } from '../context/LoadingContext';
 import '../css/signup-page.css';
 
 const SignUpPage: React.FC = () => {
+
+    const {
+        toastOptions
+    } = React.useContext(ToastContext);
 
     const {
         emailCodeTimerActive,
@@ -70,7 +75,7 @@ const SignUpPage: React.FC = () => {
             setEmailCodeTimerActive(false);
             setEmailVerificationCode('');
             if (emailCodeTimerActive) {
-                toast.error('인증 시간이 만료되었습니다. 다시 시도해주세요.');
+                toast.error('인증 시간이 만료되었습니다. 다시 시도해주세요.', toastOptions.message);
             }
         }
     
@@ -84,22 +89,22 @@ const SignUpPage: React.FC = () => {
         e.preventDefault();
     
         if (!authEmail || !authPassword || !confirmPassword) {
-            toast.error('모든 항목을 입력해주세요.');
+            toast.error('모든 항목을 입력해주세요.', toastOptions.message);
             return;
         }
 
         if (!isValidEmail(authEmail)) {
-            toast.error('올바른 이메일 형식을 입력해주세요.');
+            toast.error('올바른 이메일 형식을 입력해주세요.', toastOptions.message);
             return;
         }
     
         if (!isValidPassword(authPassword)) {
-            toast.error('비밀번호는 최소 8자 이상이며, 영문자와 특수문자를 포함해야 합니다.');
+            toast.error('비밀번호는 최소 8자 이상이며, 영문자와 특수문자를 포함해야 합니다.', toastOptions.message);
             return;
         }
     
         if (authPassword !== confirmPassword) {
-            toast.error('비밀번호가 일치하지 않습니다.');
+            toast.error('비밀번호가 일치하지 않습니다.', toastOptions.message);
             return;
         }
 
@@ -124,7 +129,7 @@ const SignUpPage: React.FC = () => {
                 authEmail
             );
         } catch (error) {
-            toast.error('인증 메일 전송에 실패했습니다. 다시 시도해주세요.');
+            toast.error('인증 메일 전송에 실패했습니다. 다시 시도해주세요.', toastOptions.message);
             setShowVerificationInput(false);
             setIsEmailLocked(false);
             setEmailCodeTimerActive(false);
@@ -140,7 +145,7 @@ const SignUpPage: React.FC = () => {
         setIsEmailLocked(false);
     };
     
-    console.log("SignUpPage 렌더링됨");
+    // console.log("SignUpPage 렌더링됨");
     return (
         <div className="signup-page-group">
             <div className="signup-page-content">
@@ -186,11 +191,11 @@ const SignUpPage: React.FC = () => {
                                             type="button"
                                             onClick={() => {
                                                 if (verificationCode === emailVerificationCode) {
-                                                    toast.success('이메일 인증이 완료되었습니다!');
+                                                    toast.success('이메일 인증이 완료되었습니다!', toastOptions.message);
                                                     setIsVerified(true);
                                                     setEmailCodeTimerActive(false);
                                                 } else {
-                                                    toast.error('인증 코드가 올바르지 않습니다.');
+                                                    toast.error('인증 코드가 올바르지 않습니다.', toastOptions.message);
                                                 }
                                             }}
                                             className="verify-button"

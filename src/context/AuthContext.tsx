@@ -8,7 +8,7 @@ export const AuthContext = React.createContext<AuthContextType>({
 
 export const AuthProvider = ({ children }: AuthProviderProps) => {
 
-    console.log("AuthContext 렌더링됨");
+    // console.log("AuthContext 렌더링됨");
     return (
         <AuthContext.Provider value={{
 

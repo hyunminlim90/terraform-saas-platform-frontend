@@ -70,7 +70,7 @@ export const SearchProvider = ({ children }: SearchProviderProps) => {
         return filtered;
     }, [draftVersion, tab, searchTerm]);
 
-    console.log("SearchContext 렌더링됨");
+    // console.log("SearchContext 렌더링됨");
     return (
         <SearchContext.Provider value={{
             searchTerm,

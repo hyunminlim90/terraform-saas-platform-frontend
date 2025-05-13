@@ -5,6 +5,7 @@ import '../css/nav.css';
 
 import { TofuExecutorProviderProps, TofuExecutorContextType } from '../types/TofuExecutorContext'
 
+import { ToastContext } from '../context/ToastContext';
 import { GlobalContext } from '../context/GlobalContext';
 import { ApiContext } from '../context/ApiContext';
 
@@ -13,6 +14,10 @@ export const TofuExecutorContext = React.createContext<TofuExecutorContextType>(
 });
 
 export const TofuExecutorProvider = ({ children }: TofuExecutorProviderProps) => {
+
+    const {
+        toastOptions
+    } = React.useContext(ToastContext);
 
     const { 
         selectedAccount,
@@ -39,14 +44,14 @@ export const TofuExecutorProvider = ({ children }: TofuExecutorProviderProps) =>
             !accountId ||
             !regionCode
         ) {
-            toast.error("계정, 리전, 서비스 모두 선택해 주세요.");
+            toast.error("계정, 리전, 서비스 모두 선택해 주세요.", toastOptions.message);
             return;
         }
     
         const matchedToken = tokens.find((token) => { return token.accountId === selectedAccount } );
     
         if (!matchedToken) {
-            toast.error("선택된 계정에 대한 자격 증명 토큰이 없습니다. 다시 시도해 주세요.");
+            toast.error("선택된 계정에 대한 자격 증명 토큰이 없습니다. 다시 시도해 주세요.", toastOptions.message);
             return;
         }
 
@@ -94,14 +99,12 @@ export const TofuExecutorProvider = ({ children }: TofuExecutorProviderProps) =>
                 </div>
             </div>
         ), {
-            autoClose: false,
-            closeOnClick: false,
-            draggable: false,
+            ...toastOptions.modal,
             className: 'tofu-executor-toast-wrapper'
         });
     };
 
-    console.log("TofuExecutorContext 렌더링됨");
+    // console.log("TofuExecutorContext 렌더링됨");
     return (
         <TofuExecutorContext.Provider value={{
             handleTofuCmd

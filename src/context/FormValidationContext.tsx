@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 import { FormValidationProviderProps, FormValidationContextType } from '../types/FormValidationContext';
 
 import { GlobalContext } from '../context/GlobalContext';
+import { ToastContext } from '../context/ToastContext';
 
 export const FormValidationContext = React.createContext<FormValidationContextType>({
     xssSafeInput: (input: string) => '',
@@ -26,6 +27,10 @@ export const FormValidationContext = React.createContext<FormValidationContextTy
 });
 
 export const FormValidationProvider = ({ children }: FormValidationProviderProps) => {
+
+    const {
+        toastOptions
+    } = React.useContext(ToastContext);
 
     const {
         authSetEmail,
@@ -66,18 +71,18 @@ export const FormValidationProvider = ({ children }: FormValidationProviderProps
         let filtered = safe;
     
         if (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(filtered)) {
-            toast.error('이메일에는 한글을 입력할 수 없습니다.');
+            toast.error('이메일에는 한글을 입력할 수 없습니다.', toastOptions.message);
         }
     
         if (/\s/.test(filtered)) {
-            toast.error('이메일에는 공백을 입력할 수 없습니다.');
+            toast.error('이메일에는 공백을 입력할 수 없습니다.', toastOptions.message);
         }
     
         filtered = filtered.replace(/[ㄱ-ㅎㅏ-ㅣ가-힣]/g, '').replace(/\s/g, '');
     
         const invalidChars = /[^a-zA-Z0-9@._%+-]/g;
         if (invalidChars.test(filtered)) {
-            toast.error('이메일에는 영문, 숫자, 특수문자(@._%+-)만 입력 가능합니다.');
+            toast.error('이메일에는 영문, 숫자, 특수문자(@._%+-)만 입력 가능합니다.', toastOptions.message);
         }
     
         filtered = filtered.replace(invalidChars, '');
@@ -101,7 +106,7 @@ export const FormValidationProvider = ({ children }: FormValidationProviderProps
             filtered = filtered.replace(/[^a-zA-Z0-9!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/g, '');
     
             if (filtered.length > 16) {
-                toast.error('비밀번호는 최대 16자까지 입력할 수 있습니다.');
+                toast.error('비밀번호는 최대 16자까지 입력할 수 있습니다.', toastOptions.message);
                 return;
             }
     
@@ -116,16 +121,16 @@ export const FormValidationProvider = ({ children }: FormValidationProviderProps
             }
     
             if (original !== filtered) {
-                toast.error('비밀번호에는 영문자, 숫자, 특수문자만 사용할 수 있습니다.');
+                toast.error('비밀번호에는 영문자, 숫자, 특수문자만 사용할 수 있습니다.', toastOptions.message);
             }
 
             if (type === 'confirmPassword') {
                 if (filtered && authPassword) {
                     const isMatch = filtered === authPassword;
                     if (isMatch && !isPasswordMatch) {
-                        toast.success('비밀번호가 일치합니다.');
+                        toast.success('비밀번호가 일치합니다.', toastOptions.message);
                     } else if (!isMatch && isPasswordMatch) {
-                        toast.error('비밀번호가 일치하지 않습니다.');
+                        toast.error('비밀번호가 일치하지 않습니다.', toastOptions.message);
                     }
                     setIsPasswordMatch(isMatch);
                 } else {
@@ -141,19 +146,19 @@ export const FormValidationProvider = ({ children }: FormValidationProviderProps
         const numericOnly = value.replace(/[^0-9]/g, '');
     
         if (value !== numericOnly) {
-            toast.error('인증 코드는 숫자만 입력할 수 있습니다.');
+            toast.error('인증 코드는 숫자만 입력할 수 있습니다.', toastOptions.message);
             return;
         }
     
         if (numericOnly.length > 6) {
-            toast.error('인증 코드는 최대 6자리까지 입력할 수 있습니다.');
+            toast.error('인증 코드는 최대 6자리까지 입력할 수 있습니다.', toastOptions.message);
             return;
         }
     
         setVerificationCode(numericOnly);
     };
 
-    console.log("FormValidationContext 렌더링됨");
+    // console.log("FormValidationContext 렌더링됨");
     return (
         <FormValidationContext.Provider value={{
             xssSafeInput,

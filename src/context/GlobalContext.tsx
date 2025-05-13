@@ -4,6 +4,8 @@ import { toast } from 'react-toastify';
 
 import { GlobalProviderProps, GlobalContextType, Token, ApiConfig } from '../types/GlobalContext';
 
+import { ToastContext } from '../context/ToastContext';
+
 export const GlobalContext = React.createContext<GlobalContextType>({
     emailCodeTimerActive: null,
     setEmailCodeTimerActive: () => {},
@@ -40,6 +42,9 @@ export const GlobalContext = React.createContext<GlobalContextType>({
     resource: null,
     setResource: () => {},
 
+    resourcesToDelete: null,
+    setResourcesToDelete: () => {},
+
     selectedAccount: '----선택하세요----',
     setSelectedAccount: () => {},
 
@@ -67,6 +72,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
     const navigate = useNavigate();
     const location = useLocation();
 
+    const {
+        toastOptions
+    } = React.useContext(ToastContext);
+
     const authCheckedRef   = React.useRef<boolean | null>(false);
     const isLoggedInRef    = React.useRef<boolean | null>(false);
     const authIsAdminRef   = React.useRef<boolean | null>(false);
@@ -87,7 +96,8 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
     const [awsCloudStsCsrfToken, setAwsCloudStsCsrfToken]                       = React.useState<string>('');
     const [awsCloudLbListenerRuleCsrfToken, setAwsCloudLbListenerRuleCsrfToken] = React.useState<string>('');
 
-    const [resource, setResource] = React.useState<Record<string, any> | null>(null);
+    const [resource, setResource]                   = React.useState<Record<string, any> | null>(null);
+    const [resourcesToDelete, setResourcesToDelete] = React.useState<Record<string, any>[] | null>(null);
 
     const [selectedAccount, setSelectedAccount] = React.useState<string>('----선택하세요----');
     const [selectedRegion, setSelectedRegion]   = React.useState<string>('');
@@ -248,12 +258,12 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                     if (data.remainingTimeInMillis) {
                         startTokenExpirationTimer(data.remainingTimeInMillis);
                     } else {
-                        toast.error('토큰 만료 시간 정보를 불러오지 못했습니다. 관리자에게 문의해주세요.');
+                        toast.error('토큰 만료 시간 정보를 불러오지 못했습니다. 관리자에게 문의해주세요.', toastOptions.message);
                     }
                     if (data.refreshTokenRemainingTime) {
                         // console.log("jwtRefreshToken: " + (data.refreshTokenRemainingTime / (1000 * 60)).toFixed(2) + "분");
                     } else {
-                        toast.error('토큰 시간이 만료됐습니다. 다시 로그인 후 이용해주세요.');
+                        toast.error('토큰 시간이 만료됐습니다. 다시 로그인 후 이용해주세요.', toastOptions.message);
                     }
                 })
             } else if (response.status === 401) {
@@ -261,17 +271,17 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                 .then((data) => {
                     isLoggedInRef.current = false;
                     if (data.message === 'jwtAccessTokenUserEmailDoesNotExist') {
-                        toast.error('회원 정보를 확인할 수 없습니다. 다시 로그인해주세요.');
+                        toast.error('회원 정보를 확인할 수 없습니다. 다시 로그인해주세요.', toastOptions.message);
                     } else if (data.message === 'invalidJwtRefreshToken') {
-                        toast.error('인증 정보가 유효하지 않습니다. 다시 로그인해주세요.');
+                        toast.error('인증 정보가 유효하지 않습니다. 다시 로그인해주세요.', toastOptions.message);
                     } else if (data.message === 'expiredJwtRefreshToken') {
-                        console.log('세션이 만료되었습니다. 다시 로그인해주세요.');
+                        toast.error('세션이 만료되었습니다. 다시 로그인해주세요.', toastOptions.message);
                     } else if (data.message === 'jwtRefreshTokenUserEmailDoesNotExist') {
-                        toast.error('세션 정보가 유효하지 않습니다. 다시 로그인해주세요.');
+                        toast.error('세션 정보가 유효하지 않습니다. 다시 로그인해주세요.', toastOptions.message);
                     } else if (data.message === 'jwtTokenUserEmailNotMatching') {
-                        toast.error('세션 정보가 올바르지 않습니다. 다시 로그인해주세요.');
+                        toast.error('세션 정보가 올바르지 않습니다. 다시 로그인해주세요.', toastOptions.message);
                     } else if (data.message === 'jwtTokenUnknownError') {
-                        toast.error('세션 오류가 발생했습니다. 다시 로그인해주세요.');
+                        toast.error('세션 오류가 발생했습니다. 다시 로그인해주세요.', toastOptions.message);
                     }
                     initialLoadRef.current = false;
                     navigate('/login');
@@ -345,7 +355,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
         return null;
     }
 
-    console.log("GlobalContext 렌더링됨");
+    // console.log("GlobalContext 렌더링됨");
     return (
         <GlobalContext.Provider value={{
             authCheckedRef,
@@ -382,6 +392,9 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
 
             resource,
             setResource,
+
+            resourcesToDelete,
+            setResourcesToDelete,
 
             selectedAccount,
             setSelectedAccount,

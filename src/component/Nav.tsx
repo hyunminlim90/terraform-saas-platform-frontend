@@ -1,7 +1,9 @@
 import React from 'react';
 import { toast } from 'react-toastify';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
+import { ToastContext } from '../context/ToastContext';
 import { GlobalContext } from '../context/GlobalContext';
 import { NavContext } from '../context/NavContext';
 
@@ -9,7 +11,13 @@ import '../css/nav.css';
 
 const Nav: React.FC = () => {
 
+    const { t, i18n } = useTranslation(); 
+    
     const navigate = useNavigate();
+
+    const {
+        toastOptions
+    } = React.useContext(ToastContext);
 
     const {
         isLoggedInRef
@@ -45,6 +53,10 @@ const Nav: React.FC = () => {
             document.removeEventListener('mousemove', handleOutsideMouse);
         };
     }, [hoveredItem]);
+
+    const handleLanguageChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+        i18n.changeLanguage(event.target.value);
+    };
 
     const handleLogout = () => {
         toast(
@@ -84,10 +96,6 @@ const Nav: React.FC = () => {
         {
             title: '리소스 관리',
             children: ['생성하기', '수정하기', '변경 적용하기', '삭제하기', '리소스 보기']
-        },
-        {
-            title: '로그 관리',
-            children: ['로그 보기', '프로젝트 구성', '파라미터 관리', '백엔드 저장소', '모듈 가져오기']
         },
         {
             title: '계정',
@@ -190,25 +198,35 @@ const Nav: React.FC = () => {
             if (response.ok) {
                 return response.json()
                 .then((data) => {
-                    toast.success('다음에 또 만나요!');
+                    toast.success('다음에 또 만나요!', toastOptions.message);
                     navigate("/login"); 
                 })
             } else if (response.status === 401) {
                 return response.json()
                 .then((data) => {
-                    toast.error(`로그아웃 시도가 실패했습니다. 다시 시도해 주세요.`);
+                    toast.error(`로그아웃 시도가 실패했습니다. 다시 시도해 주세요.`, toastOptions.message);
                 })
             }
         })
         .catch((error) => {
-            toast.error(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
+            // toast.error(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
         });
     };
 
-    console.log("Nav 렌더링됨");
+    // console.log("Nav 렌더링됨");
     return (
         <div className="navbar-wrapper" ref={navWrapperRef}>
             <nav className="navbar">
+                <div className="language-selector">
+                    <select onChange={handleLanguageChange} value={i18n.language}>
+                        <option value="ko">🇰🇷 한국어</option>
+                        <option value="en">🇺🇸 English</option>
+                        <option value="en-US">🇺🇸 English (US)</option>
+                        <option value="en-GB">🇬🇧 English (UK)</option>
+                        <option value="fr">🇫🇷 Français</option>
+                        <option value="fr-CA">🇨🇦 Français (Canada)</option>
+                    </select>
+                </div>
                 <ul className="navbar-list">
                     {
                         navItems.map((item) => (

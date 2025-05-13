@@ -36,7 +36,7 @@ const LogViewer: React.FC<LogViewerProps> = ({ onClose }) => {
         }
     }, [logs]);
 
-    console.log("LogViewer 렌더링됨");
+    // console.log("LogViewer 렌더링됨");
     return (
         <div className="log-viewer-modal">
             <div className="log-viewer-header">

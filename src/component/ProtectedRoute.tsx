@@ -32,7 +32,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
     //     return <>{children}</>;
     // }
     
-    console.log("ProtectedRoute 렌더링됨");
+    // console.log("ProtectedRoute 렌더링됨");
     return <>{children}</>;
 }
 

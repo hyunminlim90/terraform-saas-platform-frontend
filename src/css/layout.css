@@ -7,10 +7,6 @@
 .layout-group {
     transition: filter 0.2s ease, pointer-events 0s 0.2s;
 }
-
-.layout-custom-toast {
-    top: 1rem;
-}
   
 .custom-toast {
     border-radius: 10px;

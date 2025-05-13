@@ -13,10 +13,15 @@ import { LoadingContext } from '../context/LoadingContext';
 import { AwsPaginationContext } from '../context/AwsPaginationContext';
 import { SearchContext } from '../context/SearchContext';
 import { GlobalContext } from '../context/GlobalContext';
+import { ToastContext } from '../context/ToastContext';
 
 import LogViewer from '../component/LogViewer';
 
 const AwsDraftVersionPage: React.FC = () => {
+
+    const {
+        toastOptions
+    } = React.useContext(ToastContext);
 
     const {
         handleLoadDraftVersion,
@@ -113,14 +118,14 @@ const AwsDraftVersionPage: React.FC = () => {
             !accountId ||
             !regionCode
         ) {
-            toast.error("계정, 리전, 서비스 모두 선택해 주세요.");
+            toast.error("계정, 리전, 서비스 모두 선택해 주세요.", toastOptions.message);
             return;
         }
 
         const matchedToken = tokens.find((token) => { return token.accountId === selectedAccount } );
     
         if (!matchedToken) {
-            toast.error("선택된 계정에 대한 자격 증명 토큰이 없습니다. 다시 시도해 주세요.");
+            toast.error("선택된 계정에 대한 자격 증명 토큰이 없습니다. 다시 시도해 주세요.", toastOptions.message);
             return;
         }
 
@@ -178,7 +183,7 @@ const AwsDraftVersionPage: React.FC = () => {
 
     const itemsPerPage = 5;
 
-    console.log("AwsDraftVersionPage 렌더링됨");
+    // console.log("AwsDraftVersionPage 렌더링됨");
     return (
         <div className="aws-draft-version-page-container">
 

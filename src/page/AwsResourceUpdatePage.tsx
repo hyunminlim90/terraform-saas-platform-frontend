@@ -90,7 +90,7 @@ const AwsResourceUpdatePage: React.FC = () => {
         console.log(resource);
     }, [resource]);
 
-    console.log("AwsResourceUpdatePage 렌더링됨");
+    // console.log("AwsResourceUpdatePage 렌더링됨");
     return (
         <div className="aws-resource-update-page-container">
 

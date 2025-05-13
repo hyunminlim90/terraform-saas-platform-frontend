@@ -22,7 +22,7 @@ const AwsLbListenerRuleRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
         toBoolean
     } = React.useContext(GlobalContext);
 
-    console.log("AwsLbListenerRuleRows 렌더링됨");
+    // console.log("AwsLbListenerRuleRows 렌더링됨");
     return (
         <tr key={index}>
             <td>{String((currentPage - 1) * itemsPerPage + index + 1).padStart(3, '0')}</td>

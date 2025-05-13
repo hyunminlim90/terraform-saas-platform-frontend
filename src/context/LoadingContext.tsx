@@ -11,7 +11,7 @@ export const LoadingProvider = ({ children }: LoadingProviderProps) => {
 
   const [isLoading, setIsLoading] = React.useState(false);
 
-    console.log("LoadingContext 렌더링됨");
+    // console.log("LoadingContext 렌더링됨");
     return (
         <LoadingContext.Provider value={{
             isLoading,

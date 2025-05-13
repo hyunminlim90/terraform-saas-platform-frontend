@@ -4,7 +4,7 @@ import '../css/adcloud.css';
 
 const AdCloud: React.FC = () => {
 
-    console.log("AdCloud 렌더링됨");
+    // console.log("AdCloud 렌더링됨");
     return (
         <div className="adcloud-section-container">
             <div className="adcloud-content">

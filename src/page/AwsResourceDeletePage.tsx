@@ -1,5 +1,6 @@
 import React from 'react';
 import { toast } from 'react-toastify';
+import { AnimatePresence } from 'framer-motion';
 
 import '../css/aws-resource-delete-page.css';
 import '../css/nav.css';
@@ -12,16 +13,24 @@ import { LoadingContext } from '../context/LoadingContext';
 import { SearchContext } from '../context/SearchContext';
 import { AwsPaginationContext } from '../context/AwsPaginationContext';
 import { GlobalContext } from '../context/GlobalContext';
+import { ToastContext } from '../context/ToastContext';
 
-import ResourceSaveModal from '../component/ResourceSaveModal';
+import LogViewer from '../component/LogViewer';
 
 const AwsResourceDeletePage: React.FC = () => {
+    
+    const {
+        toastOptions
+    } = React.useContext(ToastContext);
 
     const {
         authEmail,
         
         resource,
         setResource,
+
+        resourcesToDelete,
+        setResourcesToDelete,
 
         selectedAccount,
         setSelectedAccount,
@@ -31,10 +40,7 @@ const AwsResourceDeletePage: React.FC = () => {
 
         tab,
 
-        regions,
-
-        showSaveModal,
-        setShowSaveModal
+        regions
     } = React.useContext(GlobalContext);
 
     const {
@@ -97,71 +103,100 @@ const AwsResourceDeletePage: React.FC = () => {
     const itemsPerPage = 5;
 
     const deleteResourceItem = (idToDelete: string, tagName: string) => {
-        const handleConfirm = (closeToast: () => void) => {
-            try {
-                setResource((prevResource) => {
-                    if (!prevResource || !tab) {
-                        toast.error("리소스 불러오기 또는 서비스 선택이 잘못됐습니다.");
-                        return prevResource;
-                    }
-            
-                    const tabKey = tab;
-                    const prevList = prevResource[tabKey];
-            
-                    if (!Array.isArray(prevList)) {
-                        toast.error("리소스 불러오기 또는 서비스 선택이 잘못됐습니다.");
-                        return prevResource;
-                    }
-            
-                    const filteredList = prevList.filter((item) => item.id !== idToDelete);
-            
-                    if (filteredList.length === prevList.length) {
-                        toast.error("삭제할 리소스를 찾을 수 없습니다. 다시 시도해 주세요.");
-                    } else {
-                        toast.success(`${tagName} 리소스를 정상적으로 삭제했습니다.`);
-                    }
-            
-                    return {
-                        ...prevResource,
-                        [tabKey]: filteredList,
-                    };
-                });
-                closeToast();
-            } catch (error) {
-            }
-        };
+        try {
+            setResource((prevResource) => {
+                if (!prevResource || !tab) {
+                    toast.error("리소스 불러오기 또는 서비스 선택이 잘못됐습니다.", toastOptions.message);
+                    return prevResource;
+                }
+        
+                const tabKey = tab;
+                const prevList = prevResource[tabKey];
+        
+                if (!Array.isArray(prevList)) {
+                    toast.error("리소스 불러오기 또는 서비스 선택이 잘못됐습니다.", toastOptions.message);
+                    return prevResource;
+                }
 
-        toast(({ closeToast }) => (
-            <div className="aws-resource-delete-page-toast">
-                <p className="aws-resource-delete-page-message"><strong>[{tab}]</strong>&nbsp;&nbsp;&nbsp;›&nbsp;&nbsp;&nbsp;{tagName} ({idToDelete}) 리소스를 삭제하시겠어요?</p>
-                <div className="aws-resource-delete-page-buttons">
-                    <button 
-                        className="aws-resource-delete-page-confirm-btn"
-                        onClick={() => handleConfirm(closeToast)}
-                    >
-                        확인
-                    </button>
-                    <button 
-                        className="aws-resource-delete-page-cancel-btn"
-                        onClick={closeToast}
-                    >
-                        취소
-                    </button>
-                </div>
-            </div>
-        ), {
-            autoClose: false,
-            closeOnClick: false,
-            draggable: false,
-            className: 'aws-resource-delete-page-toast-wrapper'
+                const toDelete = prevList.find((item) => item.id === idToDelete);
+        
+                const filteredList = prevList.filter((item) => item.id !== idToDelete);
+        
+                if (filteredList.length === prevList.length) {
+                    toast.error("삭제할 리소스를 찾을 수 없습니다. 다시 시도해 주세요.", toastOptions.message);
+                } else {
+                    toast.info(`${tagName} 리소스를 삭제 리스트에 추가했어요.`, toastOptions.message);
+
+                    if (toDelete) {
+                        setResourcesToDelete((prev) => {
+                            if (!prev) {
+                                return [toDelete];
+                            }
+                            return [...prev, toDelete];
+                        });
+                    }
+                }
+        
+                return {
+                    ...prevResource,
+                    [tabKey]: filteredList,
+                };
+            });
+        } catch (error) {
+        }
+    };
+
+    const handleUndoDelete = (idToRestore: string) => {
+        if (!tab || !resource || !Array.isArray(resourcesToDelete)) {
+            toast.error("리소스 상태가 유효하지 않습니다.", toastOptions.message);
+            return;
+        }
+    
+        const itemToRestore = resourcesToDelete.find((item) => item.id === idToRestore);
+        if (!itemToRestore) {
+            toast.error("되돌릴 리소스를 찾을 수 없습니다.", toastOptions.message);
+            return;
+        }
+    
+        setResourcesToDelete((prev) => {
+            if (!Array.isArray(prev)) return prev;
+            return prev.filter((item) => item.id !== idToRestore);
         });
+    
+        setResource((prev) => {
+            const newList = [itemToRestore, ...(prev?.[tab] || [])];
+            return {
+                ...prev,
+                [tab]: newList
+            };
+        });
+    
+        toast.info(`${itemToRestore.tags?.Name || ''} 리소스를 복원했어요.`, toastOptions.message);
+    };
+    
+    const handleUndoAll = () => {
+        if (!tab || !resource || !Array.isArray(resourcesToDelete)) return;
+    
+        setResource((prev) => {
+            const newList = [...(prev?.[tab] || []), ...resourcesToDelete];
+            return {
+                ...prev,
+                [tab]: newList
+            };
+        });
+        setResourcesToDelete([]);
+        toast.info("모든 리소스를 복원했어요.", toastOptions.message);
     };
 
     React.useEffect(() => {
         console.log(resource);
     }, [resource]);
 
-    console.log("AwsResourceDeletePage 렌더링됨");
+    React.useEffect(() => {
+        console.log(resourcesToDelete);
+    }, [resourcesToDelete]);
+
+    // console.log("AwsResourceDeletePage 렌더링됨");
     return (
         <div className="aws-resource-delete-page-container">
 
@@ -283,26 +318,15 @@ const AwsResourceDeletePage: React.FC = () => {
 
                             {/* ⭐ 검색 입력창 */}
                             <div className="aws-resource-delete-page-search-box">
-                                <div className='aws-resource-delete-page-search left' />
-                                <div className='aws-resource-delete-page-search center'>
-                                    <input
-                                        className="aws-resource-delete-page-search-content-input"
-                                        type="text"
-                                        placeholder="🔍 태그 검색..."
-                                        value={searchTerm}
-                                        onChange={(e) => setSearchTerm(e.target.value)}
-                                    />
-                                </div>
-                                <div className='aws-resource-delete-page-search right'>
-                                    <button
-                                        className="aws-resource-delete-page-save-button"
-                                        onClick={() => setShowSaveModal(true)}
-                                    >
-                                        💾 리소스 임시 저장
-                                    </button>
-                                </div>
+                                <input
+                                    className="aws-resource-delete-page-search-content-input"
+                                    type="text"
+                                    placeholder="🔍 태그 검색..."
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                />
                             </div>
-
+                                
                             <table className="aws-resource-delete-page-table">
                                 <thead>
                                     <tr>
@@ -326,7 +350,7 @@ const AwsResourceDeletePage: React.FC = () => {
                                             (
                                                 paginate(filteredResourceItems, currentPage, itemsPerPage).map((item, index) => (
                                                     <tr key={index}>
-                                                        <td>{String((currentPage - 1) * itemsPerPage + index + 1).padStart(3, '0')}</td>
+                                                        <td>{String(filteredResourceItems.findIndex(i => i.id === item.id) + 1).padStart(3, '0')}</td>
 
                                                         {
                                                             tab === 'awsLbListenerRule' && (
@@ -342,24 +366,9 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                 className="aws-resource-delete-page-delete-btn"
                                                                 onClick={() => { deleteResourceItem(item.id || '', item.tags?.Name || ''); }}
                                                             >
-                                                                삭제
+                                                                삭제 추가
                                                             </button>
                                                         </td>
-                                                        {/* <td>
-                                                            <button 
-                                                                className="aws-resource-delete-page-plan-btn"
-                                                                onClick={() => { 
-                                                                    const resList = resource?.[tab];
-                                                                    if (!Array.isArray(resList)) {
-                                                                        toast.error("유효하지 않은 리소스입니다. 다시 시도해 주세요.");
-                                                                        return;
-                                                                    }
-                                                                    handleTofuCmd(resList, 'plan', '');
-                                                                }}
-                                                            >
-                                                                저장
-                                                            </button>
-                                                        </td> */}
                                                     </tr>
                                                 ))
                                             )
@@ -387,15 +396,113 @@ const AwsResourceDeletePage: React.FC = () => {
                                     </div>
                                 )
                             }
+
+                            {/** 삭제 예정 리소스 목록 */}
+                            {
+                                <div className="aws-resource-delete-page-delete-list-box">
+
+                                    {/** 삭제 예정 리소스 목록 헤더 */}
+                                    <div className="aws-resource-delete-page-delete-list-header-box">
+                                        <div className='aws-resource-delete-page-delete-list-header left' />
+                                        <div className='aws-resource-delete-page-delete-list-header center'>
+                                            <h3>🗑 삭제 예정 리소스 목록</h3>
+                                        </div>
+                                        <div className='aws-resource-delete-page-delete-list-header right'>
+                                            <button
+                                                className='aws-resource-delete-page-delete-list-header-restore-all-btn'
+                                                style={{ marginTop: 0 }}
+                                                onClick={handleUndoAll}
+                                            >
+                                                🔁 전체 복원
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {/** 삭제 예정 리소스 테이블 */}
+                                    <table className="aws-resource-delete-page-delete-list-table">
+                                        <thead>
+                                            <tr>
+                                                <th>일련 번호</th>
+                                                <th>태그 이름</th>
+                                                <th>리소스 아이디</th>
+                                                <th>되돌리기</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {
+                                                !resourcesToDelete || resourcesToDelete.length === 0 ?
+                                                    (
+                                                        <tr>
+                                                            <td colSpan={4} style={{ textAlign: 'center', padding: '10px' }}>
+                                                                <strong>데이터가 없습니다.</strong>
+                                                            </td>
+                                                        </tr>
+                                                    )
+                                                    :
+                                                    (
+                                                        resourcesToDelete?.map((item: Record<string, any>, index: number) => (
+                                                            <tr key={index}>
+                                                                <td>{String(index + 1).padStart(3, '0')}</td>
+                
+                                                                {
+                                                                    tab === 'awsLbListenerRule' && (
+                                                                        <>
+                                                                            <td>{item.tags?.Name || ''}</td>
+                                                                            <td>로드밸런서: {item.listener_arn?.split("/")[2] || ''} 리스너: {item.listener_arn?.split("/").pop() || ''} 규칙: {item.id || ''}</td>
+                                                                        </>
+                                                                    )
+                                                                }
+                
+                                                                <td>
+                                                                    <button
+                                                                        className="aws-resource-delete-page-delete-list-table-undo-btn"
+                                                                        onClick={() => handleUndoDelete(item.id)}
+                                                                    >
+                                                                        복원
+                                                                    </button>
+                                                                </td>
+                                                            </tr>
+                                                        ))
+                                                    )                                    
+                                            }
+                                        </tbody>
+                                    </table>
+                                    <div 
+                                        className="aws-resource-delete-page-delete-list-action-buttons" 
+                                        style={{ margin: '2rem 0 0.5rem 0', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '20px' }}
+                                    >
+                                        <button
+                                            onClick={() => { 
+                                                if (!Array.isArray(resourcesToDelete) || resourcesToDelete.length === 0) {
+                                                    toast.error("삭제할 리소스가 없습니다. 다시 시도해 주세요.", toastOptions.message);
+                                                    return;
+                                                }
+                                                handleTofuCmd(resourcesToDelete, 'plan', '파괴');
+                                            }}
+                                        >
+                                            📝 플랜&nbsp;&nbsp;
+                                        </button>
+                                        <button
+                                            onClick={handleUndoAll}
+                                        >
+                                            ⚠️ 파괴&nbsp;&nbsp;
+                                        </button>
+                                    </div>
+                                </div>
+                            }
                         </>
                     )
                 }
-
-                {/** 임시 저장 버튼 모달 */}
-                {
-                    showSaveModal && (<ResourceSaveModal/>)
-                }
             </div>
+
+            {/** 로그 스트림 뷰어 */}
+            <AnimatePresence>
+                {
+                    logVisible && (
+                        <LogViewer onClose={handleCloseLogViewer} />
+                    )
+                }
+            </AnimatePresence>
         </div>
     )
 }

@@ -58,27 +58,23 @@ const Layout: React.FC = () => {
         };
     }, [isLoading]);    
 
-    console.log("Layout 렌더링됨, isLoading =", isLoading);
+    // console.log("Layout 렌더링됨, isLoading =", isLoading);
     
     return (
         <div className='layout-component'>
             <Nav />
-            {
-                isLoading && (
-                    <div className="top-loading-bar-container">
-                        <div className="top-loading-bar" style={{ width: `${progress}%` }}></div>
-                        <span className="loading-percent-text">{Math.floor(progress)}%</span>
-                    </div>
-                )
-            }
+                {
+                    isLoading && (
+                        <div className="top-loading-bar-container">
+                            <div className="top-loading-bar" style={{ width: `${progress}%` }}></div>
+                            <span className="loading-percent-text">{Math.floor(progress)}%</span>
+                        </div>
+                    )
+                }
             <div className={`layout-group ${showBlur ? 'blurred' : ''}`}>
                 <Outlet />
             </div>
-            <ToastContainer
-                position="top-center"
-                className="layout-custom-toast"
-                toastClassName="custom-toast"
-            />
+            <ToastContainer toastClassName="custom-toast"/>
         </div>
     )
 }

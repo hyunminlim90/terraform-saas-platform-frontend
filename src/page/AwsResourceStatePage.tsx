@@ -79,7 +79,7 @@ const AwsResourceStatePage: React.FC = () => {
 
     const itemsPerPage = 5;
 
-    console.log("AwsResourceStatePage 렌더링됨");
+    // console.log("AwsResourceStatePage 렌더링됨");
     return (
         <div className="aws-resource-state-page-container">
 

@@ -102,7 +102,7 @@ const StsTokenListPage: React.FC = () => {
         setIsLoading(false);
     };
 
-    console.log("StsTokenListPage 렌더링됨");
+    // console.log("StsTokenListPage 렌더링됨");
     return (
         <div className="sts-token-list-container">
             <h2>🔍 임시 자격 증명 목록</h2>

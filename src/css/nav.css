@@ -144,6 +144,7 @@
 .aws-draft-version-page-toast-wrapper,
 .aws-resource-delete-page-toast-wrapper
 {
+    top: 5rem;
     background-color: #fff;
     border-radius: 8px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
@@ -228,3 +229,15 @@
     background-color: #f0f0f0;
     color: #333;
 }
+
+.language-selector {
+    position: absolute;
+    right: 68px;
+  }
+  
+.language-selector select {
+    padding: 4px 8px;
+    font-size: 14px;
+    border-radius: 4px;
+}
+  

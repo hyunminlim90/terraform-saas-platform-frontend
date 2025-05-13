@@ -57,7 +57,7 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
         'tags'
     ];
 
-    console.log("AwsColumnContext 렌더링됨");
+    // console.log("AwsColumnContext 렌더링됨");
     return (
         <AwsColumnContext.Provider value={{
             awsLbListenerRuleColumns

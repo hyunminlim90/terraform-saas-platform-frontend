@@ -1,6 +1,7 @@
 import React from 'react';
 import { toast } from 'react-toastify';
 
+import { ToastContext } from '../context/ToastContext';
 import { GlobalContext } from '../context/GlobalContext';
 import { FormValidationContext } from '../context/FormValidationContext';
 import { ApiContext } from '../context/ApiContext';
@@ -9,6 +10,10 @@ import { LoadingContext } from '../context/LoadingContext';
 import '../css/login-page.css';
 
 const LoginPage: React.FC = () => {
+
+    const {
+        toastOptions
+    } = React.useContext(ToastContext);
 
     const {
         loginFetchApi
@@ -41,23 +46,23 @@ const LoginPage: React.FC = () => {
         let filtered = safe;
     
         if (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(filtered)) {
-            toast.error('이메일에는 한글을 입력할 수 없습니다.');
+            toast.error('이메일에는 한글을 입력할 수 없습니다.', toastOptions.message);
         }
             
         if (/\s/.test(filtered)) {
-            toast.error('이메일에는 공백을 입력할 수 없습니다.');
+            toast.error('이메일에는 공백을 입력할 수 없습니다.', toastOptions.message);
         }
     
         filtered = filtered.replace(/[ㄱ-ㅎㅏ-ㅣ가-힣]/g, '').replace(/\s/g, '');
     
         if (/@/.test(filtered)) {
-            toast.error('아이디에는 @를 입력할 수 없습니다.');
+            toast.error('아이디에는 @를 입력할 수 없습니다.', toastOptions.message);
             filtered = filtered.replace(/@/g, '');
         }
     
         const invalidChars = /[^a-zA-Z0-9._-]/g;
         if (invalidChars.test(filtered)) {
-            toast.error('아이디에는 영문, 숫자, 특수문자(._-)만 입력 가능합니다.');
+            toast.error('아이디에는 영문, 숫자, 특수문자(._-)만 입력 가능합니다.', toastOptions.message);
         }
     
         filtered = filtered.replace(invalidChars, '');
@@ -72,17 +77,17 @@ const LoginPage: React.FC = () => {
         e.preventDefault();
         
         if (!authEmail || !authPassword) {
-            toast.error('아이디와 비밀번호를 모두 입력해주세요.');
+            toast.error('아이디와 비밀번호를 모두 입력해주세요.', toastOptions.message);
             return;
         }
     
         if (!isValidLoginId(authEmail)) {
-            toast.error('아이디 형식이 올바르지 않습니다.');
+            toast.error('아이디 형식이 올바르지 않습니다.', toastOptions.message);
             return;
         }
     
         if (!isValidPassword(authPassword)) {
-            toast.error('비밀번호는 최소 8자 이상이며, 영문자와 특수문자를 포함해야 합니다.');
+            toast.error('비밀번호는 최소 8자 이상이며, 영문자와 특수문자를 포함해야 합니다.', toastOptions.message);
             return;
         }
     
@@ -96,7 +101,7 @@ const LoginPage: React.FC = () => {
         setIsLoading(false);
     };
 
-    console.log("LoginPage 렌더링됨");
+    // console.log("LoginPage 렌더링됨");
     return (
         <div className="login-page-group">
             <div className="login-page-content">

@@ -85,7 +85,8 @@ color: #333;
 }
 
 .aws-resource-delete-page-resource-list-container .aws-resource-delete-page-delete-btn,
-.aws-resource-delete-page-resource-list-container .aws-resource-delete-page-cmd-btn
+.aws-resource-delete-page-resource-list-container .aws-resource-delete-page-cmd-btn,
+.aws-resource-delete-page-delete-list-box .aws-resource-delete-page-delete-list-table-undo-btn
 {
   background: #f3d6d8;
   color: #333;
@@ -97,7 +98,8 @@ color: #333;
 }
 
 .aws-resource-delete-page-resource-list-container .aws-resource-delete-page-delete-btn:hover,
-.aws-resource-delete-page-resource-list-container .aws-resource-delete-page-cmd-btn:hover
+.aws-resource-delete-page-resource-list-container .aws-resource-delete-page-cmd-btn:hover,
+.aws-resource-delete-page-delete-list-box .aws-resource-delete-page-delete-list-table-undo-btn:hover
 {
   background: #e9c3c6;
 }
@@ -116,45 +118,33 @@ color: #333;
 }
 
 .aws-resource-delete-page-search-box {
-    position: sticky;
-    left: 0;
-    display: flex;
-}
-.aws-resource-delete-page-search {
+  position: sticky;
+  left: 0;
   display: flex;
-  width: 33.3%;
+  justify-content: center;
 }
 .aws-resource-delete-page-search-content-input {
-    flex: 1;
-    width: 30%;
-    padding: 6px 16px;
-    margin-bottom: 3rem;
-    font-size: 16px;
-    font-weight: 500;
-    border: 2px solid transparent;
-    border-radius: 25px;
-    background: linear-gradient(to right, #f7f9fc, #eaeff5);
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-    color: #495057;
-    transition: all 0.3s ease-in-out;
+  width: 30%;
+  padding: 6px 16px;
+  margin-bottom: 3rem;
+  font-size: 16px;
+  font-weight: 500;
+  border: 2px solid transparent;
+  border-radius: 25px;
+  background: linear-gradient(to right, #f7f9fc, #eaeff5);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  color: #495057;
+  transition: all 0.3s ease-in-out;
 }
 .aws-resource-delete-page-search-content-input:focus {
-    outline: none;
-    border: 2px solid #90caf9;
-    background: linear-gradient(to right, #f0f4f8, #ffffff);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  outline: none;
+  border: 2px solid #90caf9;
+  background: linear-gradient(to right, #f0f4f8, #ffffff);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 .aws-resource-delete-page-search-content-input::placeholder {
-    color: #adb5bd;
-    font-style: italic;
-}
-.aws-resource-delete-page-search.right {
-  display: flex;
-  justify-content: flex-end;
-}
-.aws-resource-delete-page-save-button {
-  align-self: center;
-  margin-bottom: 3rem;   
+  color: #adb5bd;
+  font-style: italic;
 }
 
 .aws-resource-delete-page-table {
@@ -195,18 +185,6 @@ color: #333;
   margin: 0 5px;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
   /* 반응형 스타일 */
 @media (max-width: 768px) {
     .aws-resource-delete-page-container {
@@ -225,6 +203,9 @@ color: #333;
     .aws-resource-delete-page-resource-list-container {
       margin-left: 0;
     }
+    .aws-resource-delete-page-search-content-input {
+      width: 100%;
+    }
   }
   
   @media (max-width: 480px) {
@@ -238,3 +219,101 @@ color: #333;
       margin-bottom: 15px;
     }
   }
+
+.aws-resource-delete-page-delete-list-header-box {
+  position: sticky;
+  left: 0;
+  margin-bottom: 1.5rem;
+  display: flex;
+}
+.aws-resource-delete-page-delete-list-header {
+  display: flex;
+  width: 33.3%;
+}
+.aws-resource-delete-page-delete-list-header h3 {
+    flex: 1;
+    width: 30%;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 800;
+    color: #495057;
+}
+.aws-resource-delete-page-delete-list-header.right {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.aws-resource-delete-page-delete-list-box {
+  margin: 4rem 0;
+  background-color: #ffffff;
+  padding: 1.5rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.aws-resource-delete-page-delete-list-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1rem;
+}
+
+.aws-resource-delete-page-delete-list-table th,
+.aws-resource-delete-page-delete-list-table td {
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.aws-resource-delete-page-delete-list-table th {
+  background-color: #f8f8f8;
+  font-weight: 600;
+  color: #333;
+}
+
+.aws-resource-delete-page-delete-list-table tr:hover {
+  background-color: #fdf3f3;
+}
+  
+.aws-resource-delete-page-delete-list-box .aws-resource-delete-page-delete-list-action-buttons,
+.aws-resource-delete-page-delete-list-header .aws-resource-delete-page-delete-list-header-restore-all-btn
+{
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+.aws-resource-delete-page-delete-list-box .aws-resource-delete-page-delete-list-action-buttons button,
+.aws-resource-delete-page-delete-list-header .aws-resource-delete-page-delete-list-header-restore-all-btn 
+{
+  padding: 6px 12px;
+  background-color: #ffffff;
+  border: 1px solid #cc0000;
+  color: #cc0000;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.aws-resource-delete-page-delete-list-box .aws-resource-delete-page-delete-list-action-buttons button:hover,
+.aws-resource-delete-page-delete-list-header .aws-resource-delete-page-delete-list-header-restore-all-btn button:hover 
+{
+  background-color: #ffecec;
+}
+
+@media (max-width: 768px) {
+  .aws-resource-delete-page-delete-list-table {
+    font-size: 0.8rem;
+  }
+
+  .aws-resource-delete-page-delete-list-header.center h3 {
+    font-size: 1rem;
+  }
+
+  .aws-resource-delete-page-delete-list-box {
+    padding: 1rem;
+  }
+}

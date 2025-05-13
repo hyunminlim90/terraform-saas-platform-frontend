@@ -4,7 +4,7 @@ import '../css/adopentofu.css';
 
 const AdOpenTofu: React.FC = () => {
 
-    console.log("AdOpenTofu 렌더링됨");
+    // console.log("AdOpenTofu 렌더링됨");
     return (
         <div className="adopentofu-section-container">
             <div className="adopentofu-content">

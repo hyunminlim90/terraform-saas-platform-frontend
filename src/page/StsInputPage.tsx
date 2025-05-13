@@ -3,12 +3,17 @@ import { toast } from 'react-toastify';
 
 import '../css/sts-input-page.css';
 
+import { ToastContext } from '../context/ToastContext';
 import { GlobalContext } from '../context/GlobalContext';
 import { FormValidationContext } from '../context/FormValidationContext';
 import { ApiContext } from '../context/ApiContext';
 import { LoadingContext } from '../context/LoadingContext';
 
 const StsInputPage: React.FC = () => {
+
+    const {
+        toastOptions
+    } = React.useContext(ToastContext);
 
     const {
         authEmail
@@ -50,9 +55,9 @@ const StsInputPage: React.FC = () => {
             sessionToken
         );
 
-        // setAccessKey('');
-        // setSecretKey('');
-        // setSessionToken('');
+        setAccessKey('');
+        setSecretKey('');
+        setSessionToken('');
         setIsLoading(false);
     };
 
@@ -65,19 +70,19 @@ const StsInputPage: React.FC = () => {
         let value = xssSafeInput(e.target.value);
     
         if (/\s/.test(value)) {
-            toast.error(`${fieldName}에는 공백을 입력할 수 없습니다.`);
+            toast.error(`${fieldName}에는 공백을 입력할 수 없습니다.`, toastOptions.message);
             value = value.replace(/\s/g, '');
         }
     
         if (pattern.test(value)) {
-            toast.error(`${fieldName}에는 ${allowedDesc}만 입력 가능합니다.`);
+            toast.error(`${fieldName}에는 ${allowedDesc}만 입력 가능합니다.`, toastOptions.message);
             value = value.replace(pattern, '');
         }
     
         setter(value);
     };
 
-    console.log("StsInputPage 렌더링됨");
+    // console.log("StsInputPage 렌더링됨");
     return (
         <div className="sts-input-token-section-container">
             <div className="sts-input-token-content">

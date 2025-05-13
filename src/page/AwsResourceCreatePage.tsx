@@ -2,7 +2,14 @@ import React, { useState } from 'react';
 import { toast } from 'react-toastify';
 import '../css/aws-resource-create-page.css';
 
+import { ToastContext } from '../context/ToastContext';
+
 const AwsResourceCreatePage: React.FC = () => {
+
+    const {
+        toastOptions
+    } = React.useContext(ToastContext);
+
   const [selectedAccount, setSelectedAccount] = useState<string>('----선택하세요----');
   const [selectedRegion, setSelectedRegion] = useState<string>('');
   const [resourceType, setResourceType] = useState<string>('vpc');
@@ -122,7 +129,7 @@ const AwsResourceCreatePage: React.FC = () => {
     }
   };
 
-  console.log("AwsResourceCreatePage 렌더링됨");
+  // console.log("AwsResourceCreatePage 렌더링됨");
   return (
     <div className="aws-resource-create-page-container">
       <div className="aws-sidebar">

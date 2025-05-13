@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 import { AwsHandleProviderProps, AwsHandleContextType } from '../types/AwsHandleContext'
 
 import { GlobalContext } from '../context/GlobalContext';
+import { ToastContext } from '../context/ToastContext';
 import { ApiContext } from '../context/ApiContext';
 import { LoadingContext } from '../context/LoadingContext';
 
@@ -19,6 +20,10 @@ export const AwsHandleContext = React.createContext<AwsHandleContextType>({
 });
 
 export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
+
+    const {
+        toastOptions
+    } = React.useContext(ToastContext);
 
     const {
         loadResourceFetchApi,
@@ -53,8 +58,8 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
             .map(row => row.children[columnIndex]?.textContent?.trim() ?? '')
             .join('\n');
         navigator.clipboard.writeText(columnData)
-            .then(() => toast.success('컬럼 값들이 복사되었습니다!'))
-            .catch(() => toast.error('복사 실패! 다시 시도해 주세요.'));
+            .then(() => toast.success('컬럼 값들이 복사되었습니다!', toastOptions.message))
+            .catch(() => toast.error('복사 실패! 다시 시도해 주세요.', toastOptions.message));
     };
 
     const accounts = [
@@ -87,14 +92,14 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
             !accountId ||
             !regionCode
         ) {
-            toast.error("계정, 리전, 서비스 모두 선택해 주세요.");
+            toast.error("계정, 리전, 서비스 모두 선택해 주세요.", toastOptions.message);
             return;
         }
     
         const matchedToken = tokens.find((token) => { return token.accountId === selectedAccount } );
     
         if (!matchedToken) {
-            toast.error("선택된 계정에 대한 자격 증명 토큰이 없습니다. 다시 시도해 주세요.");
+            toast.error("선택된 계정에 대한 자격 증명 토큰이 없습니다. 다시 시도해 주세요.", toastOptions.message);
             return;
         }
     
@@ -125,14 +130,14 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
             !accountId ||
             !regionCode
         ) {
-            toast.error("계정, 리전, 서비스 모두 선택해 주세요.");
+            toast.error("계정, 리전, 서비스 모두 선택해 주세요.", toastOptions.message);
             return;
         }
     
         const matchedToken = tokens.find((token) => { return token.accountId === selectedAccount } );
     
         if (!matchedToken) {
-            toast.error("선택된 계정에 대한 자격 증명 토큰이 없습니다. 다시 시도해 주세요.");
+            toast.error("선택된 계정에 대한 자격 증명 토큰이 없습니다. 다시 시도해 주세요.", toastOptions.message);
             return;
         }
     
@@ -157,7 +162,7 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
         setIsSidebarOpen(prevState => !prevState);
     };
 
-    console.log("AwsHandleContext 렌더링됨");
+    // console.log("AwsHandleContext 렌더링됨");
     return (
         <AwsHandleContext.Provider value={{
             handleLoadResource,

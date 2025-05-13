@@ -66,7 +66,7 @@ export const EmitterProvider = ({ children }: EmitterProviderProps) => {
         setLogVisible(false);
     };
 
-    console.log("EmitterContext 렌더링됨");
+    // console.log("EmitterContext 렌더링됨");
     return (
         <EmitterContext.Provider value={{
             emitterUniqueIdRef,
