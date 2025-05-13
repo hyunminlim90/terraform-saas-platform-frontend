@@ -172,9 +172,7 @@ const AwsDraftVersionPage: React.FC = () => {
                 </div>
             </div>
         ), {
-            autoClose: false,
-            closeOnClick: false,
-            draggable: false,
+            ...toastOptions.modal,
             className: 'aws-draft-version-page-toast-wrapper'
         });
 
