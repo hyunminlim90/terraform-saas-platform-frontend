@@ -1,10 +1,10 @@
 import React from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { ToastOptions } from 'react-toastify';
 
 import { GlobalProviderProps, GlobalContextType, Token, ApiConfig } from '../types/GlobalContext';
-
-import { ToastContext } from '../context/ToastContext';
+import { ToastType } from '../types/ToastContext'
 
 export const GlobalContext = React.createContext<GlobalContextType>({
     emailCodeTimerActive: null,
@@ -71,10 +71,6 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
 
     const navigate = useNavigate();
     const location = useLocation();
-
-    const {
-        toastOptions
-    } = React.useContext(ToastContext);
 
     const authCheckedRef   = React.useRef<boolean | null>(false);
     const isLoggedInRef    = React.useRef<boolean | null>(false);
@@ -151,6 +147,30 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
         setDraftVersion(null);
     }, [selectedAccount, selectedRegion, tab]);
 
+    React.useEffect(() => {
+        if (
+            authCheckedRef.current &&
+            isLoggedInRef.current &&
+            (location.pathname === '/login' || location.pathname === '/signup')
+        ) {
+            navigate(-1);
+        }
+    }, [authCheckedRef.current]);
+
+    const toastOptions: Record<ToastType, ToastOptions> = {
+        message: {
+            autoClose: 2000,
+            position: 'bottom-left',
+            hideProgressBar: true,
+            closeOnClick: true
+        },
+        modal: {
+            autoClose: false,
+            position: 'top-center',
+            hideProgressBar: true
+        }
+    };
+    
     const startTokenExpirationTimer = (expiresIn: number) => {
         // console.log("expiresIn: ", (expiresIn / (1000 * 60)).toFixed(2), "분");
         if (timerId) {
@@ -346,14 +366,6 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
         .finally(() => {
         });
     };
-
-    if (
-        isLoggedInRef.current &&
-        (location.pathname === '/login' || location.pathname === '/signup')
-    ) {
-        navigate(-1);
-        return null;
-    }
 
     // console.log("GlobalContext 렌더링됨");
     return (

@@ -108,6 +108,10 @@
   .aws-resource-update-page-detail-panel {
     margin-left: 0;
   }
+
+  .aws-resource-update-page-search-content-input {
+    width: 100%;
+  }
 }
 
 @media (max-width: 480px) {

@@ -43,6 +43,8 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
         
         setResource,
 
+        setResourcesToDelete,
+
         selectedAccount,
 
         selectedRegion,
@@ -81,6 +83,8 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
     const handleLoadResource = async () => {
 
         setIsLoading(true);
+
+        setResourcesToDelete(null);
 
         const accountId = selectedAccount.split(',')[0];
         const regionCode = selectedRegion.split(' ')[0];

@@ -35,8 +35,8 @@ import ProtectedRoute from './component/ProtectedRoute'
 function App() {
     return (
         <Router>
-            <ToastProvider>
-                <GlobalProvider>
+            <GlobalProvider>
+                <ToastProvider>
                     <AwsColumnProvider>
                         <SearchProvider>
                             <AwsPaginationProvider>
@@ -116,8 +116,8 @@ function App() {
                             </AwsPaginationProvider>
                         </SearchProvider>
                     </AwsColumnProvider>
-                </GlobalProvider>
-            </ToastProvider>
+                </ToastProvider>
+            </GlobalProvider>
         </Router>
     );
 }

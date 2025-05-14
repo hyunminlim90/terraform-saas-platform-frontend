@@ -93,6 +93,7 @@ const AwsResourceDeletePage: React.FC = () => {
             '/api/v1/request/aws-accounts',
             authEmail
         );
+        setResourcesToDelete(null);
     }, []);
 
     React.useEffect(() => {
@@ -114,7 +115,6 @@ const AwsResourceDeletePage: React.FC = () => {
         try {
             setResource((prevResource) => {
                 if (!prevResource || !tab) {
-                    toast.error("리소스 불러오기 또는 서비스 선택이 잘못됐습니다.", toastOptions.message);
                     return prevResource;
                 }
         
@@ -122,22 +122,16 @@ const AwsResourceDeletePage: React.FC = () => {
                 const prevList = prevResource[tabKey];
         
                 if (!Array.isArray(prevList)) {
-                    toast.error("리소스 불러오기 또는 서비스 선택이 잘못됐습니다.", toastOptions.message);
                     return prevResource;
                 }
 
                 const toDelete = prevList.find((item) => item.id === idToDelete);
-        
                 const filteredList = prevList.filter((item) => item.id !== idToDelete);
         
                 if (filteredList.length === prevList.length) {
-                    toast.error("삭제할 리소스를 찾을 수 없습니다. 다시 시도해 주세요.", toastOptions.message);
                 } else {
-                    toast.info(`${tagName} 리소스를 삭제 리스트에 추가했어요.`, toastOptions.message);
-
                     if (toDelete) {
                         const clonedToDelete = cloneDeep(toDelete);
-
                         const camelCasedToDelete = convertTopLevelKeysToCamelCase(clonedToDelete);
 
                         setResourcesToDelete((prev) => {
@@ -330,13 +324,21 @@ const AwsResourceDeletePage: React.FC = () => {
 
                             {/* ⭐ 검색 입력창 */}
                             <div className="aws-resource-delete-page-search-box">
-                                <input
-                                    className="aws-resource-delete-page-search-content-input"
-                                    type="text"
-                                    placeholder="🔍 태그 검색..."
-                                    value={searchTerm}
-                                    onChange={(e) => setSearchTerm(e.target.value)}
-                                />
+                                <div className='aws-resource-delete-page-search left' />
+                                <div className='aws-resource-delete-page-search center'>
+                                    <input
+                                        className="aws-resource-delete-page-search-content-input"
+                                        type="text"
+                                        placeholder="🔍 태그 검색..."
+                                        value={searchTerm}
+                                        onChange={(e) => setSearchTerm(e.target.value)}
+                                    />
+                                </div>
+                                <div className='aws-resource-delete-page-search right'>
+                                    <p  className='aws-resource-delete-page-search-resource-count-p'>
+                                        (전체: {resource?.[tab]?.length || 0})
+                                    </p>
+                                </div>
                             </div>
                                 
                             <table className="aws-resource-delete-page-table">
@@ -420,6 +422,10 @@ const AwsResourceDeletePage: React.FC = () => {
                                             <h3>🗑 삭제 예정 리소스 목록</h3>
                                         </div>
                                         <div className='aws-resource-delete-page-delete-list-header right'>
+
+                                            <p className='aws-resource-delete-page-delete-list-header-count-p'>(전체: {resourcesToDelete?.length || 0})</p>
+
+
                                             <button
                                                 className='aws-resource-delete-page-delete-list-header-restore-all-btn'
                                                 style={{ marginTop: 0 }}
@@ -489,13 +495,19 @@ const AwsResourceDeletePage: React.FC = () => {
                                                     toast.error("삭제할 리소스가 없습니다. 다시 시도해 주세요.", toastOptions.message);
                                                     return;
                                                 }
-                                                handleTofuCmd(resourcesToDelete, 'plan', '파괴');
+                                                handleTofuCmd(resourcesToDelete, 'plan-destroy', '플랜');
                                             }}
                                         >
                                             📝 플랜&nbsp;&nbsp;
                                         </button>
                                         <button
-                                            onClick={handleUndoAll}
+                                            onClick={() => { 
+                                                if (!Array.isArray(resourcesToDelete) || resourcesToDelete.length === 0) {
+                                                    toast.error("삭제할 리소스가 없습니다. 다시 시도해 주세요.", toastOptions.message);
+                                                    return;
+                                                }
+                                                handleTofuCmd(resourcesToDelete, 'destroy', '파괴');
+                                            }}
                                         >
                                             ⚠️ 파괴&nbsp;&nbsp;
                                         </button>

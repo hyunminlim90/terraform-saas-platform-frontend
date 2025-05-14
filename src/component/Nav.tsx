@@ -84,9 +84,7 @@ const Nav: React.FC = () => {
                 </div>
             ),
             {
-                autoClose: false,
-                closeOnClick: false,
-                draggable: false,
+                ...toastOptions.modal,
                 className: 'logout-toast-wrapper'
             }
         );

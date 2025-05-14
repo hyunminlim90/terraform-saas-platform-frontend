@@ -81,7 +81,11 @@ export const TofuExecutorProvider = ({ children }: TofuExecutorProviderProps) =>
                         cmd === "apply" ?
                             (<p className="tofu-executor-message"><strong>[{tab}]</strong>&nbsp;&nbsp;&nbsp;›&nbsp;&nbsp;&nbsp;{resourceSaveName} 버전을 적용하시겠어요? 신중히 결정해주세요.</p>)
                             :
-                            (<p className="tofu-executor-message"><strong>[{tab}]</strong>&nbsp;&nbsp;&nbsp;›&nbsp;&nbsp;&nbsp;{resourceSaveName} 버전을 적용하시겠어요? 신중히 결정해주세요.</p>)
+                            cmd === "plan-destroy" ?
+                                (<p className="tofu-executor-message"><strong>[{tab}]</strong>&nbsp;&nbsp;&nbsp;›&nbsp;&nbsp;&nbsp;파괴 버전을 확인하시겠어요?</p>)
+                                :
+                                (<p className="tofu-executor-message"><strong>[{tab}]</strong>&nbsp;&nbsp;&nbsp;›&nbsp;&nbsp;&nbsp;파괴 버전을 적용하시겠어요? 신중히 결정해주세요.</p>)
+                            
                 }
                 <div className="tofu-executor-buttons">
                     <button 
