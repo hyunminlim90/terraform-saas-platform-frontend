@@ -273,8 +273,12 @@ const AwsDraftVersionPage: React.FC = () => {
                         {/* 임시 리소스 불러오기 버튼 */}
                         {
                             selectedAccount !== '----선택하세요----' && selectedRegion !== '' && tab !== '' && (
-                                <div style={{ marginTop: '20px' }}>
-                                    <button onClick={handleLoadDraftVersion}>
+                                <div className='aws-draft-version-page-load-draft-version-group'>
+                                    <button 
+                                        className='aws-draft-version-page-load-draft-version-button'
+                                        style={{ margin: '0px 0px 0px 0px' }}
+                                        onClick={handleLoadDraftVersion}
+                                    >
                                         임시 리소스 불러오기
                                     </button>
                                 </div>

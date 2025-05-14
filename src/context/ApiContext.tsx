@@ -409,13 +409,13 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     })
                 ]);
                 if (response1.ok) {
-                    return response1.json()
-                    .then((data) => {
-                        setShowSaveModal(false);
-                        setResourceSaveName('');
-                        toast.success(`리소스 데이터를 정상적으로 저장했어요.`, toastOptions.message);
-                    })
+                    const data = await response1.json()
+                    setShowSaveModal(false);
+                    setResourceSaveName('');
+                    toast.success(`리소스 데이터를 정상적으로 저장했어요.`, toastOptions.message);
                 } else {
+                    const data = await response1.json()
+                    console.log(data);
                     toast.error(`리소스 데이터를 저장하는데 실패했어요. 다시 시도해 주세요.`, toastOptions.message);
                 }
             } catch (error) {

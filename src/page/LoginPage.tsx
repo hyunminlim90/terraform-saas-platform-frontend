@@ -37,6 +37,14 @@ const LoginPage: React.FC = () => {
 
         authPassword,
         authSetPassword,
+
+        setSelectedAccount,
+        setSelectedRegion,
+        setTab,
+
+        setResource,
+
+        setResourcesToDelete
     } = React.useContext(GlobalContext);
 
     const handleLoginIdChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -91,6 +99,12 @@ const LoginPage: React.FC = () => {
             return;
         }
     
+        setResource(null);
+        setResourcesToDelete(null);
+        setSelectedAccount('');
+        setSelectedRegion('');
+        setTab('');
+        
         await loginFetchApi(
             'java-sso.opentofu.click:1443',
             '/api/v1/auth/login',

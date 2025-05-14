@@ -302,8 +302,12 @@ const AwsResourceDeletePage: React.FC = () => {
                         {/* 리소스 불러오기 버튼 */}
                         {
                             selectedAccount !== '----선택하세요----' && selectedRegion !== '' && tab !== '' && (
-                                <div style={{ marginTop: '20px' }}>
-                                    <button onClick={handleLoadResource}>
+                                <div className='aws-resource-delete-page-load-resource-group'>
+                                    <button
+                                        className='aws-resource-delete-page-load-resource-button'
+                                        style={{ margin: '0px 0px 0px 0px' }}
+                                        onClick={handleLoadResource}
+                                    >
                                         리소스 불러오기
                                     </button>
                                 </div>

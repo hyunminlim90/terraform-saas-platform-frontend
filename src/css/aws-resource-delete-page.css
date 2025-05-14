@@ -64,8 +64,27 @@
   border-radius: 5px;
   border: 1px solid #ccc;
 }
+.aws-resource-delete-page-load-resource-group {
+    display: flex;
+    justify-content: left;
+    align-items: center;
+    height: 80px;
+}
+.aws-resource-delete-page-load-resource-button {
+    align-self: center;
+    margin-bottom: 3rem;
 
-
+    padding: 10px 16px;
+    background-color: transparent;
+    color: inherit;
+    border: 1px solid #ccc;
+    border-radius: 0;
+    cursor: pointer; 
+}
+.aws-resource-delete-page-load-resource-button:hover {
+    background-color: transparent;
+    border-color: #aaa;
+}
 .aws-resource-delete-page-resource-list-container {
   flex-grow: 1;
   padding: 2rem;

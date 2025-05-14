@@ -6,12 +6,16 @@ export const AwsPaginationContext = React.createContext<AwsPaginationContextType
     currentPage: 1,
     setCurrentPage: () => {},
 
+    itemsPerPage: 5,
+    setItemsPerPage: () => {},
+
     paginate: () => []
 });
 
 export const AwsPaginationProvider = ({ children }: AwsPaginationProviderProps) => {
 
-    const [currentPage, setCurrentPage] = React.useState(1);
+    const [currentPage, setCurrentPage]   = React.useState(1);
+    const [itemsPerPage, setItemsPerPage] = React.useState(5);
     
     const paginate = <T,>(array: T[] | undefined, page: number, pageSize: number): T[] => {
         if (!array || !Array.isArray(array)) return [];
@@ -31,6 +35,9 @@ export const AwsPaginationProvider = ({ children }: AwsPaginationProviderProps) 
         <AwsPaginationContext.Provider value={{
             currentPage,
             setCurrentPage,
+
+            itemsPerPage,
+            setItemsPerPage,
 
             paginate
         }}> 

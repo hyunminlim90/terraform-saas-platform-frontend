@@ -119,6 +119,9 @@ const SignUpPage: React.FC = () => {
     };
 
     const handleSendVerification = async () => {
+
+        setIsLoading(true);
+
         setShowVerificationInput(true);
         setIsEmailLocked(true);
         setTimer(180);
@@ -134,6 +137,8 @@ const SignUpPage: React.FC = () => {
             setIsEmailLocked(false);
             setEmailCodeTimerActive(false);
         }
+
+        setIsLoading(false);
     };
     
     const handleResetEmail = () => {

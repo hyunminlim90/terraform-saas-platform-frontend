@@ -64,7 +64,27 @@
   border-radius: 5px;
   border: 1px solid #ccc;
 }
+.aws-draft-version-page-load-draft-version-group {
+    display: flex;
+    justify-content: left;
+    align-items: center;
+    height: 80px;
+}
+.aws-draft-version-page-load-draft-version-button {
+    align-self: center;
+    margin-bottom: 3rem;
 
+    padding: 10px 16px;
+    background-color: transparent;
+    color: inherit;
+    border: 1px solid #ccc;
+    border-radius: 0;
+    cursor: pointer;
+}
+.aws-draft-version-page-load-draft-version-button:hover {
+    background-color: transparent;
+    border-color: #aaa;
+}
 .aws-draft-version-page-resource-list-container {
   flex-grow: 1;
   padding: 2rem;

@@ -190,6 +190,19 @@
     color: #adb5bd;
     font-style: italic;
 }
+.aws-resource-update-page-search.left {
+    display: flex;
+    justify-content: flex-start;
+}
+.aws-resource-update-page-pagination-select {
+  padding: 4px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: white;
+  font-size: 14px;
+  height: 32px;
+  margin: 0.2rem 0 0 1rem;
+}
 .aws-resource-update-page-search.right {
     display: flex;
     justify-content: flex-end;
@@ -201,9 +214,30 @@
     flex-grow: 1;
     margin: 0.5rem 0 0 2.5rem;
 }
-.aws-resource-update-page-save-button {
+.aws-resource-update-page-load-resource-group {
+    display: flex;
+    justify-content: left;
+    align-items: center;
+    height: 80px;
+}
+.aws-resource-update-page-save-button,
+.aws-resource-update-page-load-resource-button
+{
     align-self: center;
-    margin-bottom: 3rem;   
+    margin-bottom: 3rem;
+
+    padding: 10px 16px;
+    background-color: transparent;
+    color: inherit;
+    border: 1px solid #ccc;
+    border-radius: 0;
+    cursor: pointer;
+}
+.aws-resource-update-page-save-button:hover,
+.aws-resource-update-page-load-resource-button:hover
+{
+    background-color: transparent;
+    border-color: #aaa;
 }
 .aws-resource-update-page-centered-element {
     left: 0;

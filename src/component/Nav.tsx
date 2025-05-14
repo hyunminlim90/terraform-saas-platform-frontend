@@ -20,7 +20,15 @@ const Nav: React.FC = () => {
     } = React.useContext(ToastContext);
 
     const {
-        isLoggedInRef
+        isLoggedInRef,
+
+        setSelectedAccount,
+        setSelectedRegion,
+        setTab,
+
+        setResource,
+
+        setResourcesToDelete
     } = React.useContext(GlobalContext);
 
     const {
@@ -67,6 +75,11 @@ const Nav: React.FC = () => {
                         <button 
                             className="logout-confirm-btn"
                             onClick={() => {
+                                setResource(null);
+                                setResourcesToDelete(null);
+                                setSelectedAccount('');
+                                setSelectedRegion('');
+                                setTab('');
                                 isLoggedInRef.current = false;
                                 logoutFetchApi();
                                 closeToast();

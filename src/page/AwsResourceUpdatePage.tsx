@@ -37,6 +37,9 @@ const AwsResourceUpdatePage: React.FC = () => {
         currentPage,
         setCurrentPage,
 
+        itemsPerPage,
+        setItemsPerPage,
+
         paginate
     } = React.useContext(AwsPaginationContext);
 
@@ -83,8 +86,6 @@ const AwsResourceUpdatePage: React.FC = () => {
             setCurrentPage(1);
         }
     }, [tab, searchTerm]);
-
-    const itemsPerPage = 5;
 
     React.useEffect(() => {
         console.log(resource);
@@ -182,8 +183,12 @@ const AwsResourceUpdatePage: React.FC = () => {
                         {/* 리소스 불러오기 버튼 */}
                         {
                             selectedAccount !== '----선택하세요----' && selectedRegion !== '' && tab !== '' && (
-                                <div style={{ marginTop: '20px' }}>
-                                    <button onClick={handleLoadResource}>
+                                <div className='aws-resource-update-page-load-resource-group'>
+                                    <button
+                                        className='aws-resource-update-page-load-resource-button'
+                                        style={{ margin: '0px 0px 0px 0px' }}
+                                        onClick={handleLoadResource}
+                                    >
                                         리소스 불러오기
                                     </button>
                                 </div>
@@ -213,7 +218,23 @@ const AwsResourceUpdatePage: React.FC = () => {
 
                             {/* ⭐ 검색 입력창 */}
                             <div className="aws-resource-update-page-search-box">
-                                <div className='aws-resource-update-page-search left' />
+                                <div className='aws-resource-update-page-search left'>
+                                    <select
+                                        id="perUpdatePageSelect"
+                                        className="aws-resource-update-page-pagination-select"
+                                        value={itemsPerPage}
+                                        onChange={(e) => {
+                                            setCurrentPage(1);
+                                            setItemsPerPage(Number(e.target.value));
+                                        }}
+                                    >
+                                        <option value={5}>5개</option>
+                                        <option value={10}>10개</option>
+                                        <option value={25}>25개</option>
+                                        <option value={50}>50개</option>
+                                        <option value={100}>100개</option>
+                                    </select>
+                                </div>
                                 <div className='aws-resource-update-page-search center'>
                                     <input
                                         className="aws-resource-update-page-search-content-input"
@@ -231,7 +252,7 @@ const AwsResourceUpdatePage: React.FC = () => {
                                         className="aws-resource-update-page-save-button"
                                         onClick={() => setShowSaveModal(true)}
                                     >
-                                        💾 리소스 임시 저장
+                                        💾 &nbsp;&nbsp;리소스 임시 저장
                                     </button>
                                 </div>
                             </div>
@@ -272,7 +293,6 @@ const AwsResourceUpdatePage: React.FC = () => {
                                             </thead>
                                             <tbody>
                                                 {
-
                                                     paginate(filteredResourceItems, currentPage, itemsPerPage).length === 0 ? 
                                                         (
                                                             <tr>
