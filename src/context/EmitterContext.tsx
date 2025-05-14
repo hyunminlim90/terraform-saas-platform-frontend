@@ -2,6 +2,8 @@ import React from 'react';
 
 import { EmitterProviderProps, EmitterContextType } from '../types/EmitterContext'
 
+import { GlobalContext } from '../context/GlobalContext';
+
 export const EmitterContext = React.createContext<EmitterContextType>({
     emitterUniqueIdRef: { current: null },
 
@@ -19,7 +21,13 @@ export const EmitterContext = React.createContext<EmitterContextType>({
 
 export const EmitterProvider = ({ children }: EmitterProviderProps) => {
 
-    const [logVisible, setLogVisible]   = React.useState<boolean>(false);
+    const {
+        setResourcesToDelete,
+
+        tofuCmdRef
+    } = React.useContext(GlobalContext);
+
+    const [logVisible, setLogVisible] = React.useState<boolean>(false);
 
     const emitterUniqueIdRef    = React.useRef<string | null>(null);
     const emitterSubscribersRef = React.useRef<Array<(log: string) => void>>([]);
@@ -63,6 +71,9 @@ export const EmitterProvider = ({ children }: EmitterProviderProps) => {
 
     const handleCloseLogViewer = () => {
         stopStream();
+        if (tofuCmdRef.current === 'destroy') {
+            setResourcesToDelete(null);
+        }
         setLogVisible(false);
     };
 

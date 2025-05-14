@@ -134,7 +134,7 @@ const ResourceSaveModal: React.FC = () => {
                     className="resource-save-modal-save-name-input"
                     value={resourceSaveName}
                     onChange={handleSaveNameChange}
-                    placeholder="예: my-aws-resource-task-v1"
+                    placeholder="예: update.yymmdd.task-v1, restore.yymmdd.task-v1"
                 />
                 <div className="resource-save-modal-save-name-buttons">
                     <button

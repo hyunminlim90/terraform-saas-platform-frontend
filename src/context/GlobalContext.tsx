@@ -17,6 +17,7 @@ export const GlobalContext = React.createContext<GlobalContextType>({
     authDbTableRef: { current: null },
     authUserIndexRef: { current: null },
     initialLoadRef: { current: null },
+    tofuCmdRef: { current: null },
 
     authEmail: '',
     authSetEmail: () => {},
@@ -79,6 +80,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
     const authDbTableRef   = React.useRef<string | null>('');
     const authUserIndexRef = React.useRef<string | null>('');
     const initialLoadRef   = React.useRef<boolean | null>(true);
+    const tofuCmdRef       = React.useRef<string | null>('');
 
     const [emailCodeTimerActive, setEmailCodeTimerActive] = React.useState<boolean | null>(false);
     const [timerId, setTimerId]                           = React.useState<number | null>(null);
@@ -377,6 +379,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             authDbTableRef,
             authUserIndexRef,
             initialLoadRef,
+            tofuCmdRef,
 
             emailCodeTimerActive,
             setEmailCodeTimerActive,

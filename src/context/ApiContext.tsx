@@ -59,6 +59,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
         authIsAdminRef,
         authIsEnabledRef,
         authUserIndexRef,
+        tofuCmdRef,
 
         awsCloudStsCsrfToken,
 
@@ -179,6 +180,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
         cmd: string
     ) => {
         try {
+            tofuCmdRef.current = cmd;
             await execTofuCmdTask1 (
                 matchedToken,
                 regionCode,
@@ -247,15 +249,9 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     const data = await response2.json();
                 } else {
                     const data = await response2.json();
-
-
                     console.log(data);
-
-                    // console.log(errorData.result);
                     toast.error('입력하신 파라미터에 문제가 있어 작업이 실패했습니다. 올바른 값으로 다시 시도해 주세요 😊', toastOptions.message);
-                    if (data.status === 500) {
-                        handleCloseLogViewer();
-                    }
+                    handleCloseLogViewer();
                 }
 
             } catch (error) {

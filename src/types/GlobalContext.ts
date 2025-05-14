@@ -10,6 +10,7 @@ export type GlobalContextType = {
     authDbTableRef: React.RefObject<string | null>;
     authUserIndexRef: React.RefObject<string | null>;
     initialLoadRef: React.RefObject<boolean | null>;
+    tofuCmdRef: React.RefObject<string | null>;
 
     emailCodeTimerActive: boolean | null;
     setEmailCodeTimerActive: React.Dispatch<React.SetStateAction<boolean | null>>;

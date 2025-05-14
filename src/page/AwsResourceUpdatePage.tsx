@@ -224,6 +224,9 @@ const AwsResourceUpdatePage: React.FC = () => {
                                     />
                                 </div>
                                 <div className='aws-resource-update-page-search right'>
+                                    <p  className='aws-resource-update-page-search-resource-count-p'>
+                                        (전체: {resource?.[tab]?.length || 0})
+                                    </p>
                                     <button
                                         className="aws-resource-update-page-save-button"
                                         onClick={() => setShowSaveModal(true)}

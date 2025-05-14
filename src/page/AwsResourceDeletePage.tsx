@@ -1,7 +1,7 @@
 import React from 'react';
 import { toast } from 'react-toastify';
 import { AnimatePresence } from 'framer-motion';
-import { cloneDeep, camelCase, isPlainObject, mapKeys } from 'lodash';
+import { cloneDeep, camelCase, snakeCase, isPlainObject, mapKeys } from 'lodash';
 
 import '../css/aws-resource-delete-page.css';
 import '../css/nav.css';
@@ -111,6 +111,13 @@ const AwsResourceDeletePage: React.FC = () => {
         return obj;
     };
 
+    // const convertTopLevelKeysToSnakeCase = (obj: any): any => {
+    //     if (isPlainObject(obj)) {
+    //         return mapKeys(obj, (_value, key) => snakeCase(key));
+    //     }
+    //     return obj;
+    // };
+
     const deleteResourceItem = (idToDelete: string, tagName: string) => {
         try {
             setResource((prevResource) => {
@@ -150,6 +157,7 @@ const AwsResourceDeletePage: React.FC = () => {
             });
         } catch (error) {
         }
+        toast.info(`${tagName || ''} 리소스를 삭제 리스트에 추가했어요.`, toastOptions.message);
     };
 
     const handleUndoDelete = (idToRestore: string) => {
@@ -422,10 +430,7 @@ const AwsResourceDeletePage: React.FC = () => {
                                             <h3>🗑 삭제 예정 리소스 목록</h3>
                                         </div>
                                         <div className='aws-resource-delete-page-delete-list-header right'>
-
                                             <p className='aws-resource-delete-page-delete-list-header-count-p'>(전체: {resourcesToDelete?.length || 0})</p>
-
-
                                             <button
                                                 className='aws-resource-delete-page-delete-list-header-restore-all-btn'
                                                 style={{ marginTop: 0 }}
@@ -466,7 +471,7 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                     tab === 'awsLbListenerRule' && (
                                                                         <>
                                                                             <td>{item.tags?.Name || ''}</td>
-                                                                            <td>로드밸런서: {item.listener_arn?.split("/")[2] || ''} 리스너: {item.listener_arn?.split("/").pop() || ''} 규칙: {item.id || ''}</td>
+                                                                            <td>로드밸런서: {item.listenerArn?.split("/")[2] || ''} 리스너: {item.listenerArn?.split("/").pop() || ''} 규칙: {item.id || ''}</td>
                                                                         </>
                                                                     )
                                                                 }
