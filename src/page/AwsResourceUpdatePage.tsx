@@ -1,5 +1,6 @@
 import React from 'react';
 import { Tooltip } from 'react-tooltip';
+import RefreshIcon from '@mui/icons-material/Refresh';
 
 import '../css/aws-resource-update-page.css';
 
@@ -26,7 +27,9 @@ const AwsResourceUpdatePage: React.FC = () => {
 
         toggleSidebar,
 
-        isSidebarOpen
+        isSidebarOpen,
+
+        handlePageRefresh
     } = React.useContext(AwsHandleContext);
 
     const {
@@ -101,7 +104,7 @@ const AwsResourceUpdatePage: React.FC = () => {
                 onClick={toggleSidebar}
                 style={{
                     left: isSidebarOpen ? '270px' : '10px',
-                    top: isSidebarOpen ? '55px' : '9px'
+                    top: isSidebarOpen ? '62px' : '9px'
                 }}
             >
                 {isSidebarOpen ? '닫기' : '열기'}
@@ -111,9 +114,15 @@ const AwsResourceUpdatePage: React.FC = () => {
                 isSidebarOpen && (
                     <div className='aws-resource-update-page-sidebar'>
             
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '15px', margin: '1.5rem 0px 0px 0px' }}>
                             <h3>AWS 설정</h3>
                             <h5 style={{ paddingTop: '6px' }}>[수정하기]</h5>
+                            <RefreshIcon
+                                style={{ cursor: 'pointer', margin: '8px 0px 0px 4px' }}
+                                fontSize="small"
+                                onClick={() => handlePageRefresh('update')}
+                                titleAccess="새로고침"
+                            />
                         </div>
 
                         {/* 계정 선택 */}

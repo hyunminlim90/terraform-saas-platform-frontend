@@ -11,4 +11,5 @@ export interface AwsHandleContextType {
     isSidebarOpen: boolean;
     setIsSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
     handleLoadDraftVersion: () => Promise<void>;
+    handlePageRefresh: (page: string) => void;
 }

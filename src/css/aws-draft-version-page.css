@@ -70,7 +70,10 @@
     align-items: center;
     height: 80px;
 }
-.aws-draft-version-page-load-draft-version-button {
+.aws-draft-version-page-load-draft-version-button,
+.aws-draft-version-page-resource-detail-json-header-close-btn,
+.aws-draft-version-page-resource-detail-json-header-close-all-btn
+{
     align-self: center;
     margin-bottom: 3rem;
 
@@ -81,7 +84,10 @@
     border-radius: 0;
     cursor: pointer;
 }
-.aws-draft-version-page-load-draft-version-button:hover {
+.aws-draft-version-page-load-draft-version-button:hover,
+.aws-draft-version-page-resource-detail-json-header-close-btn:hover,
+.aws-draft-version-page-resource-detail-json-header-close-all-btn:hover
+{
     background-color: transparent;
     border-color: #aaa;
 }
@@ -169,7 +175,6 @@ color: #333;
   padding: 6px 16px;
   margin-bottom: 3rem;
   font-size: 16px;
-  font-weight: 500;
   border: 2px solid transparent;
   border-radius: 25px;
   background: linear-gradient(to right, #f7f9fc, #eaeff5);
@@ -200,6 +205,71 @@ color: #333;
 .aws-draft-version-page-pagination button {
   padding: 5px 10px;
   margin: 0 5px;
+}
+
+.aws-draft-version-page-resource-detail-json-box {
+  margin: 4rem 0;
+  background-color: #ffffff;
+  padding: 1.5rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+.aws-draft-version-page-resource-detail-json-header-box {
+  position: sticky;
+  left: 0;
+  margin-bottom: 0.2rem;
+  display: flex;
+}
+.aws-draft-version-page-resource-detail-json-header {
+display: flex;
+width: 33.3%;
+}
+.aws-draft-version-page-resource-detail-json-header h3 {
+  flex: 1;
+  width: 30%;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 800;
+  color: #495057;
+}
+.aws-draft-version-page-resource-detail-json-header.right {
+display: flex;
+justify-content: flex-end;
+align-items: center;
+}
+.aws-draft-version-page-resource-detail-json-header-draft-version-count-p {
+font-size: 13px;
+font-weight: normal;
+color: #333;
+flex-grow: 1;
+margin: 0.5rem 0 0 2.5rem;
+}
+.aws-draft-version-page-resource-detail-json-payload-box {
+  padding: 1rem;
+  background-color: #ffff;
+  border-radius: 8px;
+}
+.aws-draft-version-page-resource-detail-json-payload-tree {
+  font-size: 14.4px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  padding: 16px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background-color: #ffff;
+}
+.aws-draft-version-page-resource-detail-json-payload-wrapper {
+margin: 16px 0px 16px 0px;
+}
+.aws-draft-version-page-resource-detail-json-payload-toggle {
+  display: flex;
+  align-items: center; 
+  gap: 10px;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  padding: 5px 5px 5px 24px;
+  color: #666666;
 }
 
 @media (max-width: 768px) {

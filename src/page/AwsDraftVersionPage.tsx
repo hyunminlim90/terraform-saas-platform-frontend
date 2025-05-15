@@ -1,6 +1,11 @@
 import React from 'react';
 import { toast } from 'react-toastify';
 import { AnimatePresence } from 'framer-motion';
+import { JSONTree } from 'react-json-tree';
+import RefreshIcon from '@mui/icons-material/Refresh';
+import DescriptionIcon from '@mui/icons-material/Description';
+import ArrowDropDown from '@mui/icons-material/ArrowDropDown';
+import ArrowRight from '@mui/icons-material/ArrowRight';
 
 import '../css/aws-draft-version-page.css';
 import '../css/nav.css';
@@ -14,10 +19,15 @@ import { AwsPaginationContext } from '../context/AwsPaginationContext';
 import { SearchContext } from '../context/SearchContext';
 import { GlobalContext } from '../context/GlobalContext';
 import { ToastContext } from '../context/ToastContext';
+import { FormattingContext } from '../context/FormattingContext';
 
 import LogViewer from '../component/LogViewer';
 
 const AwsDraftVersionPage: React.FC = () => {
+
+    const {
+        convertTopLevelKeysToSnakeCase
+    } = React.useContext(FormattingContext);
 
     const {
         toastOptions
@@ -32,7 +42,9 @@ const AwsDraftVersionPage: React.FC = () => {
 
         toggleSidebar,
 
-        isSidebarOpen
+        isSidebarOpen, 
+
+        handlePageRefresh
     } = React.useContext(AwsHandleContext);
 
     const {
@@ -89,6 +101,12 @@ const AwsDraftVersionPage: React.FC = () => {
         draftVersion,
         setDraftVersion
     } = React.useContext(GlobalContext);
+
+    const [showJson, setShowJson]                   = React.useState<boolean | null>(null);
+    const [draftVersionJson, setDraftVersionJson]   = React.useState<Record<string, any>[] | null>(null);
+    const [openPayloadStates, setOpenPayloadStates] = React.useState(draftVersionJson ? draftVersionJson.map(() => false) : []);
+    const [payloadAllOpen, setPayloadAllOpen]       = React.useState(false);
+
 
     React.useEffect(() => {
         loadStsTokensFetchApi(
@@ -181,6 +199,48 @@ const AwsDraftVersionPage: React.FC = () => {
 
     const itemsPerPage = 5;
 
+    React.useEffect(() => {
+        console.log(draftVersionJson);
+    }, [draftVersionJson]);
+
+    React.useEffect(() => {
+        console.log(draftVersion);
+    }, [draftVersion]);
+
+    const theme = {
+        scheme: 'report-style',
+        author: 'custom',
+        base00: '#ffffff',
+        base01: '#f5f5f5',
+        base02: '#e0e0e0',
+        base03: '#c0c0c0',
+        base04: '#909090',
+        base05: '#333333',
+        base06: '#222222',
+        base07: '#111111',
+        base08: '#1a237e',
+        base09: '#1565c0',
+        base0A: '#2e7d32',
+        base0B: '#c62828',
+        base0C: '#6d4c41',
+        base0D: '#455a64',
+        base0E: '#5d4037',
+        base0F: '#000000'
+    };
+
+    const togglePayloadOpen = (index: number) => {
+        setOpenPayloadStates((prev) => {
+            const newStates = [...prev];
+            newStates[index] = !newStates[index];
+            return newStates;
+        });
+    };
+
+    const omitKeys = <T extends object>(obj: T, keysToOmit: string[]): Partial<T> => 
+        Object.fromEntries(
+            Object.entries(obj).filter(([key]) => !keysToOmit.includes(key))
+    ) as Partial<T>;
+    
     // console.log("AwsDraftVersionPage 렌더링됨");
     return (
         <div className="aws-draft-version-page-container">
@@ -191,7 +251,7 @@ const AwsDraftVersionPage: React.FC = () => {
                 onClick={toggleSidebar}
                 style={{
                     left: isSidebarOpen ? '270px' : '10px',
-                    top: isSidebarOpen ? '55px' : '9px'
+                    top: isSidebarOpen ? '62px' : '9px'
                 }}
             >
                 {isSidebarOpen ? '닫기' : '열기'}
@@ -201,9 +261,15 @@ const AwsDraftVersionPage: React.FC = () => {
                 isSidebarOpen && (
                     <div className='aws-draft-version-page-sidebar'>
             
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '15px', margin: '1.5rem 0px 0px 0px' }}>
                             <h3>AWS 설정</h3>
                             <h5 style={{ paddingTop: '6px' }}>[변경 적용하기]</h5>
+                            <RefreshIcon
+                                style={{ cursor: 'pointer', margin: '8px 0px 0px 4px' }}
+                                fontSize="small"
+                                onClick={() => handlePageRefresh('draft-version')}
+                                titleAccess="새로고침"
+                            />
                         </div>
 
                         {/* 계정 선택 */}
@@ -277,7 +343,11 @@ const AwsDraftVersionPage: React.FC = () => {
                                     <button 
                                         className='aws-draft-version-page-load-draft-version-button'
                                         style={{ margin: '0px 0px 0px 0px' }}
-                                        onClick={handleLoadDraftVersion}
+                                        onClick={() => {
+                                            setShowJson(false);
+                                            setDraftVersionJson(null);
+                                            handleLoadDraftVersion();
+                                        }}
                                     >
                                         임시 리소스 불러오기
                                     </button>
@@ -305,7 +375,6 @@ const AwsDraftVersionPage: React.FC = () => {
                                 &nbsp;임시 저장 리소스 목록
                             </h2>
 
-
                             {/* ⭐ 검색 입력창 */}
                             <div className="aws-draft-version-page-search-box">
                                 <input
@@ -317,10 +386,48 @@ const AwsDraftVersionPage: React.FC = () => {
                                 />
                             </div>
 
+
+
+
+
+
+
+
+
+
+
+
+
+{
+/**
+<select
+    id="perUpdatePageSelect"
+    className="aws-resource-update-page-pagination-select"
+    value={itemsPerPage}
+    onChange={(e) => {
+        setCurrentPage(1);
+        setItemsPerPage(Number(e.target.value));
+    }}
+>
+    <option value={5}>5개</option>
+    <option value={10}>10개</option>
+    <option value={25}>25개</option>
+    <option value={50}>50개</option>
+    <option value={100}>100개</option>
+</select>
+ */
+}
+
+
+
+
+
+
                             <table className="aws-draft-version-page-table">
                                 <thead>
                                     <tr>
                                         <th>일련 번호</th>
+                                        <th>페이로드</th>
                                         <th>임시 저장 이름</th>
                                         <th>생성 시간</th>
                                         <th>플랜</th>
@@ -333,7 +440,7 @@ const AwsDraftVersionPage: React.FC = () => {
                                         paginate(filteredDraftItems, currentPage, itemsPerPage).length === 0 ?
                                             (
                                                 <tr>
-                                                     <td colSpan={6} style={{ textAlign: 'center', padding: '10px' }}>
+                                                     <td colSpan={7} style={{ textAlign: 'center', padding: '10px' }}>
                                                         <strong>데이터가 없습니다.</strong>
                                                     </td>
                                                 </tr>
@@ -343,6 +450,20 @@ const AwsDraftVersionPage: React.FC = () => {
                                                 paginate(filteredDraftItems, currentPage, itemsPerPage).map(([resourceSaveName, items], index) => (
                                                     <tr key={index}>
                                                         <td>{String((currentPage - 1) * itemsPerPage + index + 1).padStart(3, '0')}</td>
+                                                        <td>
+                                                            <DescriptionIcon
+                                                                style={{ cursor: 'pointer', margin: '8px 0px 0px 4px' }}
+                                                                color="action"
+                                                                fontSize="small"
+                                                                onClick={() => {
+                                                                    setPayloadAllOpen(false);
+                                                                    setOpenPayloadStates(draftVersionJson ? draftVersionJson.map(() => false) : []);
+                                                                    setDraftVersionJson(items);
+                                                                    setShowJson(true);
+                                                                }}
+                                                                titleAccess="데이터 구조"
+                                                            />
+                                                        </td>
                                                         <td>{resourceSaveName}</td>
                                                         <td>
                                                             {
@@ -404,6 +525,108 @@ const AwsDraftVersionPage: React.FC = () => {
                                         >
                                             다음 ▶
                                         </button>
+                                    </div>
+                                )
+                            }
+
+                            {/* 🔽 임시 저장 리소스 json 상세 정보 UI */}
+                            {
+                                showJson === true && Array.isArray(draftVersionJson) && draftVersionJson.length > 0 && (
+
+                                    <div className="aws-draft-version-page-resource-detail-json-box">
+
+                                        {/** 헤더 */}
+                                        <div className="aws-draft-version-page-resource-detail-json-header-box">
+                                            <div className='aws-draft-version-page-resource-detail-json-header left' >
+                                                <button 
+                                                    className='aws-draft-version-page-resource-detail-json-header-close-all-btn'
+                                                    style={{ margin: '16px 0px 0px 16px' }}
+                                                    onClick={() => {
+                                                        const next = !payloadAllOpen;
+                                                        setPayloadAllOpen(next);
+                                                        setOpenPayloadStates(draftVersionJson.map(() => next));
+                                                    }}
+                                                >
+                                                    {!payloadAllOpen ? '전부 펼치기' : '전부 닫기'}
+                                                </button>
+                                            </div>
+                                            <div className='aws-draft-version-page-resource-detail-json-header center'>
+                                                <h3>임시 저장 리소스 JSON 상세 정보</h3>
+                                            </div>
+                                            <div className='aws-draft-version-page-resource-detail-json-header right'>
+                                                <p className='aws-draft-version-page-resource-detail-json-header-draft-version-count-p'>
+                                                    (전체: {draftVersionJson?.length || 0})
+                                                </p>
+                                                <button
+                                                    className='aws-draft-version-page-resource-detail-json-header-close-btn'
+                                                    style={{ margin: '16px 16px 0px 0px' }}
+                                                    onClick={() => { 
+                                                        setShowJson(false);
+                                                        setDraftVersionJson(null);
+                                                    }}
+                                                >
+                                                    페이로드 닫기
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        {/** 페이로드 */}
+                                        <div className='aws-draft-version-page-resource-detail-json-payload-box'>
+                                            <div className='aws-draft-version-page-resource-detail-json-payload-tree'>
+                                                {
+                                                    draftVersionJson.map((item, idx) => (
+                                                        <div key={idx} className='aws-draft-version-page-resource-detail-json-payload-wrapper'>    
+                                                            <div 
+                                                                className='aws-draft-version-page-resource-detail-json-payload-toggle' 
+                                                                style={{ fontWeight: openPayloadStates[idx] ? 'bold' : '500' }}
+                                                                onClick={() => togglePayloadOpen(idx)}
+                                                                title="토글">
+                                                                    {item.tags?.Name || '이름 없음'}&nbsp;&nbsp;&nbsp;&nbsp;{`(${item.id})`}
+                                                                    {
+                                                                        openPayloadStates[idx] ? 
+                                                                            <ArrowDropDown fontSize="medium" style={{ paddingTop: '2px' }} />
+                                                                            :
+                                                                            <ArrowRight fontSize="medium" style={{ paddingTop: '2px' }} />
+                                                                    }
+                                                            </div>
+                                                            {
+                                                                openPayloadStates[idx] && (
+                                                                    <div style={{ padding: '3px 0px 0px 25px' }}>
+                                                                        {
+                                                                            // start
+                                                                            tab === 'awsLbListenerRule' && (
+                                                                                <JSONTree
+                                                                                    data={omitKeys(convertTopLevelKeysToSnakeCase(item), [
+                                                                                        'pk',
+                                                                                        'tenant_id',
+                                                                                        'resource_save_name',
+                                                                                        'account_id',
+                                                                                        'region',
+                                                                                        'id',
+                                                                                        'name',
+                                                                                        'created_at',
+                                                                                        'updated_at',
+                                                                                        'version',
+
+                                                                                        'rule_arn',
+                                                                                        'listener_port',
+                                                                                        'listener_protocol'
+                                                                                    ])}
+                                                                                    theme={theme}
+                                                                                    invertTheme={false}
+                                                                                    hideRoot={true}
+                                                                                />
+                                                                            )
+                                                                        }
+                                                                        
+                                                                    </div>
+                                                                )
+                                                            }
+                                                        </div>
+                                                    ))
+                                                }
+                                            </div>
+                                        </div>
                                     </div>
                                 )
                             }

@@ -1,7 +1,8 @@
 import React from 'react';
 import { toast } from 'react-toastify';
 import { AnimatePresence } from 'framer-motion';
-import { cloneDeep, camelCase, snakeCase, isPlainObject, mapKeys } from 'lodash';
+import { cloneDeep } from 'lodash';
+import RefreshIcon from '@mui/icons-material/Refresh';
 
 import '../css/aws-resource-delete-page.css';
 import '../css/nav.css';
@@ -15,10 +16,15 @@ import { SearchContext } from '../context/SearchContext';
 import { AwsPaginationContext } from '../context/AwsPaginationContext';
 import { GlobalContext } from '../context/GlobalContext';
 import { ToastContext } from '../context/ToastContext';
+import { FormattingContext } from '../context/FormattingContext';
 
 import LogViewer from '../component/LogViewer';
 
 const AwsResourceDeletePage: React.FC = () => {
+
+    const {
+        convertTopLevelKeysToCamelCase
+    } = React.useContext(FormattingContext);
     
     const {
         toastOptions
@@ -74,7 +80,9 @@ const AwsResourceDeletePage: React.FC = () => {
         toggleSidebar,
         
         handleChangeTab,
-        handleLoadResource
+        handleLoadResource, 
+
+        handlePageRefresh
     } = React.useContext(AwsHandleContext);
 
     const {
@@ -103,20 +111,6 @@ const AwsResourceDeletePage: React.FC = () => {
     }, [tab, searchTerm]);
 
     const itemsPerPage = 5;
-
-    const convertTopLevelKeysToCamelCase = (obj: any): any => {
-        if (isPlainObject(obj)) {
-            return mapKeys(obj, (_value, key) => camelCase(key));
-        }
-        return obj;
-    };
-
-    // const convertTopLevelKeysToSnakeCase = (obj: any): any => {
-    //     if (isPlainObject(obj)) {
-    //         return mapKeys(obj, (_value, key) => snakeCase(key));
-    //     }
-    //     return obj;
-    // };
 
     const deleteResourceItem = (idToDelete: string, tagName: string) => {
         try {
@@ -220,7 +214,7 @@ const AwsResourceDeletePage: React.FC = () => {
                 onClick={toggleSidebar}
                 style={{
                     left: isSidebarOpen ? '270px' : '10px',
-                    top: isSidebarOpen ? '55px' : '9px'
+                    top: isSidebarOpen ? '62px' : '9px'
                 }}
             >
                 {isSidebarOpen ? '닫기' : '열기'}
@@ -230,9 +224,15 @@ const AwsResourceDeletePage: React.FC = () => {
                 isSidebarOpen && (
                     <div className='aws-resource-delete-page-sidebar'>
             
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '15px', margin: '1.5rem 0px 0px 0px' }}>
                             <h3>AWS 설정</h3>
                             <h5 style={{ paddingTop: '6px' }}>[삭제하기]</h5>
+                            <RefreshIcon
+                                style={{ cursor: 'pointer', margin: '8px 0px 0px 4px' }}
+                                fontSize="small"
+                                onClick={() => handlePageRefresh('delete')}
+                                titleAccess="새로고침"
+                            />
                         </div>
 
                         {/* 계정 선택 */}

@@ -1,5 +1,6 @@
 import React from 'react';
 import { toast } from 'react-toastify';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 
 import { AwsHandleProviderProps, AwsHandleContextType } from '../types/AwsHandleContext'
 
@@ -16,10 +17,13 @@ export const AwsHandleContext = React.createContext<AwsHandleContextType>({
     toggleSidebar: () => {},
     isSidebarOpen: true,
     setIsSidebarOpen: () => {},
-    handleLoadDraftVersion: async () => {}
+    handleLoadDraftVersion: async () => {},
+    handlePageRefresh: (page: string) => {},
 });
 
 export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
+
+    const navigate = useNavigate();
 
     const {
         toastOptions
@@ -54,6 +58,16 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
     } = React.useContext(GlobalContext);
 
     const [isSidebarOpen, setIsSidebarOpen] = React.useState(true);
+
+    const handlePageRefresh = (page: string) => {
+        if (page === 'update') {
+            navigate('/aws/resource/update');
+        } else if (page === 'draft-version') {
+            navigate('aws/draft/version');
+        } else if (page === 'delete') {
+            navigate('/aws/resource/delete');
+        }
+    };
 
     const handleColumnCopy = (rows: NodeListOf<HTMLTableRowElement>, columnIndex: number) => {
         const columnData = Array.from(rows)
@@ -178,7 +192,8 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
             isSidebarOpen,
             setIsSidebarOpen,
 
-            handleLoadDraftVersion
+            handleLoadDraftVersion,
+            handlePageRefresh
         }}> 
             {children} 
         </AwsHandleContext.Provider>
