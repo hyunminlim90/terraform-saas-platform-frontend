@@ -165,32 +165,62 @@ color: #333;
 }
 
 .aws-draft-version-page-search-box {
-  position: sticky;
-  left: 0;
-  display: flex;
-  justify-content: center;
+    position: sticky;
+    left: 0;
+    display: flex;
 }
+.aws-draft-version-page-search.left {
+  display: flex;
+  justify-content: flex-start;
+}
+.aws-draft-version-page-pagination-select {
+  padding: 4px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: white;
+  font-size: 14px;
+  height: 32px;
+  margin: 0.2rem 0 0 1rem;
+}
+.aws-draft-version-page-search {
+  display: flex;
+  width: 33.3%;
+}
+.aws-draft-version-page-search.right {
+  display: flex;
+  justify-content: flex-end;
+}
+.aws-draft-version-page-search-resource-count-p {
+  font-size: 13px;
+  font-weight: normal;
+  color: #333;
+  flex-grow: 1;
+  margin: 0.5rem 0 0 2.5rem;
+}
+
 .aws-draft-version-page-search-content-input {
-  width: 30%;
-  padding: 6px 16px;
-  margin-bottom: 3rem;
-  font-size: 16px;
-  border: 2px solid transparent;
-  border-radius: 25px;
-  background: linear-gradient(to right, #f7f9fc, #eaeff5);
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-  color: #495057;
-  transition: all 0.3s ease-in-out;
+    flex: 1;
+    width: 30%;
+    padding: 6px 16px;
+    margin-bottom: 3rem;
+    font-size: 16px;
+    font-weight: 500;
+    border: 2px solid transparent;
+    border-radius: 25px;
+    background: linear-gradient(to right, #f7f9fc, #eaeff5);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    color: #495057;
+    transition: all 0.3s ease-in-out;
 }
 .aws-draft-version-page-search-content-input:focus {
-  outline: none;
-  border: 2px solid #90caf9;
-  background: linear-gradient(to right, #f0f4f8, #ffffff);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    outline: none;
+    border: 2px solid #90caf9;
+    background: linear-gradient(to right, #f0f4f8, #ffffff);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 .aws-draft-version-page-search-content-input::placeholder {
-  color: #adb5bd;
-  font-style: italic;
+    color: #adb5bd;
+    font-style: italic;
 }
 
 .aws-draft-version-page-pagination {
@@ -284,6 +314,9 @@ margin: 16px 0px 16px 0px;
   
     .aws-draft-version-page-resource-list-container {
       margin-left: 0;
+    }
+    .aws-draft-version-page-search-content-input {
+      width: 100%;
     }
   }
   

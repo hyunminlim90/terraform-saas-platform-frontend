@@ -139,6 +139,19 @@ color: #333;
     display: flex;
     width: 33.3%;
 }
+.aws-resource-delete-page-search.left {
+  display: flex;
+  justify-content: flex-start;
+}
+.aws-resource-delete-page-pagination-select {
+  padding: 4px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: white;
+  font-size: 14px;
+  height: 32px;
+  margin: 0.2rem 0 0 1rem;
+}
 .aws-resource-delete-page-search.right {
     display: flex;
     justify-content: flex-start;

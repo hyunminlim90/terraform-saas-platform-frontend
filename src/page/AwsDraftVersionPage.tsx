@@ -72,6 +72,9 @@ const AwsDraftVersionPage: React.FC = () => {
         currentPage,
         setCurrentPage,
 
+        itemsPerPage,
+        setItemsPerPage,
+
         paginate
     } = React.useContext(AwsPaginationContext);
 
@@ -196,16 +199,6 @@ const AwsDraftVersionPage: React.FC = () => {
 
         setIsLoading(false);
     };
-
-    const itemsPerPage = 5;
-
-    React.useEffect(() => {
-        console.log(draftVersionJson);
-    }, [draftVersionJson]);
-
-    React.useEffect(() => {
-        console.log(draftVersion);
-    }, [draftVersion]);
 
     const theme = {
         scheme: 'report-style',
@@ -375,54 +368,41 @@ const AwsDraftVersionPage: React.FC = () => {
                                 &nbsp;임시 저장 리소스 목록
                             </h2>
 
+
                             {/* ⭐ 검색 입력창 */}
                             <div className="aws-draft-version-page-search-box">
-                                <input
-                                    className="aws-draft-version-page-search-content-input"
-                                    type="text"
-                                    placeholder="🔍 임시 저장 이름 검색..."
-                                    value={searchTerm}
-                                    onChange={(e) => setSearchTerm(e.target.value)}
-                                />
+                                <div className='aws-draft-version-page-search left'>
+                                    <select
+                                        id="perDraftVersionPageSelect"
+                                        className="aws-draft-version-page-pagination-select"
+                                        value={itemsPerPage}
+                                        onChange={(e) => {
+                                            setCurrentPage(1);
+                                            setItemsPerPage(Number(e.target.value));
+                                        }}
+                                    >
+                                        <option value={5}>5개</option>
+                                        <option value={10}>10개</option>
+                                        <option value={25}>25개</option>
+                                        <option value={50}>50개</option>
+                                        <option value={100}>100개</option>
+                                    </select>
+                                </div>
+                                <div className='aws-draft-version-page-search center'>
+                                    <input
+                                        className="aws-draft-version-page-search-content-input"
+                                        type="text"
+                                        placeholder="🔍 임시 저장 이름 검색..."
+                                        value={searchTerm}
+                                        onChange={(e) => setSearchTerm(e.target.value)}
+                                    />
+                                </div>
+                                <div className='aws-draft-version-page-search right'>
+                                    <p  className='aws-draft-version-page-search-resource-count-p'>
+                                        (전체: {Object.keys(draftVersion).length || 0})
+                                    </p>
+                                </div>
                             </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-{
-/**
-<select
-    id="perUpdatePageSelect"
-    className="aws-resource-update-page-pagination-select"
-    value={itemsPerPage}
-    onChange={(e) => {
-        setCurrentPage(1);
-        setItemsPerPage(Number(e.target.value));
-    }}
->
-    <option value={5}>5개</option>
-    <option value={10}>10개</option>
-    <option value={25}>25개</option>
-    <option value={50}>50개</option>
-    <option value={100}>100개</option>
-</select>
- */
-}
-
-
-
-
-
-
                             <table className="aws-draft-version-page-table">
                                 <thead>
                                     <tr>

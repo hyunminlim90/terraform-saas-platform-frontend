@@ -69,6 +69,9 @@ const AwsResourceDeletePage: React.FC = () => {
         currentPage,
         setCurrentPage,
 
+        itemsPerPage,
+        setItemsPerPage,
+
         paginate
     } = React.useContext(AwsPaginationContext);
 
@@ -109,8 +112,6 @@ const AwsResourceDeletePage: React.FC = () => {
             setCurrentPage(1);
         }
     }, [tab, searchTerm]);
-
-    const itemsPerPage = 5;
 
     const deleteResourceItem = (idToDelete: string, tagName: string) => {
         try {
@@ -336,7 +337,23 @@ const AwsResourceDeletePage: React.FC = () => {
 
                             {/* ⭐ 검색 입력창 */}
                             <div className="aws-resource-delete-page-search-box">
-                                <div className='aws-resource-delete-page-search left' />
+                                <div className='aws-resource-delete-page-search left'>
+                                    <select
+                                        id="perDeletePageSelect"
+                                        className="aws-resource-delete-page-pagination-select"
+                                        value={itemsPerPage}
+                                        onChange={(e) => {
+                                            setCurrentPage(1);
+                                            setItemsPerPage(Number(e.target.value));
+                                        }}
+                                    >
+                                        <option value={5}>5개</option>
+                                        <option value={10}>10개</option>
+                                        <option value={25}>25개</option>
+                                        <option value={50}>50개</option>
+                                        <option value={100}>100개</option>
+                                    </select>
+                                </div>
                                 <div className='aws-resource-delete-page-search center'>
                                     <input
                                         className="aws-resource-delete-page-search-content-input"

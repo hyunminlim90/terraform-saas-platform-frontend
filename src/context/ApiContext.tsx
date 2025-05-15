@@ -316,22 +316,21 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     })
                 ]);
                 if (response1.ok) {
-                    return response1.json()
-                    .then((data) => {
-                        const groupedByResourceSaveName = data.result.reduce((acc: any, item:any) => {
-                            const key = item.resourceSaveName;
-                        
-                            if (!acc[key]) {
-                                acc[key] = [];
-                            }
-                        
-                            acc[key].push(item);
-                            return acc;
-                        }, {} as Record<string, any[]>);
-                          
-                        setDraftVersion(groupedByResourceSaveName);
-                        toast.success(`임시 리소스 데이터를 정상적으로 불러왔어요.`, toastOptions.message);
-                    })
+                    const data = await response1.json()
+                    const groupedByResourceSaveName = data.result.reduce((acc: any, item:any) => {
+                        const key = item.resourceSaveName;
+                    
+                        if (!acc[key]) {
+                            acc[key] = [];
+                        }
+                    
+                        acc[key].push(item);
+                        return acc;
+                    }, {} as Record<string, any[]>);
+
+                    setDraftVersion(groupedByResourceSaveName);
+                    toast.success(`임시 리소스 데이터를 정상적으로 불러왔어요.`, toastOptions.message);
+
                 } else {
                     toast.error(`임시 리소스 데이터를 불러오는데 실패했어요. 다시 시도해 주세요.`, toastOptions.message);
                     setDraftVersion({});
@@ -416,7 +415,11 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 } else {
                     const data = await response1.json()
                     console.log(data);
-                    toast.error(`리소스 데이터를 저장하는데 실패했어요. 다시 시도해 주세요.`, toastOptions.message);
+                    if (data.result === 'exists_resource_save_name_result_exists') {
+                        toast.error(`이미 존재하는 이름입니다. 다시 시도해 주세요.`, toastOptions.message);
+                    } else {
+                        toast.error(`리소스 데이터를 저장하는데 실패했어요. 다시 시도해 주세요.`, toastOptions.message);
+                    }
                 }
             } catch (error) {
                 // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
