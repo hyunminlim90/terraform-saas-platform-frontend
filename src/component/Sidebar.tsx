@@ -1,0 +1,192 @@
+import React from 'react';
+import RefreshIcon from '@mui/icons-material/Refresh';
+
+import '../css/sidebar.css';
+
+import { AwsHandleContext } from '../context/AwsHandleContext';
+import { GlobalContext } from '../context/GlobalContext';
+import { JsonContext } from '../context/JsonContext';
+
+const Sidebar: React.FC<{ page: string }> = ({ page }) => {
+
+    const {
+        setShowJson,
+        setDraftVersionJson
+    } = React.useContext(JsonContext);
+
+    const { 
+        selectedAccount,
+        setSelectedAccount,
+
+        selectedRegion,
+        setSelectedRegion,
+
+        tab,
+
+        regions
+    } = React.useContext(GlobalContext);
+
+    const {
+        handleLoadResource,
+        handleLoadDraftVersion,
+
+        accounts,
+
+        handleChangeTab,
+
+        toggleSidebar,
+
+        isSidebarOpen,
+
+        handlePageRefresh
+    } = React.useContext(AwsHandleContext);
+
+    // console.log("Sidebar 렌더링됨");
+    return (
+        <React.Fragment>
+
+            {/* 사이드바 토글 버튼 */}
+            <button 
+                className="sidebar-component-sidebar-toggle-button" 
+                onClick={toggleSidebar}
+                style={{
+                    left: isSidebarOpen ? '270px' : '10px',
+                    top: isSidebarOpen ? '62px' : '9px'
+                }}
+            >
+                {isSidebarOpen ? '닫기' : '열기'}
+            </button>
+
+            {
+                isSidebarOpen && (
+                    <div className='sidebar-component-sidebar-container'>
+            
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '15px', margin: '1.5rem 0px 0px 0px' }}>
+                            <h3>AWS 설정</h3>
+                            <h5 style={{ paddingTop: '6px' }}>
+                                {
+                                    page === 'update' ? 
+                                        '[수정하기]'
+                                        :
+                                        page === 'draft-version' ?
+                                            '[변경 적용하기]'
+                                            :
+                                            page === 'delete' ?
+                                                '[삭제하기]'
+                                                :
+                                                ''
+                                }
+                            </h5>
+                            <RefreshIcon
+                                style={{ cursor: 'pointer', margin: '8px 0px 0px 4px' }}
+                                fontSize="small"
+                                onClick={() => handlePageRefresh(page)}
+                                titleAccess="새로고침"
+                            />
+                        </div>
+
+                        {/* 계정 선택 */}
+                        <div className="sidebar-component-account-dropdown-group">
+                            <label>계정 선택</label>
+                            <select
+                                value={selectedAccount}
+                                onChange={
+                                    (e) => {
+                                        setSelectedAccount(e.target.value);
+                                        setSelectedRegion('');
+                                    }
+                                }
+                            >
+                                {
+                                    accounts.map(
+                                        (acc, index) => (
+                                            <option 
+                                                key={index}
+                                                value={acc.value}>
+                                                    {acc.label}
+                                            </option>
+                                        )
+                                    )
+                                }
+                            </select>
+                        </div>
+
+                        {/* 리전 선택 */}
+                        <div className="sidebar-component-region-dropdown-group">
+                            <label>리전 선택</label>
+                            <select
+                                value={selectedRegion}
+                                onChange={(e) => setSelectedRegion(e.target.value)}
+                                disabled={!selectedAccount || selectedAccount === '----선택하세요----'}
+                            >
+                                <option value="">
+                                    ----선택하세요----
+                                </option>
+                                {
+                                    regions.map(
+                                        (region, index) => (
+                                            <option 
+                                                key={index}
+                                                value={region}>
+                                                    {region}
+                                            </option>
+                                        )
+                                    )
+                                }
+                            </select>
+                        </div>
+
+                        {/* 서비스 선택 */}
+                        {
+                            selectedAccount !== '----선택하세요----' && selectedRegion !== '' && (
+                                <div className="sidebar-component-service-dropdown-group">
+                                    <label>서비스 선택</label>
+                                    <select value={tab} onChange={handleChangeTab}>
+                                        <option value="">----선택하세요----</option>
+                                        <option value="awsLbListenerRule">ELb Listener Rule</option>
+                                    </select>
+                                </div>
+                            )
+                        }
+
+                        {/* 불러오기 & 추가하기 버튼 */}
+                        {
+                            selectedAccount !== '----선택하세요----' && selectedRegion !== '' && tab !== '' && (
+                                <div className='sidebar-component-load-resource-group'>
+                                    {
+                                        page === 'update' || page === 'delete' ?
+                                            (
+                                                <button
+                                                    className='sidebar-component-load-resource-button'
+                                                    style={{ margin: '0px 0px 0px 0px' }}
+                                                    onClick={handleLoadResource}
+                                                >
+                                                    리소스 불러오기
+                                                </button>
+                                            )
+                                            :
+                                            (
+                                                <button
+                                                    className='sidebar-component-load-resource-button'
+                                                    style={{ margin: '0px 0px 0px 0px' }}
+                                                    onClick={() => {
+                                                        setShowJson(false);
+                                                        setDraftVersionJson(null);
+                                                        handleLoadDraftVersion();
+                                                    }}
+                                                >
+                                                    임시 리소스 불러오기
+                                                </button>
+                                            )
+                                    }
+                                </div>
+                            )
+                        }
+                    </div>
+                )
+            }
+          </React.Fragment>
+    )
+}
+
+export default Sidebar;

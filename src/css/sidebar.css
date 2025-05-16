@@ -1,0 +1,102 @@
+.sidebar-component-sidebar-toggle-button {
+    background-color: transparent;
+    color: inherit;
+    border: 1px solid #ccc;
+    border-radius: 0;
+    padding: 5px 16px;
+    cursor: pointer;
+    position: fixed;
+    z-index: 9999;
+    transition: border-color 0.2s ease;
+  }
+  .sidebar-component-sidebar-toggle-button:hover {
+    background-color: transparent;
+    border-color: #aaa;
+  }
+
+  .sidebar-component-sidebar-container {
+    width: 300px;
+    padding: 20px;
+    background-color: #fff;
+    box-shadow: 2px 0px 5px rgba(0, 0, 0, 0.1);
+    flex-shrink: 0;
+
+    position: fixed;
+    top: 44px;
+    left: 0;
+    bottom: 0;
+    overflow-y: auto;
+    z-index: 999;
+}
+.sidebar-component-sidebar-container h3 {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+}
+.sidebar-component-account-dropdown-group,
+.sidebar-component-region-dropdown-group,
+.sidebar-component-service-dropdown-group
+{
+    margin-bottom: 20px;   
+}
+.sidebar-component-account-dropdown-group label,
+.sidebar-component-region-dropdown-group label,
+.sidebar-component-service-dropdown-group label
+{
+    font-size: 1.1rem;
+    display: block;
+    margin-bottom: 5px;
+}
+.sidebar-component-account-dropdown-group select,
+.sidebar-component-region-dropdown-group select,
+.sidebar-component-service-dropdown-group select
+{
+    width: 100%;
+    padding: 8px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+.sidebar-component-load-resource-group {
+    display: flex;
+    justify-content: left;
+    align-items: center;
+    height: 80px;
+}
+.sidebar-component-load-resource-button {
+    align-self: center;
+    margin-bottom: 3rem;
+
+    padding: 10px 16px;
+    background-color: transparent;
+    color: inherit;
+    border: 1px solid #ccc;
+    border-radius: 0;
+    cursor: pointer;
+}
+.sidebar-component-load-resource-button:hover {
+    background-color: transparent;
+    border-color: #aaa;
+}
+
+
+
+
+
+  /* 반응형 스타일 */
+@media (max-width: 768px) { 
+    .sidebar-component-sidebar-container {
+        width: 100%;
+        margin-bottom: 20px;
+    }
+}
+  
+@media (max-width: 480px) {
+    .sidebar-component-sidebar-container h3 {
+        font-size: 1.2rem;
+    }
+    .sidebar-component-account-dropdown-group,
+    .sidebar-component-region-dropdown-group,
+    .sidebar-component-service-dropdown-group
+    {
+        margin-bottom: 15px;
+    }
+}

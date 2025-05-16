@@ -1,162 +1,81 @@
 .aws-resource-create-page-container {
-    display: flex;
-    height: 100vh;
-    padding-top: 44px;
-    background-color: #f5f5f5;
+  display: flex;
+  height: 100vh;
+  padding-top: 44px;
+  background-color: #f5f5f5;
+}
+
+.aws-resource-create-page-sidebar-toggle-button {
+  background-color: transparent;
+  color: inherit;
+  border: 1px solid #ccc;
+  border-radius: 0;
+  padding: 5px 16px;
+  cursor: pointer;
+  position: fixed;
+  z-index: 9999;
+  transition: border-color 0.2s ease;
+}
+
+.aws-resource-create-page-sidebar-toggle-button:hover {
+  background-color: transparent;
+  border-color: #aaa;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* 반응형 스타일 */
+@media (max-width: 768px) {
+  .aws-resource-create-page-container {
+    flex-direction: column;
   }
-  
-  .aws-sidebar {
-    width: 300px;
-    padding: 20px;
-    background-color: #fff;
-    box-shadow: 2px 0px 5px rgba(0, 0, 0, 0.1);
-  }
-  
-  .aws-dropdown-group {
+
+  .aws-resource-create-page-sidebar {
+    width: 100%;
     margin-bottom: 20px;
   }
-  
-  .aws-resource-actions {
-    margin-top: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+
+  .aws-resource-create-page-detail-panel {
+    margin-left: 0;
   }
-  .resource-create-btn {
-    padding: 10px 16px;
-    background-color: transparent;
-    color: inherit;
-    border: 1px solid #ccc; /* 기본 회색 테두리 */
-    border-radius: 0; /* 둥근 모서리 없애기 */
-    cursor: pointer;
+
+  .aws-resource-create-page-search-content-input {
     width: 100%;
   }
-  
-  .resource-create-btn:hover {
-    background-color: transparent;
-    border-color: #aaa; /* hover 시 테두리 색상 약간 어두워짐 */
+}
+
+@media (max-width: 480px) {
+  .aws-resource-create-page-sidebar h3 {
+    font-size: 1.2rem;
   }
-  
-  .resource-add-btn {
-    padding: 10px 16px;
-    background-color: transparent;
-    color: inherit;
-    border: 1px solid #ccc; /* 기본 회색 테두리 */
-    border-radius: 0; /* 둥근 모서리 없애기 */
-    cursor: pointer;
-    width: 100%;
-    margin-bottom: 10px;
-  }
-  
-  .resource-add-btn:hover {
-    background-color: transparent;
-    border-color: #aaa; /* hover 시 테두리 색상 약간 어두워짐 */
-  }
-  
-  .resource-delete-btn {
-    padding: 8px 14px;
-    background-color: transparent;
-    color: inherit;
-    border: 1px solid #ccc; /* 기본 회색 테두리 */
-    border-radius: 0; /* 둥근 모서리 없애기 */
-    cursor: pointer;
-    margin-top: 10px;
-  }
-  
-  .resource-delete-btn:hover {
-    background-color: transparent;
-    border-color: #aaa; /* hover 시 테두리 색상 약간 어두워짐 */
-  }
-  
-  
-  .aws-detail-panel {
-    flex-grow: 1;
-    padding: 20px;
-    background-color: #fff;
-    box-shadow: -2px 0px 5px rgba(0, 0, 0, 0.1);
-    overflow-y: auto;
-  }
-  
-  .aws-detail-form-container {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
-  
-  .aws-detail-form-container div {
-    display: flex;
-    align-items: center;
-  }
-  
-  .aws-detail-form-container label {
-    margin-right: 10px; /* 라벨과 인풋 간의 간격 */
-  }
-  
-  .aws-detail-form-container label,
-  .aws-detail-form-container input {
-    display: block;
-    width: 100%;
+
+  .aws-resource-create-page-account-dropdown-group,
+  .aws-resource-create-page-region-dropdown-group,
+  .aws-resource-create-page-service-dropdown-group {
     margin-bottom: 15px;
-    padding: 10px;
-    font-size: 1rem;
-    border: 1px solid #ddd;
-    border-radius: 5px;
   }
-  
-  .aws-detail-form-container input {
-    max-width: 400px;
-  }
-  
-  .aws-detail-card {
-    display: flex;
-    flex-direction: column; 
-    background-color: transparent;
-    border: none;
-    box-shadow: none;
-    padding: 20px;
-    border-radius: 12px;
-    margin-bottom: 1rem;
-  }
-  
-  .aws-info-message {
-    padding: 1rem;
-    background-color: #fdf2f2;
-    border: 1px solid #fca5a5;
-    color: #b91c1c;
-    border-radius: 0.5rem;
-    margin-top: 1rem;
-  }
-  
-  @media (max-width: 768px) {
-    .aws-resource-create-page-container {
-      flex-direction: column;
-    }
-  
-    .aws-sidebar {
-      width: 100%;
-      margin-bottom: 20px;
-    }
-  
-    .aws-detail-panel {
-      margin-left: 0;
-    }
-  
-    .aws-detail-card {
-      padding: 15px;
-    }
-  
-    .aws-detail-form-container {
-      gap: 15px;
-    }
-  }
-  
-  @media (max-width: 480px) {
-    h3 {
-      font-size: 1.2rem;
-    }
-  
-    .aws-detail-form-container input {
-      max-width: 100%;
-    }
-  }
-  
+}

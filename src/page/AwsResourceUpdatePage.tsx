@@ -1,6 +1,5 @@
 import React from 'react';
 import { Tooltip } from 'react-tooltip';
-import RefreshIcon from '@mui/icons-material/Refresh';
 
 import '../css/aws-resource-update-page.css';
 
@@ -13,26 +12,16 @@ import { GlobalContext } from '../context/GlobalContext';
 
 import AwsLbListenerRuleRows from '../component/AwsLbListenerRuleRows';
 import ResourceSaveModal from '../component/ResourceSaveModal';
+import Sidebar from '../component/Sidebar';
 
 const AwsResourceUpdatePage: React.FC = () => {
 
-    const {
-        handleLoadResource,
-
-        accounts,
-
+    const { 
         handleColumnCopy,
-
-        handleChangeTab,
-
-        toggleSidebar,
-
-        isSidebarOpen,
-
-        handlePageRefresh
+        isSidebarOpen
     } = React.useContext(AwsHandleContext);
 
-    const {
+    const { 
         loadStsTokensFetchApi
     } = React.useContext(ApiContext);
 
@@ -62,15 +51,9 @@ const AwsResourceUpdatePage: React.FC = () => {
         
         resource,
 
-        selectedAccount,
-        setSelectedAccount,
-
         selectedRegion,
-        setSelectedRegion,
 
         tab,
-
-        regions,
 
         showSaveModal,
         setShowSaveModal
@@ -98,114 +81,28 @@ const AwsResourceUpdatePage: React.FC = () => {
     return (
         <div className="aws-resource-update-page-container">
 
-            {/* 사이드바 토글 버튼 */}
-            <button 
-                className="aws-resource-update-page-sidebar-toggle-button" 
-                onClick={toggleSidebar}
-                style={{
-                    left: isSidebarOpen ? '270px' : '10px',
-                    top: isSidebarOpen ? '62px' : '9px'
-                }}
-            >
-                {isSidebarOpen ? '닫기' : '열기'}
-            </button>
-
-            {
-                isSidebarOpen && (
-                    <div className='aws-resource-update-page-sidebar'>
             
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '15px', margin: '1.5rem 0px 0px 0px' }}>
-                            <h3>AWS 설정</h3>
-                            <h5 style={{ paddingTop: '6px' }}>[수정하기]</h5>
-                            <RefreshIcon
-                                style={{ cursor: 'pointer', margin: '8px 0px 0px 4px' }}
-                                fontSize="small"
-                                onClick={() => handlePageRefresh('update')}
-                                titleAccess="새로고침"
-                            />
-                        </div>
 
-                        {/* 계정 선택 */}
-                        <div className="aws-resource-update-page-account-dropdown-group">
-                            <label>계정 선택</label>
-                            <select
-                                value={selectedAccount}
-                                onChange={
-                                    (e) => {
-                                        setSelectedAccount(e.target.value);
-                                        setSelectedRegion('');
-                                    }
-                                }
-                            >
-                                {
-                                    accounts.map(
-                                        (acc, index) => (
-                                            <option 
-                                                key={index}
-                                                value={acc.value}>
-                                                    {acc.label}
-                                            </option>
-                                        )
-                                    )
-                                }
-                            </select>
-                        </div>
 
-                        {/* 리전 선택 */}
-                        <div className="aws-resource-update-page-region-dropdown-group">
-                            <label>리전 선택</label>
-                            <select
-                                value={selectedRegion}
-                                onChange={(e) => setSelectedRegion(e.target.value)}
-                                disabled={!selectedAccount || selectedAccount === '----선택하세요----'}
-                            >
-                                <option value="">
-                                    ----선택하세요----
-                                </option>
-                                {
-                                    regions.map(
-                                        (region, index) => (
-                                            <option 
-                                                key={index}
-                                                value={region}>
-                                                    {region}
-                                            </option>
-                                        )
-                                    )
-                                }
-                            </select>
-                        </div>
 
-                        {/* 서비스 선택 */}
-                        {
-                            selectedAccount !== '----선택하세요----' && selectedRegion !== '' && (
-                                <div className="aws-resource-update-page-service-dropdown-group">
-                                    <label>서비스 선택</label>
-                                    <select value={tab} onChange={handleChangeTab}>
-                                        <option value="">----선택하세요----</option>
-                                        <option value="awsLbListenerRule">ELb Listener Rule</option>
-                                    </select>
-                                </div>
-                            )
-                        }
+            <Sidebar page={'update'}/>
 
-                        {/* 리소스 불러오기 버튼 */}
-                        {
-                            selectedAccount !== '----선택하세요----' && selectedRegion !== '' && tab !== '' && (
-                                <div className='aws-resource-update-page-load-resource-group'>
-                                    <button
-                                        className='aws-resource-update-page-load-resource-button'
-                                        style={{ margin: '0px 0px 0px 0px' }}
-                                        onClick={handleLoadResource}
-                                    >
-                                        리소스 불러오기
-                                    </button>
-                                </div>
-                            )
-                        }
-                    </div>
-                )
-            }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
             {/* 리소스 상세 정보 */}
             <div className="aws-resource-update-page-detail-panel" style={{ marginLeft: isSidebarOpen ? '340px' : '0' }}>

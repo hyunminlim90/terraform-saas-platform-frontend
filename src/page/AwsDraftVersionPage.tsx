@@ -2,7 +2,6 @@ import React from 'react';
 import { toast } from 'react-toastify';
 import { AnimatePresence } from 'framer-motion';
 import { JSONTree } from 'react-json-tree';
-import RefreshIcon from '@mui/icons-material/Refresh';
 import DescriptionIcon from '@mui/icons-material/Description';
 import ArrowDropDown from '@mui/icons-material/ArrowDropDown';
 import ArrowRight from '@mui/icons-material/ArrowRight';
@@ -20,10 +19,20 @@ import { SearchContext } from '../context/SearchContext';
 import { GlobalContext } from '../context/GlobalContext';
 import { ToastContext } from '../context/ToastContext';
 import { FormattingContext } from '../context/FormattingContext';
+import { JsonContext } from '../context/JsonContext';
 
 import LogViewer from '../component/LogViewer';
+import Sidebar from '../component/Sidebar';
 
 const AwsDraftVersionPage: React.FC = () => {
+
+    const {
+        showJson,
+        setShowJson,
+
+        draftVersionJson,
+        setDraftVersionJson
+    } = React.useContext(JsonContext);
 
     const {
         convertTopLevelKeysToSnakeCase
@@ -34,17 +43,7 @@ const AwsDraftVersionPage: React.FC = () => {
     } = React.useContext(ToastContext);
 
     const {
-        handleLoadDraftVersion,
-
-        accounts,
-
-        handleChangeTab,
-
-        toggleSidebar,
-
-        isSidebarOpen, 
-
-        handlePageRefresh
+        isSidebarOpen
     } = React.useContext(AwsHandleContext);
 
     const {
@@ -92,24 +91,17 @@ const AwsDraftVersionPage: React.FC = () => {
         tokens,
 
         selectedAccount,
-        setSelectedAccount,
 
         selectedRegion,
-        setSelectedRegion,
-
+        
         tab,
-
-        regions,
 
         draftVersion,
         setDraftVersion
     } = React.useContext(GlobalContext);
 
-    const [showJson, setShowJson]                   = React.useState<boolean | null>(null);
-    const [draftVersionJson, setDraftVersionJson]   = React.useState<Record<string, any>[] | null>(null);
     const [openPayloadStates, setOpenPayloadStates] = React.useState(draftVersionJson ? draftVersionJson.map(() => false) : []);
     const [payloadAllOpen, setPayloadAllOpen]       = React.useState(false);
-
 
     React.useEffect(() => {
         loadStsTokensFetchApi(
@@ -238,119 +230,8 @@ const AwsDraftVersionPage: React.FC = () => {
     return (
         <div className="aws-draft-version-page-container">
 
-            {/* 사이드바 토글 버튼 */}
-            <button 
-                className="aws-draft-version-page-sidebar-toggle-button" 
-                onClick={toggleSidebar}
-                style={{
-                    left: isSidebarOpen ? '270px' : '10px',
-                    top: isSidebarOpen ? '62px' : '9px'
-                }}
-            >
-                {isSidebarOpen ? '닫기' : '열기'}
-            </button>
-
-            {
-                isSidebarOpen && (
-                    <div className='aws-draft-version-page-sidebar'>
+            <Sidebar page={'draft-version'} />
             
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '15px', margin: '1.5rem 0px 0px 0px' }}>
-                            <h3>AWS 설정</h3>
-                            <h5 style={{ paddingTop: '6px' }}>[변경 적용하기]</h5>
-                            <RefreshIcon
-                                style={{ cursor: 'pointer', margin: '8px 0px 0px 4px' }}
-                                fontSize="small"
-                                onClick={() => handlePageRefresh('draft-version')}
-                                titleAccess="새로고침"
-                            />
-                        </div>
-
-                        {/* 계정 선택 */}
-                        <div className="aws-draft-version-page-account-dropdown-group">
-                            <label>계정 선택</label>
-                            <select
-                                value={selectedAccount}
-                                onChange={
-                                    (e) => {
-                                        setSelectedAccount(e.target.value);
-                                        setSelectedRegion('');
-                                    }
-                                }
-                            >
-                                {
-                                    accounts.map(
-                                        (acc, index) => (
-                                            <option 
-                                                key={index}
-                                                value={acc.value}>
-                                                    {acc.label}
-                                            </option>
-                                        )
-                                    )
-                                }
-                            </select>
-                        </div>
-
-                        {/* 리전 선택 */}
-                        <div className="aws-draft-version-page-region-dropdown-group">
-                            <label>리전 선택</label>
-                            <select
-                                value={selectedRegion}
-                                onChange={(e) => setSelectedRegion(e.target.value)}
-                                disabled={!selectedAccount || selectedAccount === '----선택하세요----'}
-                            >
-                                <option value="">
-                                    ----선택하세요----
-                                </option>
-                                {
-                                    regions.map(
-                                        (region, index) => (
-                                            <option 
-                                                key={index}
-                                                value={region}>
-                                                    {region}
-                                            </option>
-                                        )
-                                    )
-                                }
-                            </select>
-                        </div>
-
-                        {/* 서비스 선택 */}
-                        {
-                            selectedAccount !== '----선택하세요----' && selectedRegion !== '' && (
-                                <div className="aws-draft-version-page-service-dropdown-group">
-                                    <label>서비스 선택</label>
-                                    <select value={tab} onChange={handleChangeTab}>
-                                        <option value="">----선택하세요----</option>
-                                        <option value="awsLbListenerRule">ELb Listener Rule</option>
-                                    </select>
-                                </div>
-                            )
-                        }
-
-                        {/* 임시 리소스 불러오기 버튼 */}
-                        {
-                            selectedAccount !== '----선택하세요----' && selectedRegion !== '' && tab !== '' && (
-                                <div className='aws-draft-version-page-load-draft-version-group'>
-                                    <button 
-                                        className='aws-draft-version-page-load-draft-version-button'
-                                        style={{ margin: '0px 0px 0px 0px' }}
-                                        onClick={() => {
-                                            setShowJson(false);
-                                            setDraftVersionJson(null);
-                                            handleLoadDraftVersion();
-                                        }}
-                                    >
-                                        임시 리소스 불러오기
-                                    </button>
-                                </div>
-                            )
-                        }
-                    </div>
-                )
-            }
-
             {/** 임시 저장 리소스 목록 */}
             <div className="aws-draft-version-page-resource-list-container" style={{ marginLeft: isSidebarOpen ? '340px' : '0' }}>
 

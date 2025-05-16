@@ -296,7 +296,9 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                         toast.error('회원 정보를 확인할 수 없습니다. 다시 로그인해주세요.', toastOptions.message);
                     } else if (data.message === 'invalidJwtRefreshToken') {
                         toast.error('인증 정보가 유효하지 않습니다. 다시 로그인해주세요.', toastOptions.message);
-                    } else if (data.message === 'expiredJwtRefreshToken') {
+                    } else if (data.message === 'expiredJwtRefreshToken' && initialLoadRef.current === true) {
+                        toast.info('로그인 후 이용해주세요.', toastOptions.message);
+                    } else if (data.message === 'expiredJwtRefreshToken' && authEmail !== '') {
                         toast.error('세션이 만료되었습니다. 다시 로그인해주세요.', toastOptions.message);
                     } else if (data.message === 'jwtRefreshTokenUserEmailDoesNotExist') {
                         toast.error('세션 정보가 유효하지 않습니다. 다시 로그인해주세요.', toastOptions.message);

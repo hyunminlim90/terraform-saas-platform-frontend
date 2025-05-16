@@ -5,65 +5,6 @@
     background-color: #f5f5f5;
 }
 
-.aws-draft-version-page-sidebar-toggle-button {
-    background-color: transparent;
-    color: inherit;
-    border: 1px solid #ccc;
-    border-radius: 0;
-    padding: 5px 16px;
-    cursor: pointer;
-    position: fixed;
-    z-index: 9999;
-    transition: border-color 0.2s ease;
-  }
-  
-  .aws-draft-version-page-sidebar-toggle-button:hover {
-    background-color: transparent;
-    border-color: #aaa;
-  }
-
-  .aws-draft-version-page-sidebar {
-    width: 300px;
-    padding: 20px;
-    background-color: #fff;
-    box-shadow: 2px 0px 5px rgba(0, 0, 0, 0.1);
-    flex-shrink: 0;
-
-    position: fixed;
-    top: 44px;
-    left: 0;
-    bottom: 0;
-    overflow-y: auto;
-    z-index: 999;
-}
-
-.aws-draft-version-page-sidebar h3 {
-  font-size: 1.5rem;
-  margin-bottom: 1rem;
-}
-
-.aws-draft-version-page-account-dropdown-group,
-.aws-draft-version-page-region-dropdown-group,
-.aws-draft-version-page-service-dropdown-group {
-  margin-bottom: 20px;
-}
-
-.aws-draft-version-page-account-dropdown-group label,
-.aws-draft-version-page-region-dropdown-group label,
-.aws-draft-version-page-service-dropdown-group label {
-  font-size: 1.1rem;
-  display: block;
-  margin-bottom: 5px;
-}
-
-.aws-draft-version-page-account-dropdown-group select,
-.aws-draft-version-page-region-dropdown-group select,
-.aws-draft-version-page-service-dropdown-group select {
-  width: 100%;
-  padding: 8px;
-  border-radius: 5px;
-  border: 1px solid #ccc;
-}
 .aws-draft-version-page-load-draft-version-group {
     display: flex;
     justify-content: left;
@@ -306,12 +247,7 @@ margin: 16px 0px 16px 0px;
     .aws-draft-version-page-container {
       flex-direction: column;
     }
-  
-    .aws-draft-version-page-sidebar {
-      width: 100%;
-      margin-bottom: 20px;
-    }
-  
+    
     .aws-draft-version-page-resource-list-container {
       margin-left: 0;
     }
@@ -320,14 +256,4 @@ margin: 16px 0px 16px 0px;
     }
   }
   
-  @media (max-width: 480px) {
-    .aws-draft-version-page-sidebar h3 {
-      font-size: 1.2rem;
-    }
-  
-    .aws-draft-version-page-account-dropdown-group,
-    .aws-draft-version-page-region-dropdown-group,
-    .aws-draft-version-page-service-dropdown-group {
-      margin-bottom: 15px;
-    }
-}
+@media (max-width: 480px) {}

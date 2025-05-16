@@ -488,6 +488,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     toast.success(`리소스 데이터를 정상적으로 불러왔어요.`, toastOptions.message);
                 } else {
                     const data = await response1.json();
+                    console.log(data);
                     const message = typeof data?.result === 'string' ? data.result.split(' ').pop() : null;
                     if (message === 'python_load_resource_process_exit_value') {
                         toast.error('임시 자격 증명이 만료됐어요. 인증 절차를 완료해 주세요.', toastOptions.message);
