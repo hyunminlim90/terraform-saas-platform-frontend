@@ -4,49 +4,23 @@
   padding-top: 44px;
   background-color: #f5f5f5;
 }
-
-.aws-resource-create-page-sidebar-toggle-button {
-  background-color: transparent;
-  color: inherit;
-  border: 1px solid #ccc;
-  border-radius: 0;
-  padding: 5px 16px;
-  cursor: pointer;
-  position: fixed;
-  z-index: 9999;
-  transition: border-color 0.2s ease;
+.aws-resource-create-page-detail-panel {
+  flex-grow: 1;
+  padding: 2rem;
+  background-color: #fff;
+  box-shadow: -2px 0px 5px rgba(0, 0, 0, 0.1);
+  overflow-x: auto;
+  overflow-y: auto;
+  color: #000;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
-.aws-resource-create-page-sidebar-toggle-button:hover {
-  background-color: transparent;
-  border-color: #aaa;
+.aws-resource-create-page-detail-panel h2 {
+font-size: 1.4rem;
+margin-bottom: 3rem;
+text-align: center;
+color: #333;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* 반응형 스타일 */
 @media (max-width: 768px) {
@@ -54,28 +28,76 @@
     flex-direction: column;
   }
 
-  .aws-resource-create-page-sidebar {
-    width: 100%;
-    margin-bottom: 20px;
-  }
-
   .aws-resource-create-page-detail-panel {
-    margin-left: 0;
-  }
-
-  .aws-resource-create-page-search-content-input {
-    width: 100%;
+      margin-left: 0;
   }
 }
 
-@media (max-width: 480px) {
-  .aws-resource-create-page-sidebar h3 {
-    font-size: 1.2rem;
-  }
+@media (max-width: 480px) {}
 
-  .aws-resource-create-page-account-dropdown-group,
-  .aws-resource-create-page-region-dropdown-group,
-  .aws-resource-create-page-service-dropdown-group {
-    margin-bottom: 15px;
-  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.form-slider-wrapper {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+}
+.form-slider {
+  position: relative;   /* fixed 슬라이드를 담는 컨테이너 */
+  height: auto;         /* 높이는 슬라이드 높이에 따라 유동 */
+  min-height: 400px;
+}
+
+.form-slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.form-slide.current {
+  position: relative;   /* 문서 흐름 안에 */
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;      /* current 슬라이드는 transform 없이 그냥 표시 */
+}
+.form-slide-inner {
+  width: 100%;      /* 부모가 줄어들어도 따라가도록 */
+  height: 100%;
+  max-width: 960px; /* 원하는 폼 너비 */
+  margin: 0 auto;   /* 가운데 정렬 */
+  padding: 36px 24px 32px 24px;
+  border-radius: 10px;
+  box-sizing: border-box;
+  border: 2px solid transparent;
+  transition: border-color 0.3s ease;
+
+}
+.accordion-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem; /* 또는 원하는 간격 px/rem */
+}
+.form-slide-inner.saved {
+  border-color: green;
+}
+
+.form-slide-inner.unsaved {
+  border-color: red;
 }

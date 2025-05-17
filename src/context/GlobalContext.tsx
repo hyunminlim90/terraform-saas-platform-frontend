@@ -46,6 +46,9 @@ export const GlobalContext = React.createContext<GlobalContextType>({
     resourcesToDelete: null,
     setResourcesToDelete: () => {},
 
+    createFormDataMap: null,
+    setCreateFormDataMap: () => {},
+
     selectedAccount: '----선택하세요----',
     setSelectedAccount: () => {},
 
@@ -61,6 +64,12 @@ export const GlobalContext = React.createContext<GlobalContextType>({
 
     showSaveModal: false,
     setShowSaveModal: () => {},
+
+    isSidebarOpen: true,
+    setIsSidebarOpen: () => {},
+
+    createFormKeys: [],
+    setCreateFormKeys: () => {},
 
     resourceSaveName: '',
     setResourceSaveName: () => {},
@@ -96,6 +105,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
 
     const [resource, setResource]                   = React.useState<Record<string, any> | null>(null);
     const [resourcesToDelete, setResourcesToDelete] = React.useState<Record<string, any>[] | null>(null);
+    const [createFormDataMap, setCreateFormDataMap] = React.useState<Record<number, Record<string, any>> | null>(null);
 
     const [selectedAccount, setSelectedAccount] = React.useState<string>('----선택하세요----');
     const [selectedRegion, setSelectedRegion]   = React.useState<string>('');
@@ -103,6 +113,9 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
 
     const [showSaveModal, setShowSaveModal]       = React.useState(false);
     const [resourceSaveName, setResourceSaveName] = React.useState('');
+
+    const [isSidebarOpen, setIsSidebarOpen]   = React.useState(true);
+    const [createFormKeys, setCreateFormKeys] = React.useState<number[]>([]);
 
     React.useEffect(() => {
         if (
@@ -413,6 +426,9 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             resourcesToDelete,
             setResourcesToDelete,
 
+            createFormDataMap,
+            setCreateFormDataMap,
+
             selectedAccount,
             setSelectedAccount,
 
@@ -428,6 +444,12 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
 
             showSaveModal,
             setShowSaveModal,
+
+            isSidebarOpen,
+            setIsSidebarOpen,
+
+            createFormKeys,
+            setCreateFormKeys,
 
             resourceSaveName,
             setResourceSaveName,

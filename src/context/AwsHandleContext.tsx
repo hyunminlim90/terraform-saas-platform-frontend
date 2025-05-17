@@ -18,7 +18,7 @@ export const AwsHandleContext = React.createContext<AwsHandleContextType>({
     isSidebarOpen: true,
     setIsSidebarOpen: () => {},
     handleLoadDraftVersion: async () => {},
-    handlePageRefresh: (page: string) => {},
+    handlePageRefresh: (page: string) => {}
 });
 
 export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
@@ -54,10 +54,11 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
         selectedRegion,
 
         tab,
-        setTab,    
-    } = React.useContext(GlobalContext);
+        setTab,
 
-    const [isSidebarOpen, setIsSidebarOpen] = React.useState(true);
+        isSidebarOpen,
+        setIsSidebarOpen
+    } = React.useContext(GlobalContext);
 
     const handlePageRefresh = (page: string) => {
         if (page === 'update') {
@@ -66,6 +67,8 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
             navigate('aws/draft/version');
         } else if (page === 'delete') {
             navigate('/aws/resource/delete');
+        } else if (page === 'create') {
+            navigate('/aws/resource/create');
         }
     };
 

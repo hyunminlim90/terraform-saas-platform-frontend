@@ -6,7 +6,7 @@ import { AwsInlineEditingContext } from '../context/AwsInlineEditingContext';
 import { AwsPaginationContext } from '../context/AwsPaginationContext';
 import { GlobalContext } from '../context/GlobalContext';
 
-const AwsLbListenerRuleRows: React.FC<EditableTdProps> = ({ index, rule, itemsPerPage }) => {
+const AwsLbListenerRuleUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPerPage }) => {
 
     const {
         editableTd,
@@ -22,7 +22,7 @@ const AwsLbListenerRuleRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
         toBoolean
     } = React.useContext(GlobalContext);
 
-    // console.log("AwsLbListenerRuleRows 렌더링됨");
+    // console.log("AwsLbListenerRuleUpdateRows 렌더링됨");
     return (
         <tr key={index}>
             <td>{String((currentPage - 1) * itemsPerPage + index + 1).padStart(3, '0')}</td>
@@ -577,4 +577,4 @@ const AwsLbListenerRuleRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
     )
 }
 
-export default AwsLbListenerRuleRows;
+export default AwsLbListenerRuleUpdateRows;

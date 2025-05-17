@@ -10,7 +10,7 @@ import { SearchContext } from '../context/SearchContext';
 import { AwsColumnContext } from '../context/AwsColumnContext';
 import { GlobalContext } from '../context/GlobalContext';
 
-import AwsLbListenerRuleRows from '../component/AwsLbListenerRuleRows';
+import AwsLbListenerRuleUpdateRows from '../component/AwsLbListenerRuleUpdateRows';
 import ResourceSaveModal from '../component/ResourceSaveModal';
 import Sidebar from '../component/Sidebar';
 
@@ -81,28 +81,7 @@ const AwsResourceUpdatePage: React.FC = () => {
     return (
         <div className="aws-resource-update-page-container">
 
-            
-
-
-
             <Sidebar page={'update'}/>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
             {/* 리소스 상세 정보 */}
             <div className="aws-resource-update-page-detail-panel" style={{ marginLeft: isSidebarOpen ? '340px' : '0' }}>
@@ -211,7 +190,7 @@ const AwsResourceUpdatePage: React.FC = () => {
                                                         (
                                                             paginate(filteredResourceItems, currentPage, itemsPerPage).map(
                                                                 (rule, index) => (
-                                                                    <AwsLbListenerRuleRows
+                                                                    <AwsLbListenerRuleUpdateRows
                                                                         key={index}
                                                                         index={index}
                                                                         rule={rule}

@@ -7,7 +7,7 @@ import { AwsHandleContext } from '../context/AwsHandleContext';
 import { GlobalContext } from '../context/GlobalContext';
 import { JsonContext } from '../context/JsonContext';
 
-const Sidebar: React.FC<{ page: string }> = ({ page }) => {
+const Sidebar: React.FC<{ page: string, onAddForm?: () => void; }> = ({ page, onAddForm }) => {
 
     const {
         setShowJson,
@@ -73,6 +73,9 @@ const Sidebar: React.FC<{ page: string }> = ({ page }) => {
                                             :
                                             page === 'delete' ?
                                                 '[삭제하기]'
+                                                :
+                                                page === 'create' ? 
+                                                '[생성하기]'
                                                 :
                                                 ''
                                 }
@@ -165,19 +168,33 @@ const Sidebar: React.FC<{ page: string }> = ({ page }) => {
                                                 </button>
                                             )
                                             :
-                                            (
-                                                <button
-                                                    className='sidebar-component-load-resource-button'
-                                                    style={{ margin: '0px 0px 0px 0px' }}
-                                                    onClick={() => {
-                                                        setShowJson(false);
-                                                        setDraftVersionJson(null);
-                                                        handleLoadDraftVersion();
-                                                    }}
-                                                >
-                                                    임시 리소스 불러오기
-                                                </button>
-                                            )
+                                            page === 'draft-version' ?
+                                                (
+                                                    <button
+                                                        className='sidebar-component-load-resource-button'
+                                                        style={{ margin: '0px 0px 0px 0px' }}
+                                                        onClick={() => {
+                                                            setShowJson(false);
+                                                            setDraftVersionJson(null);
+                                                            handleLoadDraftVersion();
+                                                        }}
+                                                    >
+                                                        임시 리소스 불러오기
+                                                    </button>
+                                                )
+                                                :
+                                                page === 'create' ?
+                                                    (
+                                                        <button
+                                                            className='sidebar-component-load-resource-button'
+                                                            style={{ margin: '0px 0px 0px 0px', width: '100%' }}
+                                                            onClick={onAddForm}
+                                                        >
+                                                            + 리소스 추가
+                                                        </button>
+                                                    )
+                                                    :
+                                                    (<></>)
                                     }
                                 </div>
                             )

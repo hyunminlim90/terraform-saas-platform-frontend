@@ -18,6 +18,12 @@ export type GlobalContextType = {
     authEmail: string;
     authSetEmail: React.Dispatch<React.SetStateAction<string>>;
 
+    isSidebarOpen: boolean;
+    setIsSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
+    
+    createFormKeys: number[];
+    setCreateFormKeys: React.Dispatch<React.SetStateAction<number[]>>;
+
     authPassword: string;
     authSetPassword: React.Dispatch<React.SetStateAction<string>>;
 
@@ -40,8 +46,11 @@ export type GlobalContextType = {
     resource: Record<string, any> | null;
     setResource: React.Dispatch<React.SetStateAction<Record<string, any> | null>>;
 
-    resourcesToDelete: Record<string, any> | null;
+    resourcesToDelete: Record<string, any>[] | null;
     setResourcesToDelete: React.Dispatch<React.SetStateAction<Record<string, any>[] | null>>;
+
+    createFormDataMap: Record<number, Record<string, any>> | null;
+    setCreateFormDataMap: React.Dispatch<React.SetStateAction<Record<number, Record<string, any>> | null>>;
 
     selectedAccount: string;
     setSelectedAccount: React.Dispatch<React.SetStateAction<string>>;
