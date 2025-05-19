@@ -11,6 +11,7 @@ export type GlobalContextType = {
     authUserIndexRef: React.RefObject<string | null>;
     initialLoadRef: React.RefObject<boolean | null>;
     tofuCmdRef: React.RefObject<string | null>;
+    getFormValuesRef: React.RefObject<Record<number, () => any>>;
 
     emailCodeTimerActive: boolean | null;
     setEmailCodeTimerActive: React.Dispatch<React.SetStateAction<boolean | null>>;
@@ -23,6 +24,9 @@ export type GlobalContextType = {
     
     createFormKeys: number[];
     setCreateFormKeys: React.Dispatch<React.SetStateAction<number[]>>;
+
+    currentFormIndex: number;
+    setCurrentFormIndex: React.Dispatch<React.SetStateAction<number>>;
 
     authPassword: string;
     authSetPassword: React.Dispatch<React.SetStateAction<string>>;
@@ -51,6 +55,9 @@ export type GlobalContextType = {
 
     createFormDataMap: Record<number, Record<string, any>> | null;
     setCreateFormDataMap: React.Dispatch<React.SetStateAction<Record<number, Record<string, any>> | null>>;
+
+    formDefaultValuesMap: Record<number, any>;
+    setFormDefaultValuesMap: React.Dispatch<React.SetStateAction<Record<number, any>>>;
 
     selectedAccount: string;
     setSelectedAccount: React.Dispatch<React.SetStateAction<string>>;

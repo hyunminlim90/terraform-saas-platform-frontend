@@ -16,10 +16,100 @@
 }
 
 .aws-resource-create-page-detail-panel h2 {
-font-size: 1.4rem;
-margin-bottom: 3rem;
-text-align: center;
-color: #333;
+  font-size: 1.4rem;
+  margin-bottom: 3rem;
+  text-align: center;
+  color: #333;
+}
+
+.aws-resource-create-page-centered-element {
+  left: 0;
+  position: sticky;
+}
+
+.aws-resource-create-page-header-box {
+  position: sticky;
+  left: 0;
+  display: flex;
+}
+.aws-resource-create-page-header {
+    display: flex;
+    width: 33.3%;
+}
+.aws-resource-create-page-slider-container {
+  flex: 1;
+  width: 30%;
+  display: flex;
+  justify-content: center;
+  align-items:center;
+  gap: 8px;
+  margin-bottom: 3rem;
+}
+.aws-resource-create-page-header.left {
+    display: flex;
+    justify-content: center;
+}
+.aws-resource-create-page-header.right {
+  display: flex;
+  justify-content: center;
+}
+.aws-resource-create-page-header-save-button {
+  align-self: center;
+  margin-bottom: 3rem;
+
+  padding: 10px 16px;
+  background-color: transparent;
+  color: inherit;
+  border: 1px solid #ccc;
+  border-radius: 0;
+  cursor: pointer;
+}
+.aws-resource-create-page-header-save-button:hover {
+  background-color: transparent;
+  border-color: #aaa;
+}
+.aws-resource-create-page-form-slider-wrapper {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+}
+.aws-resource-create-page-form-slider {
+  position: relative;
+  height: auto;
+  min-height: 400px;
+}
+
+.aws-resource-create-page-form-slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.aws-resource-create-page-form-slide.current {
+  position: relative;
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  margin-bottom: 150px;
+}
+.aws-resource-create-page-form-slide-inner {
+  width: 100%;
+  height: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 24px;
+  border-radius: 10px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  transition: border-color 0.3s ease;
+}
+.aws-resource-create-page-accordion-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
 }
 
 /* 반응형 스타일 */
@@ -34,70 +124,3 @@ color: #333;
 }
 
 @media (max-width: 480px) {}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-.form-slider-wrapper {
-  position: relative;
-  overflow: hidden;
-  width: 100%;
-}
-.form-slider {
-  position: relative;   /* fixed 슬라이드를 담는 컨테이너 */
-  height: auto;         /* 높이는 슬라이드 높이에 따라 유동 */
-  min-height: 400px;
-}
-
-.form-slide {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s ease, transform 0.3s ease;
-}
-.form-slide.current {
-  position: relative;   /* 문서 흐름 안에 */
-  opacity: 1;
-  pointer-events: auto;
-  transform: none;      /* current 슬라이드는 transform 없이 그냥 표시 */
-}
-.form-slide-inner {
-  width: 100%;      /* 부모가 줄어들어도 따라가도록 */
-  height: 100%;
-  max-width: 960px; /* 원하는 폼 너비 */
-  margin: 0 auto;   /* 가운데 정렬 */
-  padding: 36px 24px 32px 24px;
-  border-radius: 10px;
-  box-sizing: border-box;
-  border: 2px solid transparent;
-  transition: border-color 0.3s ease;
-
-}
-.accordion-wrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem; /* 또는 원하는 간격 px/rem */
-}
-.form-slide-inner.saved {
-  border-color: green;
-}
-
-.form-slide-inner.unsaved {
-  border-color: red;
-}

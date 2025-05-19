@@ -18,6 +18,7 @@ export const GlobalContext = React.createContext<GlobalContextType>({
     authUserIndexRef: { current: null },
     initialLoadRef: { current: null },
     tofuCmdRef: { current: null },
+    getFormValuesRef: { current: {} },
 
     authEmail: '',
     authSetEmail: () => {},
@@ -49,6 +50,9 @@ export const GlobalContext = React.createContext<GlobalContextType>({
     createFormDataMap: null,
     setCreateFormDataMap: () => {},
 
+    formDefaultValuesMap: {},
+    setFormDefaultValuesMap: () => {},
+
     selectedAccount: '----선택하세요----',
     setSelectedAccount: () => {},
 
@@ -71,6 +75,9 @@ export const GlobalContext = React.createContext<GlobalContextType>({
     createFormKeys: [],
     setCreateFormKeys: () => {},
 
+    currentFormIndex: 0,
+    setCurrentFormIndex: () => {},
+
     resourceSaveName: '',
     setResourceSaveName: () => {},
 
@@ -90,6 +97,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
     const authUserIndexRef = React.useRef<string | null>('');
     const initialLoadRef   = React.useRef<boolean | null>(true);
     const tofuCmdRef       = React.useRef<string | null>('');
+    const getFormValuesRef = React.useRef<Record<number, () => any>>({});
 
     const [emailCodeTimerActive, setEmailCodeTimerActive] = React.useState<boolean | null>(false);
     const [timerId, setTimerId]                           = React.useState<number | null>(null);
@@ -103,9 +111,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
     const [awsCloudStsCsrfToken, setAwsCloudStsCsrfToken]                       = React.useState<string>('');
     const [awsCloudLbListenerRuleCsrfToken, setAwsCloudLbListenerRuleCsrfToken] = React.useState<string>('');
 
-    const [resource, setResource]                   = React.useState<Record<string, any> | null>(null);
-    const [resourcesToDelete, setResourcesToDelete] = React.useState<Record<string, any>[] | null>(null);
-    const [createFormDataMap, setCreateFormDataMap] = React.useState<Record<number, Record<string, any>> | null>(null);
+    const [resource, setResource]                         = React.useState<Record<string, any> | null>(null);
+    const [resourcesToDelete, setResourcesToDelete]       = React.useState<Record<string, any>[] | null>(null);
+    const [createFormDataMap, setCreateFormDataMap]       = React.useState<Record<number, Record<string, any>> | null>(null);
+    const [formDefaultValuesMap, setFormDefaultValuesMap] = React.useState<Record<number, any>>({});
 
     const [selectedAccount, setSelectedAccount] = React.useState<string>('----선택하세요----');
     const [selectedRegion, setSelectedRegion]   = React.useState<string>('');
@@ -114,8 +123,9 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
     const [showSaveModal, setShowSaveModal]       = React.useState(false);
     const [resourceSaveName, setResourceSaveName] = React.useState('');
 
-    const [isSidebarOpen, setIsSidebarOpen]   = React.useState(true);
-    const [createFormKeys, setCreateFormKeys] = React.useState<number[]>([]);
+    const [isSidebarOpen, setIsSidebarOpen]       = React.useState(true);
+    const [createFormKeys, setCreateFormKeys]     = React.useState<number[]>([]);
+    const [currentFormIndex, setCurrentFormIndex] = React.useState<number>(0);
 
     React.useEffect(() => {
         if (
@@ -395,6 +405,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             authUserIndexRef,
             initialLoadRef,
             tofuCmdRef,
+            getFormValuesRef,
 
             emailCodeTimerActive,
             setEmailCodeTimerActive,
@@ -428,6 +439,9 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
 
             createFormDataMap,
             setCreateFormDataMap,
+            
+            formDefaultValuesMap,
+            setFormDefaultValuesMap,
 
             selectedAccount,
             setSelectedAccount,
@@ -450,6 +464,9 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
 
             createFormKeys,
             setCreateFormKeys,
+
+            currentFormIndex,
+            setCurrentFormIndex,
 
             resourceSaveName,
             setResourceSaveName,

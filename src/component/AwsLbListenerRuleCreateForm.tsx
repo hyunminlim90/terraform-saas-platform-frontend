@@ -1,363 +1,676 @@
 import React from 'react';
 import { toast } from 'react-toastify';
-import {
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
-  TextField,
-  Switch,
-  FormControlLabel,
-  Button,
-  Tooltip,
-  InputLabel,
-  Typography,
-} from '@mui/material';
+import { useForm, Controller, useFieldArray } from 'react-hook-form';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { useForm, Controller } from 'react-hook-form';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import { SxProps, Theme } from '@mui/material/styles';
+
+import {
+    Accordion,
+    AccordionSummary,
+    AccordionDetails,
+    TextField,
+    Button,
+    Tooltip,
+    InputLabel,
+    Typography,
+    Box
+} from '@mui/material';
+
+import '../css/nav.css';
 
 import { GlobalContext } from '../context/GlobalContext';
 import { ToastContext } from '../context/ToastContext';
 
-type FormValues = Partial<{
-  listener_arn: string;
-  priority: string;
-  target_group_arn: string;
-  cognito_on_unauthenticated_request: string;
-  cognito_scope: string;
-  cognito_session_cookie_name: string;
-  cognito_session_timeout: string;
-  user_pool_arn: string;
-  user_pool_client_id: string;
-  user_pool_domain: string;
-  authorization_endpoint: string;
-  client_id: string;
-  client_secret: string;
-  issuer: string;
-  oidc_on_unauthenticated_request: string;
-  oidc_scope: string;
-  oidc_session_cookie_name: string;
-  oidc_session_timeout: string;
-  token_endpoint: string;
-  user_info_endpoint: string;
-  content_type: string;
-  message_body: string;
-  fixed_status_code: string;
-  duration: string;
-  enabled: boolean;
-  host: string;
-  path: string;
-  port: string;
-  protocol: string;
-  query: string;
-  redirect_status_code: string;
-  host_header: string;
-  http_header_name: string;
-  http_header: string;
-  query_string: string;
-  source_ip: string;
-  cognito_authentication_request_extra_params: string;
-  oidc_authentication_request_extra_params: string;
-}>;
-
-const shallowEqual = (obj1: any, obj2: any) => {
-  if (obj1 === obj2) return true;
-  if (!obj1 || !obj2) return false;
-  const keys1 = Object.keys(obj1);
-  const keys2 = Object.keys(obj2);
-  if (keys1.length !== keys2.length) return false;
-  return keys1.every((key) => obj1[key] === obj2[key]);
-};
-
-// 공통 입력 필드 컴포넌트
-const ControlledTextField = ({
-  name,
-  control,
-  label,
-  helperText,
-  type = 'text',
-  multiline = false,
-  rows,
-  required = false,
-  idPrefix,
-}: {
-  name: keyof FormValues;
-  control: any;
-  label: React.ReactNode;
-  helperText?: string;
-  type?: string;
-  multiline?: boolean;
-  rows?: number;
-  required?: boolean;
-  idPrefix: string;
-}) => (
-  <Controller
-    name={name}
-    control={control}
-    render={({ field }) => (
-      <TextField
-        {...field}
-        id={`${name}_${idPrefix}`}
-        label={label}
-        fullWidth
-        helperText={helperText}
-        type={type}
-        multiline={multiline}
-        rows={rows}
-        required={required}
-      />
-    )}
-  />
-);
-
-const AwsLbListenerRuleCreateForm = React.memo(
-  ({
+const AwsLbListenerRuleCreateForm = React.memo(({ 
     formId,
-    data,
     onDelete,
-  }: {
+    defaultValues,
+    registerGetValues
+}: {
     formId: number;
-    data?: FormValues;
     onDelete: () => void;
-  }) => {
-    const { createFormDataMap, setCreateFormDataMap } =
-      React.useContext(GlobalContext);
+    defaultValues?: any;
+    registerGetValues?: (getValues: () => any) => void;
+}) => {
 
-    const { toastOptions } = React.useContext(ToastContext);
+    const { 
+        createFormDataMap,
+        setCreateFormDataMap
+    } = React.useContext(GlobalContext);
 
-    const defaultValues: FormValues = {
-      listener_arn:
-        'arn:aws:elasticloadbalancing:us-west-1:560412178918:listener/app/nginx-alb/f57e48cd82b4685f/1336e2b704ccb493',
-      priority: '300',
-      target_group_arn:
-        'arn:aws:elasticloadbalancing:us-west-1:560412178918:targetgroup/nginx-tg/714e353a18d880a0',
-      duration: '3600',
-      enabled: false,
-      // 나머지 초기값 생략 (빈 문자열 기본)
-      ...data,
+    const { 
+        toastOptions
+    } = React.useContext(ToastContext);
+
+    const defaultFormValues = {
+        listener_arn: defaultValues?.listener_arn ?? 'arn:aws:elasticloadbalancing:::listener',
+        priority: defaultValues?.priority ?? '1',
+        type: defaultValues?.type ?? ['forward'],
+        order: defaultValues?.order ?? ['forward:1'],
+        target_group_arn: '',
+        cognito_authentication_request_extra_params: '',
+        cognito_on_unauthenticated_request: '',
+        cognito_scope: '',
+        cognito_session_cookie_name: '',
+        cognito_session_timeout: '',
+        user_pool_arn: '',
+        user_pool_client_id: '',
+        user_pool_domain: '',
+        oidc_authentication_request_extra_params: '',
+        authorization_endpoint: '',
+        client_id: '',
+        client_secret: '',
+        issuer: '',
+        oidc_on_unauthenticated_request: '',
+        oidc_scope: '',
+        oidc_session_cookie_name: '',
+        oidc_session_timeout: '',
+        token_endpoint: '',
+        user_info_endpoint: '',
+        content_type: '',
+        message_body: '',
+        fixed_status_code: '',
+        duration: '',
+        enabled: '',
+        arn: '',
+        weight: '',
+        host: '',
+        path: '',
+        port: '',
+        protocol: '',
+        query: '',
+        redirect_status_code: '',
+        host_header: '',
+        http_header_name: '',
+        http_header: '',
+        http_request_method: '',
+        path_pattern: '',
+        query_string: '',
+        source_ip: '',
+        tags: ''
     };
 
-    const { control, handleSubmit, reset } = useForm<FormValues>({
-      defaultValues,
+    const { 
+        control,
+        handleSubmit,
+        reset,
+        getValues,
+        setValue
+    } = useForm<any>({
+        defaultValues: defaultValues ? {...defaultFormValues, ...defaultValues } : defaultFormValues
     });
 
-    React.useEffect(() => {
-      if (data) reset(data);
-    }, [data, reset]);
+    const { 
+        fields: typeFields,
+        append: typeAppend,
+        remove: typeRemove
+    } = useFieldArray({
+        control,
+        name: 'type'
+    });
 
-    const handleFormSubmit = (formData: FormValues) => {
-      const exists = Boolean(createFormDataMap?.[formId]);
+    const typeLastIndex                         = typeFields.length - 1;
+    const typeInputValuesRef                    = React.useRef<string[]>(defaultValues?.type ?? ['forward']);
+    const [typeInputValues, setTypeInputValues] = React.useState<string[]>(defaultValues?.type ?? ['forward']);
 
-      setCreateFormDataMap((prev) => ({
-        ...prev,
-        [formId]: formData,
-      }));
+    const { 
+        fields: orderFields,
+        append: orderAppend,
+        remove: orderRemove
+    } = useFieldArray({
+        control,
+        name: 'order'
+    });
 
-      if (exists) {
-        toast.info('기존 리소스를 업데이트했습니다.', toastOptions.message);
-      } else {
-        toast.success('리소스를 추가했습니다.', toastOptions.message);
-      }
+    const orderLastIndex                          = orderFields.length - 1;
+    const orderInputValuesRef                     = React.useRef<string[]>(defaultValues?.order ?? ['forward:1']);
+    const [orderInputValues, setOrderInputValues] = React.useState<string[]>(defaultValues?.order ?? ['forward:1']);
+
+    const ControlledTextField = ({
+        name,
+        control,
+        label,
+        helperText,
+        type = 'text',
+        multiline = false,
+        rows,
+        required = false,
+        idPrefix,
+        sx,
+        slotProps,
+        onWheel,
+        onKeyDown,
+        htmlInputProps,
+        onChange,
+        onBlur
+    }: {
+        name: any;
+        control: any;
+        label?: React.ReactNode;
+        helperText?: string;
+        type?: string;
+        multiline?: boolean;
+        rows?: number;
+        required?: boolean;
+        idPrefix: string;
+        sx?: SxProps<Theme>;
+        slotProps?: {
+            formHelperText?: any;
+            htmlInput?: React.InputHTMLAttributes<HTMLInputElement>;
+        };
+        onWheel?: React.WheelEventHandler<HTMLDivElement>;
+        onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
+        htmlInputProps?: React.InputHTMLAttributes<HTMLInputElement>;
+        onChange?: React.ChangeEventHandler<HTMLInputElement | HTMLTextAreaElement>;
+        onBlur?: React.FocusEventHandler<HTMLInputElement | HTMLTextAreaElement>;
+    }) => {
+        return (
+            <Controller
+                name={name}
+                control={control}
+                render={({ field }) => (
+                    <TextField
+                        {...field}
+                        value={field.value}
+                        onChange={(e) => {
+                            field.onChange(e);
+                            onChange?.(e);
+                        }}
+                        onBlur={(e) => {
+                            field.onBlur();
+                            onBlur?.(e);
+                        }}
+                        id={`${name}_${idPrefix}`}
+                        label={label}
+                        fullWidth
+                        helperText={helperText}
+                        type={type}
+                        multiline={multiline}
+                        rows={rows}
+                        required={required}
+                        sx={sx}
+                        slotProps={{
+                            ...slotProps,
+                            htmlInput: {
+                                ...slotProps?.htmlInput,
+                                ...htmlInputProps
+                            }
+                        }}
+                        onWheel={onWheel}
+                        onKeyDown={onKeyDown}
+                    />
+                )}
+            />
+        );
     };
 
+    React.useEffect(() => {
+        if (defaultValues) {
+            reset(defaultValues);
+        }
+    }, [defaultValues, reset]);
+
+    React.useEffect(() => {
+        if (registerGetValues) {
+            registerGetValues(getValues);
+        }
+    }, [getValues, registerGetValues]);
+    
+    const handleFormSubmit = (formData: any) => {
+        const exists = Boolean(createFormDataMap?.[formId]);
+
+        setCreateFormDataMap((prev) => ({
+            ...prev,
+            [formId]: formData
+        }));
+
+        if (exists) {
+            toast.info('기존 리소스를 업데이트했습니다.', toastOptions.message);
+        } else {
+            toast.success('리소스를 추가했습니다.', toastOptions.message);
+        }
+    };
+
+    const handleFormDelete = () => {
+        toast(
+            ({ closeToast }) => (
+                <div className="form-delete-toast">
+                    <p className="form-delete-message">정말 삭제하시겠어요?</p>
+                    <div className="form-delete-buttons">
+                        <button 
+                            className="form-delete-confirm-btn"
+                            onClick={() => {
+                                onDelete();
+                                closeToast();
+                            }}
+                        >
+                            확인
+                        </button>
+                        <button 
+                            className="form-delete-cancel-btn"
+                            onClick={closeToast}
+                        >
+                            취소
+                        </button>
+                    </div>
+                </div>
+            ),
+            {
+                ...toastOptions.modal,
+                className: 'form-delete-toast-wrapper'
+            }
+        );
+    };
+      
     return (
-      <form onSubmit={handleSubmit(handleFormSubmit)} className="accordion-wrapper">
-        {/* 기본 설정 */}
-        <Accordion defaultExpanded>
-          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-            <Typography variant="h6">기본 설정</Typography>
-          </AccordionSummary>
-          <AccordionDetails sx={{ display: 'grid', gap: 2 }}>
-            <Tooltip title="이 ARN은 AWS에서 생성한 리스너의 고유 식별자입니다.">
-              <InputLabel htmlFor={`listener_arn_${formId}`}>
-                listener_arn
-                <InfoOutlinedIcon
-                  fontSize="small"
-                  sx={{ ml: 0.5, verticalAlign: 'middle' }}
-                  aria-label="Listener ARN 설명"
+        <form onSubmit={handleSubmit(handleFormSubmit)} className="aws-resource-create-page-accordion-wrapper">
+
+            <Accordion>
+                <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
+                    <Typography sx={{ fontWeight: 'bold' }}>기본 설정</Typography>
+                </AccordionSummary>
+
+                <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+
+                    {/* listener_arn */}
+                    <Tooltip title="이 규칙을 연결할 대상 리스너의 ARN입니다.">
+                        <InputLabel htmlFor={`listener_arn_${formId}`}>
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                listener_arn
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </InputLabel>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name="listener_arn"
+                        control={control}
+                        helperText="변경 시 새 리소스를 생성합니다. (필수)"
+                        idPrefix={formId.toString()}
+                        required
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    {/* priority */}
+                    <Tooltip title="규칙의 우선순위는 1에서 50000 사이여야 합니다. 값을 설정하지 않으면 현재 존재하는 가장 높은 우선순위 이후의 다음 값으로 자동 설정됩니다.">
+                        <InputLabel htmlFor={`priority_${formId}`}>
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                priority
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </InputLabel>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name="priority"
+                        control={control}
+                        helperText="하나의 리스너에는 동일한 우선순위를 가진 규칙을 여러 개 설정할 수 없습니다. (선택)"
+                        idPrefix={formId.toString()}
+                        type="number"
+                        htmlInputProps={{ 
+                            min: 1, 
+                            max: 50000,
+                            onWheel: (e) => e.currentTarget.blur()
+                        }}
+                        onKeyDown={(e) => {
+                            if (['-', 'e', '+'].includes(e.key)) {
+                                e.preventDefault();
+                            }
+                        }}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '20px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                </AccordionDetails>
+            </Accordion>
+
+            <Accordion>
+                <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
+                    <Typography sx={{ fontWeight: 'bold' }}>Action 설정</Typography>
+                </AccordionSummary>
+
+                <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+
+                    {/* type */}
+                    <Tooltip title="라우팅 동작의 유형입니다. 사용 가능한 값은 다음과 같습니다. forward redirect fixed-response authenticate-cognito authenticate-oidc">
+                        <InputLabel htmlFor={`type_${formId}`}>
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                type
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </InputLabel>
+                    </Tooltip>
+
+                    {
+                        typeFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`type.${index}`}
+                                    control={control}
+                                    onChange={(e) => {
+                                        typeInputValuesRef.current[index] = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        setValue(`type.${index}`, typeInputValuesRef.current?.[index] || '');
+                                        setValue(`order.${index}`, `${typeInputValuesRef.current?.[index] || ''}:`);
+                                        setTypeInputValues([...typeInputValuesRef.current]);
+                                    }}
+                                    helperText={index === typeLastIndex ? "forward, redirect, fixed-response 는 필수 항목입니다. authenticate-* 는 선택 항목이며, 사용 시 기본 타입 중 하나를 반드시 함께 설정해야 합니다." : undefined}
+                                    idPrefix={formId.toString()}
+                                    required
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        if (typeFields.length === 2) {
+                                            typeRemove(index);
+                                            orderRemove(index);
+                                        }
+                                    }}
+                                    disabled={typeFields.length === 1 || (index === 0 && typeFields.length === 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content'
+                                    }}
+                                    >
+                                        삭제
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (typeFields.length === 1) {
+                                typeAppend('');
+                                orderAppend('');
+
+                                typeInputValuesRef.current[1] = '';
+                                orderInputValuesRef.current[1] = '';
+
+                                setTypeInputValues((prev) => {
+                                    const newValues = [...prev];
+                                    newValues[1] = '';
+                                    return newValues;
+                                });
+                                setOrderInputValues((prev) => {
+                                    const newValues = [...prev];
+                                    newValues[1] = '';
+                                    return newValues;
+                                });
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={typeFields.length >= 2 }
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }}}
+                    >
+                        추가
+                    </Button>
+
+                    {/* order */}
+                    <Tooltip title="order 값이 가장 낮은 동작이 먼저 실행됩니다. 유효한 값은 1부터 50,000 사이입니다.">
+                        <InputLabel htmlFor={`order_${formId}`}>
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                order
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </InputLabel>
+                    </Tooltip>
+
+                    {
+                        orderFields.map((field, index) => (
+                            <ControlledTextField
+                                key={field.id}
+                                name={`order.${index}`}
+                                control={control}
+                                onChange={(e) => {
+                                    orderInputValuesRef.current[index] = e.target.value;
+                                }}
+                                onBlur={() => {
+                                    setValue(`order.${index}`, orderInputValuesRef.current?.[index] || '');
+                                    setOrderInputValues([...orderInputValuesRef.current]);
+                                }}
+                                helperText={`${typeInputValues[index] || `type[${index}]`} 동작의 order 값을 설정해주세요. (선택)`}
+                                idPrefix={formId.toString()}
+                                sx={{
+                                    '& .MuiFormHelperText-root': {
+                                        marginTop: '10px',
+                                        fontSize: '0.65rem'
+                                    }
+                                }}
+                            />
+                        ))
+                    }
+
+
+
+
+
+                </AccordionDetails>
+            </Accordion>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{/* 
+
+                    <ControlledTextField
+                        name="target_group_arn"
+                        control={control}
+                        label="Target Group ARN"
+                        helperText="트래픽을 전달할 대상 그룹 ARN"
+                        idPrefix={formId.toString()}
+                    />
+                        <Tooltip title="1~50000 사이 숫자를 입력하세요. 낮을수록 우선순위가 높아집니다.">
+                        <InputLabel htmlFor={`priority_${formId}`}>
+                            Priority
+                            <InfoOutlinedIcon
+                            fontSize="small"
+                            sx={{ ml: 0.5, verticalAlign: 'middle' }}
+                            aria-label="Priority 설명"
+                            />
+                        </InputLabel>
+                        </Tooltip>
+                    <ControlledTextField
+
+                    name="priority"
+                    control={control}
+                    label=""
+                    helperText="1~50000 사이 (낮을수록 우선순위 ↑)"
+                    
+                    idPrefix={formId.toString()}
+                    />
+
+                    <Controller
+                    name="enabled"
+                    control={control}
+                    render={({ field }) => (
+                        <FormControlLabel
+                        control={<Switch {...field} checked={field.value || false} />}
+                        label="Enabled"
+                        />
+                    )}
+                    />
+
+                    <ControlledTextField
+                    name="duration"
+                    control={control}
+                    label="Duration (seconds)"
+                    helperText="세션 지속 시간 (예: 3600)"
+                    idPrefix={formId.toString()}
+                    /> */}
+                
+
+            {/* Cognito 인증 설정 */}
+            <Accordion>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                <Typography variant="h6">Cognito 인증 설정</Typography>
+            </AccordionSummary>
+            <AccordionDetails sx={{ display: 'grid', gap: 2 }}>
+                <ControlledTextField
+                name="cognito_on_unauthenticated_request"
+                control={control}
+                label="On Unauthenticated Request"
+                helperText="예: authenticate, allow, deny"
+                idPrefix={formId.toString()}
                 />
-              </InputLabel>
-            </Tooltip>
-
-            <ControlledTextField
-              name="listener_arn"
-              control={control}
-              label="listener_arn"
-              helperText="ALB 리스너 ARN (필수)"
-              idPrefix={formId.toString()}
-              required
-            />
-            <ControlledTextField
-              name="target_group_arn"
-              control={control}
-              label="Target Group ARN"
-              helperText="트래픽을 전달할 대상 그룹 ARN"
-              idPrefix={formId.toString()}
-            />
-            <Tooltip title="1~50000 사이 숫자를 입력하세요. 낮을수록 우선순위가 높아집니다.">
-              <InputLabel htmlFor={`priority_${formId}`}>
-                Priority
-                <InfoOutlinedIcon
-                  fontSize="small"
-                  sx={{ ml: 0.5, verticalAlign: 'middle' }}
-                  aria-label="Priority 설명"
+                <ControlledTextField
+                name="user_pool_arn"
+                control={control}
+                label="User Pool ARN"
+                helperText="Cognito User Pool ARN"
+                idPrefix={formId.toString()}
                 />
-              </InputLabel>
-            </Tooltip>
-            <ControlledTextField
-              name="priority"
-              control={control}
-              label=""
-              helperText="1~50000 사이 (낮을수록 우선순위 ↑)"
-              type="number"
-              idPrefix={formId.toString()}
-            />
-
-            <Controller
-              name="enabled"
-              control={control}
-              render={({ field }) => (
-                <FormControlLabel
-                  control={<Switch {...field} checked={field.value || false} />}
-                  label="Enabled"
+                <ControlledTextField
+                name="user_pool_client_id"
+                control={control}
+                label="User Pool Client ID"
+                idPrefix={formId.toString()}
                 />
-              )}
-            />
+                {/* 추가 cognito_* 필드도 필요하면 추가 */}
+            </AccordionDetails>
+            </Accordion>
 
-            <ControlledTextField
-              name="duration"
-              control={control}
-              label="Duration (seconds)"
-              helperText="세션 지속 시간 (예: 3600)"
-              idPrefix={formId.toString()}
-            />
-          </AccordionDetails>
-        </Accordion>
+            {/* OIDC 인증 설정 */}
+            <Accordion>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                <Typography variant="h6">OIDC 인증 설정</Typography>
+            </AccordionSummary>
+            <AccordionDetails sx={{ display: 'grid', gap: 2 }}>
+                <ControlledTextField
+                name="issuer"
+                control={control}
+                label="Issuer URL"
+                idPrefix={formId.toString()}
+                />
+                <ControlledTextField
+                name="client_id"
+                control={control}
+                label="Client ID"
+                idPrefix={formId.toString()}
+                />
+                <ControlledTextField
+                name="client_secret"
+                control={control}
+                label="Client Secret"
+                type="password"
+                idPrefix={formId.toString()}
+                />
+                {/* 추가 oidc_* 필드도 필요하면 추가 */}
+            </AccordionDetails>
+            </Accordion>
 
-        {/* Cognito 인증 설정 */}
-        <Accordion>
-          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-            <Typography variant="h6">Cognito 인증 설정</Typography>
-          </AccordionSummary>
-          <AccordionDetails sx={{ display: 'grid', gap: 2 }}>
-            <ControlledTextField
-              name="cognito_on_unauthenticated_request"
-              control={control}
-              label="On Unauthenticated Request"
-              helperText="예: authenticate, allow, deny"
-              idPrefix={formId.toString()}
-            />
-            <ControlledTextField
-              name="user_pool_arn"
-              control={control}
-              label="User Pool ARN"
-              helperText="Cognito User Pool ARN"
-              idPrefix={formId.toString()}
-            />
-            <ControlledTextField
-              name="user_pool_client_id"
-              control={control}
-              label="User Pool Client ID"
-              idPrefix={formId.toString()}
-            />
-            {/* 추가 cognito_* 필드도 필요하면 추가 */}
-          </AccordionDetails>
-        </Accordion>
+            {/* 조건 매칭 */}
+            <Accordion>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                <Typography variant="h6">조건 매칭</Typography>
+            </AccordionSummary>
+            <AccordionDetails sx={{ display: 'grid', gap: 2 }}>
+                <ControlledTextField
+                name="host"
+                control={control}
+                label="Host"
+                idPrefix={formId.toString()}
+                />
+                <ControlledTextField
+                name="path"
+                control={control}
+                label="Path"
+                idPrefix={formId.toString()}
+                />
+                {/* host_header, http_header_name 등 추가 가능 */}
+            </AccordionDetails>
+            </Accordion>
 
-        {/* OIDC 인증 설정 */}
-        <Accordion>
-          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-            <Typography variant="h6">OIDC 인증 설정</Typography>
-          </AccordionSummary>
-          <AccordionDetails sx={{ display: 'grid', gap: 2 }}>
-            <ControlledTextField
-              name="issuer"
-              control={control}
-              label="Issuer URL"
-              idPrefix={formId.toString()}
-            />
-            <ControlledTextField
-              name="client_id"
-              control={control}
-              label="Client ID"
-              idPrefix={formId.toString()}
-            />
-            <ControlledTextField
-              name="client_secret"
-              control={control}
-              label="Client Secret"
-              type="password"
-              idPrefix={formId.toString()}
-            />
-            {/* 추가 oidc_* 필드도 필요하면 추가 */}
-          </AccordionDetails>
-        </Accordion>
+            {/* 응답 동작 */}
+            <Accordion>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                <Typography variant="h6">응답 동작</Typography>
+            </AccordionSummary>
+            <AccordionDetails sx={{ display: 'grid', gap: 2 }}>
+                <ControlledTextField
+                name="fixed_status_code"
+                control={control}
+                label="Fixed Status Code"
+                idPrefix={formId.toString()}
+                />
+                <ControlledTextField
+                name="redirect_status_code"
+                control={control}
+                label="Redirect Status Code"
+                idPrefix={formId.toString()}
+                />
+                <ControlledTextField
+                name="message_body"
+                control={control}
+                label="Message Body"
+                multiline
+                rows={3}
+                idPrefix={formId.toString()}
+                />
+            </AccordionDetails>
+            </Accordion>
 
-        {/* 조건 매칭 */}
-        <Accordion>
-          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-            <Typography variant="h6">조건 매칭</Typography>
-          </AccordionSummary>
-          <AccordionDetails sx={{ display: 'grid', gap: 2 }}>
-            <ControlledTextField
-              name="host"
-              control={control}
-              label="Host"
-              idPrefix={formId.toString()}
-            />
-            <ControlledTextField
-              name="path"
-              control={control}
-              label="Path"
-              idPrefix={formId.toString()}
-            />
-            {/* host_header, http_header_name 등 추가 가능 */}
-          </AccordionDetails>
-        </Accordion>
-
-        {/* 응답 동작 */}
-        <Accordion>
-          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-            <Typography variant="h6">응답 동작</Typography>
-          </AccordionSummary>
-          <AccordionDetails sx={{ display: 'grid', gap: 2 }}>
-            <ControlledTextField
-              name="fixed_status_code"
-              control={control}
-              label="Fixed Status Code"
-              idPrefix={formId.toString()}
-            />
-            <ControlledTextField
-              name="redirect_status_code"
-              control={control}
-              label="Redirect Status Code"
-              idPrefix={formId.toString()}
-            />
-            <ControlledTextField
-              name="message_body"
-              control={control}
-              label="Message Body"
-              multiline
-              rows={3}
-              idPrefix={formId.toString()}
-            />
-          </AccordionDetails>
-        </Accordion>
-
-        <div style={{ display: 'flex', gap: 12, marginTop: 16 }}>
-          <Button type="submit" variant="contained">
-            저장
-          </Button>
-          <Button variant="outlined" color="error" onClick={onDelete}>
-            삭제
-          </Button>
-        </div>
-      </form>
+            <div style={{ display: 'flex', gap: 12, marginTop: 16 }}>
+            <Button type="submit" variant="contained" aria-label="폼 저장">
+                저장
+            </Button>
+            <Button variant="outlined" color="error" onClick={handleFormDelete}
+            >
+                삭제
+            </Button>
+            </div>
+        </form>
     );
-  },
-  (prevProps, nextProps) => {
-    return prevProps.formId === nextProps.formId && shallowEqual(prevProps.data, nextProps.data);
-  }
-);
+}, (prevProps, nextProps) => {
+    return prevProps.formId === nextProps.formId;
+});
 
 export default AwsLbListenerRuleCreateForm;
