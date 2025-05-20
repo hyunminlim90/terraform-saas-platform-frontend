@@ -1,0 +1,8 @@
+export interface ParsingProviderProps {
+    children: React.ReactNode;
+}
+
+export interface ParsingContextType {
+    parseKeyValueParams: (params?: string[]) => { key: string; value: string; }[];
+    serializeKeyValueParams: (params?: { key: string; value: string; }[]) => string[];
+}

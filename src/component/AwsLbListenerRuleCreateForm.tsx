@@ -21,6 +21,7 @@ import '../css/nav.css';
 
 import { GlobalContext } from '../context/GlobalContext';
 import { ToastContext } from '../context/ToastContext';
+import { ParsingContext } from '../context/ParsingContext';
 
 const AwsLbListenerRuleCreateForm = React.memo(({ 
     formId,
@@ -43,62 +44,88 @@ const AwsLbListenerRuleCreateForm = React.memo(({
         toastOptions
     } = React.useContext(ToastContext);
 
-    const defaultFormValues = {
-        listener_arn: defaultValues?.listener_arn ?? 'arn:aws:elasticloadbalancing:::listener',
-        priority: defaultValues?.priority ?? '1',
-        type: defaultValues?.type ?? ['forward'],
-        order: defaultValues?.order ?? ['forward:1'],
-        target_group_arn: '',
-        cognito_authentication_request_extra_params: '',
-        cognito_on_unauthenticated_request: '',
-        cognito_scope: '',
-        cognito_session_cookie_name: '',
-        cognito_session_timeout: '',
-        user_pool_arn: '',
-        user_pool_client_id: '',
-        user_pool_domain: '',
-        oidc_authentication_request_extra_params: '',
-        authorization_endpoint: '',
-        client_id: '',
-        client_secret: '',
-        issuer: '',
-        oidc_on_unauthenticated_request: '',
-        oidc_scope: '',
-        oidc_session_cookie_name: '',
-        oidc_session_timeout: '',
-        token_endpoint: '',
-        user_info_endpoint: '',
-        content_type: '',
-        message_body: '',
-        fixed_status_code: '',
-        duration: '',
-        enabled: '',
-        arn: '',
-        weight: '',
-        host: '',
-        path: '',
-        port: '',
-        protocol: '',
-        query: '',
-        redirect_status_code: '',
-        host_header: '',
-        http_header_name: '',
-        http_header: '',
-        http_request_method: '',
-        path_pattern: '',
-        query_string: '',
-        source_ip: '',
-        tags: ''
+    const {
+        parseKeyValueParams,
+        serializeKeyValueParams
+    } = React.useContext(ParsingContext);
+
+    const serializeFormData = (formData: any) => {
+        return {
+            ...formData,
+            cognito_authentication_request_extra_params: serializeKeyValueParams(formData?.cognito_authentication_request_extra_params)
+        };
     };
+
+    const parseFormData = (formData: any) => {
+        return {
+            ...formData,
+            cognito_authentication_request_extra_params: parseKeyValueParams(formData?.cognito_authentication_request_extra_params)
+        };
+    };
+
+    const defaultFormValues = React.useMemo(() => {
+
+        const baseValues = {
+            listener_arn: 'arn:aws:elasticloadbalancing:::listener',
+            priority: '1',
+            type: ['forward'],
+            order: ['forward:1'],
+            target_group_arn: 'arn:aws:elasticloadbalancing:::targetgroup',
+            cognito_authentication_request_extra_params: ['key{{__:__}}value'],
+            cognito_on_unauthenticated_request: '',
+            cognito_scope: '',
+            cognito_session_cookie_name: '',
+            cognito_session_timeout: '',
+            user_pool_arn: '',
+            user_pool_client_id: '',
+            user_pool_domain: '',
+            oidc_authentication_request_extra_params: '',
+            authorization_endpoint: '',
+            client_id: '',
+            client_secret: '',
+            issuer: '',
+            oidc_on_unauthenticated_request: '',
+            oidc_scope: '',
+            oidc_session_cookie_name: '',
+            oidc_session_timeout: '',
+            token_endpoint: '',
+            user_info_endpoint: '',
+            content_type: '',
+            message_body: '',
+            fixed_status_code: '',
+            duration: '',
+            enabled: '',
+            arn: '',
+            weight: '',
+            host: '',
+            path: '',
+            port: '',
+            protocol: '',
+            query: '',
+            redirect_status_code: '',
+            host_header: '',
+            http_header_name: '',
+            http_header: '',
+            http_request_method: '',
+            path_pattern: '',
+            query_string: '',
+            source_ip: '',
+            tags: ''
+        };
+
+        return parseFormData({ ...baseValues, ...defaultValues });        
+    }, [defaultValues]);
 
     const { 
         control,
         handleSubmit,
         reset,
         getValues,
-        setValue
+        setValue,
+        formState: { errors }
     } = useForm<any>({
-        defaultValues: defaultValues ? {...defaultFormValues, ...defaultValues } : defaultFormValues
+        defaultValues: defaultValues ? {...defaultFormValues, ...defaultValues } : defaultFormValues,
+        mode: 'onBlur'
     });
 
     const { 
@@ -111,8 +138,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({
     });
 
     const typeLastIndex                         = typeFields.length - 1;
-    const typeInputValuesRef                    = React.useRef<string[]>(defaultValues?.type ?? ['forward']);
-    const [typeInputValues, setTypeInputValues] = React.useState<string[]>(defaultValues?.type ?? ['forward']);
+    const typeInputValuesRef                    = React.useRef<string[]>(defaultValues?.type);
+    const [typeInputValues, setTypeInputValues] = React.useState<string[]>(defaultValues?.type);
 
     const { 
         fields: orderFields,
@@ -124,8 +151,24 @@ const AwsLbListenerRuleCreateForm = React.memo(({
     });
 
     const orderLastIndex                          = orderFields.length - 1;
-    const orderInputValuesRef                     = React.useRef<string[]>(defaultValues?.order ?? ['forward:1']);
-    const [orderInputValues, setOrderInputValues] = React.useState<string[]>(defaultValues?.order ?? ['forward:1']);
+    const orderInputValuesRef                     = React.useRef<string[]>(defaultValues?.order);
+    const [orderInputValues, setOrderInputValues] = React.useState<string[]>(defaultValues?.order);
+
+    const { 
+        fields: cognitoAuthenticationRequestExtraParamsFields,
+        append: cognitoAuthenticationRequestExtraParamsAppend,
+        remove: cognitoAuthenticationRequestExtraParamsRemove
+    } = useFieldArray({
+        control,
+        name: 'cognito_authentication_request_extra_params'
+    });
+
+    const cognitoAuthenticationRequestExtraParamsLastIndex      = cognitoAuthenticationRequestExtraParamsFields.length - 1;
+    const cognitoAuthenticationRequestExtraParamsInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultValues?.cognito_authentication_request_extra_params);
+    const [
+        cognitoAuthenticationRequestExtraParamsInputValues,
+        setCognitoAuthenticationRequestExtraParamsInputValues
+    ] = React.useState<{ key: string; value: string }[]>(defaultValues?.cognito_authentication_request_extra_params);
 
     const ControlledTextField = ({
         name,
@@ -143,7 +186,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({
         onKeyDown,
         htmlInputProps,
         onChange,
-        onBlur
+        onBlur,
+        rules
     }: {
         name: any;
         control: any;
@@ -164,14 +208,17 @@ const AwsLbListenerRuleCreateForm = React.memo(({
         htmlInputProps?: React.InputHTMLAttributes<HTMLInputElement>;
         onChange?: React.ChangeEventHandler<HTMLInputElement | HTMLTextAreaElement>;
         onBlur?: React.FocusEventHandler<HTMLInputElement | HTMLTextAreaElement>;
+        rules?: any;
     }) => {
         return (
             <Controller
                 name={name}
                 control={control}
-                render={({ field }) => (
+                rules={rules}
+                render={({ field, fieldState }) => (
                     <TextField
                         {...field}
+                        error={!!fieldState.error}
                         value={field.value}
                         onChange={(e) => {
                             field.onChange(e);
@@ -184,7 +231,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                         id={`${name}_${idPrefix}`}
                         label={label}
                         fullWidth
-                        helperText={helperText}
+                        helperText={fieldState.error?.message || helperText}
                         type={type}
                         multiline={multiline}
                         rows={rows}
@@ -207,22 +254,29 @@ const AwsLbListenerRuleCreateForm = React.memo(({
 
     React.useEffect(() => {
         if (defaultValues) {
-            reset(defaultValues);
+            const parseValues = parseFormData(defaultValues);
+            reset(parseValues);
         }
     }, [defaultValues, reset]);
 
     React.useEffect(() => {
         if (registerGetValues) {
-            registerGetValues(getValues);
+            registerGetValues(() => {
+                const values = getValues();
+
+                return serializeFormData(values);
+            });
         }
     }, [getValues, registerGetValues]);
     
     const handleFormSubmit = (formData: any) => {
+        const newFormData = serializeFormData(formData);
+        
         const exists = Boolean(createFormDataMap?.[formId]);
 
         setCreateFormDataMap((prev) => ({
             ...prev,
-            [formId]: formData
+            [formId]: newFormData
         }));
 
         if (exists) {
@@ -262,6 +316,23 @@ const AwsLbListenerRuleCreateForm = React.memo(({
             }
         );
     };
+
+    const handleFieldCommit = (fieldObjects: Record<string, any>[]) => {
+        const calledSetters = new Set();
+
+        fieldObjects.forEach((fieldObject) => {
+            Object.entries(fieldObject).forEach(([field, { index, value, setter, ref }]) => {
+
+                setValue(`${field}.${index}`, value);
+                ref.current[index] = value;
+
+                if (setter && !calledSetters.has(setter)) {
+                    setter([...ref.current]);
+                    calledSetters.add(setter);
+                }
+            });
+        });
+    };
       
     return (
         <form onSubmit={handleSubmit(handleFormSubmit)} className="aws-resource-create-page-accordion-wrapper">
@@ -284,10 +355,19 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                     </Tooltip>
 
                     <ControlledTextField
-                        name="listener_arn"
+                        name='listener_arn'
                         control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
                         helperText="변경 시 새 리소스를 생성합니다. (필수)"
                         idPrefix={formId.toString()}
+                        rules={{
+                            required: 'listener_arn 값은 필수입니다.'
+                        }}
                         required
                         sx={{
                             '& .MuiFormHelperText-root': {
@@ -308,21 +388,35 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                     </Tooltip>
 
                     <ControlledTextField
-                        name="priority"
+                        name='priority'
                         control={control}
-                        helperText="하나의 리스너에는 동일한 우선순위를 가진 규칙을 여러 개 설정할 수 없습니다. (선택)"
+                        helperText='하나의 리스너에는 동일한 우선순위를 가진 규칙을 여러 개 설정할 수 없습니다. (선택)'
                         idPrefix={formId.toString()}
                         type="number"
                         htmlInputProps={{ 
                             min: 1, 
                             max: 50000,
-                            onWheel: (e) => e.currentTarget.blur()
-                        }}
-                        onKeyDown={(e) => {
-                            if (['-', 'e', '+'].includes(e.key)) {
-                                e.preventDefault();
+                            onWheel: (e) => e.currentTarget.blur(),
+                            onKeyDown: (e) => {
+                                if (['-', 'e', '+'].includes(e.key)) {
+                                    e.preventDefault();
+                                }
+                                if (e.key === 'Enter') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
                             }
                         }}
+                        rules={{
+                            min: {
+                                value: 1,
+                                message: '최소값은 1입니다.',
+                            },
+                            max: {
+                                value: 50000,
+                                message: '최대값은 50000입니다.'
+                            }
+                        }}                        
                         sx={{
                             '& .MuiFormHelperText-root': {
                                 marginTop: '10px',
@@ -331,7 +425,6 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                             }
                         }}
                     />
-
                 </AccordionDetails>
             </Accordion>
 
@@ -362,13 +455,21 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                                         typeInputValuesRef.current[index] = e.target.value;
                                     }}
                                     onBlur={() => {
-                                        setValue(`type.${index}`, typeInputValuesRef.current?.[index] || '');
-                                        setValue(`order.${index}`, `${typeInputValuesRef.current?.[index] || ''}:`);
-                                        setTypeInputValues([...typeInputValuesRef.current]);
+                                        handleFieldCommit([
+                                            { 'type': { index, value: typeInputValuesRef.current?.[index] || '', setter: setTypeInputValues, ref: typeInputValuesRef }},
+                                            { 'order': { index, value: `${typeInputValuesRef.current?.[index] || ''}:`, setter: setOrderInputValues, ref: orderInputValuesRef }}
+                                        ])
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
                                     }}
                                     helperText={index === typeLastIndex ? "forward, redirect, fixed-response 는 필수 항목입니다. authenticate-* 는 선택 항목이며, 사용 시 기본 타입 중 하나를 반드시 함께 설정해야 합니다." : undefined}
                                     idPrefix={formId.toString()}
-                                    required
+                                    rules={ index === 0 ? { required: '기본 동작 설정은 필수입니다.' } : {} }
+                                    required={index === 0}
                                     sx={{
                                         '& .MuiFormHelperText-root': {
                                             marginTop: '10px',
@@ -451,11 +552,20 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                                     orderInputValuesRef.current[index] = e.target.value;
                                 }}
                                 onBlur={() => {
-                                    setValue(`order.${index}`, orderInputValuesRef.current?.[index] || '');
-                                    setOrderInputValues([...orderInputValuesRef.current]);
+                                    handleFieldCommit([
+                                        { 'order': { index, value: orderInputValuesRef.current?.[index] || '', setter: setOrderInputValues, ref: orderInputValuesRef }}
+                                    ]);
                                 }}
-                                helperText={`${typeInputValues[index] || `type[${index}]`} 동작의 order 값을 설정해주세요. (선택)`}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                        e.preventDefault();
+                                        (e.target as HTMLInputElement).blur();
+                                    }
+                                }}
+                                helperText={`${typeInputValues[index] || `type[${index}]`} 동작의 order 값을 설정해주세요. ${index === 0 ? '(필수)' : '(선택)'}`}
                                 idPrefix={formId.toString()}
+                                rules={ index === 0 ? { required: '기본 동작의 order 설정은 필수입니다.' } : {} }
+                                required={index === 0}
                                 sx={{
                                     '& .MuiFormHelperText-root': {
                                         marginTop: '10px',
@@ -466,13 +576,255 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                         ))
                     }
 
+                    {/* target_group_arn */}
+                    <Tooltip title='트래픽을 라우팅할 대상 그룹(Target Group)의 ARN입니다.'>
+                        <InputLabel htmlFor={`target_group_arn_${formId}`}>
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                target_group_arn
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </InputLabel>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='target_group_arn'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="타입이 forward 이고 단일 대상 그룹으로 트래픽을 라우팅하려는 경우에만 설정하세요. (선택)"
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '20px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+                </AccordionDetails>
+            </Accordion>
+
+            <Accordion>
+                <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
+                    <Typography sx={{ fontWeight: 'bold' }}>Cognito 설정</Typography>
+                </AccordionSummary>
+
+                <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+
+                    {/* cognito_authentication_request_extra_params */}
+                    <Tooltip title="인증 엔드포인트로 리디렉션할 때 요청 URL에 포함할 쿼리 파라미터입니다.">
+                        <InputLabel htmlFor={`cognito_authentication_request_extra_params_${formId}`}>
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                cognito_authentication_request_extra_params
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </InputLabel>
+                    </Tooltip>
+
+
+
+
+
+
+
+
+
+                    {
+                        cognitoAuthenticationRequestExtraParamsFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`cognito_authentication_request_extra_params.${index}.key`}
+                                    control={control}
+                                    // onChange={(e) => {
+                                    //     typeInputValuesRef.current[index] = e.target.value;
+                                    // }}
+                                    // onBlur={() => {
+                                    //     handleFieldCommit([
+                                    //         { 'type': { index, value: typeInputValuesRef.current?.[index] || '', setter: setTypeInputValues, ref: typeInputValuesRef }},
+                                    //         { 'order': { index, value: `${typeInputValuesRef.current?.[index] || ''}:`, setter: setOrderInputValues, ref: orderInputValuesRef }}
+                                    //     ])
+                                    // }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === cognitoAuthenticationRequestExtraParamsLastIndex ? "최대 10개까지 허용됩니다. (선택)" : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <ControlledTextField
+                                    name={`cognito_authentication_request_extra_params.${index}.value`}
+                                    control={control}
+                                    // onChange={(e) => {
+                                    //     typeInputValuesRef.current[index] = e.target.value;
+                                    // }}
+                                    // onBlur={() => {
+                                    //     handleFieldCommit([
+                                    //         { 'type': { index, value: typeInputValuesRef.current?.[index] || '', setter: setTypeInputValues, ref: typeInputValuesRef }},
+                                    //         { 'order': { index, value: `${typeInputValuesRef.current?.[index] || ''}:`, setter: setOrderInputValues, ref: orderInputValuesRef }}
+                                    //     ])
+                                    // }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        if (cognitoAuthenticationRequestExtraParamsFields.length >= 2) {
+                                            cognitoAuthenticationRequestExtraParamsRemove(index);
+                                        }
+                                    }}
+                                    disabled={cognitoAuthenticationRequestExtraParamsFields.length === 1 || (index === 0 && cognitoAuthenticationRequestExtraParamsFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content'
+                                    }}
+                                    >
+                                        삭제
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+
+                            const len = cognitoAuthenticationRequestExtraParamsFields.length;
+
+                            if (len >= 1 && len <= 9) {
+                                cognitoAuthenticationRequestExtraParamsAppend({ key: '', value: '' });
+
+                                cognitoAuthenticationRequestExtraParamsInputValuesRef.current[1] = { key: '', value: '' };
+
+                                setCognitoAuthenticationRequestExtraParamsInputValues((prev) => {
+                                    const newValues = [...prev];
+                                    newValues[1] = { key: '', value: '' };
+                                    return newValues;
+                                });
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={cognitoAuthenticationRequestExtraParamsFields.length >= 10 }
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }}}
+                    >
+                        추가
+                    </Button>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                {/* {
+                    .map((field, index) => (
+                        <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                            <ControlledTextField
+                                name={`cognito_authentication_request_extra_params.${index}`}
+                                control={control}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                        e.preventDefault();
+                                        (e.target as HTMLInputElement).blur();
+                                    }
+                                }}
+                                helperText={index === typeLastIndex ? "forward, redirect, fixed-response 는 필수 항목입니다. authenticate-* 는 선택 항목이며, 사용 시 기본 타입 중 하나를 반드시 함께 설정해야 합니다." : undefined}
+                                idPrefix={formId.toString()}
+                                rules={ index === 0 ? { required: '기본 동작 설정은 필수입니다.' } : {} }
+                                required={index === 0}
+                                sx={{
+                                    '& .MuiFormHelperText-root': {
+                                        marginTop: '10px',
+                                        fontSize: '0.65rem'
+                                    }
+                                }}
+                            />
+                            <Button
+                                variant="outlined"
+                                color="error"
+                                onClick={() => {
+                                    if (typeFields.length === 2) {
+                                        typeRemove(index);
+                                        orderRemove(index);
+                                    }
+                                }}
+                                disabled={typeFields.length === 1 || (index === 0 && typeFields.length === 2)}
+                                sx={{
+                                    marginTop: '10px',
+                                    whiteSpace: 'nowrap',
+                                    height: 'fit-content'
+                                }}
+                                >
+                                    삭제
+                            </Button>
+                        </Box>  
+                    ))
+                } */}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
 
                 </AccordionDetails>
             </Accordion>
-
 
 
 
