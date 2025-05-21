@@ -3,8 +3,11 @@ import { toast } from 'react-toastify';
 import { IconButton, Typography, Tooltip } from '@mui/material';
 import { ChevronLeft, ChevronRight } from '@mui/icons-material';
 import ContentPasteIcon from '@mui/icons-material/ContentPaste';
+import DeleteIcon from '@mui/icons-material/Delete';
+import LibraryAddCheckIcon from '@mui/icons-material/LibraryAddCheck';
 
 import '../css/aws-resource-create-page.css';
+import '../css/nav.css';
 
 import { ToastContext } from '../context/ToastContext';
 import { GlobalContext } from '../context/GlobalContext';
@@ -109,29 +112,13 @@ const AwsResourceCreatePage: React.FC = () => {
             return newMap;
         });
 
-        toast.success('생성 리스트에서 삭했어요.', toastOptions.message);
+        toast.success('생성 리스트에서 리소스를 삭했어요.', toastOptions.message);
     }, [setCreateFormKeys, setCreateFormDataMap]);
 
     const handleAddForm = () => {
         setCreateFormKeys((prev) => [...prev, Date.now() + Math.random()]);
         toast.info('리소스 입력 폼이 추가됐어요.', toastOptions.message);
     };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     const handleSaveAllForms = () => {
         if (!getFormValuesRef.current) {
@@ -152,28 +139,41 @@ const AwsResourceCreatePage: React.FC = () => {
     
         setCreateFormDataMap(newDataMap);
     
-        toast.success('모든 리소스를 추가했습니다.', toastOptions.message);
+        toast.success('모든 리소스를 생성 리스트에 추가했습니다.', toastOptions.message);
+    };
+
+    const handleDeleteAllForms = () => {
+        toast(
+            ({ closeToast }) => (
+                <div className="form-delete-all-toast">
+                    <p className="form-delete-all-message">정말 삭제하시겠어요?</p>
+                    <div className="form-delete-all-buttons">
+                        <button 
+                            className="form-delete-all-confirm-btn"
+                            onClick={() => {
+                                setCreateFormDataMap({});
+                                toast.success('모든 리소스를 생성 리스트에서 삭제했습니다.', toastOptions.message);
+                                closeToast();
+                            }}
+                        >
+                            확인
+                        </button>
+                        <button 
+                            className="form-delete-all-cancel-btn"
+                            onClick={closeToast}
+                        >
+                            취소
+                        </button>
+                    </div>
+                </div>
+            ),
+            {
+                ...toastOptions.modal,
+                className: 'form-delete-all-toast-wrapper'
+            }
+        );
     };
     
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     React.useEffect(() => {
         if (!createFormDataMap) { return; }
         
@@ -217,26 +217,25 @@ const AwsResourceCreatePage: React.FC = () => {
                                         </IconButton>
                                     </Tooltip>
 
+                                    <Tooltip title="전체 저장" placement="top">
+                                        <IconButton 
+                                            disableRipple
+                                            sx={{ boxSizing: 'border-box', alignItems: 'flex-start' }} 
+                                            onClick={handleSaveAllForms}
+                                        >
+                                            <LibraryAddCheckIcon />
+                                        </IconButton>
+                                    </Tooltip>
 
-
-                                     {/* 추가된 전체 저장 버튼 */}
-                                    <button
-                                        className="aws-resource-create-page-header-save-all-button"
-                                        onClick={handleSaveAllForms}
-                                        style={{ marginLeft: '10px' }}
-                                    >
-                                        💾 전체 저장
-                                    </button>
-
-
-
-
-
-
-
-
-
-
+                                    <Tooltip title="전체 삭제" placement="top">
+                                        <IconButton 
+                                            disableRipple
+                                            sx={{ boxSizing: 'border-box', alignItems: 'flex-start' }} 
+                                            onClick={handleDeleteAllForms}
+                                        >
+                                            <DeleteIcon />
+                                        </IconButton>
+                                    </Tooltip>
                                 </div>
                                 <div className='aws-resource-create-page-header center'>
                                     {

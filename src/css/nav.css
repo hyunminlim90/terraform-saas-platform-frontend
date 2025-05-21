@@ -143,7 +143,8 @@
 .tofu-executor-toast-wrapper,
 .aws-draft-version-page-toast-wrapper,
 .aws-resource-delete-page-toast-wrapper,
-.form-delete-toast-wrapper
+.form-delete-toast-wrapper,
+.form-delete-all-toast-wrapper
 {
     top: 3.5rem;
     background-color: #fff;
@@ -164,7 +165,8 @@
 .tofu-executor-toast,
 .aws-draft-version-page-toast,
 .aws-resource-delete-page-toast,
-.form-delete-toast
+.form-delete-toast,
+.form-delete-all-toast
 {
     font-size: 14px;
 }
@@ -174,7 +176,8 @@
 .tofu-executor-message,
 .aws-draft-version-page-message,
 .aws-resource-delete-page-message,
-.form-delete-message
+.form-delete-message,
+.form-delete-all-message
 {
     margin: 0;
     font-size: 15px;
@@ -187,7 +190,8 @@
 .tofu-executor-buttons,
 .aws-draft-version-page-buttons,
 .aws-resource-delete-page-buttons,
-.form-delete-buttons
+.form-delete-buttons,
+.form-delete-all-buttons
 {
     display: flex;
     justify-content: center;
@@ -206,7 +210,9 @@
 .aws-resource-delete-page-confirm-btn,
 .aws-resource-delete-page-cancel-btn,
 .form-delete-confirm-btn,
-.form-delete-cancel-btn
+.form-delete-cancel-btn,
+.form-delete-all-confirm-btn,
+.form-delete-all-cancel-btn
 {
     border: none;
     padding: 8px 16px;
@@ -221,7 +227,8 @@
 .tofu-executor-confirm-btn,
 .aws-draft-version-page-confirm-btn,
 .aws-resource-delete-page-confirm-btn,
-.form-delete-confirm-btn
+.form-delete-confirm-btn,
+.form-delete-all-confirm-btn
 {
     background-color: #ff4d4f;
     color: #fff;
@@ -232,7 +239,8 @@
 .tofu-executor-cancel-btn,
 .aws-draft-version-page-cancel-btn,
 .aws-resource-delete-page-cancel-btn,
-.form-delete-cancel-btn
+.form-delete-cancel-btn,
+.form-delete-all-cancel-btn
 {
     background-color: #f0f0f0;
     color: #333;

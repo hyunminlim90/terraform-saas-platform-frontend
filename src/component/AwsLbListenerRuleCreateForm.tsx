@@ -4,6 +4,8 @@ import { useForm, Controller, useFieldArray } from 'react-hook-form';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { SxProps, Theme } from '@mui/material/styles';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Switch from '@mui/material/Switch';
 
 import {
     Accordion,
@@ -21,6 +23,7 @@ import '../css/nav.css';
 import { GlobalContext } from '../context/GlobalContext';
 import { ToastContext } from '../context/ToastContext';
 import { ParsingContext } from '../context/ParsingContext';
+import { getValue } from '@testing-library/user-event/dist/utils';
 
 const AwsLbListenerRuleCreateForm = React.memo(({ 
     formId,
@@ -49,16 +52,23 @@ const AwsLbListenerRuleCreateForm = React.memo(({
     } = React.useContext(ParsingContext);
 
     const serializeFormData = (formData: any) => {
+        const filterParams = (arr: string[]) =>
+            (arr ?? []).filter((item) => item !== '' && item !== '{{__:__}}' && !/^:/.test(item));
+        
         return {
             ...formData,
-            cognito_authentication_request_extra_params: serializeKeyValueParams(formData?.cognito_authentication_request_extra_params)
+            type: filterParams(formData?.type),
+            order: filterParams(formData?.order),
+            cognito_authentication_request_extra_params: filterParams(serializeKeyValueParams(formData?.cognito_authentication_request_extra_params)),
+            oidc_authentication_request_extra_params: filterParams(serializeKeyValueParams(formData?.oidc_authentication_request_extra_params))
         };
     };
 
     const parseFormData = (formData: any) => {
         return {
             ...formData,
-            cognito_authentication_request_extra_params: parseKeyValueParams(formData?.cognito_authentication_request_extra_params)
+            cognito_authentication_request_extra_params: parseKeyValueParams(formData?.cognito_authentication_request_extra_params),
+            oidc_authentication_request_extra_params: parseKeyValueParams(formData?.oidc_authentication_request_extra_params)
         };
     };
 
@@ -70,7 +80,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
             type: ['forward'],
             order: ['forward:1'],
             target_group_arn: '',
-            cognito_authentication_request_extra_params: ['{{__:__}}'],
+            cognito_authentication_request_extra_params: [''],
             cognito_on_unauthenticated_request: '',
             cognito_scope: '',
             cognito_session_cookie_name: '',
@@ -78,7 +88,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
             user_pool_arn: '',
             user_pool_client_id: '',
             user_pool_domain: '',
-            oidc_authentication_request_extra_params: '',
+            oidc_authentication_request_extra_params: [''],
             authorization_endpoint: '',
             client_id: '',
             client_secret: '',
@@ -120,7 +130,9 @@ const AwsLbListenerRuleCreateForm = React.memo(({
         handleSubmit,
         getValues,
         setValue,
-        formState: { errors, isDirty }
+        setError,
+        clearErrors,
+        formState: { errors }
     } = useForm<any>({
         defaultValues: defaultFormValues,
         mode: 'onBlur'
@@ -168,6 +180,22 @@ const AwsLbListenerRuleCreateForm = React.memo(({
         setCognitoAuthenticationRequestExtraParamsInputValues
     ] = React.useState<{ key: string; value: string }[]>(defaultFormValues?.cognito_authentication_request_extra_params);
 
+    const { 
+        fields: oidcAuthenticationRequestExtraParamsFields,
+        append: oidcAuthenticationRequestExtraParamsAppend,
+        remove: oidcAuthenticationRequestExtraParamsRemove
+    } = useFieldArray({
+        control,
+        name: 'oidc_authentication_request_extra_params'
+    });
+
+    const oidcAuthenticationRequestExtraParamsLastIndex      = oidcAuthenticationRequestExtraParamsFields.length - 1;
+    const oidcAuthenticationRequestExtraParamsInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues?.oidc_authentication_request_extra_params);
+    const [
+        oidcAuthenticationRequestExtraParamsInputValues,
+        setOidcAuthenticationRequestExtraParamsInputValues
+    ] = React.useState<{ key: string; value: string }[]>(defaultFormValues?.oidc_authentication_request_extra_params);
+
     const ControlledTextField = ({
         name,
         control,
@@ -202,10 +230,10 @@ const AwsLbListenerRuleCreateForm = React.memo(({
             htmlInput?: React.InputHTMLAttributes<HTMLInputElement>;
         };
         onWheel?: React.WheelEventHandler<HTMLDivElement>;
-        onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
         htmlInputProps?: React.InputHTMLAttributes<HTMLInputElement>;
         onChange?: React.ChangeEventHandler<HTMLInputElement | HTMLTextAreaElement>;
-        onBlur?: React.FocusEventHandler<HTMLInputElement | HTMLTextAreaElement>;
+        onKeyDown?: React.KeyboardEventHandler<any>;
+        onBlur?: React.FocusEventHandler<any>;
         rules?: any;
     }) => {
         return (
@@ -213,39 +241,65 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                 name={name}
                 control={control}
                 rules={rules}
-                render={({ field, fieldState }) => (
-                    <TextField
-                        {...field}
-                        error={!!fieldState.error}
-                        value={field.value}
-                        onChange={(e) => {
-                            field.onChange(e);
-                            onChange?.(e);
-                        }}
-                        onBlur={(e) => {
-                            field.onBlur();
-                            onBlur?.(e);
-                        }}
-                        id={`${name}_${idPrefix}`}
-                        label={label}
-                        fullWidth
-                        helperText={fieldState.error?.message || helperText}
-                        type={type}
-                        multiline={multiline}
-                        rows={rows}
-                        required={required}
-                        sx={sx}
-                        slotProps={{
-                            ...slotProps,
-                            htmlInput: {
-                                ...slotProps?.htmlInput,
-                                ...htmlInputProps
-                            }
-                        }}
-                        onWheel={onWheel}
-                        onKeyDown={onKeyDown}
-                    />
-                )}
+                render={({ field, fieldState }) => {
+                    if (type === 'switch') {
+                        return (
+                            <FormControlLabel
+                                control={
+                                    <Switch
+                                        {...field}
+                                        checked={!!field.value}
+                                        onChange={(e) => {
+                                            field.onChange(e.target.checked);
+                                            onChange?.(e);
+                                        }}
+                                        onBlur={(e) => {
+                                            field.onBlur();
+                                            onBlur?.(e);
+                                        }}
+                                        onKeyDown={onKeyDown}
+                                    />
+                                }
+                                label={label}
+                                sx={sx}
+                            />
+                        );
+                    } else {
+                        return (
+                            <TextField
+                                {...field}
+                                error={!!fieldState.error}
+                                value={field.value}
+                                onChange={(e) => {
+                                    field.onChange(e);
+                                    onChange?.(e);
+                                }}
+                                onBlur={(e) => {
+                                    field.onBlur();
+                                    onBlur?.(e);
+                                }}
+                                id={`${name}_${idPrefix}`}
+                                label={label}
+                                fullWidth
+                                helperText={fieldState.error?.message || helperText}
+                                type={type}
+                                multiline={multiline}
+                                rows={rows}
+                                required={required}
+                                sx={sx}
+                                slotProps={{
+                                    ...slotProps,
+                                    htmlInput: {
+                                        ...slotProps?.htmlInput,
+                                        ...htmlInputProps
+                                    }
+                                }}
+                                onWheel={onWheel}
+                                onKeyDown={onKeyDown}
+                            />
+                        )
+                    }
+                }}
             />
         );
     };
@@ -310,20 +364,23 @@ const AwsLbListenerRuleCreateForm = React.memo(({
         );
     };
 
-    const handleFieldCommit = (fieldObjects: Record<string, any>[]) => {
+    const handleFieldCommit = (fieldObjects: any[]) => {
         const calledSetters = new Set();
 
-        fieldObjects.forEach((fieldObject) => {
-            Object.entries(fieldObject).forEach(([field, { index, value, setter, ref }]) => {
+        fieldObjects.forEach(({ index, name, value, setter, ref }) => {
+            setValue(name, value);
 
-                setValue(`${field}.${index}`, value);
+            if (typeof index === 'number') {
                 ref.current[index] = value;
+            } else {
+                ref.current = value;
+            }
 
-                if (setter && !calledSetters.has(setter)) {
-                    setter([...ref.current]);
-                    calledSetters.add(setter);
-                }
-            });
+            if (setter && !calledSetters.has(setter)) {
+                const currentValue = typeof index === 'number' ? [...ref.current] : ref.current;
+                setter(currentValue);
+                calledSetters.add(setter);
+            }
         });
     };
       
@@ -451,10 +508,37 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                                         typeInputValuesRef.current[index] = e.target.value;
                                     }}
                                     onBlur={() => {
+                                        const value = typeInputValuesRef.current[index];
+
                                         handleFieldCommit([
-                                            { 'type': { index, value: typeInputValuesRef.current?.[index] || '', setter: setTypeInputValues, ref: typeInputValuesRef }},
-                                            { 'order': { index, value: `${typeInputValuesRef.current?.[index] || ''}:`, setter: setOrderInputValues, ref: orderInputValuesRef }}
+                                            { index, name: `type.${index}`, value: value || '', setter: setTypeInputValues, ref: typeInputValuesRef },
+                                            { index, name: `order.${index}`, value: `${value || ''}:`, setter: setOrderInputValues, ref: orderInputValuesRef }
                                         ])
+
+                                        if (value === 'authenticate-cognito') {
+                                            setError('user_pool_arn', { type: 'manual', message: 'Cognito 인증을 사용할 경우 user_pool_arn 은 필수입니다.' });
+                                            setError('user_pool_client_id', { type: 'manual', message: 'Cognito 인증을 사용할 경우 user_pool_client_id 은 필수입니다.' });
+                                            setError('user_pool_domain', { type: 'manual', message: 'Cognito 인증을 사용할 경우 user_pool_domain 은 필수입니다.' });
+
+                                            clearErrors(['authorization_endpoint', 'client_id', 'client_secret', 'issuer', 'token_endpoint', 'user_info_endpoint'])
+                                        } else if (value === 'authenticate-oidc') {
+                                            setError('authorization_endpoint', { type: 'manual', message: 'OIDC 인증을 사용할 경우 authorization_endpoint 은 필수입니다.' });
+                                            setError('client_id', { type: 'manual', message: 'OIDC 인증을 사용할 경우 client_id 은 필수입니다.' });
+                                            setError('client_secret', { type: 'manual', message: 'OIDC 인증을 사용할 경우 client_secret 은 필수입니다.' });
+                                            setError('issuer', { type: 'manual', message: 'OIDC 인증을 사용할 경우 issuer 은 필수입니다.' });
+                                            setError('token_endpoint', { type: 'manual', message: 'OIDC 인증을 사용할 경우 token_endpoint 은 필수입니다.' });
+                                            setError('user_info_endpoint', { type: 'manual', message: 'OIDC 인증을 사용할 경우 user_info_endpoint 은 필수입니다.' });
+
+                                            clearErrors(['user_pool_arn', 'user_pool_client_id', 'user_pool_domain'])
+                                        } else if (value === 'fixed-response') {
+                                            setError('content_type', { type: 'manual', message: '고정 응답을 사용할 경우 content_type 은 필수입니다.' });
+
+                                            // [must] forward redirect 끄기
+                                        } else if (value === 'forward') {
+                                            setError('enabled', { type: 'manual', message: 'forward 를 사용할 경우 enabled 는 필수입니다.' });
+
+                                            // [must] fixed-response redirect 끄기
+                                        }
                                     }}
                                     onKeyDown={(e) => {
                                         if (e.key === 'Enter') {
@@ -462,7 +546,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                                             (e.target as HTMLInputElement).blur();
                                         }
                                     }}
-                                    helperText={index === typeLastIndex ? "forward, redirect, fixed-response 는 필수 항목입니다. authenticate-* 는 선택 항목이며, 사용 시 기본 타입 중 하나를 반드시 함께 설정해야 합니다." : undefined}
+                                    helperText={index === typeLastIndex ? "forward redirect fixed-response 는 필수 항목입니다. authenticate-* 는 선택 항목이며, 사용 시 기본 타입 중 하나를 반드시 함께 설정해야 합니다." : undefined}
                                     idPrefix={formId.toString()}
                                     rules={ index === 0 ? { required: '기본 동작 설정은 필수입니다.' } : {} }
                                     required={index === 0}
@@ -549,8 +633,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                                     orderInputValuesRef.current[index] = e.target.value;
                                 }}
                                 onBlur={() => {
-                                    handleFieldCommit([
-                                        { 'order': { index, value: orderInputValuesRef.current?.[index] || '', setter: setOrderInputValues, ref: orderInputValuesRef }}
+                                    handleFieldCommit([ 
+                                        { index, name: `order.${index}`, value: orderInputValuesRef.current?.[index] || '', setter: setOrderInputValues, ref: orderInputValuesRef }
                                     ]);
                                 }}
                                 onKeyDown={(e) => {
@@ -713,6 +797,855 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                         추가
                     </Button>
 
+                    {/* cognito_on_unauthenticated_request */}
+                    <Tooltip title="사용자가 인증되지 않은 경우의 동작입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                cognito_on_unauthenticated_request
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='cognito_on_unauthenticated_request'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="허용 가능한 값: deny allow authenticate"
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    {/* cognito_scope */}
+                    <Tooltip title="IdP(아이덴티티 제공자)에게 요청할 사용자에 대한 클레임 집합입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                cognito_scope
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='cognito_scope'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="IdP 마다 지원하는 사용자 클레임이 다르므로, 해당 IdP의 문서를 참고해야 합니다."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    {/* cognito_session_cookie_name */}
+                    <Tooltip title="세션을 유지하는 데 사용되는 쿠키의 이름입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                cognito_session_cookie_name
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='cognito_session_cookie_name'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="이 쿠키는 Cognito 인증을 사용할 때 세션 유지를 위해 쓰입니다."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    {/* cognito_session_timeout */}
+                    <Tooltip title="이 설정은 사용자가 로그인한 후 인증 세션이 유지되는 최대 시간을 의미합니다. 단위: 초(seconds)" slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                cognito_session_timeout
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='cognito_session_timeout'
+                        label='optional'
+                        control={control}
+                        helperText='인증 세션의 최대 지속 시간(초 단위) 입니다.'
+                        idPrefix={formId.toString()}
+                        type="number"
+                        htmlInputProps={{ 
+                            min: 1,
+                            max: 604800,
+                            onWheel: (e) => e.currentTarget.blur(),
+                            onKeyDown: (e) => {
+                                if (['-', 'e', '+'].includes(e.key)) {
+                                    e.preventDefault();
+                                }
+                                if (e.key === 'Enter') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }
+                        }}
+                        rules={{
+                            min: {
+                                value: 1,
+                                message: '최소값은 1 입니다.',
+                            },
+                            max: {
+                                value: 604800,
+                                message: '최대값은 604800 (7일) 입니다.'
+                            }
+                        }}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    {/* user_pool_arn */}
+                    <Tooltip title="Cognito 사용자 풀의 ARN입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                user_pool_arn
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='user_pool_arn'
+                        label={typeInputValuesRef.current?.includes('authenticate-cognito') ? 'required' : 'optional'}
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Cognito 사용자 풀(User Pool)을 가리키는 고유 식별자입니다."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    {/* user_pool_client_id */}
+                    <Tooltip title="Cognito 사용자 풀 클라이언트의 ID입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                user_pool_client_id
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='user_pool_client_id'
+                        label={typeInputValuesRef.current?.includes('authenticate-cognito') ? 'required' : 'optional'}
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="AWS Cognito 에서 여러 애플리케이션이 하나의 사용자 풀을 공유할 때, 누가 요청하는지 구분하는 데 쓰입니다."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    {/* user_pool_domain */}
+                    <Tooltip title="Cognito 사용자 풀의 도메인 접두사나 전체 도메인 이름입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                user_pool_domain
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='user_pool_domain'
+                        label={typeInputValuesRef.current?.includes('authenticate-cognito') ? 'required' : 'optional'}
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Cognito 인증을 위해 사용자가 접속하는 인증 서버의 주소를 지정하는 역할을 합니다. (로그인 페이지나 인증 관련 요청을 처리하는 도메인 이름입니다.)"
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '20px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+                </AccordionDetails>
+            </Accordion>
+
+            <Accordion>
+                <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
+                    <Typography sx={{ fontWeight: 'bold' }}>OIDC 설정</Typography>
+                </AccordionSummary>
+
+                <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+
+                    {/* oidc_authentication_request_extra_params */}
+                    <Tooltip title="인증 엔드포인트로 리디렉션할 때 요청 URL에 포함할 쿼리 파라미터입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                oidc_authentication_request_extra_params
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    {
+                        oidcAuthenticationRequestExtraParamsFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`oidc_authentication_request_extra_params.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === oidcAuthenticationRequestExtraParamsLastIndex ? "최대 10개까지 허용됩니다." : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <ControlledTextField
+                                    name={`oidc_authentication_request_extra_params.${index}.value`}
+                                    label='optional'
+                                    control={control}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        if (oidcAuthenticationRequestExtraParamsFields.length >= 2) {
+                                            oidcAuthenticationRequestExtraParamsRemove(index);
+                                        }
+                                    }}
+                                    disabled={oidcAuthenticationRequestExtraParamsFields.length === 1 || (index === 0 && oidcAuthenticationRequestExtraParamsFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content'
+                                    }}
+                                    >
+                                        삭제
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+
+                            const len = oidcAuthenticationRequestExtraParamsFields.length;
+
+                            if (len >= 1 && len <= 9) {
+                                oidcAuthenticationRequestExtraParamsAppend({ key: '', value: '' });
+
+                                oidcAuthenticationRequestExtraParamsInputValuesRef.current[1] = { key: '', value: '' };
+
+                                setOidcAuthenticationRequestExtraParamsInputValues((prev) => {
+                                    const newValues = [...prev];
+                                    newValues[1] = { key: '', value: '' };
+                                    return newValues;
+                                });
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={oidcAuthenticationRequestExtraParamsFields.length >= 10 }
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }}}
+                    >
+                        추가
+                    </Button>
+
+                    {/* authorization_endpoint */}
+                    <Tooltip title="사용자가 IdP(아이덴티티 제공자)를 통해 로그인하거나 권한을 승인할 때 리디렉션되는 중요한 인증 경로입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                authorization_endpoint
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='authorization_endpoint'
+                        label={typeInputValuesRef.current?.includes('authenticate-oidc') ? 'required' : 'optional'}
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="사용자가 로그인해서 권한을 부여받는 URL입니다."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    {/* client_id */}
+                    <Tooltip title="애플리케이션이 인증 서버(IdP)에 요청을 보낼 때, 자신이 누구인지를 알리기 위해 이 클라이언트 ID를 포함합니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                client_id
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='client_id'
+                        label={typeInputValuesRef.current?.includes('authenticate-oidc') ? 'required' : 'optional'}
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="OAuth 2.0 인증 플로우에서 클라이언트를 고유하게 식별하기 위해 사용됩니다."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    {/* client_secret */}
+                    <Tooltip title="클라이언트가 토큰 엔드포인트에 접근할 때, 클라이언트 ID와 함께 전송되어 인증에 사용됩니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                client_secret
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='client_secret'
+                        label={typeInputValuesRef.current?.includes('authenticate-oidc') ? 'required' : 'optional'}
+                        control={control}
+                        type="password"
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="OAuth 2.0에서 클라이언트를 서버 측에서 안전하게 인증하기 위해 사용하는 비밀 문자열입니다."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    {/* issuer */}
+                    <Tooltip title="IdP (아이덴티티 제공자)가 누구인지 식별하기 위해 사용하는 고유 URL입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                issuer
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='issuer'
+                        label={typeInputValuesRef.current?.includes('authenticate-oidc') ? 'required' : 'optional'}
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="IdP (아이덴티티 제공자)의 OIDC 메타데이터 엔드포인트의 루트 주소입니다."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    {/* oidc_on_unauthenticated_request */}
+                    <Tooltip title="사용자가 인증되지 않은 경우의 동작입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                oidc_on_unauthenticated_request
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='oidc_on_unauthenticated_request'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="허용 가능한 값: deny allow authenticate"
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    {/* oidc_scope */}
+                    <Tooltip title="IdP(아이덴티티 제공자)에게 요청할 사용자에 대한 클레임 집합입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                oidc_scope
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='oidc_scope'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="IdP 마다 지원하는 사용자 클레임이 다르므로, 해당 IdP의 문서를 참고해야 합니다."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    {/* oidc_session_cookie_name */}
+                    <Tooltip title="세션을 유지하는 데 사용되는 쿠키의 이름입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                oidc_session_cookie_name
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='oidc_session_cookie_name'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="이 쿠키는 OIDC 인증을 사용할 때 세션 유지를 위해 쓰입니다."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    {/* oidc_session_timeout */}
+                    <Tooltip title="이 설정은 사용자가 로그인한 후 인증 세션이 유지되는 최대 시간을 의미합니다. 단위: 초(seconds)" slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                oidc_session_timeout
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='oidc_session_timeout'
+                        label='optional'
+                        control={control}
+                        helperText='인증 세션의 최대 지속 시간(초 단위) 입니다.'
+                        idPrefix={formId.toString()}
+                        type="number"
+                        htmlInputProps={{ 
+                            min: 1,
+                            max: 604800,
+                            onWheel: (e) => e.currentTarget.blur(),
+                            onKeyDown: (e) => {
+                                if (['-', 'e', '+'].includes(e.key)) {
+                                    e.preventDefault();
+                                }
+                                if (e.key === 'Enter') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }
+                        }}
+                        rules={{
+                            min: {
+                                value: 1,
+                                message: '최소값은 1 입니다.',
+                            },
+                            max: {
+                                value: 604800,
+                                message: '최대값은 604800 (7일) 입니다.'
+                            }
+                        }}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    {/* token_endpoint */}
+                    <Tooltip title="OIDC 인증 플로우에서 인증 코드 등을 액세스 토큰으로 교환하는 URL입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                token_endpoint
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='token_endpoint'
+                        label={typeInputValuesRef.current?.includes('authenticate-oidc') ? 'required' : 'optional'}
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="사용자가 로그인한 후, 애플리케이션은 토큰 엔드포인트로 요청을 보내서 인증 정보를 기반으로 액세스 토큰과 ID 토큰을 받게 됩니다."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    {/* user_info_endpoint */}
+                    <Tooltip title="어떤 정보가 반환되는지는 IdP (아이덴티티 제공자) 설정 및 사용자 동의 범위(scope)에 따라 달라집니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                user_info_endpoint
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='user_info_endpoint'
+                        label={typeInputValuesRef.current?.includes('authenticate-oidc') ? 'required' : 'optional'}
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="OIDC 에서 액세스 토큰을 이용해 사용자 프로필 정보를 가져오는 URL입니다."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '20px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+                </AccordionDetails>
+            </Accordion>
+
+            <Accordion>
+                <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
+                    <Typography sx={{ fontWeight: 'bold' }}>고정 응답 설정</Typography>
+                </AccordionSummary>
+
+                <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+
+                    {/* content_type */}
+                    <Tooltip title="HTTP 응답 또는 요청의 본문이 어떤 종류의 데이터인지 나타내는 헤더입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                content_type
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='content_type'
+                        label={typeInputValuesRef.current?.includes('fixed-response') ? 'required' : 'optional'}
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="유효한 값은 다음과 같습니다: text/plain text/css text/html application/javascript application/json"
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    {/* message_body */}
+                    <Tooltip title="HTTP 요청 또는 응답에서 본문(body) 영역에 포함되는 실제 데이터입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                message_body
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='message_body'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="헤더(header)와는 별도로, 실제 전달할 내용이 담기는 부분입니다."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    {/* fixed_status_code */}
+                    <Tooltip title="로드밸런서가 클라이언트에게 어떤 HTTP 상태 코드로 응답할지를 설정하는 것입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                fixed_status_code
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='fixed_status_code'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="유효한 HTTP 응답 코드 값은 2XX 4XX 5XX 입니다."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '20px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+                </AccordionDetails>
+            </Accordion>
+
+
+            {/** ===============================================================개발중=============================================================== */}
+
+
+
+
+            <Accordion>
+                <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
+                    <Typography sx={{ fontWeight: 'bold' }}>Forward 설정</Typography>
+                </AccordionSummary>
+
+                <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+
+                    {/* duration */}
+                    <Tooltip title="클라이언트의 요청을 동일한 타겟 그룹으로 라우팅해야 하는 시간 (초 단위) 입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                duration
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='duration'
+                        label='optional'
+                        control={control}
+                        helperText='설정 가능한 범위는 1초에서 604800초 (7일) 사이 입니다.'
+                        idPrefix={formId.toString()}
+                        type="number"
+                        htmlInputProps={{ 
+                            min: 1,
+                            max: 604800,
+                            onWheel: (e) => e.currentTarget.blur(),
+                            onKeyDown: (e) => {
+                                if (['-', 'e', '+'].includes(e.key)) {
+                                    e.preventDefault();
+                                }
+                                if (e.key === 'Enter') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }
+                        }}
+                        rules={{
+                            min: {
+                                value: 1,
+                                message: '최소값은 1 입니다.',
+                            },
+                            max: {
+                                value: 604800,
+                                message: '최대값은 604800 (7일) 입니다.'
+                            }
+                        }}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    {/* enabled */}
+                    <Tooltip title="클라이언트의 요청을 동일한 타겟 그룹으로 라우팅하는 기능입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                enabled
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='enabled'
+                        label={typeInputValuesRef.current?.includes('forward') ? 'required' : 'optional'}
+                        control={control}
+                        type='switch'
+                        helperText="로그인 세션이나 사용자 상태 정보를 서버 간 공유 없이 유지할 수 있습니다."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '20px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
 
 
 
@@ -734,7 +1667,50 @@ const AwsLbListenerRuleCreateForm = React.memo(({
 
 
 
-                {/* {
+    
+                </AccordionDetails>
+            </Accordion>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                {/*
+                if ( && userPoolArnInputValuesRef?.current === '') {
+                                            setError('user_pool_arn', {
+                                                type: 'manual',
+                                                message: ''
+                                            });
+                                        }
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                {
                     .map((field, index) => (
                         <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
                             <ControlledTextField
@@ -797,8 +1773,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
 
 
 
-                </AccordionDetails>
-            </Accordion>
+                
 
             <div style={{ display: 'flex', gap: 12, marginTop: 16 }}>
             <Button 
@@ -939,7 +1914,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                 name="client_secret"
                 control={control}
                 label="Client Secret"
-                type="password"
+                
                 idPrefix={formId.toString()}
                 /> */}
                 {/* 추가 oidc_* 필드도 필요하면 추가 */}

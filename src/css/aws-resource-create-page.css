@@ -48,6 +48,7 @@
 .aws-resource-create-page-header.left {
     display: flex;
     justify-content: center;
+    gap: 20px
 }
 .aws-resource-create-page-header.right {
   display: flex;

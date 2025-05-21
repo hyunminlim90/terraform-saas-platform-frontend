@@ -122,6 +122,7 @@ const LoginPage: React.FC = () => {
                 <h1>🔐 로그인</h1>
                 <form onSubmit={handleSubmit}>
                     <input
+                        id='login-page-content-email-id'
                         type="text"
                         className={isValidLoginId(authEmail) ? 'valid-id' : ''}
                         placeholder="이메일 앞부분만 적어주세요 :)"
@@ -130,6 +131,7 @@ const LoginPage: React.FC = () => {
                         required
                     />
                     <input
+                        id='login-page-content-password-id'
                         type="password"
                         className={isValidPassword(authPassword) ? 'valid-password' : ''}
                         placeholder="비밀번호"

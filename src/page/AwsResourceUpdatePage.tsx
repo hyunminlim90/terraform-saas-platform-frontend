@@ -122,6 +122,7 @@ const AwsResourceUpdatePage: React.FC = () => {
                                 </div>
                                 <div className='aws-resource-update-page-search center'>
                                     <input
+                                        id='aws-resource-update-page-search-content-input-id'
                                         className="aws-resource-update-page-search-content-input"
                                         type="text"
                                         placeholder="🔍 태그 검색..."
