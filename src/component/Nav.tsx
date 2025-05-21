@@ -229,13 +229,18 @@ const Nav: React.FC = () => {
         <div className="navbar-wrapper" ref={navWrapperRef}>
             <nav className="navbar">
                 <div className="language-selector">
-                    <select onChange={handleLanguageChange} value={i18n.language}>
-                        <option value="ko">🇰🇷 한국어</option>
-                        <option value="en">🇺🇸 English</option>
-                        <option value="en-US">🇺🇸 English (US)</option>
-                        <option value="en-GB">🇬🇧 English (UK)</option>
-                        <option value="fr">🇫🇷 Français</option>
-                        <option value="fr-CA">🇨🇦 Français (Canada)</option>
+                    <label htmlFor="language-selector-id"></label>
+                    <select 
+                        id='language-selector-id'
+                        onChange={handleLanguageChange}
+                        value={i18n.language}
+                    >
+                            <option value="ko">🇰🇷 한국어</option>
+                            <option value="en">🇺🇸 English</option>
+                            <option value="en-US">🇺🇸 English (US)</option>
+                            <option value="en-GB">🇬🇧 English (UK)</option>
+                            <option value="fr">🇫🇷 Français</option>
+                            <option value="fr-CA">🇨🇦 Français (Canada)</option>
                     </select>
                 </div>
                 <ul className="navbar-list">

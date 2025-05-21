@@ -331,6 +331,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                         toast.error('세션 오류가 발생했습니다. 다시 로그인해주세요.', toastOptions.message);
                     }
                     initialLoadRef.current = false;
+                    setCreateFormKeys([]);
                     navigate('/login');
                 })
             }

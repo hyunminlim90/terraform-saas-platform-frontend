@@ -90,8 +90,9 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; }> = ({ page, on
 
                         {/* 계정 선택 */}
                         <div className="sidebar-component-account-dropdown-group">
-                            <label>계정 선택</label>
+                            <label htmlFor="sidebar-component-account-dropdown-select-id">계정 선택</label>
                             <select
+                                id="sidebar-component-account-dropdown-select-id"
                                 value={selectedAccount}
                                 onChange={
                                     (e) => {
@@ -116,8 +117,9 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; }> = ({ page, on
 
                         {/* 리전 선택 */}
                         <div className="sidebar-component-region-dropdown-group">
-                            <label>리전 선택</label>
+                            <label htmlFor='sidebar-component-region-dropdown-select-id'>리전 선택</label>
                             <select
+                                id='sidebar-component-region-dropdown-select-id'
                                 value={selectedRegion}
                                 onChange={(e) => setSelectedRegion(e.target.value)}
                                 disabled={!selectedAccount || selectedAccount === '----선택하세요----'}
@@ -143,10 +145,14 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; }> = ({ page, on
                         {
                             selectedAccount !== '----선택하세요----' && selectedRegion !== '' && (
                                 <div className="sidebar-component-service-dropdown-group">
-                                    <label>서비스 선택</label>
-                                    <select value={tab} onChange={handleChangeTab}>
-                                        <option value="">----선택하세요----</option>
-                                        <option value="awsLbListenerRule">ELb Listener Rule</option>
+                                    <label htmlFor='sidebar-component-service-dropdown-select-id'>서비스 선택</label>
+                                    <select 
+                                        id='sidebar-component-service-dropdown-select-id'
+                                        value={tab}
+                                        onChange={handleChangeTab}
+                                    >
+                                            <option value="">----선택하세요----</option>
+                                            <option value="awsLbListenerRule">ELb Listener Rule</option>
                                     </select>
                                 </div>
                             )

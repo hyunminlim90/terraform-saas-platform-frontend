@@ -117,6 +117,63 @@ const AwsResourceCreatePage: React.FC = () => {
         toast.info('리소스 입력 폼이 추가됐어요.', toastOptions.message);
     };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    const handleSaveAllForms = () => {
+        if (!getFormValuesRef.current) {
+            console.error('리소스 입력 폼 값 참조가 없습니다.');
+            return;
+        }
+    
+        const newDataMap = { ...createFormDataMap };
+    
+        createFormKeys.forEach((key) => {
+            const getValues = getFormValuesRef.current[key];
+            if (getValues) {
+                newDataMap[key] = getValues();
+            } else {
+                console.error(`${key} 리소스 입력 폼 값에 대한 getter 함수가 없습니다.`);
+            }
+        });
+    
+        setCreateFormDataMap(newDataMap);
+    
+        toast.success('모든 리소스를 추가했습니다.', toastOptions.message);
+    };
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     React.useEffect(() => {
         if (!createFormDataMap) { return; }
         
@@ -159,6 +216,27 @@ const AwsResourceCreatePage: React.FC = () => {
                                             <ContentPasteIcon />
                                         </IconButton>
                                     </Tooltip>
+
+
+
+                                     {/* 추가된 전체 저장 버튼 */}
+                                    <button
+                                        className="aws-resource-create-page-header-save-all-button"
+                                        onClick={handleSaveAllForms}
+                                        style={{ marginLeft: '10px' }}
+                                    >
+                                        💾 전체 저장
+                                    </button>
+
+
+
+
+
+
+
+
+
+
                                 </div>
                                 <div className='aws-resource-create-page-header center'>
                                     {

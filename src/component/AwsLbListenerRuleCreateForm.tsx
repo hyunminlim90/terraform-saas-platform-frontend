@@ -12,7 +12,6 @@ import {
     TextField,
     Button,
     Tooltip,
-    InputLabel,
     Typography,
     Box
 } from '@mui/material';
@@ -67,11 +66,11 @@ const AwsLbListenerRuleCreateForm = React.memo(({
 
         const baseValues = {
             listener_arn: 'arn:aws:elasticloadbalancing:::listener',
-            priority: '1',
+            priority: '',
             type: ['forward'],
             order: ['forward:1'],
-            target_group_arn: 'arn:aws:elasticloadbalancing:::targetgroup',
-            cognito_authentication_request_extra_params: ['key{{__:__}}value'],
+            target_group_arn: '',
+            cognito_authentication_request_extra_params: ['{{__:__}}'],
             cognito_on_unauthenticated_request: '',
             cognito_scope: '',
             cognito_session_cookie_name: '',
@@ -119,12 +118,11 @@ const AwsLbListenerRuleCreateForm = React.memo(({
     const { 
         control,
         handleSubmit,
-        reset,
         getValues,
         setValue,
-        formState: { errors }
+        formState: { errors, isDirty }
     } = useForm<any>({
-        defaultValues: defaultValues ? {...defaultFormValues, ...defaultValues } : defaultFormValues,
+        defaultValues: defaultFormValues,
         mode: 'onBlur'
     });
 
@@ -138,8 +136,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({
     });
 
     const typeLastIndex                         = typeFields.length - 1;
-    const typeInputValuesRef                    = React.useRef<string[]>(defaultValues?.type);
-    const [typeInputValues, setTypeInputValues] = React.useState<string[]>(defaultValues?.type);
+    const typeInputValuesRef                    = React.useRef<string[]>(defaultFormValues?.type);
+    const [typeInputValues, setTypeInputValues] = React.useState<string[]>(defaultFormValues?.type);
 
     const { 
         fields: orderFields,
@@ -151,8 +149,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({
     });
 
     const orderLastIndex                          = orderFields.length - 1;
-    const orderInputValuesRef                     = React.useRef<string[]>(defaultValues?.order);
-    const [orderInputValues, setOrderInputValues] = React.useState<string[]>(defaultValues?.order);
+    const orderInputValuesRef                     = React.useRef<string[]>(defaultFormValues?.order);
+    const [orderInputValues, setOrderInputValues] = React.useState<string[]>(defaultFormValues?.order);
 
     const { 
         fields: cognitoAuthenticationRequestExtraParamsFields,
@@ -164,11 +162,11 @@ const AwsLbListenerRuleCreateForm = React.memo(({
     });
 
     const cognitoAuthenticationRequestExtraParamsLastIndex      = cognitoAuthenticationRequestExtraParamsFields.length - 1;
-    const cognitoAuthenticationRequestExtraParamsInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultValues?.cognito_authentication_request_extra_params);
+    const cognitoAuthenticationRequestExtraParamsInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues?.cognito_authentication_request_extra_params);
     const [
         cognitoAuthenticationRequestExtraParamsInputValues,
         setCognitoAuthenticationRequestExtraParamsInputValues
-    ] = React.useState<{ key: string; value: string }[]>(defaultValues?.cognito_authentication_request_extra_params);
+    ] = React.useState<{ key: string; value: string }[]>(defaultFormValues?.cognito_authentication_request_extra_params);
 
     const ControlledTextField = ({
         name,
@@ -253,13 +251,6 @@ const AwsLbListenerRuleCreateForm = React.memo(({
     };
 
     React.useEffect(() => {
-        if (defaultValues) {
-            const parseValues = parseFormData(defaultValues);
-            reset(parseValues);
-        }
-    }, [defaultValues, reset]);
-
-    React.useEffect(() => {
         if (registerGetValues) {
             registerGetValues(() => {
                 const values = getValues();
@@ -285,6 +276,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({
             toast.success('리소스를 추가했습니다.', toastOptions.message);
         }
     };
+
+    const handleFormInvalid = (errors: Record<string, any>) => { toast.error('입력값을 다시 확인해주세요.', toastOptions.message); };
 
     const handleFormDelete = () => {
         toast(
@@ -335,7 +328,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
     };
       
     return (
-        <form onSubmit={handleSubmit(handleFormSubmit)} className="aws-resource-create-page-accordion-wrapper">
+        <form onSubmit={handleSubmit(handleFormSubmit, handleFormInvalid)} className="aws-resource-create-page-accordion-wrapper">
 
             <Accordion>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
@@ -345,17 +338,18 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                 <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
 
                     {/* listener_arn */}
-                    <Tooltip title="이 규칙을 연결할 대상 리스너의 ARN입니다.">
-                        <InputLabel htmlFor={`listener_arn_${formId}`}>
+                    <Tooltip title="이 규칙을 연결할 대상 리스너의 ARN입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 listener_arn
                             </Box>
                             <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
-                        </InputLabel>
+                        </Box>
                     </Tooltip>
 
                     <ControlledTextField
                         name='listener_arn'
+                        label='required'
                         control={control}
                         onKeyDown={(e) => {
                             if (e.key === 'Enter') {
@@ -363,7 +357,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                                 (e.target as HTMLInputElement).blur();
                             }
                         }}
-                        helperText="변경 시 새 리소스를 생성합니다. (필수)"
+                        helperText="변경 시 새 리소스를 생성합니다."
                         idPrefix={formId.toString()}
                         rules={{
                             required: 'listener_arn 값은 필수입니다.'
@@ -378,19 +372,20 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                     />
 
                     {/* priority */}
-                    <Tooltip title="규칙의 우선순위는 1에서 50000 사이여야 합니다. 값을 설정하지 않으면 현재 존재하는 가장 높은 우선순위 이후의 다음 값으로 자동 설정됩니다.">
-                        <InputLabel htmlFor={`priority_${formId}`}>
+                    <Tooltip title="규칙의 우선순위는 1에서 50000 사이여야 합니다. 값을 설정하지 않으면 현재 존재하는 가장 높은 우선순위 이후의 다음 값으로 자동 설정됩니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 priority
                             </Box>
                             <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
-                        </InputLabel>
+                        </Box>
                     </Tooltip>
 
                     <ControlledTextField
                         name='priority'
+                        label='optional'
                         control={control}
-                        helperText='하나의 리스너에는 동일한 우선순위를 가진 규칙을 여러 개 설정할 수 없습니다. (선택)'
+                        helperText='하나의 리스너에는 동일한 우선순위를 가진 규칙을 여러 개 설정할 수 없습니다.'
                         idPrefix={formId.toString()}
                         type="number"
                         htmlInputProps={{ 
@@ -436,13 +431,13 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                 <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
 
                     {/* type */}
-                    <Tooltip title="라우팅 동작의 유형입니다. 사용 가능한 값은 다음과 같습니다. forward redirect fixed-response authenticate-cognito authenticate-oidc">
-                        <InputLabel htmlFor={`type_${formId}`}>
+                    <Tooltip title="라우팅 동작의 유형입니다. 사용 가능한 값은 다음과 같습니다. forward redirect fixed-response authenticate-cognito authenticate-oidc" slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 type
                             </Box>
                             <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
-                        </InputLabel>
+                        </Box>
                     </Tooltip>
 
                     {
@@ -450,6 +445,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                             <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
                                 <ControlledTextField
                                     name={`type.${index}`}
+                                    label={index === 0 ? 'required' : 'optional'}
                                     control={control}
                                     onChange={(e) => {
                                         typeInputValuesRef.current[index] = e.target.value;
@@ -533,13 +529,13 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                     </Button>
 
                     {/* order */}
-                    <Tooltip title="order 값이 가장 낮은 동작이 먼저 실행됩니다. 유효한 값은 1부터 50,000 사이입니다.">
-                        <InputLabel htmlFor={`order_${formId}`}>
+                    <Tooltip title="order 값이 가장 낮은 동작이 먼저 실행됩니다. 유효한 값은 1부터 50,000 사이입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 order
                             </Box>
                             <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
-                        </InputLabel>
+                        </Box>
                     </Tooltip>
 
                     {
@@ -547,6 +543,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                             <ControlledTextField
                                 key={field.id}
                                 name={`order.${index}`}
+                                label={index === 0 ? 'required' : 'optional'}
                                 control={control}
                                 onChange={(e) => {
                                     orderInputValuesRef.current[index] = e.target.value;
@@ -562,7 +559,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                                         (e.target as HTMLInputElement).blur();
                                     }
                                 }}
-                                helperText={`${typeInputValues[index] || `type[${index}]`} 동작의 order 값을 설정해주세요. ${index === 0 ? '(필수)' : '(선택)'}`}
+                                helperText={`${typeInputValues[index] || `type[${index}]`} 동작의 order 값을 설정해주세요.`}
                                 idPrefix={formId.toString()}
                                 rules={ index === 0 ? { required: '기본 동작의 order 설정은 필수입니다.' } : {} }
                                 required={index === 0}
@@ -577,17 +574,18 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                     }
 
                     {/* target_group_arn */}
-                    <Tooltip title='트래픽을 라우팅할 대상 그룹(Target Group)의 ARN입니다.'>
-                        <InputLabel htmlFor={`target_group_arn_${formId}`}>
+                    <Tooltip title='트래픽을 라우팅할 대상 그룹(Target Group)의 ARN입니다.' slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 target_group_arn
                             </Box>
                             <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
-                        </InputLabel>
+                        </Box>
                     </Tooltip>
 
                     <ControlledTextField
                         name='target_group_arn'
+                        label='optional'
                         control={control}
                         onKeyDown={(e) => {
                             if (e.key === 'Enter') {
@@ -595,7 +593,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                                 (e.target as HTMLInputElement).blur();
                             }
                         }}
-                        helperText="타입이 forward 이고 단일 대상 그룹으로 트래픽을 라우팅하려는 경우에만 설정하세요. (선택)"
+                        helperText="타입이 forward 이고 단일 대상 그룹으로 트래픽을 라우팅하려는 경우에만 설정하세요."
                         idPrefix={formId.toString()}
                         sx={{
                             '& .MuiFormHelperText-root': {
@@ -616,45 +614,29 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                 <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
 
                     {/* cognito_authentication_request_extra_params */}
-                    <Tooltip title="인증 엔드포인트로 리디렉션할 때 요청 URL에 포함할 쿼리 파라미터입니다.">
-                        <InputLabel htmlFor={`cognito_authentication_request_extra_params_${formId}`}>
+                    <Tooltip title="인증 엔드포인트로 리디렉션할 때 요청 URL에 포함할 쿼리 파라미터입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 cognito_authentication_request_extra_params
                             </Box>
                             <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
-                        </InputLabel>
+                        </Box>
                     </Tooltip>
-
-
-
-
-
-
-
-
 
                     {
                         cognitoAuthenticationRequestExtraParamsFields.map((field, index) => (
                             <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
                                 <ControlledTextField
                                     name={`cognito_authentication_request_extra_params.${index}.key`}
+                                    label='optional'
                                     control={control}
-                                    // onChange={(e) => {
-                                    //     typeInputValuesRef.current[index] = e.target.value;
-                                    // }}
-                                    // onBlur={() => {
-                                    //     handleFieldCommit([
-                                    //         { 'type': { index, value: typeInputValuesRef.current?.[index] || '', setter: setTypeInputValues, ref: typeInputValuesRef }},
-                                    //         { 'order': { index, value: `${typeInputValuesRef.current?.[index] || ''}:`, setter: setOrderInputValues, ref: orderInputValuesRef }}
-                                    //     ])
-                                    // }}
                                     onKeyDown={(e) => {
                                         if (e.key === 'Enter') {
                                             e.preventDefault();
                                             (e.target as HTMLInputElement).blur();
                                         }
                                     }}
-                                    helperText={index === cognitoAuthenticationRequestExtraParamsLastIndex ? "최대 10개까지 허용됩니다. (선택)" : undefined}
+                                    helperText={index === cognitoAuthenticationRequestExtraParamsLastIndex ? "최대 10개까지 허용됩니다." : undefined}
                                     idPrefix={formId.toString()}
                                     sx={{
                                         '& .MuiFormHelperText-root': {
@@ -665,16 +647,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                                 />
                                 <ControlledTextField
                                     name={`cognito_authentication_request_extra_params.${index}.value`}
+                                    label='optional'
                                     control={control}
-                                    // onChange={(e) => {
-                                    //     typeInputValuesRef.current[index] = e.target.value;
-                                    // }}
-                                    // onBlur={() => {
-                                    //     handleFieldCommit([
-                                    //         { 'type': { index, value: typeInputValuesRef.current?.[index] || '', setter: setTypeInputValues, ref: typeInputValuesRef }},
-                                    //         { 'order': { index, value: `${typeInputValuesRef.current?.[index] || ''}:`, setter: setOrderInputValues, ref: orderInputValuesRef }}
-                                    //     ])
-                                    // }}
                                     onKeyDown={(e) => {
                                         if (e.key === 'Enter') {
                                             e.preventDefault();
@@ -826,6 +800,19 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                 </AccordionDetails>
             </Accordion>
 
+            <div style={{ display: 'flex', gap: 12, marginTop: 16 }}>
+            <Button 
+                type="submit"
+                variant="contained"
+                aria-label="폼 저장"
+            >
+                저장
+            </Button>
+            <Button variant="outlined" color="error" onClick={handleFormDelete}
+            >
+                삭제
+            </Button>
+            </div>
 
 
 
@@ -901,7 +888,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                 
 
             {/* Cognito 인증 설정 */}
-            <Accordion>
+            {/* <Accordion>
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
                 <Typography variant="h6">Cognito 인증 설정</Typography>
             </AccordionSummary>
@@ -925,13 +912,13 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                 control={control}
                 label="User Pool Client ID"
                 idPrefix={formId.toString()}
-                />
+                /> */}
                 {/* 추가 cognito_* 필드도 필요하면 추가 */}
-            </AccordionDetails>
-            </Accordion>
+            {/* </AccordionDetails>
+            </Accordion> */}
 
             {/* OIDC 인증 설정 */}
-            <Accordion>
+            {/* <Accordion>
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
                 <Typography variant="h6">OIDC 인증 설정</Typography>
             </AccordionSummary>
@@ -954,13 +941,13 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                 label="Client Secret"
                 type="password"
                 idPrefix={formId.toString()}
-                />
+                /> */}
                 {/* 추가 oidc_* 필드도 필요하면 추가 */}
-            </AccordionDetails>
-            </Accordion>
+            {/* </AccordionDetails>
+            </Accordion> */}
 
             {/* 조건 매칭 */}
-            <Accordion>
+            {/* <Accordion>
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
                 <Typography variant="h6">조건 매칭</Typography>
             </AccordionSummary>
@@ -976,13 +963,13 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                 control={control}
                 label="Path"
                 idPrefix={formId.toString()}
-                />
+                /> */}
                 {/* host_header, http_header_name 등 추가 가능 */}
-            </AccordionDetails>
-            </Accordion>
+            {/* </AccordionDetails>
+            </Accordion> */}
 
             {/* 응답 동작 */}
-            <Accordion>
+            {/* <Accordion>
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
                 <Typography variant="h6">응답 동작</Typography>
             </AccordionSummary>
@@ -1010,15 +997,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
             </AccordionDetails>
             </Accordion>
 
-            <div style={{ display: 'flex', gap: 12, marginTop: 16 }}>
-            <Button type="submit" variant="contained" aria-label="폼 저장">
-                저장
-            </Button>
-            <Button variant="outlined" color="error" onClick={handleFormDelete}
-            >
-                삭제
-            </Button>
-            </div>
+             */}
         </form>
     );
 }, (prevProps, nextProps) => {
