@@ -15,7 +15,9 @@ import {
     Button,
     Tooltip,
     Typography,
-    Box
+    Box,
+    FormControl,
+    FormHelperText
 } from '@mui/material';
 
 import '../css/nav.css';
@@ -23,7 +25,7 @@ import '../css/nav.css';
 import { GlobalContext } from '../context/GlobalContext';
 import { ToastContext } from '../context/ToastContext';
 import { ParsingContext } from '../context/ParsingContext';
-import { getValue } from '@testing-library/user-event/dist/utils';
+import { FormattingContext } from '../context/FormattingContext';
 
 const AwsLbListenerRuleCreateForm = React.memo(({ 
     formId,
@@ -48,27 +50,43 @@ const AwsLbListenerRuleCreateForm = React.memo(({
 
     const {
         parseKeyValueParams,
-        serializeKeyValueParams
+        serializeKeyValueParams,
+        serializeKeyParams
     } = React.useContext(ParsingContext);
+
+    const {
+        normalizeFormData
+    } = React.useContext(FormattingContext);
+
+    const [baseAccoIsOpen, setBaseAccoIsOpen]       = React.useState<boolean>(false);
+    const [actionAccoIsOpen, setActionAccoIsOpen]   = React.useState<boolean>(false);
+    const [cognitoAccoIsOpen, setCognitoAccoIsOpen] = React.useState<boolean>(false);
+    const [oidcAccoIsOpen, setOidcAccoIsOpen]       = React.useState<boolean>(false);
+    const [fixedAccoIsOpen, setFixedAccoIsOpen]     = React.useState<boolean>(false);
+    const [forwardAccoIsOpen, setForwardAccoIsOpen] = React.useState<boolean>(false);
 
     const serializeFormData = (formData: any) => {
         const filterParams = (arr: string[]) =>
             (arr ?? []).filter((item) => item !== '' && item !== '{{__:__}}' && !/^:/.test(item));
-        
+
         return {
             ...formData,
-            type: filterParams(formData?.type),
-            order: filterParams(formData?.order),
+            type: filterParams(serializeKeyParams(formData?.type)),
+            order: filterParams(serializeKeyParams(formData?.order)),
             cognito_authentication_request_extra_params: filterParams(serializeKeyValueParams(formData?.cognito_authentication_request_extra_params)),
-            oidc_authentication_request_extra_params: filterParams(serializeKeyValueParams(formData?.oidc_authentication_request_extra_params))
+            oidc_authentication_request_extra_params: filterParams(serializeKeyValueParams(formData?.oidc_authentication_request_extra_params)),
+            arn: filterParams(serializeKeyParams(formData?.arn))
         };
     };
 
     const parseFormData = (formData: any) => {
         return {
             ...formData,
+            type: parseKeyValueParams(formData?.type),
+            order: parseKeyValueParams(formData?.order),
             cognito_authentication_request_extra_params: parseKeyValueParams(formData?.cognito_authentication_request_extra_params),
-            oidc_authentication_request_extra_params: parseKeyValueParams(formData?.oidc_authentication_request_extra_params)
+            oidc_authentication_request_extra_params: parseKeyValueParams(formData?.oidc_authentication_request_extra_params),
+            arn: parseKeyValueParams(formData?.arn)
         };
     };
 
@@ -77,8 +95,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({
         const baseValues = {
             listener_arn: 'arn:aws:elasticloadbalancing:::listener',
             priority: '',
-            type: ['forward'],
-            order: ['forward:1'],
+            type: [''],
+            order: [''],
             target_group_arn: '',
             cognito_authentication_request_extra_params: [''],
             cognito_on_unauthenticated_request: '',
@@ -103,8 +121,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({
             message_body: '',
             fixed_status_code: '',
             duration: '',
-            enabled: '',
-            arn: '',
+            enabled: false,
+            arn: [''],
             weight: '',
             host: '',
             path: '',
@@ -122,7 +140,9 @@ const AwsLbListenerRuleCreateForm = React.memo(({
             tags: ''
         };
 
-        return parseFormData({ ...baseValues, ...defaultValues });        
+        const normalizedValues = normalizeFormData(defaultValues);
+
+        return parseFormData({ ...baseValues, ...normalizedValues });        
     }, [defaultValues]);
 
     const { 
@@ -148,8 +168,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({
     });
 
     const typeLastIndex                         = typeFields.length - 1;
-    const typeInputValuesRef                    = React.useRef<string[]>(defaultFormValues?.type);
-    const [typeInputValues, setTypeInputValues] = React.useState<string[]>(defaultFormValues?.type);
+    const typeInputValuesRef                    = React.useRef<{ key: string; value: string }[]>(defaultFormValues?.type);
+    const [typeInputValues, setTypeInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues?.type);
 
     const { 
         fields: orderFields,
@@ -161,8 +181,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({
     });
 
     const orderLastIndex                          = orderFields.length - 1;
-    const orderInputValuesRef                     = React.useRef<string[]>(defaultFormValues?.order);
-    const [orderInputValues, setOrderInputValues] = React.useState<string[]>(defaultFormValues?.order);
+    const orderInputValuesRef                     = React.useRef<{ key: string; value: string }[]>(defaultFormValues?.order);
+    const [orderInputValues, setOrderInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues?.order);
 
     const { 
         fields: cognitoAuthenticationRequestExtraParamsFields,
@@ -195,6 +215,19 @@ const AwsLbListenerRuleCreateForm = React.memo(({
         oidcAuthenticationRequestExtraParamsInputValues,
         setOidcAuthenticationRequestExtraParamsInputValues
     ] = React.useState<{ key: string; value: string }[]>(defaultFormValues?.oidc_authentication_request_extra_params);
+
+    const { 
+        fields: arnFields,
+        append: arnAppend,
+        remove: arnRemove
+    } = useFieldArray({
+        control,
+        name: 'arn'
+    });
+
+    const arnLastIndex                        = arnFields.length - 1;
+    const arnInputValuesRef                   = React.useRef<{ key: string; value: string }[]>(defaultFormValues?.arn);
+    const [arnInputValues, setArnInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues?.arn);
 
     const ControlledTextField = ({
         name,
@@ -244,25 +277,38 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                 render={({ field, fieldState }) => {
                     if (type === 'switch') {
                         return (
-                            <FormControlLabel
-                                control={
-                                    <Switch
-                                        {...field}
-                                        checked={!!field.value}
-                                        onChange={(e) => {
-                                            field.onChange(e.target.checked);
-                                            onChange?.(e);
-                                        }}
-                                        onBlur={(e) => {
-                                            field.onBlur();
-                                            onBlur?.(e);
-                                        }}
-                                        onKeyDown={onKeyDown}
-                                    />
-                                }
-                                label={label}
+                            <FormControl
+                                error={!!fieldState.error}
+                                required={required}
                                 sx={sx}
-                            />
+                                component="fieldset"
+                            >
+                                <FormControlLabel
+                                    control={
+                                        <Switch
+                                            {...field}
+                                            checked={!!field.value}
+                                            onChange={(e) => {
+                                                field.onChange(e.target.checked);
+                                                onChange?.(e);
+                                            }}
+                                            onBlur={(e) => {
+                                                field.onBlur();
+                                                onBlur?.(e);
+                                            }}
+                                            onKeyDown={onKeyDown}
+                                        />
+                                    }
+                                    label={label}
+                                    sx={sx}
+                                />
+                                {(
+                                    fieldState.error?.message || helperText) && (
+                                    <FormHelperText>
+                                        {fieldState.error?.message || helperText}
+                                    </FormHelperText>
+                                )}
+                            </FormControl>
                         );
                     } else {
                         return (
@@ -315,6 +361,20 @@ const AwsLbListenerRuleCreateForm = React.memo(({
     }, [getValues, registerGetValues]);
     
     const handleFormSubmit = (formData: any) => {
+
+        if (typeInputValuesRef.current.some((item) => item.key === 'authenticate-cognito') && cognitoAuthenticationRequestExtraParamsInputValuesRef.current.some((item) => item.key === '')) {
+            setCognitoAccoIsOpen(true);
+            cognitoAuthenticationRequestExtraParamsInputValuesRef.current.forEach(({ key }, index) => { if (!key) { setError(`cognito_authentication_request_extra_params.${index}.key`, { type: 'manual', message: 'key 설정은 필수입니다.' }); }});
+            toast.error('입력값을 다시 확인해주세요.', toastOptions.message);
+            return;
+        }
+
+
+
+
+
+
+
         const newFormData = serializeFormData(formData);
         
         const exists = Boolean(createFormDataMap?.[formId]);
@@ -371,7 +431,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
             setValue(name, value);
 
             if (typeof index === 'number') {
-                ref.current[index] = value;
+                ref.current[index].key = value;
             } else {
                 ref.current = value;
             }
@@ -382,12 +442,12 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                 calledSetters.add(setter);
             }
         });
-    };
-      
+    };      
+
     return (
         <form onSubmit={handleSubmit(handleFormSubmit, handleFormInvalid)} className="aws-resource-create-page-accordion-wrapper">
 
-            <Accordion>
+            <Accordion expanded={baseAccoIsOpen} onChange={() => setBaseAccoIsOpen((prev) => !prev)}>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
                     <Typography sx={{ fontWeight: 'bold' }}>기본 설정</Typography>
                 </AccordionSummary>
@@ -480,7 +540,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                 </AccordionDetails>
             </Accordion>
 
-            <Accordion>
+            <Accordion expanded={actionAccoIsOpen} onChange={() => setActionAccoIsOpen((prev) => !prev)}>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
                     <Typography sx={{ fontWeight: 'bold' }}>Action 설정</Typography>
                 </AccordionSummary>
@@ -501,41 +561,42 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                         typeFields.map((field, index) => (
                             <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
                                 <ControlledTextField
-                                    name={`type.${index}`}
+                                    name={`type.${index}.key`}
                                     label={index === 0 ? 'required' : 'optional'}
                                     control={control}
                                     onChange={(e) => {
-                                        typeInputValuesRef.current[index] = e.target.value;
+                                        typeInputValuesRef.current[index].key = e.target.value;
                                     }}
                                     onBlur={() => {
-                                        const value = typeInputValuesRef.current[index];
+                                        const value = typeInputValuesRef.current[index].key;
 
                                         handleFieldCommit([
-                                            { index, name: `type.${index}`, value: value || '', setter: setTypeInputValues, ref: typeInputValuesRef },
-                                            { index, name: `order.${index}`, value: `${value || ''}:`, setter: setOrderInputValues, ref: orderInputValuesRef }
+                                            { index, name: `type.${index}.key`, value: value || '', setter: setTypeInputValues, ref: typeInputValuesRef },
+                                            { index, name: `order.${index}.key`, value: `${value || ''}:`, setter: setOrderInputValues, ref: orderInputValuesRef }
                                         ])
 
                                         if (value === 'authenticate-cognito') {
-                                            setError('user_pool_arn', { type: 'manual', message: 'Cognito 인증을 사용할 경우 user_pool_arn 은 필수입니다.' });
-                                            setError('user_pool_client_id', { type: 'manual', message: 'Cognito 인증을 사용할 경우 user_pool_client_id 은 필수입니다.' });
-                                            setError('user_pool_domain', { type: 'manual', message: 'Cognito 인증을 사용할 경우 user_pool_domain 은 필수입니다.' });
-
+                                            if (!getValues('user_pool_arn')) { setError('user_pool_arn', { type: 'manual', message: 'Cognito 인증을 사용할 경우 user_pool_arn 은 필수입니다.' }); }
+                                            if (!getValues('user_pool_client_id')) { setError('user_pool_client_id', { type: 'manual', message: 'Cognito 인증을 사용할 경우 user_pool_client_id 은 필수입니다.' }); }
+                                            if (!getValues('user_pool_domain')) { setError('user_pool_domain', { type: 'manual', message: 'Cognito 인증을 사용할 경우 user_pool_domain 은 필수입니다.' }); }
+                                            
                                             clearErrors(['authorization_endpoint', 'client_id', 'client_secret', 'issuer', 'token_endpoint', 'user_info_endpoint'])
                                         } else if (value === 'authenticate-oidc') {
-                                            setError('authorization_endpoint', { type: 'manual', message: 'OIDC 인증을 사용할 경우 authorization_endpoint 은 필수입니다.' });
-                                            setError('client_id', { type: 'manual', message: 'OIDC 인증을 사용할 경우 client_id 은 필수입니다.' });
-                                            setError('client_secret', { type: 'manual', message: 'OIDC 인증을 사용할 경우 client_secret 은 필수입니다.' });
-                                            setError('issuer', { type: 'manual', message: 'OIDC 인증을 사용할 경우 issuer 은 필수입니다.' });
-                                            setError('token_endpoint', { type: 'manual', message: 'OIDC 인증을 사용할 경우 token_endpoint 은 필수입니다.' });
-                                            setError('user_info_endpoint', { type: 'manual', message: 'OIDC 인증을 사용할 경우 user_info_endpoint 은 필수입니다.' });
+                                            if (!getValues('authorization_endpoint')) { setError('authorization_endpoint', { type: 'manual', message: 'OIDC 인증을 사용할 경우 authorization_endpoint 은 필수입니다.' }); }
+                                            if (!getValues('client_id')) { setError('client_id', { type: 'manual', message: 'OIDC 인증을 사용할 경우 client_id 은 필수입니다.' }); }
+                                            if (!getValues('client_secret')) { setError('client_secret', { type: 'manual', message: 'OIDC 인증을 사용할 경우 client_secret 은 필수입니다.' }); }
+                                            if (!getValues('issuer')) { setError('issuer', { type: 'manual', message: 'OIDC 인증을 사용할 경우 issuer 은 필수입니다.' }); }
+                                            if (!getValues('token_endpoint')) { setError('token_endpoint', { type: 'manual', message: 'OIDC 인증을 사용할 경우 token_endpoint 은 필수입니다.' }); }
+                                            if (!getValues('user_info_endpoint')) { setError('user_info_endpoint', { type: 'manual', message: 'OIDC 인증을 사용할 경우 user_info_endpoint 은 필수입니다.' }); }
 
                                             clearErrors(['user_pool_arn', 'user_pool_client_id', 'user_pool_domain'])
                                         } else if (value === 'fixed-response') {
-                                            setError('content_type', { type: 'manual', message: '고정 응답을 사용할 경우 content_type 은 필수입니다.' });
+                                            if (!getValues('content_type')) { setError('content_type', { type: 'manual', message: '고정 응답을 사용할 경우 content_type 은 필수입니다.' }); }
 
                                             // [must] forward redirect 끄기
                                         } else if (value === 'forward') {
-                                            setError('enabled', { type: 'manual', message: 'forward 를 사용할 경우 enabled 는 필수입니다.' });
+                                            if (!getValues('enabled')) { setError('enabled', { type: 'manual', message: 'forward 를 사용할 경우 enabled 는 필수입니다.' }); }
+                                            arnInputValuesRef.current.forEach(({ key }, index) => { if (!key) { setError(`arn.${index}.key`, { type: 'manual', message: 'forward 를 사용할 경우 arn 는 필수입니다.' }); }});
 
                                             // [must] fixed-response redirect 끄기
                                         }
@@ -583,22 +644,14 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                         onClick={() => {
                             const activeElement = document.activeElement as HTMLElement | null;
                             if (typeFields.length === 1) {
-                                typeAppend('');
-                                orderAppend('');
+                                typeAppend({ key: '', value: '' });
+                                orderAppend({ key: '', value: '' });
 
-                                typeInputValuesRef.current[1] = '';
-                                orderInputValuesRef.current[1] = '';
+                                typeInputValuesRef.current.push({ key: '', value: '' });
+                                orderInputValuesRef.current.push({ key: '', value: '' });
 
-                                setTypeInputValues((prev) => {
-                                    const newValues = [...prev];
-                                    newValues[1] = '';
-                                    return newValues;
-                                });
-                                setOrderInputValues((prev) => {
-                                    const newValues = [...prev];
-                                    newValues[1] = '';
-                                    return newValues;
-                                });
+                                setTypeInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                                setOrderInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
                             }
                             setTimeout(() => {
                                 if (activeElement) {
@@ -626,15 +679,15 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                         orderFields.map((field, index) => (
                             <ControlledTextField
                                 key={field.id}
-                                name={`order.${index}`}
+                                name={`order.${index}.key`}
                                 label={index === 0 ? 'required' : 'optional'}
                                 control={control}
                                 onChange={(e) => {
-                                    orderInputValuesRef.current[index] = e.target.value;
+                                    orderInputValuesRef.current[index].key = e.target.value;
                                 }}
                                 onBlur={() => {
                                     handleFieldCommit([ 
-                                        { index, name: `order.${index}`, value: orderInputValuesRef.current?.[index] || '', setter: setOrderInputValues, ref: orderInputValuesRef }
+                                        { index, name: `order.${index}.key`, value: orderInputValuesRef.current[index].key || '', setter: setOrderInputValues, ref: orderInputValuesRef }
                                     ]);
                                 }}
                                 onKeyDown={(e) => {
@@ -643,7 +696,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                                         (e.target as HTMLInputElement).blur();
                                     }
                                 }}
-                                helperText={`${typeInputValues[index] || `type[${index}]`} 동작의 order 값을 설정해주세요.`}
+                                helperText={`${typeInputValues[index].key || `type[${index}]`} 동작의 order 값을 설정해주세요.`}
                                 idPrefix={formId.toString()}
                                 rules={ index === 0 ? { required: '기본 동작의 order 설정은 필수입니다.' } : {} }
                                 required={index === 0}
@@ -690,7 +743,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                 </AccordionDetails>
             </Accordion>
 
-            <Accordion>
+            <Accordion expanded={cognitoAccoIsOpen} onChange={() => setCognitoAccoIsOpen((prev) => !prev)}>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
                     <Typography sx={{ fontWeight: 'bold' }}>Cognito 설정</Typography>
                 </AccordionSummary>
@@ -774,16 +827,12 @@ const AwsLbListenerRuleCreateForm = React.memo(({
 
                             const len = cognitoAuthenticationRequestExtraParamsFields.length;
 
-                            if (len >= 1 && len <= 9) {
+                            if (len <= 9) {
                                 cognitoAuthenticationRequestExtraParamsAppend({ key: '', value: '' });
 
-                                cognitoAuthenticationRequestExtraParamsInputValuesRef.current[1] = { key: '', value: '' };
-
-                                setCognitoAuthenticationRequestExtraParamsInputValues((prev) => {
-                                    const newValues = [...prev];
-                                    newValues[1] = { key: '', value: '' };
-                                    return newValues;
-                                });
+                                cognitoAuthenticationRequestExtraParamsInputValuesRef.current.push({ key: '', value: '' });
+                                
+                                setCognitoAuthenticationRequestExtraParamsInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
                             }
                             setTimeout(() => {
                                 if (activeElement) {
@@ -948,7 +997,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
 
                     <ControlledTextField
                         name='user_pool_arn'
-                        label={typeInputValuesRef.current?.includes('authenticate-cognito') ? 'required' : 'optional'}
+                        label={typeInputValuesRef.current.some((item) => item.key === 'authenticate-cognito') ? 'required' : 'optional'}
                         control={control}
                         onKeyDown={(e) => {
                             if (e.key === 'Enter') {
@@ -978,7 +1027,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
 
                     <ControlledTextField
                         name='user_pool_client_id'
-                        label={typeInputValuesRef.current?.includes('authenticate-cognito') ? 'required' : 'optional'}
+                        label={typeInputValuesRef.current.some((item) => item.key === 'authenticate-cognito') ? 'required' : 'optional'}
                         control={control}
                         onKeyDown={(e) => {
                             if (e.key === 'Enter') {
@@ -1008,7 +1057,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
 
                     <ControlledTextField
                         name='user_pool_domain'
-                        label={typeInputValuesRef.current?.includes('authenticate-cognito') ? 'required' : 'optional'}
+                        label={typeInputValuesRef.current.some((item) => item.key === 'authenticate-cognito') ? 'required' : 'optional'}
                         control={control}
                         onKeyDown={(e) => {
                             if (e.key === 'Enter') {
@@ -1029,7 +1078,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                 </AccordionDetails>
             </Accordion>
 
-            <Accordion>
+            <Accordion expanded={oidcAccoIsOpen} onChange={() => setOidcAccoIsOpen((prev) => !prev)}>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
                     <Typography sx={{ fontWeight: 'bold' }}>OIDC 설정</Typography>
                 </AccordionSummary>
@@ -1113,16 +1162,12 @@ const AwsLbListenerRuleCreateForm = React.memo(({
 
                             const len = oidcAuthenticationRequestExtraParamsFields.length;
 
-                            if (len >= 1 && len <= 9) {
+                            if (len <= 9) {
                                 oidcAuthenticationRequestExtraParamsAppend({ key: '', value: '' });
 
-                                oidcAuthenticationRequestExtraParamsInputValuesRef.current[1] = { key: '', value: '' };
+                                oidcAuthenticationRequestExtraParamsInputValuesRef.current.push({ key: '', value: '' });
 
-                                setOidcAuthenticationRequestExtraParamsInputValues((prev) => {
-                                    const newValues = [...prev];
-                                    newValues[1] = { key: '', value: '' };
-                                    return newValues;
-                                });
+                                setOidcAuthenticationRequestExtraParamsInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
                             }
                             setTimeout(() => {
                                 if (activeElement) {
@@ -1148,7 +1193,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
 
                     <ControlledTextField
                         name='authorization_endpoint'
-                        label={typeInputValuesRef.current?.includes('authenticate-oidc') ? 'required' : 'optional'}
+                        label={typeInputValuesRef.current.some((item) => item.key === 'authenticate-oidc') ? 'required' : 'optional'}
                         control={control}
                         onKeyDown={(e) => {
                             if (e.key === 'Enter') {
@@ -1178,7 +1223,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
 
                     <ControlledTextField
                         name='client_id'
-                        label={typeInputValuesRef.current?.includes('authenticate-oidc') ? 'required' : 'optional'}
+                        label={typeInputValuesRef.current.some((item) => item.key === 'authenticate-oidc') ? 'required' : 'optional'}
                         control={control}
                         onKeyDown={(e) => {
                             if (e.key === 'Enter') {
@@ -1208,7 +1253,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
 
                     <ControlledTextField
                         name='client_secret'
-                        label={typeInputValuesRef.current?.includes('authenticate-oidc') ? 'required' : 'optional'}
+                        label={typeInputValuesRef.current.some((item) => item.key === 'authenticate-oidc') ? 'required' : 'optional'}
                         control={control}
                         type="password"
                         onKeyDown={(e) => {
@@ -1239,7 +1284,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
 
                     <ControlledTextField
                         name='issuer'
-                        label={typeInputValuesRef.current?.includes('authenticate-oidc') ? 'required' : 'optional'}
+                        label={typeInputValuesRef.current.some((item) => item.key === 'authenticate-oidc') ? 'required' : 'optional'}
                         control={control}
                         onKeyDown={(e) => {
                             if (e.key === 'Enter') {
@@ -1408,7 +1453,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
 
                     <ControlledTextField
                         name='token_endpoint'
-                        label={typeInputValuesRef.current?.includes('authenticate-oidc') ? 'required' : 'optional'}
+                        label={typeInputValuesRef.current.some((item) => item.key === 'authenticate-oidc') ? 'required' : 'optional'}
                         control={control}
                         onKeyDown={(e) => {
                             if (e.key === 'Enter') {
@@ -1438,7 +1483,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
 
                     <ControlledTextField
                         name='user_info_endpoint'
-                        label={typeInputValuesRef.current?.includes('authenticate-oidc') ? 'required' : 'optional'}
+                        label={typeInputValuesRef.current.some((item) => item.key === 'authenticate-oidc') ? 'required' : 'optional'}
                         control={control}
                         onKeyDown={(e) => {
                             if (e.key === 'Enter') {
@@ -1459,7 +1504,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                 </AccordionDetails>
             </Accordion>
 
-            <Accordion>
+            <Accordion expanded={fixedAccoIsOpen} onChange={() => setFixedAccoIsOpen((prev) => !prev)}>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
                     <Typography sx={{ fontWeight: 'bold' }}>고정 응답 설정</Typography>
                 </AccordionSummary>
@@ -1478,7 +1523,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
 
                     <ControlledTextField
                         name='content_type'
-                        label={typeInputValuesRef.current?.includes('fixed-response') ? 'required' : 'optional'}
+                        label={typeInputValuesRef.current.some((item) => item.key === 'fixed-response') ? 'required' : 'optional'}
                         control={control}
                         onKeyDown={(e) => {
                             if (e.key === 'Enter') {
@@ -1565,7 +1610,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
 
 
 
-            <Accordion>
+            <Accordion expanded={forwardAccoIsOpen} onChange={() => setForwardAccoIsOpen((prev) => !prev)}>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
                     <Typography sx={{ fontWeight: 'bold' }}>Forward 설정</Typography>
                 </AccordionSummary>
@@ -1586,7 +1631,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                         name='duration'
                         label='optional'
                         control={control}
-                        helperText='설정 가능한 범위는 1초에서 604800초 (7일) 사이 입니다.'
+                        helperText='설정 가능한 범위는 1초에서 604800초 (7일) 사이 입니다. (stickiness)'
                         idPrefix={formId.toString()}
                         type="number"
                         htmlInputProps={{ 
@@ -1633,19 +1678,127 @@ const AwsLbListenerRuleCreateForm = React.memo(({
 
                     <ControlledTextField
                         name='enabled'
-                        label={typeInputValuesRef.current?.includes('forward') ? 'required' : 'optional'}
+                        label={typeInputValuesRef.current.some((item) => item.key === 'forward') ? 'required' : 'optional'}
                         control={control}
                         type='switch'
-                        helperText="로그인 세션이나 사용자 상태 정보를 서버 간 공유 없이 유지할 수 있습니다."
+                        helperText="로그인 세션이나 사용자 상태 정보를 서버 간 공유 없이 유지할 수 있습니다. (stickiness)"
                         idPrefix={formId.toString()}
                         sx={{
                             '& .MuiFormHelperText-root': {
                                 marginTop: '10px',
-                                marginBottom: '20px',
                                 fontSize: '0.65rem'
                             }
                         }}
                     />
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                    {/* arn */}
+                    <Tooltip title="여러 Target Group 을 등록하면 트래픽을 비율에 따라 분산시킬 수 있으며, 점진적 배포 등 다양한 시나리오에 활용할 수 있습니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                arn
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    {
+                        arnFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`arn.${index}.key`}
+                                    label={typeInputValuesRef.current.some((item) => item.key === 'forward') ? 'required' : 'optional'}
+                                    control={control}
+                                    onChange={(e) => {
+                                        arnInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = arnInputValuesRef.current[index].key;
+
+                                        handleFieldCommit([
+                                            { index, name: `arn.${index}.key`, value: value || '', setter: setArnInputValues, ref: arnInputValuesRef }
+                                        ])
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === arnLastIndex ? "하나 이상의 Target Group ARN 을 등록할 수 있습니다. (최대 5개 설정 가능)" : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        if (arnFields.length >= 2) {
+                                            arnRemove(index);
+                                        }
+                                    }}
+                                    disabled={arnFields.length === 1 || (index === 0 && arnFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content'
+                                    }}
+                                    >
+                                        삭제
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+
+                            const len = arnFields.length;
+
+                            if (len <= 4) {
+                                arnAppend({ key: '', value: '' });
+
+                                arnInputValuesRef.current.push({ key: '', value: '' });
+
+                                setArnInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={arnFields.length >= 5 }
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }}}
+                    >
+                        추가
+                    </Button>
+
+
 
 
 

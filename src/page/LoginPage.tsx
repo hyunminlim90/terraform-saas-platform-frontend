@@ -80,8 +80,6 @@ const LoginPage: React.FC = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
 
-        setIsLoading(true);
-
         e.preventDefault();
         
         if (!authEmail || !authPassword) {
@@ -98,6 +96,8 @@ const LoginPage: React.FC = () => {
             toast.error('비밀번호는 최소 8자 이상이며, 영문자와 특수문자를 포함해야 합니다.', toastOptions.message);
             return;
         }
+
+        setIsLoading(true);
     
         setResource(null);
         setResourcesToDelete(null);
@@ -111,8 +111,6 @@ const LoginPage: React.FC = () => {
             authEmail,
             authPassword
         );
-
-        setIsLoading(false);
     };
 
     // console.log("LoginPage 렌더링됨");

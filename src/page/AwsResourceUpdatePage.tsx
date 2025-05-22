@@ -10,7 +10,7 @@ import { SearchContext } from '../context/SearchContext';
 import { AwsColumnContext } from '../context/AwsColumnContext';
 import { GlobalContext } from '../context/GlobalContext';
 
-import AwsLbListenerRuleUpdateRows from '../component/AwsLbListenerRuleUpdateRows';
+import AwsLbListenerRuleUpdateRows from '../aws/AwsLbListenerRuleUpdateRows';
 import ResourceSaveModal from '../component/ResourceSaveModal';
 import Sidebar from '../component/Sidebar';
 

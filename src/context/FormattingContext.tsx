@@ -5,7 +5,8 @@ import { FormattingProviderProps, FormattingContextType } from '../types/Formatt
 
 export const FormattingContext = React.createContext<FormattingContextType>({
     convertTopLevelKeysToCamelCase: (obj: any) => obj,
-    convertTopLevelKeysToSnakeCase: (obj: any) => obj
+    convertTopLevelKeysToSnakeCase: (obj: any) => obj,
+    normalizeFormData: (formData) => formData
 });
 
 export const FormattingProvider = ({ children }: FormattingProviderProps) => {
@@ -24,11 +25,24 @@ export const FormattingProvider = ({ children }: FormattingProviderProps) => {
         return obj;
     };
 
+    const normalizeFormData = (formData: any) => {
+        const result = { ...formData };
+
+        for (const key in result) {
+            if (Array.isArray(result[key]) && result[key].length === 0) {
+                result[key] = [''];
+            }
+        }
+
+        return result;
+    };
+
     // console.log("FormattingContext 렌더링됨");
     return (
         <FormattingContext.Provider value={{
             convertTopLevelKeysToCamelCase,
-            convertTopLevelKeysToSnakeCase
+            convertTopLevelKeysToSnakeCase,
+            normalizeFormData
         }}> 
             {children} 
         </FormattingContext.Provider>

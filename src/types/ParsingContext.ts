@@ -5,4 +5,5 @@ export interface ParsingProviderProps {
 export interface ParsingContextType {
     parseKeyValueParams: (params?: string[]) => { key: string; value: string; }[];
     serializeKeyValueParams: (params?: { key: string; value: string; }[]) => string[];
+    serializeKeyParams: (params?: { key: string; value: string; }[]) => string[];
 }

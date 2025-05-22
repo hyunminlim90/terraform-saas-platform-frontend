@@ -4,7 +4,8 @@ import { ParsingProviderProps, ParsingContextType } from '../types/ParsingContex
 
 export const ParsingContext = React.createContext<ParsingContextType>({
     parseKeyValueParams: () => [],
-    serializeKeyValueParams: () => []
+    serializeKeyValueParams: () => [],
+    serializeKeyParams: () => []
 });
 
 export const ParsingProvider = ({ children }: ParsingProviderProps) => {
@@ -20,11 +21,16 @@ export const ParsingProvider = ({ children }: ParsingProviderProps) => {
         return params.map(({ key, value }) => `${key}{{__:__}}${value}`);
     };
 
+    const serializeKeyParams = (params: { key: string; value: string }[] = []): string[] => {
+        return params.map(({ key }) => `${key}`);
+    };
+
     // console.log("ParsingContext 렌더링됨");
     return (
         <ParsingContext.Provider value={{
             parseKeyValueParams,
-            serializeKeyValueParams
+            serializeKeyValueParams,
+            serializeKeyParams
         }}> 
             {children} 
         </ParsingContext.Provider>

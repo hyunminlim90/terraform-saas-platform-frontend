@@ -84,8 +84,6 @@ const SignUpPage: React.FC = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
 
-        setIsLoading(true);
-
         e.preventDefault();
     
         if (!authEmail || !authPassword || !confirmPassword) {
@@ -108,14 +106,14 @@ const SignUpPage: React.FC = () => {
             return;
         }
 
+        setIsLoading(true);
+
         await signupFetchApi(
             'java-sso.opentofu.click:1443',
             '/api/v1/auth/sign-up',
             authEmail,
             authPassword
         );
-
-        setIsLoading(false);
     };
 
     const handleSendVerification = async () => {
