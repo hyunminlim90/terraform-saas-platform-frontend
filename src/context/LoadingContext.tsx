@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { LoadingProviderProps, LoadingContextType } from '../types/LoadingContext';
+import { LoadingProviderProps, LoadingContextType } from '../types/context/LoadingContext';
 
 export const LoadingContext = React.createContext<LoadingContextType>({
     isLoading: false,

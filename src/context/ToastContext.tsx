@@ -1,7 +1,7 @@
 import React from 'react';
 import { ToastOptions } from 'react-toastify';
 
-import { ToastProviderProps, ToastContextType, ToastType } from '../types/ToastContext'
+import { ToastProviderProps, ToastContextType, ToastType } from '../types/context/ToastContext'
 
 const defaultToastOptions: Record<ToastType, ToastOptions> = {
     message: {

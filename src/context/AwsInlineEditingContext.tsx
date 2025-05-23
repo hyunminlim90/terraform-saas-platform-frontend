@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { AwsInlineEditingProviderProps, AwsInlineEditingContextType } from '../types/AwsInlineEditingContext'
+import { AwsInlineEditingProviderProps, AwsInlineEditingContextType } from '../types/context/AwsInlineEditingContext'
 
 import { GlobalContext } from '../context/GlobalContext';
 

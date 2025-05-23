@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { AuthProviderProps, AuthContextType } from '../types/AuthContext'
+import { AuthProviderProps, AuthContextType } from '../types/context/AuthContext'
 
 export const AuthContext = React.createContext<AuthContextType>({
 

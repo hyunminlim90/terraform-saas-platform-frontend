@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { AwsPaginationProviderProps, AwsPaginationContextType } from '../types/AwsPaginationContext'
+import { AwsPaginationProviderProps, AwsPaginationContextType } from '../types/context/AwsPaginationContext'
 
 export const AwsPaginationContext = React.createContext<AwsPaginationContextType>({
     currentPage: 1,

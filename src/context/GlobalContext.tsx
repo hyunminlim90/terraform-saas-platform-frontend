@@ -3,8 +3,8 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { ToastOptions } from 'react-toastify';
 
-import { GlobalProviderProps, GlobalContextType, Token, ApiConfig } from '../types/GlobalContext';
-import { ToastType } from '../types/ToastContext'
+import { GlobalProviderProps, GlobalContextType, Token, ApiConfig } from '../types/context/GlobalContext';
+import { ToastType } from '../types/context/ToastContext'
 
 export const GlobalContext = React.createContext<GlobalContextType>({
     emailCodeTimerActive: null,

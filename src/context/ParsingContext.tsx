@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { ParsingProviderProps, ParsingContextType } from '../types/ParsingContext'
+import { ParsingProviderProps, ParsingContextType } from '../types/context/ParsingContext'
 
 export const ParsingContext = React.createContext<ParsingContextType>({
     parseKeyValueParams: () => [],

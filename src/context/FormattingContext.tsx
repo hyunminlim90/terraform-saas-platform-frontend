@@ -1,7 +1,7 @@
 import React from 'react';
 import { camelCase, snakeCase, isPlainObject, mapKeys } from 'lodash';
 
-import { FormattingProviderProps, FormattingContextType } from '../types/FormattingContext';
+import { FormattingProviderProps, FormattingContextType } from '../types/context/FormattingContext';
 
 export const FormattingContext = React.createContext<FormattingContextType>({
     convertTopLevelKeysToCamelCase: (obj: any) => obj,

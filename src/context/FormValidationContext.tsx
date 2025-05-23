@@ -1,7 +1,7 @@
 import React from 'react';
 import { toast } from 'react-toastify';
 
-import { FormValidationProviderProps, FormValidationContextType } from '../types/FormValidationContext';
+import { FormValidationProviderProps, FormValidationContextType } from '../types/context/FormValidationContext';
 
 import { GlobalContext } from '../context/GlobalContext';
 import { ToastContext } from '../context/ToastContext';

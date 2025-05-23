@@ -2,7 +2,7 @@ import React from 'react';
 import { toast } from 'react-toastify';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 
-import { AwsHandleProviderProps, AwsHandleContextType } from '../types/AwsHandleContext'
+import { AwsHandleProviderProps, AwsHandleContextType } from '../types/context/AwsHandleContext'
 
 import { GlobalContext } from '../context/GlobalContext';
 import { ToastContext } from '../context/ToastContext';

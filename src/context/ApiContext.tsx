@@ -2,8 +2,8 @@ import React from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
 
-import { ApiProviderProps, ApiContextType } from '../types/ApiContext';
-import { Token } from '../types/GlobalContext';
+import { ApiProviderProps, ApiContextType } from '../types/context/ApiContext';
+import { Token } from '../types/context/GlobalContext';
 
 import { ToastContext } from '../context/ToastContext';
 import { GlobalContext } from '../context/GlobalContext';

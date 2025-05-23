@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { AwsColumnProviderProps, AwsColumnContextType } from '../types/AwsColumnContext'
+import { AwsColumnProviderProps, AwsColumnContextType } from '../types/context/AwsColumnContext'
 
 export const AwsColumnContext = React.createContext<AwsColumnContextType>({
     awsLbListenerRuleColumns: []

@@ -1,24 +1,11 @@
 import React from 'react';
 import { toast } from 'react-toastify';
-import { useForm, Controller, useFieldArray } from 'react-hook-form';
+import { useForm, useFieldArray } from 'react-hook-form';
+import { Accordion, AccordionSummary, AccordionDetails, Button, Tooltip, Typography, Box } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
-import { SxProps, Theme } from '@mui/material/styles';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import Switch from '@mui/material/Switch';
 
-import {
-    Accordion,
-    AccordionSummary,
-    AccordionDetails,
-    TextField,
-    Button,
-    Tooltip,
-    Typography,
-    Box,
-    FormControl,
-    FormHelperText
-} from '@mui/material';
+import { AwsLbListenerRuleCreateFormProps } from '../types/AwsLbListenerRuleCreateForm'
 
 import '../css/nav.css';
 
@@ -26,18 +13,11 @@ import { GlobalContext } from '../context/GlobalContext';
 import { ToastContext } from '../context/ToastContext';
 import { ParsingContext } from '../context/ParsingContext';
 import { FormattingContext } from '../context/FormattingContext';
+import { FormFieldHandleContext } from '../context/FormFieldHandleContext';
 
-const AwsLbListenerRuleCreateForm = React.memo(({ 
-    formId,
-    onDelete,
-    defaultValues,
-    registerGetValues
-}: {
-    formId: number;
-    onDelete: () => void;
-    defaultValues?: any;
-    registerGetValues?: (getValues: () => any) => void;
-}) => {
+import { ControlledTextField } from '../component/FormFields'
+
+const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValues, registerGetValues }: AwsLbListenerRuleCreateFormProps ) => {
 
     const { 
         createFormDataMap,
@@ -57,6 +37,11 @@ const AwsLbListenerRuleCreateForm = React.memo(({
     const {
         normalizeFormData
     } = React.useContext(FormattingContext);
+
+    const {
+        handleFieldCommit,
+        handleFieldErrors
+    } = React.useContext(FormFieldHandleContext);
 
     const [baseAccoIsOpen, setBaseAccoIsOpen]       = React.useState<boolean>(false);
     const [actionAccoIsOpen, setActionAccoIsOpen]   = React.useState<boolean>(false);
@@ -93,7 +78,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
     const defaultFormValues = React.useMemo(() => {
 
         const baseValues = {
-            listener_arn: 'arn:aws:elasticloadbalancing:::listener',
+            listener_arn: '',
             priority: '',
             type: [''],
             order: [''],
@@ -151,8 +136,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
         getValues,
         setValue,
         setError,
-        clearErrors,
-        formState: { errors }
+        clearErrors
     } = useForm<any>({
         defaultValues: defaultFormValues,
         mode: 'onBlur'
@@ -229,145 +213,44 @@ const AwsLbListenerRuleCreateForm = React.memo(({
     const arnInputValuesRef                   = React.useRef<{ key: string; value: string }[]>(defaultFormValues?.arn);
     const [arnInputValues, setArnInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues?.arn);
 
-    const ControlledTextField = ({
-        name,
-        control,
-        label,
-        helperText,
-        type = 'text',
-        multiline = false,
-        rows,
-        required = false,
-        idPrefix,
-        sx,
-        slotProps,
-        onWheel,
-        onKeyDown,
-        htmlInputProps,
-        onChange,
-        onBlur,
-        rules
-    }: {
-        name: any;
-        control: any;
-        label?: React.ReactNode;
-        helperText?: string;
-        type?: string;
-        multiline?: boolean;
-        rows?: number;
-        required?: boolean;
-        idPrefix: string;
-        sx?: SxProps<Theme>;
-        slotProps?: {
-            formHelperText?: any;
-            htmlInput?: React.InputHTMLAttributes<HTMLInputElement>;
-        };
-        onWheel?: React.WheelEventHandler<HTMLDivElement>;
-        htmlInputProps?: React.InputHTMLAttributes<HTMLInputElement>;
-        onChange?: React.ChangeEventHandler<HTMLInputElement | HTMLTextAreaElement>;
-        onKeyDown?: React.KeyboardEventHandler<any>;
-        onBlur?: React.FocusEventHandler<any>;
-        rules?: any;
-    }) => {
-        return (
-            <Controller
-                name={name}
-                control={control}
-                rules={rules}
-                render={({ field, fieldState }) => {
-                    if (type === 'switch') {
-                        return (
-                            <FormControl
-                                error={!!fieldState.error}
-                                required={required}
-                                sx={sx}
-                                component="fieldset"
-                            >
-                                <FormControlLabel
-                                    control={
-                                        <Switch
-                                            {...field}
-                                            checked={!!field.value}
-                                            onChange={(e) => {
-                                                field.onChange(e.target.checked);
-                                                onChange?.(e);
-                                            }}
-                                            onBlur={(e) => {
-                                                field.onBlur();
-                                                onBlur?.(e);
-                                            }}
-                                            onKeyDown={onKeyDown}
-                                        />
-                                    }
-                                    label={label}
-                                    sx={sx}
-                                />
-                                {(
-                                    fieldState.error?.message || helperText) && (
-                                    <FormHelperText>
-                                        {fieldState.error?.message || helperText}
-                                    </FormHelperText>
-                                )}
-                            </FormControl>
-                        );
-                    } else {
-                        return (
-                            <TextField
-                                {...field}
-                                error={!!fieldState.error}
-                                value={field.value}
-                                onChange={(e) => {
-                                    field.onChange(e);
-                                    onChange?.(e);
-                                }}
-                                onBlur={(e) => {
-                                    field.onBlur();
-                                    onBlur?.(e);
-                                }}
-                                id={`${name}_${idPrefix}`}
-                                label={label}
-                                fullWidth
-                                helperText={fieldState.error?.message || helperText}
-                                type={type}
-                                multiline={multiline}
-                                rows={rows}
-                                required={required}
-                                sx={sx}
-                                slotProps={{
-                                    ...slotProps,
-                                    htmlInput: {
-                                        ...slotProps?.htmlInput,
-                                        ...htmlInputProps
-                                    }
-                                }}
-                                onWheel={onWheel}
-                                onKeyDown={onKeyDown}
-                            />
-                        )
-                    }
-                }}
-            />
-        );
-    };
-
-    React.useEffect(() => {
-        if (registerGetValues) {
-            registerGetValues(() => {
-                const values = getValues();
-
-                return serializeFormData(values);
-            });
-        }
-    }, [getValues, registerGetValues]);
+    React.useEffect(() => { if (registerGetValues) { registerGetValues(() => { return serializeFormData(getValues()); }); } }, [getValues, registerGetValues]);
     
     const handleFormSubmit = (formData: any) => {
 
-        if (typeInputValuesRef.current.some((item) => item.key === 'authenticate-cognito') && cognitoAuthenticationRequestExtraParamsInputValuesRef.current.some((item) => item.key === '')) {
-            setCognitoAccoIsOpen(true);
-            cognitoAuthenticationRequestExtraParamsInputValuesRef.current.forEach(({ key }, index) => { if (!key) { setError(`cognito_authentication_request_extra_params.${index}.key`, { type: 'manual', message: 'key 설정은 필수입니다.' }); }});
-            toast.error('입력값을 다시 확인해주세요.', toastOptions.message);
+        if (!formData.listener_arn) { 
+            setBaseAccoIsOpen(true);
+            handleFieldErrors(
+                [{ name: 'listener_arn', type: 'manual', message: 'listener_arn 값은 필수입니다.' }],
+                [],
+                setError, clearErrors
+            );
+            handleFormInvalid();
             return;
         }
+
+        if (!formData.type[0].key) { 
+            setActionAccoIsOpen(true);
+            handleFieldErrors(
+                [{ name: 'type.0.key', type: 'manual', message: '기본 동작의 설정은 필수입니다. (forward redirect fixed-response)' }],
+                [],
+                setError, clearErrors
+            );
+            handleFormInvalid();
+            return;
+        }
+
+
+
+
+        
+
+
+
+
+
+
+
+
 
 
 
@@ -376,7 +259,6 @@ const AwsLbListenerRuleCreateForm = React.memo(({
 
 
         const newFormData = serializeFormData(formData);
-        
         const exists = Boolean(createFormDataMap?.[formId]);
 
         setCreateFormDataMap((prev) => ({
@@ -391,7 +273,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
         }
     };
 
-    const handleFormInvalid = (errors: Record<string, any>) => { toast.error('입력값을 다시 확인해주세요.', toastOptions.message); };
+    const handleFormInvalid = (errors?: Record<string, any>) => { toast.error('입력값을 다시 확인해주세요.', toastOptions.message); };
 
     const handleFormDelete = () => {
         toast(
@@ -423,26 +305,6 @@ const AwsLbListenerRuleCreateForm = React.memo(({
             }
         );
     };
-
-    const handleFieldCommit = (fieldObjects: any[]) => {
-        const calledSetters = new Set();
-
-        fieldObjects.forEach(({ index, name, value, setter, ref }) => {
-            setValue(name, value);
-
-            if (typeof index === 'number') {
-                ref.current[index].key = value;
-            } else {
-                ref.current = value;
-            }
-
-            if (setter && !calledSetters.has(setter)) {
-                const currentValue = typeof index === 'number' ? [...ref.current] : ref.current;
-                setter(currentValue);
-                calledSetters.add(setter);
-            }
-        });
-    };      
 
     return (
         <form onSubmit={handleSubmit(handleFormSubmit, handleFormInvalid)} className="aws-resource-create-page-accordion-wrapper">
@@ -476,13 +338,10 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                         }}
                         helperText="변경 시 새 리소스를 생성합니다."
                         idPrefix={formId.toString()}
-                        rules={{
-                            required: 'listener_arn 값은 필수입니다.'
-                        }}
-                        required
                         sx={{
                             '& .MuiFormHelperText-root': {
                                 marginTop: '10px',
+                                marginBottom: '10px',
                                 fontSize: '0.65rem'
                             }
                         }}
@@ -573,33 +432,51 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                                         handleFieldCommit([
                                             { index, name: `type.${index}.key`, value: value || '', setter: setTypeInputValues, ref: typeInputValuesRef },
                                             { index, name: `order.${index}.key`, value: `${value || ''}:`, setter: setOrderInputValues, ref: orderInputValuesRef }
-                                        ])
+                                        ], setValue)
 
                                         if (value === 'authenticate-cognito') {
-                                            if (!getValues('user_pool_arn')) { setError('user_pool_arn', { type: 'manual', message: 'Cognito 인증을 사용할 경우 user_pool_arn 은 필수입니다.' }); }
-                                            if (!getValues('user_pool_client_id')) { setError('user_pool_client_id', { type: 'manual', message: 'Cognito 인증을 사용할 경우 user_pool_client_id 은 필수입니다.' }); }
-                                            if (!getValues('user_pool_domain')) { setError('user_pool_domain', { type: 'manual', message: 'Cognito 인증을 사용할 경우 user_pool_domain 은 필수입니다.' }); }
-                                            
-                                            clearErrors(['authorization_endpoint', 'client_id', 'client_secret', 'issuer', 'token_endpoint', 'user_info_endpoint'])
-                                        } else if (value === 'authenticate-oidc') {
-                                            if (!getValues('authorization_endpoint')) { setError('authorization_endpoint', { type: 'manual', message: 'OIDC 인증을 사용할 경우 authorization_endpoint 은 필수입니다.' }); }
-                                            if (!getValues('client_id')) { setError('client_id', { type: 'manual', message: 'OIDC 인증을 사용할 경우 client_id 은 필수입니다.' }); }
-                                            if (!getValues('client_secret')) { setError('client_secret', { type: 'manual', message: 'OIDC 인증을 사용할 경우 client_secret 은 필수입니다.' }); }
-                                            if (!getValues('issuer')) { setError('issuer', { type: 'manual', message: 'OIDC 인증을 사용할 경우 issuer 은 필수입니다.' }); }
-                                            if (!getValues('token_endpoint')) { setError('token_endpoint', { type: 'manual', message: 'OIDC 인증을 사용할 경우 token_endpoint 은 필수입니다.' }); }
-                                            if (!getValues('user_info_endpoint')) { setError('user_info_endpoint', { type: 'manual', message: 'OIDC 인증을 사용할 경우 user_info_endpoint 은 필수입니다.' }); }
-
-                                            clearErrors(['user_pool_arn', 'user_pool_client_id', 'user_pool_domain'])
-                                        } else if (value === 'fixed-response') {
-                                            if (!getValues('content_type')) { setError('content_type', { type: 'manual', message: '고정 응답을 사용할 경우 content_type 은 필수입니다.' }); }
-
-                                            // [must] forward redirect 끄기
-                                        } else if (value === 'forward') {
-                                            if (!getValues('enabled')) { setError('enabled', { type: 'manual', message: 'forward 를 사용할 경우 enabled 는 필수입니다.' }); }
-                                            arnInputValuesRef.current.forEach(({ key }, index) => { if (!key) { setError(`arn.${index}.key`, { type: 'manual', message: 'forward 를 사용할 경우 arn 는 필수입니다.' }); }});
-
-                                            // [must] fixed-response redirect 끄기
+                                            handleFieldErrors(
+                                                [
+                                                    { name: 'user_pool_arn', type: 'manual', message: 'Cognito 인증을 사용할 경우 user_pool_arn 은 필수입니다.' },
+                                                    { name: 'user_pool_client_id', type: 'manual', message: 'Cognito 인증을 사용할 경우 user_pool_client_id 은 필수입니다.' },
+                                                    { name: 'user_pool_domain', type: 'manual', message: 'Cognito 인증을 사용할 경우 user_pool_domain 은 필수입니다.' }
+                                                ],
+                                                ['authorization_endpoint', 'client_id', 'client_secret', 'issuer', 'token_endpoint', 'user_info_endpoint'],
+                                                setError, clearErrors
+                                            );
                                         }
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                        // } else if (value === 'authenticate-oidc') {
+                                        //     setError('authorization_endpoint', { type: 'manual', message: 'OIDC 인증을 사용할 경우 authorization_endpoint 은 필수입니다.' });
+                                        //     setError('client_id', { type: 'manual', message: 'OIDC 인증을 사용할 경우 client_id 은 필수입니다.' });
+                                        //     setError('client_secret', { type: 'manual', message: 'OIDC 인증을 사용할 경우 client_secret 은 필수입니다.' });
+                                        //     setError('issuer', { type: 'manual', message: 'OIDC 인증을 사용할 경우 issuer 은 필수입니다.' });
+                                        //     setError('token_endpoint', { type: 'manual', message: 'OIDC 인증을 사용할 경우 token_endpoint 은 필수입니다.' });
+                                        //     setError('user_info_endpoint', { type: 'manual', message: 'OIDC 인증을 사용할 경우 user_info_endpoint 은 필수입니다.' });
+
+                                        //     clearErrors(['user_pool_arn', 'user_pool_client_id', 'user_pool_domain'])
+                                        // } else if (value === 'fixed-response') {
+                                        //     setError('content_type', { type: 'manual', message: '고정 응답을 사용할 경우 content_type 은 필수입니다.' });
+
+                                        //     // [must] forward redirect 끄기
+                                        // } else if (value === 'forward') {
+                                        //     setError('enabled', { type: 'manual', message: 'forward 를 사용할 경우 enabled 는 필수입니다.' });
+                                        //     arnInputValuesRef.current.forEach(({ key }, index) => { if (!key) { setError(`arn.${index}.key`, { type: 'manual', message: 'forward 를 사용할 경우 arn 는 필수입니다.' }); }});
+
+                                        //     // [must] fixed-response redirect 끄기
+                                        // }
                                     }}
                                     onKeyDown={(e) => {
                                         if (e.key === 'Enter') {
@@ -609,11 +486,10 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                                     }}
                                     helperText={index === typeLastIndex ? "forward redirect fixed-response 는 필수 항목입니다. authenticate-* 는 선택 항목이며, 사용 시 기본 타입 중 하나를 반드시 함께 설정해야 합니다." : undefined}
                                     idPrefix={formId.toString()}
-                                    rules={ index === 0 ? { required: '기본 동작 설정은 필수입니다.' } : {} }
-                                    required={index === 0}
                                     sx={{
                                         '& .MuiFormHelperText-root': {
                                             marginTop: '10px',
+                                            marginBottom: '10px',
                                             fontSize: '0.65rem'
                                         }
                                     }}
@@ -622,10 +498,32 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                                     variant="outlined"
                                     color="error"
                                     onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+
                                         if (typeFields.length === 2) {
                                             typeRemove(index);
                                             orderRemove(index);
+
+                                            typeInputValuesRef.current.splice(index, 1);
+                                            orderInputValuesRef.current.splice(index, 1);
+
+                                            setTypeInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+
+                                            setOrderInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
                                         }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
                                     }}
                                     disabled={typeFields.length === 1 || (index === 0 && typeFields.length === 2)}
                                     sx={{
@@ -666,7 +564,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                     </Button>
 
                     {/* order */}
-                    <Tooltip title="order 값이 가장 낮은 동작이 먼저 실행됩니다. 유효한 값은 1부터 50,000 사이입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    {/* <Tooltip title="order 값이 가장 낮은 동작이 먼저 실행됩니다. 유효한 값은 1부터 50,000 사이입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 order
@@ -688,7 +586,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                                 onBlur={() => {
                                     handleFieldCommit([ 
                                         { index, name: `order.${index}.key`, value: orderInputValuesRef.current[index].key || '', setter: setOrderInputValues, ref: orderInputValuesRef }
-                                    ]);
+                                    ], setValue);
                                 }}
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter') {
@@ -708,10 +606,10 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                                 }}
                             />
                         ))
-                    }
+                    } */}
 
                     {/* target_group_arn */}
-                    <Tooltip title='트래픽을 라우팅할 대상 그룹(Target Group)의 ARN입니다.' slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    {/* <Tooltip title='트래픽을 라우팅할 대상 그룹(Target Group)의 ARN입니다.' slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 target_group_arn
@@ -739,7 +637,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                                 fontSize: '0.65rem'
                             }
                         }}
-                    />
+                    /> */}
                 </AccordionDetails>
             </Accordion>
 
@@ -765,8 +663,18 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                             <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
                                 <ControlledTextField
                                     name={`cognito_authentication_request_extra_params.${index}.key`}
-                                    label='optional'
+                                    label={typeInputValuesRef.current.some((item) => item.key === 'authenticate-cognito') ? 'required' : 'optional'}
                                     control={control}
+                                    onChange={(e) => {
+                                        cognitoAuthenticationRequestExtraParamsInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = cognitoAuthenticationRequestExtraParamsInputValuesRef.current[index].key;
+
+                                        handleFieldCommit([
+                                            { index, name: `cognito_authentication_request_extra_params.${index}.key`, value: value || '', setter: setCognitoAuthenticationRequestExtraParamsInputValues, ref: cognitoAuthenticationRequestExtraParamsInputValuesRef }
+                                        ], setValue)
+                                    }}
                                     onKeyDown={(e) => {
                                         if (e.key === 'Enter') {
                                             e.preventDefault();
@@ -1077,16 +985,16 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                     />
                 </AccordionDetails>
             </Accordion>
-
+{/* 
             <Accordion expanded={oidcAccoIsOpen} onChange={() => setOidcAccoIsOpen((prev) => !prev)}>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
                     <Typography sx={{ fontWeight: 'bold' }}>OIDC 설정</Typography>
                 </AccordionSummary>
 
-                <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+                <AccordionDetails sx={{ display: 'grid', gap: '20px' }}> */}
 
                     {/* oidc_authentication_request_extra_params */}
-                    <Tooltip title="인증 엔드포인트로 리디렉션할 때 요청 URL에 포함할 쿼리 파라미터입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    {/* <Tooltip title="인증 엔드포인트로 리디렉션할 때 요청 URL에 포함할 쿼리 파라미터입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 oidc_authentication_request_extra_params
@@ -1179,10 +1087,10 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                         sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }}}
                     >
                         추가
-                    </Button>
+                    </Button> */}
 
                     {/* authorization_endpoint */}
-                    <Tooltip title="사용자가 IdP(아이덴티티 제공자)를 통해 로그인하거나 권한을 승인할 때 리디렉션되는 중요한 인증 경로입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    {/* <Tooltip title="사용자가 IdP(아이덴티티 제공자)를 통해 로그인하거나 권한을 승인할 때 리디렉션되는 중요한 인증 경로입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 authorization_endpoint
@@ -1209,10 +1117,10 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                                 fontSize: '0.65rem'
                             }
                         }}
-                    />
+                    /> */}
 
                     {/* client_id */}
-                    <Tooltip title="애플리케이션이 인증 서버(IdP)에 요청을 보낼 때, 자신이 누구인지를 알리기 위해 이 클라이언트 ID를 포함합니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    {/* <Tooltip title="애플리케이션이 인증 서버(IdP)에 요청을 보낼 때, 자신이 누구인지를 알리기 위해 이 클라이언트 ID를 포함합니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 client_id
@@ -1239,10 +1147,10 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                                 fontSize: '0.65rem'
                             }
                         }}
-                    />
+                    /> */}
 
                     {/* client_secret */}
-                    <Tooltip title="클라이언트가 토큰 엔드포인트에 접근할 때, 클라이언트 ID와 함께 전송되어 인증에 사용됩니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    {/* <Tooltip title="클라이언트가 토큰 엔드포인트에 접근할 때, 클라이언트 ID와 함께 전송되어 인증에 사용됩니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 client_secret
@@ -1270,10 +1178,10 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                                 fontSize: '0.65rem'
                             }
                         }}
-                    />
+                    /> */}
 
                     {/* issuer */}
-                    <Tooltip title="IdP (아이덴티티 제공자)가 누구인지 식별하기 위해 사용하는 고유 URL입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    {/* <Tooltip title="IdP (아이덴티티 제공자)가 누구인지 식별하기 위해 사용하는 고유 URL입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 issuer
@@ -1300,10 +1208,10 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                                 fontSize: '0.65rem'
                             }
                         }}
-                    />
+                    /> */}
 
                     {/* oidc_on_unauthenticated_request */}
-                    <Tooltip title="사용자가 인증되지 않은 경우의 동작입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    {/* <Tooltip title="사용자가 인증되지 않은 경우의 동작입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 oidc_on_unauthenticated_request
@@ -1330,10 +1238,10 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                                 fontSize: '0.65rem'
                             }
                         }}
-                    />
+                    /> */}
 
                     {/* oidc_scope */}
-                    <Tooltip title="IdP(아이덴티티 제공자)에게 요청할 사용자에 대한 클레임 집합입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    {/* <Tooltip title="IdP(아이덴티티 제공자)에게 요청할 사용자에 대한 클레임 집합입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 oidc_scope
@@ -1360,10 +1268,10 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                                 fontSize: '0.65rem'
                             }
                         }}
-                    />
+                    /> */}
 
                     {/* oidc_session_cookie_name */}
-                    <Tooltip title="세션을 유지하는 데 사용되는 쿠키의 이름입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    {/* <Tooltip title="세션을 유지하는 데 사용되는 쿠키의 이름입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 oidc_session_cookie_name
@@ -1390,10 +1298,10 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                                 fontSize: '0.65rem'
                             }
                         }}
-                    />
+                    /> */}
 
                     {/* oidc_session_timeout */}
-                    <Tooltip title="이 설정은 사용자가 로그인한 후 인증 세션이 유지되는 최대 시간을 의미합니다. 단위: 초(seconds)" slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    {/* <Tooltip title="이 설정은 사용자가 로그인한 후 인증 세션이 유지되는 최대 시간을 의미합니다. 단위: 초(seconds)" slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 oidc_session_timeout
@@ -1439,10 +1347,10 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                                 fontSize: '0.65rem'
                             }
                         }}
-                    />
+                    /> */}
 
                     {/* token_endpoint */}
-                    <Tooltip title="OIDC 인증 플로우에서 인증 코드 등을 액세스 토큰으로 교환하는 URL입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    {/* <Tooltip title="OIDC 인증 플로우에서 인증 코드 등을 액세스 토큰으로 교환하는 URL입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 token_endpoint
@@ -1469,10 +1377,10 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                                 fontSize: '0.65rem'
                             }
                         }}
-                    />
+                    /> */}
 
                     {/* user_info_endpoint */}
-                    <Tooltip title="어떤 정보가 반환되는지는 IdP (아이덴티티 제공자) 설정 및 사용자 동의 범위(scope)에 따라 달라집니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    {/* <Tooltip title="어떤 정보가 반환되는지는 IdP (아이덴티티 제공자) 설정 및 사용자 동의 범위(scope)에 따라 달라집니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 user_info_endpoint
@@ -1509,10 +1417,10 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                     <Typography sx={{ fontWeight: 'bold' }}>고정 응답 설정</Typography>
                 </AccordionSummary>
 
-                <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+                <AccordionDetails sx={{ display: 'grid', gap: '20px' }}> */}
 
                     {/* content_type */}
-                    <Tooltip title="HTTP 응답 또는 요청의 본문이 어떤 종류의 데이터인지 나타내는 헤더입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    {/* <Tooltip title="HTTP 응답 또는 요청의 본문이 어떤 종류의 데이터인지 나타내는 헤더입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 content_type
@@ -1539,10 +1447,10 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                                 fontSize: '0.65rem'
                             }
                         }}
-                    />
+                    /> */}
 
                     {/* message_body */}
-                    <Tooltip title="HTTP 요청 또는 응답에서 본문(body) 영역에 포함되는 실제 데이터입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    {/* <Tooltip title="HTTP 요청 또는 응답에서 본문(body) 영역에 포함되는 실제 데이터입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 message_body
@@ -1569,10 +1477,10 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                                 fontSize: '0.65rem'
                             }
                         }}
-                    />
+                    /> */}
 
                     {/* fixed_status_code */}
-                    <Tooltip title="로드밸런서가 클라이언트에게 어떤 HTTP 상태 코드로 응답할지를 설정하는 것입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    {/* <Tooltip title="로드밸런서가 클라이언트에게 어떤 HTTP 상태 코드로 응답할지를 설정하는 것입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 fixed_status_code
@@ -1602,7 +1510,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                         }}
                     />
                 </AccordionDetails>
-            </Accordion>
+            </Accordion> */}
 
 
             {/** ===============================================================개발중=============================================================== */}
@@ -1610,15 +1518,15 @@ const AwsLbListenerRuleCreateForm = React.memo(({
 
 
 
-            <Accordion expanded={forwardAccoIsOpen} onChange={() => setForwardAccoIsOpen((prev) => !prev)}>
+            {/* <Accordion expanded={forwardAccoIsOpen} onChange={() => setForwardAccoIsOpen((prev) => !prev)}>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
                     <Typography sx={{ fontWeight: 'bold' }}>Forward 설정</Typography>
                 </AccordionSummary>
 
-                <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+                <AccordionDetails sx={{ display: 'grid', gap: '20px' }}> */}
 
                     {/* duration */}
-                    <Tooltip title="클라이언트의 요청을 동일한 타겟 그룹으로 라우팅해야 하는 시간 (초 단위) 입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    {/* <Tooltip title="클라이언트의 요청을 동일한 타겟 그룹으로 라우팅해야 하는 시간 (초 단위) 입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 duration
@@ -1664,10 +1572,10 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                                 fontSize: '0.65rem'
                             }
                         }}
-                    />
+                    /> */}
 
                     {/* enabled */}
-                    <Tooltip title="클라이언트의 요청을 동일한 타겟 그룹으로 라우팅하는 기능입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    {/* <Tooltip title="클라이언트의 요청을 동일한 타겟 그룹으로 라우팅하는 기능입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 enabled
@@ -1689,7 +1597,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
                                 fontSize: '0.65rem'
                             }
                         }}
-                    />
+                    /> */}
 
 
 
@@ -1711,7 +1619,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
 
 
                     {/* arn */}
-                    <Tooltip title="여러 Target Group 을 등록하면 트래픽을 비율에 따라 분산시킬 수 있으며, 점진적 배포 등 다양한 시나리오에 활용할 수 있습니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    {/* <Tooltip title="여러 Target Group 을 등록하면 트래픽을 비율에 따라 분산시킬 수 있으며, 점진적 배포 등 다양한 시나리오에 활용할 수 있습니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 arn
@@ -1735,7 +1643,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
 
                                         handleFieldCommit([
                                             { index, name: `arn.${index}.key`, value: value || '', setter: setArnInputValues, ref: arnInputValuesRef }
-                                        ])
+                                        ], setValue)
                                     }}
                                     onKeyDown={(e) => {
                                         if (e.key === 'Enter') {
@@ -1823,7 +1731,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({
     
                 </AccordionDetails>
             </Accordion>
-
+ */}
 
 
 

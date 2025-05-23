@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { EmitterProviderProps, EmitterContextType } from '../types/EmitterContext'
+import { EmitterProviderProps, EmitterContextType } from '../types/context/EmitterContext'
 
 import { GlobalContext } from '../context/GlobalContext';
 

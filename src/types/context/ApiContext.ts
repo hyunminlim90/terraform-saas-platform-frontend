@@ -1,4 +1,4 @@
-import { Token } from '../types/GlobalContext';
+import { Token } from './GlobalContext';
 
 export interface ApiProviderProps {
     children: React.ReactNode;

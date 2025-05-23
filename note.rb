@@ -63,4 +63,26 @@
 
 
 
+
+
+
+
+if (typeInputValuesRef.current.some((item) => item.key === 'authenticate-cognito') && cognitoAuthenticationRequestExtraParamsInputValuesRef.current.some((item) => item.key === '')) {
+    setCognitoAccoIsOpen(true);
+    cognitoAuthenticationRequestExtraParamsInputValuesRef.current.forEach(({ key }, index) => { if (!key) { 
+
+        setError(`cognito_authentication_request_extra_params.${index}.key`, { type: 'manual', message: 'key 설정은 필수입니다.' });
+
+        // setTimeout(() => {
+        //     clearErrors(`cognito_authentication_request_extra_params.${index}.key`);
+        // }, 3000);
+
+        // setFocus(`cognito_authentication_request_extra_params.${index}.key`);
+    }});
+    toast.error('입력값을 다시 확인해주세요.', toastOptions.message);
+    return;
+}
+
+
+
 =end

@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { JsonProviderProps, JsonContextType } from '../types/JsonContext'
+import { JsonProviderProps, JsonContextType } from '../types/context/JsonContext'
 
 export const JsonContext = React.createContext<JsonContextType>({
     showJson: null,

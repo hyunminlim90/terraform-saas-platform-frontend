@@ -3,7 +3,7 @@ import { toast } from 'react-toastify';
 
 import '../css/nav.css';
 
-import { TofuExecutorProviderProps, TofuExecutorContextType } from '../types/TofuExecutorContext'
+import { TofuExecutorProviderProps, TofuExecutorContextType } from '../types/context/TofuExecutorContext'
 
 import { ToastContext } from '../context/ToastContext';
 import { GlobalContext } from '../context/GlobalContext';

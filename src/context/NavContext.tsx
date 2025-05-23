@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { NavProviderProps } from '../types/NavContext';
+import { NavProviderProps } from '../types/context/NavContext';
 
 export const NavContext = React.createContext({
     hoveredItem: null as string | null,

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 
-import { SearchProviderProps, SearchContextType } from '../types/SearchContext'
+import { SearchProviderProps, SearchContextType } from '../types/context/SearchContext'
 
 import { GlobalContext } from '../context/GlobalContext';
 
