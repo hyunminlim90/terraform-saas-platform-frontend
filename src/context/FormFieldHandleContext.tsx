@@ -1,14 +1,22 @@
 import React from 'react';
-import { UseFormSetValue, UseFormSetError, UseFormClearErrors } from 'react-hook-form';
+import { toast } from 'react-toastify';
+import { UseFormSetValue, UseFormSetError, UseFormClearErrors, UseFormSetFocus } from 'react-hook-form';
 
 import { FormFieldHandleProviderProps, FormFieldHandleContextType } from '../types/context/FormFieldHandleContext'
 
+import { ToastContext } from '../context/ToastContext';
+
 export const FormFieldHandleContext = React.createContext<FormFieldHandleContextType>({
     handleFieldCommit: (fieldObjects: any[], setValue: UseFormSetValue<any>) => {},
-    handleFieldErrors: (fieldErrors: any[], fieldsToClear: string[], setError: UseFormSetError<any>, clearErrors: UseFormClearErrors<any>) => {}
+    handleFieldErrors: (fieldErrors: any[], fieldsToClear: string[], setError: UseFormSetError<any>, clearErrors: UseFormClearErrors<any>) => {},
+    validateFormErrors: (mode: string, object: any[], setError: UseFormSetError<any>, clearErrors: UseFormClearErrors<any>, setFocus: UseFormSetFocus<any>) => false
 });
 
 export const FormFieldHandleProvider = ({ children }: FormFieldHandleProviderProps) => {
+
+    const { 
+        toastOptions
+    } = React.useContext(ToastContext);
 
     const handleFieldCommit = (fieldObjects: any[], setValue: UseFormSetValue<any>) => {
         const calledSetters = new Set();
@@ -40,11 +48,40 @@ export const FormFieldHandleProvider = ({ children }: FormFieldHandleProviderPro
         clearErrors(fieldsToClear);
     };
 
+    const validateFormErrors = (mode: string, object: any[], setError: UseFormSetError<any>, clearErrors: UseFormClearErrors<any>, setFocus: UseFormSetFocus<any>) => {
+        let isValid = true;
+        let toastShown = false;
+
+        for (const item of object) {
+            const { field, name, type, message, accoSetter } = item;
+
+            const triggerFieldError = () => {
+                accoSetter(true);
+                handleFieldErrors(
+                    [{ name, type, message }],
+                    [],
+                    setError, clearErrors
+                );
+                if (!toastShown) {
+                    toast.error('입력값을 다시 확인해주세요.', toastOptions.message);
+                    toastShown = true;
+                }
+                return false;
+            };
+
+            if (mode === 'required' && !field) { triggerFieldError(); return false; }
+            if (mode === 'conditional') { triggerFieldError(); isValid = false;  }
+        }
+
+        return isValid;
+    };
+
     // console.log("FormFieldHandleContext 렌더링됨");
     return (
         <FormFieldHandleContext.Provider value={{
             handleFieldCommit,
-            handleFieldErrors
+            handleFieldErrors,
+            validateFormErrors
         }}> 
             {children} 
         </FormFieldHandleContext.Provider>

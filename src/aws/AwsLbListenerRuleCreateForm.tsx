@@ -40,7 +40,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
     const {
         handleFieldCommit,
-        handleFieldErrors
+        handleFieldErrors,
+        validateFormErrors
     } = React.useContext(FormFieldHandleContext);
 
     const [baseAccoIsOpen, setBaseAccoIsOpen]       = React.useState<boolean>(false);
@@ -80,7 +81,9 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
         const baseValues = {
             listener_arn: '',
             priority: '',
+
             type: [''],
+
             order: [''],
             target_group_arn: '',
             cognito_authentication_request_extra_params: [''],
@@ -131,6 +134,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
     }, [defaultValues]);
 
     const { 
+        setFocus,
         control,
         handleSubmit,
         getValues,
@@ -142,6 +146,9 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
         mode: 'onBlur'
     });
 
+    const listenerArnInputValuesRef                           = React.useRef<string>(defaultFormValues.listener_arn);
+    const [listenerArnInputValues, setListenerArnInputValues] = React.useState<string>(defaultFormValues.listener_arn);
+
     const { 
         fields: typeFields,
         append: typeAppend,
@@ -152,8 +159,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
     });
 
     const typeLastIndex                         = typeFields.length - 1;
-    const typeInputValuesRef                    = React.useRef<{ key: string; value: string }[]>(defaultFormValues?.type);
-    const [typeInputValues, setTypeInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues?.type);
+    const typeInputValuesRef                    = React.useRef<{ key: string; value: string }[]>(defaultFormValues.type);
+    const [typeInputValues, setTypeInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.type);
 
     const { 
         fields: orderFields,
@@ -165,8 +172,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
     });
 
     const orderLastIndex                          = orderFields.length - 1;
-    const orderInputValuesRef                     = React.useRef<{ key: string; value: string }[]>(defaultFormValues?.order);
-    const [orderInputValues, setOrderInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues?.order);
+    const orderInputValuesRef                     = React.useRef<{ key: string; value: string }[]>(defaultFormValues.order);
+    const [orderInputValues, setOrderInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.order);
 
     const { 
         fields: cognitoAuthenticationRequestExtraParamsFields,
@@ -178,11 +185,11 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
     });
 
     const cognitoAuthenticationRequestExtraParamsLastIndex      = cognitoAuthenticationRequestExtraParamsFields.length - 1;
-    const cognitoAuthenticationRequestExtraParamsInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues?.cognito_authentication_request_extra_params);
+    const cognitoAuthenticationRequestExtraParamsInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.cognito_authentication_request_extra_params);
     const [
         cognitoAuthenticationRequestExtraParamsInputValues,
         setCognitoAuthenticationRequestExtraParamsInputValues
-    ] = React.useState<{ key: string; value: string }[]>(defaultFormValues?.cognito_authentication_request_extra_params);
+    ] = React.useState<{ key: string; value: string }[]>(defaultFormValues.cognito_authentication_request_extra_params);
 
     const { 
         fields: oidcAuthenticationRequestExtraParamsFields,
@@ -194,11 +201,11 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
     });
 
     const oidcAuthenticationRequestExtraParamsLastIndex      = oidcAuthenticationRequestExtraParamsFields.length - 1;
-    const oidcAuthenticationRequestExtraParamsInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues?.oidc_authentication_request_extra_params);
+    const oidcAuthenticationRequestExtraParamsInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.oidc_authentication_request_extra_params);
     const [
         oidcAuthenticationRequestExtraParamsInputValues,
         setOidcAuthenticationRequestExtraParamsInputValues
-    ] = React.useState<{ key: string; value: string }[]>(defaultFormValues?.oidc_authentication_request_extra_params);
+    ] = React.useState<{ key: string; value: string }[]>(defaultFormValues.oidc_authentication_request_extra_params);
 
     const { 
         fields: arnFields,
@@ -210,43 +217,89 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
     });
 
     const arnLastIndex                        = arnFields.length - 1;
-    const arnInputValuesRef                   = React.useRef<{ key: string; value: string }[]>(defaultFormValues?.arn);
-    const [arnInputValues, setArnInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues?.arn);
+    const arnInputValuesRef                   = React.useRef<{ key: string; value: string }[]>(defaultFormValues.arn);
+    const [arnInputValues, setArnInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.arn);
 
     React.useEffect(() => { if (registerGetValues) { registerGetValues(() => { return serializeFormData(getValues()); }); } }, [getValues, registerGetValues]);
     
     const handleFormSubmit = (formData: any) => {
 
-        if (!formData.listener_arn) { 
-            setBaseAccoIsOpen(true);
-            handleFieldErrors(
-                [{ name: 'listener_arn', type: 'manual', message: 'listener_arn 값은 필수입니다.' }],
-                [],
-                setError, clearErrors
-            );
-            handleFormInvalid();
-            return;
-        }
+        /**
+         * 
+         * 모든 required 필드에 대한 빈문자열 검사.
+         */
 
-        if (!formData.type[0].key) { 
-            setActionAccoIsOpen(true);
-            handleFieldErrors(
-                [{ name: 'type.0.key', type: 'manual', message: '기본 동작의 설정은 필수입니다. (forward redirect fixed-response)' }],
-                [],
-                setError, clearErrors
-            );
-            handleFormInvalid();
-            return;
-        }
+        // const cognitoRequiredFields = typeInputValuesRef.current.some((item) => item.key === 'authenticate-cognito') ? 이것도 타입처럼 즉시 반환함수로 변경할것
+        //     [
+        //         ...formData.cognito_authentication_request_extra_params.map((pair: any, index: number) => (
+        //             { field: pair.key, name: `cognito_authentication_request_extra_params.${index}.key`, type: 'manual', message: 'key 설정은 필수입니다.', accoSetter: setCognitoAccoIsOpen }
+        //         )),
+        //         { field: formData.user_pool_arn, name: 'user_pool_arn', type: 'manual', message: 'Cognito 인증을 사용할 경우 user_pool_arn 은 필수입니다.', accoSetter: setCognitoAccoIsOpen },
+        //         { field: formData.user_pool_client_id, name: 'user_pool_client_id', type: 'manual', message: 'Cognito 인증을 사용할 경우 user_pool_client_id 은 필수입니다.', accoSetter: setCognitoAccoIsOpen },
+        //         { field: formData.user_pool_domain, name: 'user_pool_domain', type: 'manual', message: 'Cognito 인증을 사용할 경우 user_pool_domain 은 필수입니다.', accoSetter: setCognitoAccoIsOpen }
+        //     ]
+        //     :
+        //     []
 
+        const isRequiredValid = validateFormErrors('required',
+            [
+                { field: formData.listener_arn, name: 'listener_arn', type: 'manual', message: 'listener_arn 값은 필수입니다.', accoSetter: setBaseAccoIsOpen },
 
 
+
+
+
+
+                // { field: formData.order[0].key, name: 'order.0.key', type: 'manual', message: '기본 동작에 대한 order 설정은 필수입니다.', accoSetter: setActionAccoIsOpen },
+
+
+
+                // ...cognitoRequiredFields
+            ],
+            setError, clearErrors, setFocus
+        )
+
+        if (!isRequiredValid) { return; }
+
+
+
+
+
+
+
+
+        /**
+         * 
+         * 모든 conditional 필드에 대한 조건부 검사.
+         */
 
         
 
+          
+        const hasValidKey = typeInputValuesRef.current.some(item =>['forward', 'redirect', 'fixed-response'].includes(item.key));
+        const actionConditionalFields = hasValidKey
+            ? []
+            : typeInputValuesRef.current.map((item, index) => ({
+                field: item.key, name: `type.${index}.key`, type: 'manual', message: '기본 동작 설정은 필수입니다. forward redirect fixed-response', accoSetter: setActionAccoIsOpen
+              }));
+          
+        
+            
+           
 
 
+            const isConditionalValid = validateFormErrors('conditional',
+                [
+                    ...actionConditionalFields
+    
+    
+    
 
+                ],
+                setError, clearErrors, setFocus
+            )
+    
+            if (!isConditionalValid) { return; }
 
 
 
@@ -316,7 +369,6 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
                 <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
 
-                    {/* listener_arn */}
                     <Tooltip title="이 규칙을 연결할 대상 리스너의 ARN입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
@@ -330,6 +382,24 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                         name='listener_arn'
                         label='required'
                         control={control}
+                        onChange={(e) => {
+                            listenerArnInputValuesRef.current = e.target.value;
+                        }}
+                        onBlur={() => {
+                            const value = listenerArnInputValuesRef.current;
+
+                            handleFieldCommit([
+                                { name: 'listener_arn', value: value || '', setter: setListenerArnInputValues, ref: listenerArnInputValuesRef }
+                            ], setValue)
+
+                            if (!value) {
+                                handleFieldErrors(
+                                    [{ name: 'listener_arn', type: 'manual', message: 'listener_arn 값은 필수입니다.' }],
+                                    [],
+                                    setError, clearErrors
+                                );
+                            }
+                        }}
                         onKeyDown={(e) => {
                             if (e.key === 'Enter') {
                                 e.preventDefault();
@@ -347,7 +417,6 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                         }}
                     />
 
-                    {/* priority */}
                     <Tooltip title="규칙의 우선순위는 1에서 50000 사이여야 합니다. 값을 설정하지 않으면 현재 존재하는 가장 높은 우선순위 이후의 다음 값으로 자동 설정됩니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
@@ -387,7 +456,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                 value: 50000,
                                 message: '최대값은 50000입니다.'
                             }
-                        }}                        
+                        }}
                         sx={{
                             '& .MuiFormHelperText-root': {
                                 marginTop: '10px',
@@ -421,7 +490,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                             <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
                                 <ControlledTextField
                                     name={`type.${index}.key`}
-                                    label={index === 0 ? 'required' : 'optional'}
+                                    label={typeInputValuesRef.current?.some((item) => ['forward', 'redirect', 'fixed-response'].includes(item.key)) ? 'optional' : 'required'}
                                     control={control}
                                     onChange={(e) => {
                                         typeInputValuesRef.current[index].key = e.target.value;
@@ -434,17 +503,68 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                             { index, name: `order.${index}.key`, value: `${value || ''}:`, setter: setOrderInputValues, ref: orderInputValuesRef }
                                         ], setValue)
 
-                                        if (value === 'authenticate-cognito') {
+
+
+
+
+                                        /**
+                                         * 
+                                         * 타입에 의존성이 있는 필드들 검사. (표시)
+                                         * 
+                                         * forward <==> redirect <==> fixed-response
+                                         * 
+                                         * authenticate-cognito <===> authenticate-oidc
+                                         */
+
+                                    
+
+                                        if (index === 0 && !value) {
                                             handleFieldErrors(
-                                                [
-                                                    { name: 'user_pool_arn', type: 'manual', message: 'Cognito 인증을 사용할 경우 user_pool_arn 은 필수입니다.' },
-                                                    { name: 'user_pool_client_id', type: 'manual', message: 'Cognito 인증을 사용할 경우 user_pool_client_id 은 필수입니다.' },
-                                                    { name: 'user_pool_domain', type: 'manual', message: 'Cognito 인증을 사용할 경우 user_pool_domain 은 필수입니다.' }
-                                                ],
-                                                ['authorization_endpoint', 'client_id', 'client_secret', 'issuer', 'token_endpoint', 'user_info_endpoint'],
+                                                [{ name: `type.${index}.key`, type: 'manual', message: '기본 동작 설정은 필수입니다. forward redirect fixed-response' }],
+                                                [],
                                                 setError, clearErrors
                                             );
                                         }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                        // if (value === 'authenticate-cognito') {
+                                        //     handleFieldErrors(
+                                        //         [
+
+
+
+
+                                        //             { name: '', type: 'manual', message: '' },
+
+
+
+
+                                        //             { name: 'user_pool_arn', type: 'manual', message: 'Cognito 인증을 사용할 경우 user_pool_arn 은 필수입니다.' },
+                                        //             { name: 'user_pool_client_id', type: 'manual', message: 'Cognito 인증을 사용할 경우 user_pool_client_id 은 필수입니다.' },
+                                        //             { name: 'user_pool_domain', type: 'manual', message: 'Cognito 인증을 사용할 경우 user_pool_domain 은 필수입니다.' }
+                                        //         ],
+                                        //         ['authorization_endpoint', 'client_id', 'client_secret', 'issuer', 'token_endpoint', 'user_info_endpoint'],
+                                        //         setError, clearErrors
+                                        //     );
+                                        // }
 
 
 
@@ -484,7 +604,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                             (e.target as HTMLInputElement).blur();
                                         }
                                     }}
-                                    helperText={index === typeLastIndex ? "forward redirect fixed-response 는 필수 항목입니다. authenticate-* 는 선택 항목이며, 사용 시 기본 타입 중 하나를 반드시 함께 설정해야 합니다." : undefined}
+                                    helperText={index === typeLastIndex ? `forward redirect fixed-response 는 필수 항목입니다. authenticate-* 는 선택 항목이며, 사용 시 기본 타입 중 하나를 반드시 함께 설정해야 합니다. (${2 - typeInputValuesRef.current.length}개 추가 가능)` : undefined}
                                     idPrefix={formId.toString()}
                                     sx={{
                                         '& .MuiFormHelperText-root': {
@@ -564,7 +684,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                     </Button>
 
                     {/* order */}
-                    {/* <Tooltip title="order 값이 가장 낮은 동작이 먼저 실행됩니다. 유효한 값은 1부터 50,000 사이입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    <Tooltip title="order 값이 가장 낮은 동작이 먼저 실행됩니다. 유효한 값은 1부터 50,000 사이입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 order
@@ -596,20 +716,48 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                 }}
                                 helperText={`${typeInputValues[index].key || `type[${index}]`} 동작의 order 값을 설정해주세요.`}
                                 idPrefix={formId.toString()}
-                                rules={ index === 0 ? { required: '기본 동작의 order 설정은 필수입니다.' } : {} }
-                                required={index === 0}
                                 sx={{
                                     '& .MuiFormHelperText-root': {
                                         marginTop: '10px',
+                                        marginBottom: '10px',
                                         fontSize: '0.65rem'
                                     }
                                 }}
                             />
                         ))
-                    } */}
+                    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
                     {/* target_group_arn */}
-                    {/* <Tooltip title='트래픽을 라우팅할 대상 그룹(Target Group)의 ARN입니다.' slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    <Tooltip title='트래픽을 라우팅할 대상 그룹 (Target Group)의 ARN입니다.' slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 target_group_arn
@@ -637,7 +785,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                 fontSize: '0.65rem'
                             }
                         }}
-                    /> */}
+                    />
                 </AccordionDetails>
             </Accordion>
 
@@ -681,11 +829,12 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                             (e.target as HTMLInputElement).blur();
                                         }
                                     }}
-                                    helperText={index === cognitoAuthenticationRequestExtraParamsLastIndex ? "최대 10개까지 허용됩니다." : undefined}
+                                    helperText={index === cognitoAuthenticationRequestExtraParamsLastIndex ? `최대 10개까지 허용됩니다. (${10 - cognitoAuthenticationRequestExtraParamsInputValuesRef.current.length}개 추가 가능)` : undefined}
                                     idPrefix={formId.toString()}
                                     sx={{
                                         '& .MuiFormHelperText-root': {
                                             marginTop: '10px',
+                                            marginBottom: index === cognitoAuthenticationRequestExtraParamsLastIndex ? '10px' : '0px' ,
                                             fontSize: '0.65rem'
                                         }
                                     }}
@@ -712,9 +861,24 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                     variant="outlined"
                                     color="error"
                                     onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+
                                         if (cognitoAuthenticationRequestExtraParamsFields.length >= 2) {
                                             cognitoAuthenticationRequestExtraParamsRemove(index);
+
+                                            cognitoAuthenticationRequestExtraParamsInputValuesRef.current.splice(index, 1);
+
+                                            setCognitoAuthenticationRequestExtraParamsInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
                                         }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
                                     }}
                                     disabled={cognitoAuthenticationRequestExtraParamsFields.length === 1 || (index === 0 && cognitoAuthenticationRequestExtraParamsFields.length >= 2)}
                                     sx={{
