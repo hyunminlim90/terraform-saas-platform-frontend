@@ -52,6 +52,9 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
     const [forwardAccoIsOpen, setForwardAccoIsOpen] = React.useState<boolean>(false);
 
     const serializeFormData = (formData: any, mode: string) => {
+
+        const isDuplicateMode = mode === 'duplicate';
+
         const filterParams = (arr: string[]) =>
             (arr ?? []).filter((item) => item !== '' && item !== '{{__:__}}' && !/^:/.test(item));
 
@@ -63,24 +66,24 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
             type: filterParams(serializeKeyParams(formData?.type)),
             order: filterParams(serializeKeyParams(formData?.order)),
 
-            cognito_authentication_request_extra_params: hasAuthenticateCognito && (mode === 'duplicate' ? true : cognitoExtraParamsSwitchValues) ? 
+            cognito_authentication_request_extra_params: isDuplicateMode || (hasAuthenticateCognito && cognitoExtraParamsSwitchValues) ? 
                 filterParams(serializeKeyValueParams(formData?.cognito_authentication_request_extra_params)) : [''],
-            cognito_on_unauthenticated_request: hasAuthenticateCognito ? 
+            cognito_on_unauthenticated_request: isDuplicateMode || hasAuthenticateCognito ? 
                 formData?.cognito_on_unauthenticated_request : '',
-            cognito_scope: hasAuthenticateCognito ? 
+            cognito_scope: isDuplicateMode || hasAuthenticateCognito ? 
                 formData?.cognito_scope : '',
-            cognito_session_cookie_name: hasAuthenticateCognito ? 
+            cognito_session_cookie_name: isDuplicateMode || hasAuthenticateCognito ? 
                 formData?.cognito_session_cookie_name : '',
-            cognito_session_timeout: hasAuthenticateCognito ? 
+            cognito_session_timeout: isDuplicateMode || hasAuthenticateCognito ? 
                 formData?.cognito_session_timeout : '',
-            user_pool_arn: hasAuthenticateCognito ? 
+            user_pool_arn: isDuplicateMode || hasAuthenticateCognito ? 
                 formData?.user_pool_arn : '',
-            user_pool_client_id: hasAuthenticateCognito ? 
+            user_pool_client_id: isDuplicateMode || hasAuthenticateCognito ? 
                 formData?.user_pool_client_id : '',
-            user_pool_domain: hasAuthenticateCognito ? 
+            user_pool_domain: isDuplicateMode || hasAuthenticateCognito ? 
                 formData?.user_pool_domain : '',
 
-            oidc_authentication_request_extra_params: hasAuthenticateOidc && (mode === 'duplicate' ? true : oidcExtraParamsSwitchValues) ?
+            oidc_authentication_request_extra_params: isDuplicateMode || (hasAuthenticateOidc && oidcExtraParamsSwitchValues) ?
                 filterParams(serializeKeyValueParams(formData?.oidc_authentication_request_extra_params)) : [''],
 
             arn: filterParams(serializeKeyParams(formData?.arn))
@@ -225,7 +228,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
     const [
         cognitoExtraParamsSwitchValues,
         setCognitoExtraParamsSwitchValues
-    ] = React.useState<boolean>(false);
+    ] = React.useState<boolean>(defaultFormValues?.cognito_extra_params_for_trigger || false);
 
     const cognitoExtraParamsConditionalFields = (formData: any) => {
         return cognitoExtraParamsSwitchValues && formData.type.some((item: any) => item.key === 'authenticate-cognito') ?
@@ -277,7 +280,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
     const [
         oidcExtraParamsSwitchValues,
         setOidcExtraParamsSwitchValues
-    ] = React.useState<boolean>(false);
+    ] = React.useState<boolean>(defaultFormValues?.oidc_extra_params_for_trigger || false);
 
     const oidcExtraParamsConditionalFields = (formData: any) => {
         return oidcExtraParamsSwitchValues && formData.type.some((item: any) => item.key === 'authenticate-oidc') ?
