@@ -59,7 +59,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
             ...formData,
             type: filterParams(serializeKeyParams(formData?.type)),
             order: filterParams(serializeKeyParams(formData?.order)),
-            cognito_authentication_request_extra_params: filterParams(serializeKeyValueParams(formData?.cognito_authentication_request_extra_params)),
+            cognito_authentication_request_extra_params: cognitoExtraParamsSwitchValues ? 
+                filterParams(serializeKeyValueParams(formData?.cognito_authentication_request_extra_params)) : [''],
             oidc_authentication_request_extra_params: filterParams(serializeKeyValueParams(formData?.oidc_authentication_request_extra_params)),
             arn: filterParams(serializeKeyParams(formData?.arn))
         };
@@ -205,6 +206,17 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
         setCognitoExtraParamsSwitchValues
     ] = React.useState<boolean>(false);
 
+    const cognitoExtraParamsConditionalFields = (formData: any) => {
+        return cognitoExtraParamsSwitchValues && formData.type.some((item: any) => item.key === 'authenticate-cognito') ?
+            [
+                ...formData.cognito_authentication_request_extra_params.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
+                    field: '', name: `cognito_authentication_request_extra_params.${index}.key`, type: 'manual', message: 'key 설정은 필수입니다.', accoSetter: setCognitoAccoIsOpen
+                }))
+            ]
+            :
+            []
+    }
+
     const { 
         fields: oidcExtraParamsFields,
         append: oidcExtraParamsAppend,
@@ -248,7 +260,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
         const isConditionalValid = validateFormErrors('conditional',
             [
-                ...typeConditionalFields(formData)
+                ...typeConditionalFields(formData),
+                ...cognitoExtraParamsConditionalFields(formData)
             ],
             setError, clearErrors, setFocus
         )
@@ -290,11 +303,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
             [formId]: newFormData
         }));
 
-        if (exists) {
-            toast.info('기존 리소스를 업데이트했습니다.', toastOptions.message);
-        } else {
-            toast.success('리소스를 추가했습니다.', toastOptions.message);
-        }
+        if (exists) { toast.info('기존 리소스를 업데이트했습니다.', toastOptions.message); }
+        else { toast.success('리소스를 추가했습니다.', toastOptions.message); }
     };
 
     const handleFormInvalid = (errors?: Record<string, any>) => { toast.error('입력값을 다시 확인해주세요.', toastOptions.message); };
@@ -731,23 +741,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                         <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
                                             <ControlledTextField
                                                 name={`cognito_authentication_request_extra_params.${index}.key`}
-                                                label={
-                                                    ''
-            
-                                                    /**
-                                                     * 
-                                                     * 1. 기본 Optional
-                                                     * 2. required 조건 type 에 cognito 가 포함되어 있을 것.
-                                                     * 3. required 조건 
-                                                     * 4. cognitoExtraParamsSwitchValues 값에 따라 제출 시 저장 제어.
-                                                     * 
-                                                     * 
-                                                     */
-            
-            
-            
-            
-                                                }
+                                                label='required'
                                                 control={control}
                                                 onChange={(e) => {
                                                     cognitoExtraParamsInputValuesRef.current[index].key = e.target.value;
