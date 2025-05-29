@@ -52,7 +52,6 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
     const [forwardAccoIsOpen, setForwardAccoIsOpen] = React.useState<boolean>(false);
 
     const serializeFormData = (formData: any, mode: string) => {
-
         const isDuplicateMode = mode === 'duplicate';
 
         const filterParams = (arr: string[]) =>
@@ -85,6 +84,16 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
             oidc_authentication_request_extra_params: isDuplicateMode || (hasAuthenticateOidc && oidcExtraParamsSwitchValues) ?
                 filterParams(serializeKeyValueParams(formData?.oidc_authentication_request_extra_params)) : [''],
+            authorization_endpoint: isDuplicateMode || hasAuthenticateOidc ?
+                formData?.authorization_endpoint : '',
+            client_id: isDuplicateMode || hasAuthenticateOidc ?
+                formData?.client_id : '',
+            client_secret: isDuplicateMode || hasAuthenticateOidc ?
+                formData?.client_secret : '',
+            issuer: isDuplicateMode || hasAuthenticateOidc ?
+                formData?.issuer : '',
+            token_endpoint: isDuplicateMode || hasAuthenticateOidc ?
+                formData?.token_endpoint : '',
 
             arn: filterParams(serializeKeyParams(formData?.arn))
         };
@@ -117,9 +126,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
             user_pool_arn: '',
             user_pool_client_id: '',
             user_pool_domain: '',
-
-            oidc_authentication_request_extra_params: [''], // 코드 검사부터 테스트까지.
-
+            oidc_authentication_request_extra_params: [''],
             authorization_endpoint: '',
             client_id: '',
             client_secret: '',
@@ -129,7 +136,9 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
             oidc_session_cookie_name: '',
             oidc_session_timeout: '',
             token_endpoint: '',
+
             user_info_endpoint: '',
+            
             content_type: '',
             message_body: '',
             fixed_status_code: '',
@@ -170,9 +179,6 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
         defaultValues: defaultFormValues,
         mode: 'onBlur'
     });
-
-    const listenerArnInputValuesRef                           = React.useRef<string>(defaultFormValues.listener_arn);
-    const [listenerArnInputValues, setListenerArnInputValues] = React.useState<string>(defaultFormValues.listener_arn);
 
     const { 
         fields: typeFields,
@@ -243,21 +249,21 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
     const userPoolArnConditionalFields = (formData: any) => {
         return formData.type.some((item: any) => item.key === 'authenticate-cognito') && formData.user_pool_arn === '' ?
-            [{ field: formData.user_pool_arn, name: 'user_pool_arn', type: 'manual', message: 'Cognito 인증을 사용할 경우 user_pool_arn 은 필수입니다.', accoSetter: setCognitoAccoIsOpen }]
+            [{ field: formData.user_pool_arn, name: 'user_pool_arn', type: 'manual', message: 'Cognito 인증을 사용할 경우 user_pool_arn 설정은 필수입니다.', accoSetter: setCognitoAccoIsOpen }]
             :
             []
     }
 
     const userPoolClientIdConditionalFields = (formData: any) => {
         return formData.type.some((item: any) => item.key === 'authenticate-cognito') && formData.user_pool_client_id === '' ?
-            [{ field: formData.user_pool_client_id, name: 'user_pool_client_id', type: 'manual', message: 'Cognito 인증을 사용할 경우 user_pool_client_id 은 필수입니다.', accoSetter: setCognitoAccoIsOpen }]
+            [{ field: formData.user_pool_client_id, name: 'user_pool_client_id', type: 'manual', message: 'Cognito 인증을 사용할 경우 user_pool_client_id 설정은 필수입니다.', accoSetter: setCognitoAccoIsOpen }]
             :
             []
     }
 
     const userPoolDomainConditionalFields = (formData: any) => {
         return formData.type.some((item: any) => item.key === 'authenticate-cognito') && formData.user_pool_domain === '' ?
-            [{ field: formData.user_pool_domain, name: 'user_pool_domain', type: 'manual', message: 'Cognito 인증을 사용할 경우 user_pool_domain 은 필수입니다.', accoSetter: setCognitoAccoIsOpen }]
+            [{ field: formData.user_pool_domain, name: 'user_pool_domain', type: 'manual', message: 'Cognito 인증을 사용할 경우 user_pool_domain 설정은 필수입니다.', accoSetter: setCognitoAccoIsOpen }]
             :
             []
     }
@@ -289,6 +295,41 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                     field: '', name: `oidc_authentication_request_extra_params.${index}.key`, type: 'manual', message: 'key 설정은 필수입니다.', accoSetter: setOidcAccoIsOpen
                 }))
             ]
+            :
+            []
+    }
+
+    const authorizationEndpointConditionalFields = (formData: any) => {
+        return formData.type.some((item: any) => item.key === 'authenticate-oidc') && formData.authorization_endpoint === '' ?
+            [{ field: '', name: 'authorization_endpoint', type: 'manual', message: 'OIDC 인증을 사용할 경우 authorization_endpoint 설정은 필수입니다.', accoSetter: setOidcAccoIsOpen }]
+            :
+            []
+    }
+
+    const clientIdConditionalFields = (formData: any) => {
+        return formData.type.some((item: any) => item.key === 'authenticate-oidc') && formData.client_id === '' ?
+            [{ field: '', name: 'client_id', type: 'manual', message: 'OIDC 인증을 사용할 경우 client_id 설정은 필수입니다.', accoSetter: setOidcAccoIsOpen }]
+            :
+            []
+    }
+
+    const clientSecretConditionalFields = (formData: any) => {
+        return formData.type.some((item: any) => item.key === 'authenticate-oidc') && formData.client_secret === '' ?
+            [{ field: '', name: 'client_secret', type: 'manual', message: 'OIDC 인증을 사용할 경우 client_secret 설정은 필수입니다.', accoSetter: setOidcAccoIsOpen }]
+            :
+            []
+    }
+
+    const issuerConditionalFields = (formData: any) => {
+        return formData.type.some((item: any) => item.key === 'authenticate-oidc') && formData.issuer === '' ?
+            [{ field: '', name: 'issuer', type: 'manual', message: 'OIDC 인증을 사용할 경우 issuer 설정은 필수입니다.', accoSetter: setOidcAccoIsOpen }]
+            :
+            []
+    }
+
+    const tokenEndpointConditionalFields = (formData: any) => {
+        return formData.type.some((item: any) => item.key === 'authenticate-oidc') && formData.token_endpoint === '' ?
+            [{ field: '', name: 'token_endpoint', type: 'manual', message: 'OIDC 인증을 사용할 경우 token_endpoint 설정은 필수입니다.', accoSetter: setOidcAccoIsOpen }]
             :
             []
     }
@@ -325,7 +366,12 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                 ...userPoolArnConditionalFields(formData),
                 ...userPoolClientIdConditionalFields(formData),
                 ...userPoolDomainConditionalFields(formData),
-                ...oidcExtraParamsConditionalFields(formData)
+                ...oidcExtraParamsConditionalFields(formData),
+                ...authorizationEndpointConditionalFields(formData),
+                ...clientIdConditionalFields(formData),
+                ...clientSecretConditionalFields(formData),
+                ...issuerConditionalFields(formData),
+                ...tokenEndpointConditionalFields(formData)
             ],
             setError, clearErrors, setFocus
         )
@@ -399,16 +445,6 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                         name='listener_arn'
                         label='required'
                         control={control}
-                        onChange={(e) => {
-                            listenerArnInputValuesRef.current = e.target.value;
-                        }}
-                        onBlur={() => {
-                            const value = listenerArnInputValuesRef.current;
-
-                            handleFieldCommit([
-                                { name: 'listener_arn', value: value || '', setter: setListenerArnInputValues, ref: listenerArnInputValuesRef }
-                            ], setValue)
-                        }}
                         onKeyDown={(e) => {
                             if (e.key === 'Enter' || e.key === 'Escape') {
                                 e.preventDefault();
@@ -531,7 +567,11 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                         if (value === 'authenticate-oidc') {
                                             handleFieldErrors(
                                                 [
-                                                    // { name: '', type: 'manual', message: 'OIDC 인증을 사용할 경우  은 필수입니다.' }
+                                                    { name: 'authorization_endpoint', type: 'manual', message: 'OIDC 인증을 사용할 경우 authorization_endpoint 는 필수입니다.' },
+                                                    { name: 'client_id', type: 'manual', message: 'OIDC 인증을 사용할 경우 client_id 는 필수입니다.' },
+                                                    { name: 'client_secret', type: 'manual', message: 'OIDC 인증을 사용할 경우 client_secret 는 필수입니다.' },
+                                                    { name: 'issuer', type: 'manual', message: 'OIDC 인증을 사용할 경우 issuer 는 필수입니다.' },
+                                                    { name: 'token_endpoint', type: 'manual', message: 'OIDC 인증을 사용할 경우 token_endpoint 는 필수입니다.' }
                                                 ],
                                                 ['user_pool_arn', 'user_pool_client_id', 'user_pool_domain'],
                                                 setError, clearErrors
@@ -601,14 +641,14 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                         onClick={() => {
                             const activeElement = document.activeElement as HTMLElement | null;
                             if (typeFields.length === 1) {
-                                typeAppend({ key: '', value: '' });
                                 orderAppend({ key: '', value: '' });
+                                typeAppend({ key: '', value: '' });
 
-                                typeInputValuesRef.current.push({ key: '', value: '' });
                                 orderInputValuesRef.current.push({ key: '', value: '' });
+                                typeInputValuesRef.current.push({ key: '', value: '' });
 
-                                setTypeInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
                                 setOrderInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                                setTypeInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
                             }
                             setTimeout(() => {
                                 if (activeElement) {
@@ -1199,7 +1239,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                         </Box>
                                     ))
                                 }
-                            
+
                                 <Button 
                                     onClick={() => {
                                         const activeElement = document.activeElement as HTMLElement | null;
@@ -1227,6 +1267,334 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                             </>
                         )
                     }
+
+                    <Tooltip title="사용자가 로그인해서 권한을 부여받는 URL입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                authorization_endpoint
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='authorization_endpoint'
+                        label={typeInputValuesRef.current.some((item) => item.key === 'authenticate-oidc') ? 'required' : 'optional'}
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="사용자가 IdP(아이덴티티 제공자)를 통해 로그인하거나 권한을 승인할 때 리디렉션되는 인증 경로입니다."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginbotton: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="OAuth 2.0 인증 플로우에서 클라이언트를 고유하게 식별하기 위해 사용됩니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                client_id
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='client_id'
+                        label={typeInputValuesRef.current.some((item) => item.key === 'authenticate-oidc') ? 'required' : 'optional'}
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="애플리케이션이 인증 서버 (IdP)에 요청을 보낼 때, 자신이 누구인지를 알리기 위해 이 클라이언트 ID를 포함합니다."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="OAuth 2.0에서 클라이언트를 서버 측에서 안전하게 인증하기 위해 사용하는 비밀 문자열입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                client_secret
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='client_secret'
+                        label={typeInputValuesRef.current.some((item) => item.key === 'authenticate-oidc') ? 'required' : 'optional'}
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="클라이언트가 토큰 엔드포인트에 접근할 때, 클라이언트 ID와 함께 전송되어 인증에 사용됩니다."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="issuer는 IdP가 누구인지 구분해주는 주소입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                issuer
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='issuer'
+                        label={typeInputValuesRef.current.some((item) => item.key === 'authenticate-oidc') ? 'required' : 'optional'}
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="OIDC 메타데이터 엔드포인트를 식별할 수 있는 IdP의 고유 식별자 URL입니다."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="사용자가 인증되지 않은 경우의 동작입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                (oidc) on_unauthenticated_request
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='oidc_on_unauthenticated_request'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="허용 가능한 값: deny allow authenticate"
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="IdP 마다 지원하는 사용자 클레임이 다르므로, 해당 IdP의 문서를 참고해야 합니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                (oidc) scope
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='oidc_scope'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="IdP 에게 요청할 사용자에 대한 클레임 집합입니다."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="이 쿠키는 OIDC 인증을 사용할 때 세션 유지를 위해 쓰입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                (oidc) session_cookie_name
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='oidc_session_cookie_name'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="세션을 유지하는 데 사용되는 쿠키의 이름입니다."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="인증 세션의 최대 지속 시간 (단위: 초) 입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                (oidc) session_timeout
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='oidc_session_timeout'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="사용자가 로그인한 후 인증 세션이 유지되는 최대 시간을 의미합니다. 단위: 초(seconds)"
+                        idPrefix={formId.toString()}
+                        type="number"
+                        htmlInputProps={{ 
+                            min: 1, 
+                            max: 604800,
+                            onWheel: (e) => e.currentTarget.blur(),
+                            onKeyDown: (e) => {
+                                if (['-', 'e', '+'].includes(e.key)) {
+                                    e.preventDefault();
+                                }
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }
+                        }}
+                        rules={{
+                            min: {
+                                value: 1,
+                                message: '최소값은 1입니다.',
+                            },
+                            max: {
+                                value: 604800,
+                                message: '최대값은 604800 (7일) 입니다.'
+                            }
+                        }}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="사용자가 로그인 후 애플리케이션은 토큰 엔드포인트로 요청을 보내서 인증 정보를 기반으로 액세스 토큰과 ID 토큰을 받게 됩니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                token_endpoint
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='token_endpoint'
+                        label={typeInputValuesRef.current.some((item) => item.key === 'authenticate-oidc') ? 'required' : 'optional'}
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="OIDC 인증 플로우에서 인증 코드 등을 액세스 토큰으로 교환하는 URL입니다."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{/**
+ * 
+ * oidc optional 값들도 serializeFormData 함수에 조건 처리.
+ * 
+ */}
+
+
+
+
+
+
+
+
+
+
+
+
 
                     {/* <Tooltip title="사용자가 인증되지 않은 경우의 동작입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center" marginTop='20px'>
@@ -1504,126 +1872,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                         추가
                     </Button> */}
 
-                    {/* authorization_endpoint */}
-                    {/* <Tooltip title="사용자가 IdP(아이덴티티 제공자)를 통해 로그인하거나 권한을 승인할 때 리디렉션되는 중요한 인증 경로입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
-                        <Box display="flex" alignItems="center">
-                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
-                                authorization_endpoint
-                            </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
-                        </Box>
-                    </Tooltip>
-
-                    <ControlledTextField
-                        name='authorization_endpoint'
-                        label={typeInputValuesRef.current.some((item) => item.key === 'authenticate-oidc') ? 'required' : 'optional'}
-                        control={control}
-                        onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                                e.preventDefault();
-                                (e.target as HTMLInputElement).blur();
-                            }
-                        }}
-                        helperText="사용자가 로그인해서 권한을 부여받는 URL입니다."
-                        idPrefix={formId.toString()}
-                        sx={{
-                            '& .MuiFormHelperText-root': {
-                                marginTop: '10px',
-                                fontSize: '0.65rem'
-                            }
-                        }}
-                    /> */}
-
-                    {/* client_id */}
-                    {/* <Tooltip title="애플리케이션이 인증 서버(IdP)에 요청을 보낼 때, 자신이 누구인지를 알리기 위해 이 클라이언트 ID를 포함합니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
-                        <Box display="flex" alignItems="center">
-                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
-                                client_id
-                            </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
-                        </Box>
-                    </Tooltip>
-
-                    <ControlledTextField
-                        name='client_id'
-                        label={typeInputValuesRef.current.some((item) => item.key === 'authenticate-oidc') ? 'required' : 'optional'}
-                        control={control}
-                        onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                                e.preventDefault();
-                                (e.target as HTMLInputElement).blur();
-                            }
-                        }}
-                        helperText="OAuth 2.0 인증 플로우에서 클라이언트를 고유하게 식별하기 위해 사용됩니다."
-                        idPrefix={formId.toString()}
-                        sx={{
-                            '& .MuiFormHelperText-root': {
-                                marginTop: '10px',
-                                fontSize: '0.65rem'
-                            }
-                        }}
-                    /> */}
-
-                    {/* client_secret */}
-                    {/* <Tooltip title="클라이언트가 토큰 엔드포인트에 접근할 때, 클라이언트 ID와 함께 전송되어 인증에 사용됩니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
-                        <Box display="flex" alignItems="center">
-                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
-                                client_secret
-                            </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
-                        </Box>
-                    </Tooltip>
-
-                    <ControlledTextField
-                        name='client_secret'
-                        label={typeInputValuesRef.current.some((item) => item.key === 'authenticate-oidc') ? 'required' : 'optional'}
-                        control={control}
-                        type="password"
-                        onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                                e.preventDefault();
-                                (e.target as HTMLInputElement).blur();
-                            }
-                        }}
-                        helperText="OAuth 2.0에서 클라이언트를 서버 측에서 안전하게 인증하기 위해 사용하는 비밀 문자열입니다."
-                        idPrefix={formId.toString()}
-                        sx={{
-                            '& .MuiFormHelperText-root': {
-                                marginTop: '10px',
-                                fontSize: '0.65rem'
-                            }
-                        }}
-                    /> */}
-
-                    {/* issuer */}
-                    {/* <Tooltip title="IdP (아이덴티티 제공자)가 누구인지 식별하기 위해 사용하는 고유 URL입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
-                        <Box display="flex" alignItems="center">
-                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
-                                issuer
-                            </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
-                        </Box>
-                    </Tooltip>
-
-                    <ControlledTextField
-                        name='issuer'
-                        label={typeInputValuesRef.current.some((item) => item.key === 'authenticate-oidc') ? 'required' : 'optional'}
-                        control={control}
-                        onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                                e.preventDefault();
-                                (e.target as HTMLInputElement).blur();
-                            }
-                        }}
-                        helperText="IdP (아이덴티티 제공자)의 OIDC 메타데이터 엔드포인트의 루트 주소입니다."
-                        idPrefix={formId.toString()}
-                        sx={{
-                            '& .MuiFormHelperText-root': {
-                                marginTop: '10px',
-                                fontSize: '0.65rem'
-                            }
-                        }}
-                    /> */}
+                
 
                     {/* oidc_on_unauthenticated_request */}
                     {/* <Tooltip title="사용자가 인증되지 않은 경우의 동작입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
@@ -1646,145 +1895,6 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                             }
                         }}
                         helperText="허용 가능한 값: deny allow authenticate"
-                        idPrefix={formId.toString()}
-                        sx={{
-                            '& .MuiFormHelperText-root': {
-                                marginTop: '10px',
-                                fontSize: '0.65rem'
-                            }
-                        }}
-                    /> */}
-
-                    {/* oidc_scope */}
-                    {/* <Tooltip title="IdP(아이덴티티 제공자)에게 요청할 사용자에 대한 클레임 집합입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
-                        <Box display="flex" alignItems="center">
-                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
-                                oidc_scope
-                            </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
-                        </Box>
-                    </Tooltip>
-
-                    <ControlledTextField
-                        name='oidc_scope'
-                        label='optional'
-                        control={control}
-                        onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                                e.preventDefault();
-                                (e.target as HTMLInputElement).blur();
-                            }
-                        }}
-                        helperText="IdP 마다 지원하는 사용자 클레임이 다르므로, 해당 IdP의 문서를 참고해야 합니다."
-                        idPrefix={formId.toString()}
-                        sx={{
-                            '& .MuiFormHelperText-root': {
-                                marginTop: '10px',
-                                fontSize: '0.65rem'
-                            }
-                        }}
-                    /> */}
-
-                    {/* oidc_session_cookie_name */}
-                    {/* <Tooltip title="세션을 유지하는 데 사용되는 쿠키의 이름입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
-                        <Box display="flex" alignItems="center">
-                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
-                                oidc_session_cookie_name
-                            </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
-                        </Box>
-                    </Tooltip>
-
-                    <ControlledTextField
-                        name='oidc_session_cookie_name'
-                        label='optional'
-                        control={control}
-                        onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                                e.preventDefault();
-                                (e.target as HTMLInputElement).blur();
-                            }
-                        }}
-                        helperText="이 쿠키는 OIDC 인증을 사용할 때 세션 유지를 위해 쓰입니다."
-                        idPrefix={formId.toString()}
-                        sx={{
-                            '& .MuiFormHelperText-root': {
-                                marginTop: '10px',
-                                fontSize: '0.65rem'
-                            }
-                        }}
-                    /> */}
-
-                    {/* oidc_session_timeout */}
-                    {/* <Tooltip title="이 설정은 사용자가 로그인한 후 인증 세션이 유지되는 최대 시간을 의미합니다. 단위: 초(seconds)" slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
-                        <Box display="flex" alignItems="center">
-                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
-                                oidc_session_timeout
-                            </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
-                        </Box>
-                    </Tooltip>
-
-                    <ControlledTextField
-                        name='oidc_session_timeout'
-                        label='optional'
-                        control={control}
-                        helperText='인증 세션의 최대 지속 시간(초 단위) 입니다.'
-                        idPrefix={formId.toString()}
-                        type="number"
-                        htmlInputProps={{ 
-                            min: 1,
-                            max: 604800,
-                            onWheel: (e) => e.currentTarget.blur(),
-                            onKeyDown: (e) => {
-                                if (['-', 'e', '+'].includes(e.key)) {
-                                    e.preventDefault();
-                                }
-                                if (e.key === 'Enter') {
-                                    e.preventDefault();
-                                    (e.target as HTMLInputElement).blur();
-                                }
-                            }
-                        }}
-                        rules={{
-                            min: {
-                                value: 1,
-                                message: '최소값은 1 입니다.',
-                            },
-                            max: {
-                                value: 604800,
-                                message: '최대값은 604800 (7일) 입니다.'
-                            }
-                        }}
-                        sx={{
-                            '& .MuiFormHelperText-root': {
-                                marginTop: '10px',
-                                fontSize: '0.65rem'
-                            }
-                        }}
-                    /> */}
-
-                    {/* token_endpoint */}
-                    {/* <Tooltip title="OIDC 인증 플로우에서 인증 코드 등을 액세스 토큰으로 교환하는 URL입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
-                        <Box display="flex" alignItems="center">
-                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
-                                token_endpoint
-                            </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
-                        </Box>
-                    </Tooltip>
-
-                    <ControlledTextField
-                        name='token_endpoint'
-                        label={typeInputValuesRef.current.some((item) => item.key === 'authenticate-oidc') ? 'required' : 'optional'}
-                        control={control}
-                        onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                                e.preventDefault();
-                                (e.target as HTMLInputElement).blur();
-                            }
-                        }}
-                        helperText="사용자가 로그인한 후, 애플리케이션은 토큰 엔드포인트로 요청을 보내서 인증 정보를 기반으로 액세스 토큰과 ID 토큰을 받게 됩니다."
                         idPrefix={formId.toString()}
                         sx={{
                             '& .MuiFormHelperText-root': {
