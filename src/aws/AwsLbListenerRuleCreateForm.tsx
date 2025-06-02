@@ -108,6 +108,10 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
             content_type: isDuplicateMode || hasFixedResponse ?
                 formData?.content_type : '',
+            message_body: isDuplicateMode || hasFixedResponse ?
+                formData?.message_body : '',
+            fixed_status_code: isDuplicateMode || hasFixedResponse ?
+                formData?.fixed_status_code : '',
 
             arn: filterParams(serializeKeyParams(formData?.arn))
         };
@@ -151,12 +155,12 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
             oidc_session_timeout: '',
             token_endpoint: '',
             user_info_endpoint: '',
-
             content_type: '',
-            
             message_body: '',
             fixed_status_code: '',
+
             duration: '',
+
             enabled: false,
             arn: [''],
             weight: '',
@@ -1676,12 +1680,122 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                         }}
                     />
 
+                    <Tooltip title="헤더와는 별도로 실제 전달할 내용이 담기는 부분입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                message_body
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
 
+                    <ControlledTextField
+                        name='message_body'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="HTTP 요청 또는 응답에서 본문(body) 영역에 포함되는 실제 데이터입니다."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
 
+                    <Tooltip title="로드밸런서가 클라이언트에게 어떤 HTTP 상태 코드를 응답할지 설정합니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                (fixed) status_code
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
 
+                    <ControlledTextField
+                        name='fixed_status_code'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="유효한 HTTP 응답 코드 값은 2XX 4XX 5XX 입니다."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '20px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+                </AccordionDetails>
+            </Accordion>
+{/** [start] */}
+            <Accordion expanded={forwardAccoIsOpen} onChange={() => setForwardAccoIsOpen((prev) => !prev)}>
+                <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
+                    <Typography sx={{ fontWeight: 'bold' }}>Forward 설정</Typography>
+                </AccordionSummary>
+                <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
 
+                    <Tooltip title="클라이언트의 요청을 동일한 타겟 그룹으로 라우팅해야 하는 시간 (초 단위) 입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                duration
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
 
-
+                    <ControlledTextField
+                        name='duration'
+                        label='optional'
+                        control={control}
+                        helperText="설정 가능한 범위는 1초에서 604800초 (7일) 사이 입니다. (stickiness)"
+                        idPrefix={formId.toString()}
+                        type="number"
+                        htmlInputProps={{ 
+                            min: 1,
+                            max: 604800,
+                            onWheel: (e) => e.currentTarget.blur(),
+                            onKeyDown: (e) => {
+                                if (['-', 'e', '+'].includes(e.key)) {
+                                    e.preventDefault();
+                                }
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }
+                        }}
+                        rules={{
+                            min: {
+                                value: 1,
+                                message: '최소값은 1 입니다.',
+                            },
+                            max: {
+                                value: 604800,
+                                message: '최대값은 604800 (7일) 입니다.'
+                            }
+                        }}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
 
 
 
@@ -1721,78 +1835,9 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
 
 
-
-
-
-
-
             
 
                     
-
-                    {/* message_body */}
-                    {/* <Tooltip title="HTTP 요청 또는 응답에서 본문(body) 영역에 포함되는 실제 데이터입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
-                        <Box display="flex" alignItems="center">
-                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
-                                message_body
-                            </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
-                        </Box>
-                    </Tooltip>
-
-                    <ControlledTextField
-                        name='message_body'
-                        label='optional'
-                        control={control}
-                        onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                                e.preventDefault();
-                                (e.target as HTMLInputElement).blur();
-                            }
-                        }}
-                        helperText="헤더(header)와는 별도로, 실제 전달할 내용이 담기는 부분입니다."
-                        idPrefix={formId.toString()}
-                        sx={{
-                            '& .MuiFormHelperText-root': {
-                                marginTop: '10px',
-                                fontSize: '0.65rem'
-                            }
-                        }}
-                    /> */}
-
-                    {/* fixed_status_code */}
-                    {/* <Tooltip title="로드밸런서가 클라이언트에게 어떤 HTTP 상태 코드로 응답할지를 설정하는 것입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
-                        <Box display="flex" alignItems="center">
-                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
-                                fixed_status_code
-                            </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
-                        </Box>
-                    </Tooltip>
-
-                    <ControlledTextField
-                        name='fixed_status_code'
-                        label='optional'
-                        control={control}
-                        onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                                e.preventDefault();
-                                (e.target as HTMLInputElement).blur();
-                            }
-                        }}
-                        helperText="유효한 HTTP 응답 코드 값은 2XX 4XX 5XX 입니다."
-                        idPrefix={formId.toString()}
-                        sx={{
-                            '& .MuiFormHelperText-root': {
-                                marginTop: '10px',
-                                marginBottom: '20px',
-                                fontSize: '0.65rem'
-                            }
-                        }}
-                    />
-                </AccordionDetails>
-            </Accordion> */}
-
 
             {/** ===============================================================개발중=============================================================== */}
 
@@ -1806,54 +1851,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
                 <AccordionDetails sx={{ display: 'grid', gap: '20px' }}> */}
 
-                    {/* duration */}
-                    {/* <Tooltip title="클라이언트의 요청을 동일한 타겟 그룹으로 라우팅해야 하는 시간 (초 단위) 입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
-                        <Box display="flex" alignItems="center">
-                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
-                                duration
-                            </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
-                        </Box>
-                    </Tooltip>
-
-                    <ControlledTextField
-                        name='duration'
-                        label='optional'
-                        control={control}
-                        helperText='설정 가능한 범위는 1초에서 604800초 (7일) 사이 입니다. (stickiness)'
-                        idPrefix={formId.toString()}
-                        type="number"
-                        htmlInputProps={{ 
-                            min: 1,
-                            max: 604800,
-                            onWheel: (e) => e.currentTarget.blur(),
-                            onKeyDown: (e) => {
-                                if (['-', 'e', '+'].includes(e.key)) {
-                                    e.preventDefault();
-                                }
-                                if (e.key === 'Enter') {
-                                    e.preventDefault();
-                                    (e.target as HTMLInputElement).blur();
-                                }
-                            }
-                        }}
-                        rules={{
-                            min: {
-                                value: 1,
-                                message: '최소값은 1 입니다.',
-                            },
-                            max: {
-                                value: 604800,
-                                message: '최대값은 604800 (7일) 입니다.'
-                            }
-                        }}
-                        sx={{
-                            '& .MuiFormHelperText-root': {
-                                marginTop: '10px',
-                                fontSize: '0.65rem'
-                            }
-                        }}
-                    /> */}
+                    
 
                     {/* enabled */}
                     {/* <Tooltip title="클라이언트의 요청을 동일한 타겟 그룹으로 라우팅하는 기능입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
