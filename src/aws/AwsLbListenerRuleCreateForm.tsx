@@ -370,13 +370,6 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
             []
     }
 
-    const enabledConditionalFields = (formData: any) => {
-        return formData.type.some((item: any) => item.key === 'forward') && formData.enabled === '' ?
-            [{ field: '', name: 'enabled', type: 'manual', message: 'The enabled field is required when the forward action is used.', accoSetter: setForwardAccoIsOpen }]
-            :
-            []
-    }
-
     const { 
         fields: arnFields,
         append: arnAppend,
@@ -416,8 +409,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                 ...issuerConditionalFields(formData),
                 ...tokenEndpointConditionalFields(formData),
                 ...userInfoEndpointConditionalFields(formData),
-                ...contentTypeConditionalFields(formData),
-                ...enabledConditionalFields(formData)
+                ...contentTypeConditionalFields(formData)
             ],
             setError, clearErrors, setFocus
         )
