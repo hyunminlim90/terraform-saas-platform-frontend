@@ -60,6 +60,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
         const hasAuthenticateCognito = formData.type.some((item: any) => item.key === 'authenticate-cognito');
         const hasAuthenticateOidc = formData.type.some((item: any) => item.key === 'authenticate-oidc');
         const hasFixedResponse = formData.type.some((item: any) => item.key === 'fixed-response');
+        const hasForward = formData.type.some((item: any) => item.key === 'forward');
 
         return {
             ...formData,
@@ -113,6 +114,9 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
             fixed_status_code: isDuplicateMode || hasFixedResponse ?
                 formData?.fixed_status_code : '',
 
+            enabled: isDuplicateMode || hasForward ?
+                formData?.enabled : false,
+
             arn: filterParams(serializeKeyParams(formData?.arn))
         };
     };
@@ -158,10 +162,10 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
             content_type: '',
             message_body: '',
             fixed_status_code: '',
-
             duration: '',
 
             enabled: false,
+            
             arn: [''],
             weight: '',
             host: '',
@@ -366,6 +370,13 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
             []
     }
 
+    const enabledConditionalFields = (formData: any) => {
+        return formData.type.some((item: any) => item.key === 'forward') && formData.enabled === '' ?
+            [{ field: '', name: 'enabled', type: 'manual', message: 'The enabled field is required when the forward action is used.', accoSetter: setForwardAccoIsOpen }]
+            :
+            []
+    }
+
     const { 
         fields: arnFields,
         append: arnAppend,
@@ -405,7 +416,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                 ...issuerConditionalFields(formData),
                 ...tokenEndpointConditionalFields(formData),
                 ...userInfoEndpointConditionalFields(formData),
-                ...contentTypeConditionalFields(formData)
+                ...contentTypeConditionalFields(formData),
+                ...enabledConditionalFields(formData)
             ],
             setError, clearErrors, setFocus
         )
@@ -549,7 +561,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
             <Accordion expanded={actionAccoIsOpen} onChange={() => setActionAccoIsOpen((prev) => !prev)}>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
-                    <Typography sx={{ fontWeight: 'bold' }}>Action 설정</Typography>
+                    <Typography sx={{ fontWeight: 'bold' }}>Action Type</Typography>
                 </AccordionSummary>
 
                 <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
@@ -613,16 +625,44 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                             );
                                         }
 
+
+
+
                                         if (value === 'fixed-response') {
                                             handleFieldErrors(
                                                 [
                                                     { name: 'content_type', type: 'manual', message: 'Fixed Response 동작을 사용할 경우 content_type 은 필수입니다.' }
                                                 ],
-                                                /**
-                                                 * 
-                                                 * forward redirect 설정의 필수 값 입력 필요.
-                                                 */
-                                                [''],
+                                                [
+                                                    'enabled',
+                                                    ''
+                                                ],
+                                                setError, clearErrors
+                                            );
+                                        }
+
+                                        if (value === 'forward') {
+                                            handleFieldErrors(
+                                                [
+                                                    { name: 'enabled', type: 'manual', message: 'The enabled field is required when the forward action is used.' }
+                                                ],
+                                                [
+                                                    'content_type',
+                                                    ''
+                                                ],
+                                                setError, clearErrors
+                                            );
+                                        }
+
+                                        if (value === 'redirect') {
+                                            handleFieldErrors(
+                                                [
+                                                    { name: '', type: 'manual', message: 'The  field is required when the redirect action is used.' }
+                                                ],
+                                                [
+                                                    'content_type',
+                                                    'enabled'
+                                                ],
                                                 setError, clearErrors
                                             );
                                         }
@@ -1797,6 +1837,41 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                         }}
                     />
 
+                    <Tooltip title="클라이언트의 요청을 동일한 타겟 그룹으로 라우팅하는 기능입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                enabled
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='enabled'
+                        label={typeInputValuesRef.current.some((item) => item.key === 'forward') ? 'required' : 'optional'}
+                        control={control}
+                        helperText="로그인 세션이나 사용자 상태 정보를 서버 간 공유 없이 유지할 수 있습니다. (stickiness)"
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1853,30 +1928,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
                     
 
-                    {/* enabled */}
-                    {/* <Tooltip title="클라이언트의 요청을 동일한 타겟 그룹으로 라우팅하는 기능입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
-                        <Box display="flex" alignItems="center">
-                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
-                                enabled
-                            </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
-                        </Box>
-                    </Tooltip>
-
-                    <ControlledTextField
-                        name='enabled'
-                        label={typeInputValuesRef.current.some((item) => item.key === 'forward') ? 'required' : 'optional'}
-                        control={control}
-                        type='switch'
-                        helperText="로그인 세션이나 사용자 상태 정보를 서버 간 공유 없이 유지할 수 있습니다. (stickiness)"
-                        idPrefix={formId.toString()}
-                        sx={{
-                            '& .MuiFormHelperText-root': {
-                                marginTop: '10px',
-                                fontSize: '0.65rem'
-                            }
-                        }}
-                    /> */}
+                    
 
 
 
