@@ -68,7 +68,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
             order: filterParams(serializeKeyParams(formData?.order)),
 
             cognito_authentication_request_extra_params: isDuplicateMode || (hasAuthenticateCognito && cognitoExtraParamsSwitchValues) ? 
-                filterParams(serializeKeyValueParams(formData?.cognito_authentication_request_extra_params)) : [''],
+                filterParams(serializeKeyValueParams(formData?.cognito_authentication_request_extra_params)) : [],
             cognito_on_unauthenticated_request: isDuplicateMode || hasAuthenticateCognito ? 
                 formData?.cognito_on_unauthenticated_request : '',
             cognito_scope: isDuplicateMode || hasAuthenticateCognito ? 
@@ -85,7 +85,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                 formData?.user_pool_domain : '',
 
             oidc_authentication_request_extra_params: isDuplicateMode || (hasAuthenticateOidc && oidcExtraParamsSwitchValues) ?
-                filterParams(serializeKeyValueParams(formData?.oidc_authentication_request_extra_params)) : [''],
+                filterParams(serializeKeyValueParams(formData?.oidc_authentication_request_extra_params)) : [],
             authorization_endpoint: isDuplicateMode || hasAuthenticateOidc ?
                 formData?.authorization_endpoint : '',
             client_id: isDuplicateMode || hasAuthenticateOidc ?
@@ -116,8 +116,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
             enabled: isDuplicateMode || hasForward ?
                 formData?.enabled : false,
-
-            arn: filterParams(serializeKeyParams(formData?.arn))
+            arn: isDuplicateMode || hasForward ?
+                filterParams(serializeKeyParams(formData?.arn)) : []
         };
     };
 
@@ -163,11 +163,11 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
             message_body: '',
             fixed_status_code: '',
             duration: '',
-
             enabled: false,
-            
             arn: [''],
+            
             weight: '',
+
             host: '',
             path: '',
             port: '',
@@ -383,7 +383,24 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
     const arnInputValuesRef                   = React.useRef<{ key: string; value: string }[]>(defaultFormValues.arn);
     const [arnInputValues, setArnInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.arn);
 
-    React.useEffect(() => { if (registerGetValues) { registerGetValues(() => { return serializeFormData(getValues(), 'duplicate'); }); } }, [getValues, registerGetValues]);
+    const arnConditionalFields = (formData: any) => {
+        return formData.type.some((item: any) => item.key === 'forward') ?
+            [
+                ...formData.arn.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
+                    field: '', name: `arn.${index}.key`, type: 'manual', message: 'The arn field is required when the forward action is used.', accoSetter: setForwardAccoIsOpen
+                }))
+            ]
+            :
+            []
+    }
+
+    React.useEffect(() => {
+        if (registerGetValues) {
+            registerGetValues(() => {
+                return serializeFormData(getValues(), 'duplicate');
+            });
+        }
+    }, [getValues, registerGetValues]);
 
     const handleFormSubmit = (formData: any) => {
 
@@ -409,7 +426,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                 ...issuerConditionalFields(formData),
                 ...tokenEndpointConditionalFields(formData),
                 ...userInfoEndpointConditionalFields(formData),
-                ...contentTypeConditionalFields(formData)
+                ...contentTypeConditionalFields(formData),
+                ...arnConditionalFields(formData)
             ],
             setError, clearErrors, setFocus
         )
@@ -465,7 +483,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
             <Accordion expanded={baseAccoIsOpen} onChange={() => setBaseAccoIsOpen((prev) => !prev)}>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
-                    <Typography sx={{ fontWeight: 'bold' }}>기본 설정</Typography>
+                    <Typography sx={{ fontWeight: 'bold' }}>Default Settings</Typography>
                 </AccordionSummary>
 
                 <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
@@ -553,7 +571,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
             <Accordion expanded={actionAccoIsOpen} onChange={() => setActionAccoIsOpen((prev) => !prev)}>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
-                    <Typography sx={{ fontWeight: 'bold' }}>Action Type</Typography>
+                    <Typography sx={{ fontWeight: 'bold' }}>Action Settings</Typography>
                 </AccordionSummary>
 
                 <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
@@ -626,7 +644,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                                     { name: 'content_type', type: 'manual', message: 'Fixed Response 동작을 사용할 경우 content_type 은 필수입니다.' }
                                                 ],
                                                 [
-                                                    'enabled',
+                                                    'enabled', 'arn.0.key',
                                                     ''
                                                 ],
                                                 setError, clearErrors
@@ -636,7 +654,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                         if (value === 'forward') {
                                             handleFieldErrors(
                                                 [
-                                                    { name: 'enabled', type: 'manual', message: 'The enabled field is required when the forward action is used.' }
+                                                    { name: 'enabled', type: 'manual', message: 'The enabled field is required when the forward action is used.' },
+                                                    { name: 'arn.0.key', type: 'manual', message: 'The arn field is required when the forward action is used.' }
                                                 ],
                                                 [
                                                     'content_type',
@@ -653,7 +672,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                                 ],
                                                 [
                                                     'content_type',
-                                                    'enabled'
+                                                    'enabled', 'arn.0.key'
                                                 ],
                                                 setError, clearErrors
                                             );
@@ -1773,7 +1792,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                     />
                 </AccordionDetails>
             </Accordion>
-{/** [start] */}
+
             <Accordion expanded={forwardAccoIsOpen} onChange={() => setForwardAccoIsOpen((prev) => !prev)}>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
                     <Typography sx={{ fontWeight: 'bold' }}>Forward 설정</Typography>
@@ -1848,15 +1867,110 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                         sx={{
                             '& .MuiFormHelperText-root': {
                                 marginTop: '10px',
+                                marginBottom: '10px',
                                 fontSize: '0.65rem'
                             }
                         }}
                     />
 
+                    <Tooltip title="여러 Target Group 을 등록하면 트래픽을 비율에 따라 분산시킬 수 있으며, 점진적 배포 등 다양한 시나리오에 활용할 수 있습니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                arn
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
 
+                    {
+                        arnFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`arn.${index}.key`}
+                                    label={typeInputValuesRef.current.some((item) => item.key === 'forward') ? 'required' : 'optional'}
+                                    control={control}
+                                    onChange={(e) => {
+                                        arnInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = arnInputValuesRef.current[index].key;
 
+                                        handleFieldCommit([
+                                            { index, name: `arn.${index}.key`, value: value || '', setter: setArnInputValues, ref: arnInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === arnLastIndex ? `하나 이상의 Target Group ARN 을 등록할 수 있습니다. (${5 - arnInputValuesRef.current.length}개 추가 가능)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
 
+                                        if (arnFields.length >= 2) {
+                                            arnRemove(index);
 
+                                            arnInputValuesRef.current.splice(index, 1);
+
+                                            setArnInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={arnFields.length === 1 || (index === 0 && arnFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content'
+                                    }}
+                                    >
+                                        삭제
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (arnFields.length < 5) {
+                                arnAppend({ key: '', value: '' });
+
+                                arnInputValuesRef.current.push({ key: '', value: '' });
+
+                                setArnInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={arnFields.length === 5 }
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }}}
+                    >
+                        추가
+                    </Button>
 
 
 
@@ -1942,7 +2056,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
 
                     {/* arn */}
-                    {/* <Tooltip title="여러 Target Group 을 등록하면 트래픽을 비율에 따라 분산시킬 수 있으며, 점진적 배포 등 다양한 시나리오에 활용할 수 있습니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    {/* <Tooltip title="" slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 arn
@@ -1974,7 +2088,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                             (e.target as HTMLInputElement).blur();
                                         }
                                     }}
-                                    helperText={index === arnLastIndex ? "하나 이상의 Target Group ARN 을 등록할 수 있습니다. (최대 5개 설정 가능)" : undefined}
+                                    helperText={index === arnLastIndex ? " (최대 5개 설정 가능)" : undefined}
                                     idPrefix={formId.toString()}
                                     sx={{
                                         '& .MuiFormHelperText-root': {
