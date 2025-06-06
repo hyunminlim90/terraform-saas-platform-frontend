@@ -44,12 +44,14 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
         validateFormErrors
     } = React.useContext(FormFieldHandleContext);
 
-    const [baseAccoIsOpen, setBaseAccoIsOpen]       = React.useState<boolean>(false);
-    const [actionAccoIsOpen, setActionAccoIsOpen]   = React.useState<boolean>(false);
-    const [cognitoAccoIsOpen, setCognitoAccoIsOpen] = React.useState<boolean>(false);
-    const [oidcAccoIsOpen, setOidcAccoIsOpen]       = React.useState<boolean>(false);
-    const [fixedAccoIsOpen, setFixedAccoIsOpen]     = React.useState<boolean>(false);
-    const [forwardAccoIsOpen, setForwardAccoIsOpen] = React.useState<boolean>(false);
+    const [baseAccoIsOpen, setBaseAccoIsOpen]           = React.useState<boolean>(false);
+    const [actionAccoIsOpen, setActionAccoIsOpen]       = React.useState<boolean>(false);
+    const [cognitoAccoIsOpen, setCognitoAccoIsOpen]     = React.useState<boolean>(false);
+    const [oidcAccoIsOpen, setOidcAccoIsOpen]           = React.useState<boolean>(false);
+    const [fixedAccoIsOpen, setFixedAccoIsOpen]         = React.useState<boolean>(false);
+    const [forwardAccoIsOpen, setForwardAccoIsOpen]     = React.useState<boolean>(false);
+    const [redirectAccoIsOpen, setRedirectAccoIsOpen]   = React.useState<boolean>(false);
+    const [conditionAccoIsOpen, setConditionAccoIsOpen] = React.useState<boolean>(false);
 
     const serializeFormData = (formData: any, mode: string) => {
         const isDuplicateMode = mode === 'duplicate';
@@ -61,6 +63,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
         const hasAuthenticateOidc = formData.type.some((item: any) => item.key === 'authenticate-oidc');
         const hasFixedResponse = formData.type.some((item: any) => item.key === 'fixed-response');
         const hasForward = formData.type.some((item: any) => item.key === 'forward');
+        const hasRedirect = formData.type.some((item: any) => item.key === 'redirect');
 
         return {
             ...formData,
@@ -114,11 +117,17 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
             fixed_status_code: isDuplicateMode || hasFixedResponse ?
                 formData?.fixed_status_code : '',
 
+            duration: isDuplicateMode || hasForward ?
+                formData?.duration : '',
             enabled: isDuplicateMode || hasForward ?
                 formData?.enabled : false,
             arn: isDuplicateMode || hasForward ?
                 filterParams(serializeKeyParams(formData?.arn)) : [],
-            weight: filterParams(serializeKeyParams(formData?.weight))
+            weight: isDuplicateMode || hasForward ?
+                filterParams(serializeKeyParams(formData?.weight)) : [],
+
+            host: isDuplicateMode || hasRedirect ?
+                formData?.host : ''
         };
     };
 
@@ -166,12 +175,12 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
             fixed_status_code: '',
             duration: '',
             enabled: false,
-            arn: [''],
-            
+            arn: [''],            
             weight: [''],
-
             host: '',
+
             path: '',
+            
             port: '',
             protocol: '',
             query: '',
@@ -812,7 +821,6 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                 sx={{
                                     '& .MuiFormHelperText-root': {
                                         marginTop: '10px',
-                                        marginBottom: '10px',
                                         fontSize: '0.65rem'
                                     }
                                 }}
@@ -821,7 +829,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                     }
 
                     <Tooltip title='트래픽을 라우팅할 대상 그룹 (Target Group)의 ARN입니다.' slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
-                        <Box display="flex" alignItems="center">
+                        <Box display="flex" alignItems="center" marginTop='10px'>
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 target_group_arn
                             </Box>
@@ -854,7 +862,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
             <Accordion expanded={cognitoAccoIsOpen} onChange={() => setCognitoAccoIsOpen((prev) => !prev)}>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
-                    <Typography sx={{ fontWeight: 'bold' }}>Cognito 설정</Typography>
+                    <Typography sx={{ fontWeight: 'bold' }}>Cognito Type</Typography>
                 </AccordionSummary>
 
                 <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
@@ -1235,7 +1243,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
             <Accordion expanded={oidcAccoIsOpen} onChange={() => setOidcAccoIsOpen((prev) => !prev)}>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
-                    <Typography sx={{ fontWeight: 'bold' }}>OIDC 설정</Typography>
+                    <Typography sx={{ fontWeight: 'bold' }}>OIDC Type</Typography>
                 </AccordionSummary>
 
                 <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
@@ -1712,7 +1720,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
             <Accordion expanded={fixedAccoIsOpen} onChange={() => setFixedAccoIsOpen((prev) => !prev)}>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
-                    <Typography sx={{ fontWeight: 'bold' }}>Fixed Response 설정</Typography>
+                    <Typography sx={{ fontWeight: 'bold' }}>Fixed Response Type</Typography>
                 </AccordionSummary>
                 <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
 
@@ -1810,7 +1818,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
             <Accordion expanded={forwardAccoIsOpen} onChange={() => setForwardAccoIsOpen((prev) => !prev)}>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
-                    <Typography sx={{ fontWeight: 'bold' }}>Forward 설정</Typography>
+                    <Typography sx={{ fontWeight: 'bold' }}>Forward Type</Typography>
                 </AccordionSummary>
                 <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
 
@@ -1936,10 +1944,17 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                         const activeElement = document.activeElement as HTMLElement | null;
 
                                         if (arnFields.length >= 2) {
+                                            weightRemove(index);
                                             arnRemove(index);
 
+                                            weightInputValuesRef.current.splice(index, 1);
                                             arnInputValuesRef.current.splice(index, 1);
 
+                                            setWeightInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
                                             setArnInputValues((prev) => {
                                                 const newArr = [...prev];
                                                 newArr.splice(index, 1);
@@ -1969,10 +1984,13 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                         onClick={() => {
                             const activeElement = document.activeElement as HTMLElement | null;
                             if (arnFields.length < 5) {
+                                weightAppend({ key: '', value: '' });
                                 arnAppend({ key: '', value: '' });
 
+                                weightInputValuesRef.current.push({ key: '', value: '' });
                                 arnInputValuesRef.current.push({ key: '', value: '' });
 
+                                setWeightInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
                                 setArnInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
                             }
                             setTimeout(() => {
@@ -1987,44 +2005,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                         추가
                     </Button>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-{/**
- * 
- * 1. string[] 처리 완료.
- * 2. arn 이 추가될때 같이 추가되도록 처리 (order 맵 처리 참고)
- * 
- */}
-
-
-
-
-
-
-
-
-
-
-
                     <Tooltip title="각 대상 그룹에 전달할 트래픽의 상대적 비율을 설정합니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
-                        <Box display="flex" alignItems="center">
+                        <Box display="flex" alignItems="center" marginTop='20px'>
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 weight
                             </Box>
@@ -2032,45 +2014,102 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                         </Box>
                     </Tooltip>
 
+                    {
+                        weightFields.map((field, index) => (
+                            <ControlledTextField
+                                key={field.id}
+                                name={`weight.${index}.key`}
+                                label='optional'
+                                control={control}
+                                helperText= {`${(arnInputValues[index].key)?.split('/')?.[1] || `arn[${index}]`} 의 weight 값을 0~999 사이로 트래픽 분산 비율을 설정해주세요. (미입력 시 트래픽이 자동으로 균등하게 분산됩니다)`}
+                                idPrefix={formId.toString()}
+                                type="number"
+                                htmlInputProps={{ 
+                                    min: 0,
+                                    max: 999,
+                                    onWheel: (e) => e.currentTarget.blur(),
+                                    onKeyDown: (e) => {
+                                        if (['-', 'e', '+'].includes(e.key)) {
+                                            e.preventDefault();
+                                        }
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }
+                                }}
+                                rules={{
+                                    min: {
+                                        value: 0,
+                                        message: '최소값은 0입니다.',
+                                    },
+                                    max: {
+                                        value: 999,
+                                        message: '최대값은 999입니다.'
+                                    }
+                                }}
+                                sx={{
+                                    '& .MuiFormHelperText-root': {
+                                        marginTop: '10px',
+                                        fontSize: '0.65rem'
+                                    }
+                                }}
+                            />
+                        ))
+                    }
+                    <Box marginTop='20px'></Box>
+                </AccordionDetails>
+            </Accordion>
+
+            <Accordion expanded={redirectAccoIsOpen} onChange={() => setRedirectAccoIsOpen((prev) => !prev)}>
+                <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
+                    <Typography sx={{ fontWeight: 'bold' }}>Redirect Type</Typography>
+                </AccordionSummary>
+                <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+
+                    <Tooltip title="Specify the target host for the redirect location." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                host
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
                     <ControlledTextField
-                        name='weight'
+                        name='host'
                         label='optional'
                         control={control}
-                        helperText='0~999 사이의 값으로 트래픽 분산 비율을 설정하는 상대 가중치입니다.'
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="The default value is #{host}. (e.g. www.example.com)"
                         idPrefix={formId.toString()}
-                        type="number"
-                        htmlInputProps={{ 
-                            min: 0,
-                            max: 999,
-                            onWheel: (e) => e.currentTarget.blur(),
-                            onKeyDown: (e) => {
-                                if (['-', 'e', '+'].includes(e.key)) {
-                                    e.preventDefault();
-                                }
-                                if (e.key === 'Enter' || e.key === 'Escape') {
-                                    e.preventDefault();
-                                    (e.target as HTMLInputElement).blur();
-                                }
-                            }
-                        }}
-                        rules={{
-                            min: {
-                                value: 0,
-                                message: '최소값은 0입니다.',
-                            },
-                            max: {
-                                value: 999,
-                                message: '최대값은 999입니다.'
-                            }
-                        }}
                         sx={{
                             '& .MuiFormHelperText-root': {
                                 marginTop: '10px',
-                                marginBottom: '20px',
+                                marginBottom: '10px',
                                 fontSize: '0.65rem'
                             }
                         }}
                     />
+
+
+
+
+
+
+
+
+
+
+
+
+
+
                 </AccordionDetails>
             </Accordion>
 
@@ -2084,6 +2123,51 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            {/* <Accordion expanded={conditionAccoIsOpen} onChange={() => setConditionAccoIsOpen((prev) => !prev)}>
+                <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
+                    <Typography sx={{ fontWeight: 'bold' }}>Condition Settings</Typography>
+                </AccordionSummary>
+                <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+
+
+
+
+
+
+
+
+
+
+
+
+
+                </AccordionDetails>
+            </Accordion> */}
+
+                    
 
 
 
