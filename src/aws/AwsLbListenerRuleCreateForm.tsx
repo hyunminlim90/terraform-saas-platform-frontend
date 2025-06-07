@@ -127,7 +127,19 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                 filterParams(serializeKeyParams(formData?.weight)) : [],
 
             host: isDuplicateMode || hasRedirect ?
-                formData?.host : ''
+                formData?.host : '',
+            path: isDuplicateMode || hasRedirect ?
+                formData?.path : '',
+            port: isDuplicateMode || hasRedirect ?
+                formData?.port : '',
+            protocol: isDuplicateMode || hasRedirect ?
+                formData?.protocol : '',
+            query: isDuplicateMode || hasRedirect ?
+                formData?.query : '',
+            redirect_status_code: isDuplicateMode || hasRedirect ?
+                formData?.redirect_status_code : '',
+
+            host_header: filterParams(serializeKeyParams(formData?.host_header))
         };
     };
 
@@ -139,7 +151,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
             cognito_authentication_request_extra_params: parseKeyValueParams(formData?.cognito_authentication_request_extra_params),
             oidc_authentication_request_extra_params: parseKeyValueParams(formData?.oidc_authentication_request_extra_params),
             arn: parseKeyValueParams(formData?.arn),
-            weight: parseKeyValueParams(formData?.weight)
+            weight: parseKeyValueParams(formData?.weight),
+            host_header: parseKeyValueParams(formData?.host_header)
         };
     };
 
@@ -178,14 +191,14 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
             arn: [''],            
             weight: [''],
             host: '',
-
             path: '',
-            
             port: '',
             protocol: '',
             query: '',
             redirect_status_code: '',
-            host_header: '',
+
+            host_header: [''],
+
             http_header_name: '',
             http_header: '',
             http_request_method: '',
@@ -244,10 +257,6 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
         control,
         name: 'order'
     });
-
-    const orderLastIndex                          = orderFields.length - 1;
-    const orderInputValuesRef                     = React.useRef<{ key: string; value: string }[]>(defaultFormValues.order);
-    const [orderInputValues, setOrderInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.order);
 
     const { 
         fields: cognitoExtraParamsFields,
@@ -414,9 +423,25 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
         name: 'weight'
     });
 
-    const weightLastIndex                         = weightFields.length - 1;
-    const weightInputValuesRef                    = React.useRef<{ key: string; value: string }[]>(defaultFormValues.weight);
-    const [weightInputValues, setWeightInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.weight);
+    const redirectStatusCodeConditionalFields = (formData: any) => {
+        return formData.type.some((item: any) => item.key === 'redirect') && formData.redirect_status_code === '' ?
+            [{ field: '', name: 'redirect_status_code', type: 'manual', message: 'The (redirect) status_code field is required when the redirect action is used.', accoSetter: setRedirectAccoIsOpen }]
+            :
+            []
+    }
+
+    const { 
+        fields: hostHeaderFields,
+        append: hostHeaderAppend,
+        remove: hostHeaderRemove
+    } = useFieldArray({
+        control,
+        name: 'host_header'
+    });
+
+    const hostHeaderLastIndex                               = hostHeaderFields.length - 1;
+    const hostHeaderInputValuesRef                          = React.useRef<{ key: string; value: string }[]>(defaultFormValues.host_header);
+    const [hostHeaderInputValues, setHostHeaderInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.host_header);
 
     React.useEffect(() => {
         if (registerGetValues) {
@@ -451,7 +476,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                 ...tokenEndpointConditionalFields(formData),
                 ...userInfoEndpointConditionalFields(formData),
                 ...contentTypeConditionalFields(formData),
-                ...arnConditionalFields(formData)
+                ...arnConditionalFields(formData),
+                ...redirectStatusCodeConditionalFields(formData)
             ],
             setError, clearErrors, setFocus
         )
@@ -507,7 +533,9 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
             <Accordion expanded={baseAccoIsOpen} onChange={() => setBaseAccoIsOpen((prev) => !prev)}>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
-                    <Typography sx={{ fontWeight: 'bold' }}>Default Settings</Typography>
+                    <Box sx={{ width: '100%', textAlign: 'center' }}>
+                        <Typography sx={{ fontWeight: 'bold' }}>Default Settings</Typography>
+                    </Box>
                 </AccordionSummary>
 
                 <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
@@ -595,7 +623,9 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
             <Accordion expanded={actionAccoIsOpen} onChange={() => setActionAccoIsOpen((prev) => !prev)}>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
-                    <Typography sx={{ fontWeight: 'bold' }}>Action Settings</Typography>
+                    <Box sx={{ width: '100%', textAlign: 'center' }}>
+                        <Typography sx={{ fontWeight: 'bold' }}>Action Settings</Typography>
+                    </Box>
                 </AccordionSummary>
 
                 <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
@@ -628,8 +658,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                         const value = typeInputValuesRef.current[index].key;
 
                                         handleFieldCommit([
-                                            { index, name: `type.${index}.key`, value: value || '', setter: setTypeInputValues, ref: typeInputValuesRef },
-                                            { index, name: `order.${index}.key`, value: `${value || ''}:`, setter: setOrderInputValues, ref: orderInputValuesRef }
+                                            { index, name: `type.${index}.key`, value: value || '', setter: setTypeInputValues, ref: typeInputValuesRef }
                                         ], setValue)
 
                                         if (value === 'authenticate-cognito') {
@@ -669,7 +698,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                                 ],
                                                 [
                                                     'enabled', 'arn.0.key',
-                                                    ''
+                                                    'redirect_status_code'
                                                 ],
                                                 setError, clearErrors
                                             );
@@ -683,7 +712,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                                 ],
                                                 [
                                                     'content_type',
-                                                    ''
+                                                    'redirect_status_code'
                                                 ],
                                                 setError, clearErrors
                                             );
@@ -692,7 +721,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                         if (value === 'redirect') {
                                             handleFieldErrors(
                                                 [
-                                                    { name: '', type: 'manual', message: 'The  field is required when the redirect action is used.' }
+                                                    { name: 'redirect_status_code', type: 'manual', message: 'The (redirect) status_code field is required when the redirect action is used.' }
                                                 ],
                                                 [
                                                     'content_type',
@@ -728,15 +757,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                             orderRemove(index);
 
                                             typeInputValuesRef.current.splice(index, 1);
-                                            orderInputValuesRef.current.splice(index, 1);
 
                                             setTypeInputValues((prev) => {
-                                                const newArr = [...prev];
-                                                newArr.splice(index, 1);
-                                                return newArr;
-                                            });
-
-                                            setOrderInputValues((prev) => {
                                                 const newArr = [...prev];
                                                 newArr.splice(index, 1);
                                                 return newArr;
@@ -768,10 +790,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                 orderAppend({ key: '', value: '' });
                                 typeAppend({ key: '', value: '' });
 
-                                orderInputValuesRef.current.push({ key: '', value: '' });
                                 typeInputValuesRef.current.push({ key: '', value: '' });
 
-                                setOrderInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
                                 setTypeInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
                             }
                             setTimeout(() => {
@@ -802,14 +822,6 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                 name={`order.${index}.key`}
                                 label='optional'
                                 control={control}
-                                onChange={(e) => {
-                                    orderInputValuesRef.current[index].key = e.target.value;
-                                }}
-                                onBlur={() => {
-                                    handleFieldCommit([ 
-                                        { index, name: `order.${index}.key`, value: orderInputValuesRef.current[index].key || '', setter: setOrderInputValues, ref: orderInputValuesRef }
-                                    ], setValue);
-                                }}
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter' || e.key === 'Escape') {
                                         e.preventDefault();
@@ -862,7 +874,9 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
             <Accordion expanded={cognitoAccoIsOpen} onChange={() => setCognitoAccoIsOpen((prev) => !prev)}>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
-                    <Typography sx={{ fontWeight: 'bold' }}>Cognito Type</Typography>
+                    <Box sx={{ width: '100%', textAlign: 'center' }}>
+                        <Typography sx={{ fontWeight: 'bold' }}>Cognito Type</Typography>
+                    </Box>
                 </AccordionSummary>
 
                 <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
@@ -1243,7 +1257,9 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
             <Accordion expanded={oidcAccoIsOpen} onChange={() => setOidcAccoIsOpen((prev) => !prev)}>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
-                    <Typography sx={{ fontWeight: 'bold' }}>OIDC Type</Typography>
+                    <Box sx={{ width: '100%', textAlign: 'center' }}>
+                        <Typography sx={{ fontWeight: 'bold' }}>OIDC Type</Typography>
+                    </Box>
                 </AccordionSummary>
 
                 <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
@@ -1720,7 +1736,9 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
             <Accordion expanded={fixedAccoIsOpen} onChange={() => setFixedAccoIsOpen((prev) => !prev)}>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
-                    <Typography sx={{ fontWeight: 'bold' }}>Fixed Response Type</Typography>
+                    <Box sx={{ width: '100%', textAlign: 'center' }}>
+                        <Typography sx={{ fontWeight: 'bold' }}>Fixed Response Type</Typography>
+                    </Box>
                 </AccordionSummary>
                 <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
 
@@ -1818,7 +1836,9 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
             <Accordion expanded={forwardAccoIsOpen} onChange={() => setForwardAccoIsOpen((prev) => !prev)}>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
-                    <Typography sx={{ fontWeight: 'bold' }}>Forward Type</Typography>
+                    <Box sx={{ width: '100%', textAlign: 'center' }}>
+                        <Typography sx={{ fontWeight: 'bold' }}>Forward Type</Typography>
+                    </Box>
                 </AccordionSummary>
                 <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
 
@@ -1947,14 +1967,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                             weightRemove(index);
                                             arnRemove(index);
 
-                                            weightInputValuesRef.current.splice(index, 1);
                                             arnInputValuesRef.current.splice(index, 1);
 
-                                            setWeightInputValues((prev) => {
-                                                const newArr = [...prev];
-                                                newArr.splice(index, 1);
-                                                return newArr;
-                                            });
                                             setArnInputValues((prev) => {
                                                 const newArr = [...prev];
                                                 newArr.splice(index, 1);
@@ -1987,10 +2001,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                 weightAppend({ key: '', value: '' });
                                 arnAppend({ key: '', value: '' });
 
-                                weightInputValuesRef.current.push({ key: '', value: '' });
                                 arnInputValuesRef.current.push({ key: '', value: '' });
 
-                                setWeightInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
                                 setArnInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
                             }
                             setTimeout(() => {
@@ -2063,7 +2075,9 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
             <Accordion expanded={redirectAccoIsOpen} onChange={() => setRedirectAccoIsOpen((prev) => !prev)}>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
-                    <Typography sx={{ fontWeight: 'bold' }}>Redirect Type</Typography>
+                    <Box sx={{ width: '100%', textAlign: 'center' }}>
+                        <Typography sx={{ fontWeight: 'bold' }}>Redirect Type</Typography>
+                    </Box>
                 </AccordionSummary>
                 <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
 
@@ -2097,6 +2111,273 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                         }}
                     />
 
+                    <Tooltip title="Specify the target path for the redirect location." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                path
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='path'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="The default value is /#{path}. (e.g. /products, /login)"
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Specify the target port for the redirect location." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                port
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='port'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="The default value is #{port}. Specify a value from 1 to 65535 (e.g. 80, 443)"
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Specify the target protocol for the redirect location." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                protocol
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='protocol'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="The default value is #{protocol}. (e.g. HTTP, HTTPS)"
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Specify the target query for the redirect location." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                query
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='query'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="The default value is #{query}. (e.g. key=value&foo=bar)"
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Specify the HTTP redirect status code." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                (redirect) status_code
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='redirect_status_code'
+                        label={typeInputValuesRef.current.some((item) => item.key === 'redirect') ? 'required' : 'optional'}
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Specify a value of HTTP_301 for permanent redirects or HTTP_302 for temporary redirects. (e.g. HTTP_301, HTTP_302)"
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '20px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+                </AccordionDetails>
+            </Accordion>
+
+            <Accordion expanded={conditionAccoIsOpen} onChange={() => setConditionAccoIsOpen((prev) => !prev)}>
+                <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
+                    <Box sx={{ width: '100%', textAlign: 'center' }}>
+                        <Typography sx={{ fontWeight: 'bold' }}>Condition Settings</Typography>
+                    </Box>
+                </AccordionSummary>
+                <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+
+
+{/**
+ * 
+ * 
+ * 
+ * 
+ * [start]
+ */}
+
+
+                    <Tooltip title="Specify the host_header patterns to match incoming requests." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                host_header
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    {
+                        hostHeaderFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`host_header.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === arnLastIndex ? `Host header is the domain name sent by the client in the HTTP request. (e.g. *.example.com, ?.example.com) (${5 - arnInputValuesRef.current.length}개 추가 가능)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+
+                                        if (arnFields.length >= 2) {
+                                            weightRemove(index);
+                                            arnRemove(index);
+
+                                            arnInputValuesRef.current.splice(index, 1);
+
+                                            setArnInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={arnFields.length === 1 || (index === 0 && arnFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content'
+                                    }}
+                                    >
+                                        삭제
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (arnFields.length < 5) {
+                                weightAppend({ key: '', value: '' });
+                                arnAppend({ key: '', value: '' });
+
+                                arnInputValuesRef.current.push({ key: '', value: '' });
+
+                                setArnInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={arnFields.length === 5 }
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }}}
+                    >
+                        추가
+                    </Button>
+
+
+
+
+
+
+
 
 
 
@@ -2112,68 +2393,6 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
                 </AccordionDetails>
             </Accordion>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-            {/* <Accordion expanded={conditionAccoIsOpen} onChange={() => setConditionAccoIsOpen((prev) => !prev)}>
-                <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
-                    <Typography sx={{ fontWeight: 'bold' }}>Condition Settings</Typography>
-                </AccordionSummary>
-                <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
-
-
-
-
-
-
-
-
-
-
-
-
-
-                </AccordionDetails>
-            </Accordion> */}
-
-                    
-
-
-
-
-
-
 
             <div style={{ display: 'flex', gap: 12, marginTop: 16 }}>
                 <Button type="submit" variant="contained" aria-label="폼 저장">저장</Button>
