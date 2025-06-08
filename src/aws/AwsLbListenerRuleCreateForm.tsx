@@ -139,7 +139,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
             redirect_status_code: isDuplicateMode || hasRedirect ?
                 formData?.redirect_status_code : '',
 
-            host_header: filterParams(serializeKeyParams(formData?.host_header))
+            host_header: filterParams(serializeKeyParams(formData?.host_header)),
+            http_header_name: filterParams(serializeKeyParams(formData?.http_header_name))
         };
     };
 
@@ -152,7 +153,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
             oidc_authentication_request_extra_params: parseKeyValueParams(formData?.oidc_authentication_request_extra_params),
             arn: parseKeyValueParams(formData?.arn),
             weight: parseKeyValueParams(formData?.weight),
-            host_header: parseKeyValueParams(formData?.host_header)
+            host_header: parseKeyValueParams(formData?.host_header),
+            http_header_name: parseKeyValueParams(formData?.http_header_name)
         };
     };
 
@@ -196,10 +198,10 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
             protocol: '',
             query: '',
             redirect_status_code: '',
-
             host_header: [''],
 
-            http_header_name: '',
+            http_header_name: [''],
+
             http_header: '',
             http_request_method: '',
             path_pattern: '',
@@ -236,8 +238,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
     });
 
     const typeLastIndex                         = typeFields.length - 1;
-    const typeInputValuesRef                    = React.useRef<{ key: string; value: string }[]>(defaultFormValues.type);
-    const [typeInputValues, setTypeInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.type);
+    const typeInputValuesRef                    = React.useRef<{ key: string; value: string }[]>(defaultFormValues.type || [{ key: '', value: '' }]);
+    const [typeInputValues, setTypeInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.type || [{ key: '', value: '' }]);
 
     const typeConditionalFields = (formData: any) => {
         return formData.type.filter((item: any) => ['forward', 'redirect', 'fixed-response'].includes(item.key)).length === 1 ? []
@@ -268,11 +270,11 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
     });
 
     const cognitoExtraParamsLastIndex      = cognitoExtraParamsFields.length - 1;
-    const cognitoExtraParamsInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.cognito_authentication_request_extra_params);
+    const cognitoExtraParamsInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.cognito_authentication_request_extra_params || [{ key: '', value: '' }]);
     const [
         cognitoExtraParamsInputValues,
         setCognitoExtraParamsInputValues
-    ] = React.useState<{ key: string; value: string }[]>(defaultFormValues.cognito_authentication_request_extra_params);
+    ] = React.useState<{ key: string; value: string }[]>(defaultFormValues.cognito_authentication_request_extra_params || [{ key: '', value: '' }]);
     const [
         cognitoExtraParamsSwitchValues,
         setCognitoExtraParamsSwitchValues
@@ -320,11 +322,11 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
     });
 
     const oidcExtraParamsLastIndex      = oidcExtraParamsFields.length - 1;
-    const oidcExtraParamsInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.oidc_authentication_request_extra_params);
+    const oidcExtraParamsInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.oidc_authentication_request_extra_params || [{ key: '', value: '' }]);
     const [
         oidcExtraParamsInputValues,
         setOidcExtraParamsInputValues
-    ] = React.useState<{ key: string; value: string }[]>(defaultFormValues.oidc_authentication_request_extra_params);
+    ] = React.useState<{ key: string; value: string }[]>(defaultFormValues.oidc_authentication_request_extra_params || [{ key: '', value: '' }]);
     const [
         oidcExtraParamsSwitchValues,
         setOidcExtraParamsSwitchValues
@@ -400,8 +402,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
     });
 
     const arnLastIndex                        = arnFields.length - 1;
-    const arnInputValuesRef                   = React.useRef<{ key: string; value: string }[]>(defaultFormValues.arn);
-    const [arnInputValues, setArnInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.arn);
+    const arnInputValuesRef                   = React.useRef<{ key: string; value: string }[]>(defaultFormValues.arn || [{ key: '', value: '' }]);
+    const [arnInputValues, setArnInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.arn || [{ key: '', value: '' }]);
 
     const arnConditionalFields = (formData: any) => {
         return formData.type.some((item: any) => item.key === 'forward') ?
@@ -440,8 +442,24 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
     });
 
     const hostHeaderLastIndex                               = hostHeaderFields.length - 1;
-    const hostHeaderInputValuesRef                          = React.useRef<{ key: string; value: string }[]>(defaultFormValues.host_header);
-    const [hostHeaderInputValues, setHostHeaderInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.host_header);
+    const hostHeaderInputValuesRef                          = React.useRef<{ key: string; value: string }[]>(defaultFormValues.host_header || [{ key: '', value: '' }]);
+    const [hostHeaderInputValues, setHostHeaderInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.host_header || [{ key: '', value: '' }]);
+
+    const { 
+        fields: httpHeaderNameFields,
+        append: httpHeaderNameAppend,
+        remove: httpHeaderNameRemove
+    } = useFieldArray({
+        control,
+        name: 'http_header_name'
+    });
+
+    const httpHeaderNameLastIndex      = httpHeaderNameFields.length - 1;
+    const httpHeaderNameInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.http_header_name || [{ key: '', value: '' }]);
+    const [
+        httpHeaderNameInputValues,
+        setHttpHeaderNameInputValues
+    ] = React.useState<{ key: string; value: string }[]>(defaultFormValues.http_header_name || [{ key: '', value: '' }]);
 
     React.useEffect(() => {
         if (registerGetValues) {
@@ -2271,17 +2289,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                 </AccordionSummary>
                 <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
 
-
-{/**
- * 
- * 
- * 
- * 
- * [start]
- */}
-
-
-                    <Tooltip title="Specify the host_header patterns to match incoming requests." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    <Tooltip title="Specify the host_header patterns to match domains of incoming requests." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 host_header
@@ -2297,13 +2305,23 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                     name={`host_header.${index}.key`}
                                     label='optional'
                                     control={control}
+                                    onChange={(e) => {
+                                        hostHeaderInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = hostHeaderInputValuesRef.current[index].key;
+
+                                        handleFieldCommit([
+                                            { index, name: `host_header.${index}.key`, value: value || '', setter: setHostHeaderInputValues, ref: hostHeaderInputValuesRef }
+                                        ], setValue)
+                                    }}
                                     onKeyDown={(e) => {
                                         if (e.key === 'Enter' || e.key === 'Escape') {
                                             e.preventDefault();
                                             (e.target as HTMLInputElement).blur();
                                         }
                                     }}
-                                    helperText={index === arnLastIndex ? `Host header is the domain name sent by the client in the HTTP request. (e.g. *.example.com, ?.example.com) (${5 - arnInputValuesRef.current.length}개 추가 가능)` : undefined}
+                                    helperText={index === hostHeaderLastIndex ? `Host header is the domain name sent by the client in the HTTP request. (e.g. *.example.com, ?.example.com) (Up to ${5 - hostHeaderInputValuesRef.current.length} can be added)` : undefined}
                                     idPrefix={formId.toString()}
                                     sx={{
                                         '& .MuiFormHelperText-root': {
@@ -2318,13 +2336,12 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                     onClick={() => {
                                         const activeElement = document.activeElement as HTMLElement | null;
 
-                                        if (arnFields.length >= 2) {
-                                            weightRemove(index);
-                                            arnRemove(index);
+                                        if (hostHeaderFields.length >= 2) {
+                                            hostHeaderRemove(index);
 
-                                            arnInputValuesRef.current.splice(index, 1);
+                                            hostHeaderInputValuesRef.current.splice(index, 1);
 
-                                            setArnInputValues((prev) => {
+                                            setHostHeaderInputValues((prev) => {
                                                 const newArr = [...prev];
                                                 newArr.splice(index, 1);
                                                 return newArr;
@@ -2336,7 +2353,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                             }
                                         }, 0);
                                     }}
-                                    disabled={arnFields.length === 1 || (index === 0 && arnFields.length >= 2)}
+                                    disabled={hostHeaderFields.length === 1 || (index === 0 && hostHeaderFields.length >= 2)}
                                     sx={{
                                         marginTop: '10px',
                                         whiteSpace: 'nowrap',
@@ -2352,13 +2369,12 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                     <Button 
                         onClick={() => {
                             const activeElement = document.activeElement as HTMLElement | null;
-                            if (arnFields.length < 5) {
-                                weightAppend({ key: '', value: '' });
-                                arnAppend({ key: '', value: '' });
+                            if (hostHeaderFields.length < 5) {
+                                hostHeaderAppend({ key: '', value: '' });
 
-                                arnInputValuesRef.current.push({ key: '', value: '' });
+                                hostHeaderInputValuesRef.current.push({ key: '', value: '' });
 
-                                setArnInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                                setHostHeaderInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
                             }
                             setTimeout(() => {
                                 if (activeElement) {
@@ -2366,7 +2382,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                 }
                             }, 0);
                         }}
-                        disabled={arnFields.length === 5 }
+                        disabled={hostHeaderFields.length === 5 }
                         sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }}}
                     >
                         추가
@@ -2389,6 +2405,159 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+{/**
+ * 
+ * start
+ */}
+
+
+                    <Tooltip title="" slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                http_header_name
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    {
+                        httpHeaderNameFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`http_header_name.${index}.key`}
+                                    label={
+                                        'optional'
+                                    }
+                                    
+                                    control={control}
+                                    onChange={(e) => {
+                                        hostHeaderInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = hostHeaderInputValuesRef.current[index].key;
+
+                                        handleFieldCommit([
+                                            { index, name: `host_header.${index}.key`, value: value || '', setter: setHostHeaderInputValues, ref: hostHeaderInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === hostHeaderLastIndex ? `Host header is the domain name sent by the client in the HTTP request. (e.g. *.example.com, ?.example.com) (Up to ${5 - hostHeaderInputValuesRef.current.length} can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+
+                                        if (hostHeaderFields.length >= 2) {
+                                            hostHeaderRemove(index);
+
+                                            hostHeaderInputValuesRef.current.splice(index, 1);
+
+                                            setHostHeaderInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={hostHeaderFields.length === 1 || (index === 0 && hostHeaderFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content'
+                                    }}
+                                    >
+                                        삭제
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (hostHeaderFields.length < 5) {
+                                hostHeaderAppend({ key: '', value: '' });
+
+                                hostHeaderInputValuesRef.current.push({ key: '', value: '' });
+
+                                setHostHeaderInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={hostHeaderFields.length === 5 }
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }}}
+                    >
+                        추가
+                    </Button>
+
+
+
+
+
+
+
+
+                    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{/**
+ * 
+ * 각 condition 파라미터들을 필터함수로 검사해서 하나라도 설정되어 있으면 true 아니면 false
+ * 
+ */}
 
 
                 </AccordionDetails>
