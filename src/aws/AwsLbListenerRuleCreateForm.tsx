@@ -141,7 +141,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
             host_header: filterParams(serializeKeyParams(formData?.host_header)),
             http_header_name: filterParams(serializeKeyParams(formData?.http_header_name)),
-            http_header: filterParams(serializeKeyParams(formData?.http_header))
+            http_header: filterParams(serializeKeyValueParams(formData?.http_header, 'keyToValues'))
         };
     };
 
@@ -156,7 +156,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
             weight: parseKeyValueParams(formData?.weight),
             host_header: parseKeyValueParams(formData?.host_header),
             http_header_name: parseKeyValueParams(formData?.http_header_name),
-            http_header: parseKeyValueParams(formData?.http_header)
+            http_header: parseKeyValueParams(formData?.http_header, 'keyToValues')
         };
     };
 
@@ -466,11 +466,21 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
     const {
         fields: httpHeaderFields,
         append: httpHeaderAppend,
+        insert: httpHeaderInsert,
         remove: httpHeaderRemove
-    } = useFieldArray({
+    } = useFieldArray<{
+        http_header: {
+            key: string;
+            value: string;
+            id?: string;
+        }[];
+    }, 'http_header'>
+    ({
         control,
         name: 'http_header'
     });
+
+    const httpHeaderFieldsWithOriginalIdx = httpHeaderFields.map((field, originalIndex) => ({ ...field, originalIndex }));
 
     const httpHeaderLastIndex      = httpHeaderFields.length - 1;
     const httpHeaderInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.http_header || [{ key: '', value: '' }]);
@@ -562,6 +572,17 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                 className: 'form-delete-toast-wrapper'
             }
         );
+    };
+
+    const shiftKeys = (deletedIndex: number, fields: { key: string; value: string }[]) => {
+        return fields.map((f) => {
+            const keyNum = Number(f.key);
+
+            return keyNum > deletedIndex ?
+                { ...f, key: String(keyNum - 1) }
+                :
+                f;
+        });
     };
 
     return (
@@ -2425,32 +2446,6 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
 
 
-
-
-
-{/**
- * 
- * 
- * 
- * 
- * 
- * 랜더링되는 조건은? Contollerd 의 name 프롭스.
- * 
- * 
- * 
- * commit 시 http_header 의 key 에 setValue.
- * 
- * 
- * 
- * 
- */}
-
-
-
-
-
-
-
                     <Tooltip title="" slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center" marginTop='20px'>
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
@@ -2499,10 +2494,20 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                         const activeElement = document.activeElement as HTMLElement | null;
 
                                         if (httpHeaderNameFields.length >= 2) {
+                                            const currentValues = getValues('http_header');
+                                            const targetHttpHeaderIndexes = httpHeaderFields.map((f, i) => ({ ...f, i })).filter((f) => Number(f.key) === index).map((f) => f.i);
+
+                                            let updatedValues = [...currentValues];
+                                            for (let i = targetHttpHeaderIndexes.length - 1; i >= 0; i--) { updatedValues.splice(targetHttpHeaderIndexes[i], 1) }
+                                            updatedValues = shiftKeys(index, updatedValues);
+
+                                            httpHeaderInputValuesRef.current = updatedValues;
+                                            setHttpHeaderInputValues([...updatedValues]);
+                                            for (let i = httpHeaderFields.length - 1; i >= 0; i--) { httpHeaderRemove(i); }
+                                            updatedValues.forEach((item) => { httpHeaderAppend(item); });
+
                                             httpHeaderNameRemove(index);
-
                                             httpHeaderNameInputValuesRef.current.splice(index, 1);
-
                                             setHttpHeaderNameInputValues((prev) => {
                                                 const newArr = [...prev];
                                                 newArr.splice(index, 1);
@@ -2531,13 +2536,26 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                     <Button 
                         onClick={() => {
                             const activeElement = document.activeElement as HTMLElement | null;
+
                             if (httpHeaderNameFields.length < 5) {
+                                const newIndex = httpHeaderNameFields.length;
+                    
+                                const insertAt = httpHeaderFields.findIndex((f) => Number(f.key) > newIndex);
+                                const targetInsertIndex = insertAt !== -1 ? insertAt : httpHeaderFields.length;
+                    
+                                httpHeaderInsert(targetInsertIndex, { key: `${newIndex}`, value: '' });
+                                httpHeaderInputValuesRef.current.splice(targetInsertIndex, 0, { key: `${newIndex}`, value: '' });
+                                setHttpHeaderInputValues((prev) => {
+                                    const newArr = [...prev];
+                                    newArr.splice(targetInsertIndex, 0, { key: `${newIndex}`, value: '' });
+                                    return newArr;
+                                });
+                    
                                 httpHeaderNameAppend({ key: '', value: '' });
-
                                 httpHeaderNameInputValuesRef.current.push({ key: '', value: '' });
-
-                                setHttpHeaderNameInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                                setHttpHeaderNameInputValues((prev) => [...prev, { key: '', value: '' } ]);
                             }
+
                             setTimeout(() => {
                                 if (activeElement) {
                                     activeElement.focus();
@@ -2545,10 +2563,29 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                             }, 0);
                         }}
                         disabled={httpHeaderNameFields.length === 5 }
-                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }}}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none' }}
                     >
-                        추가
+                        Add
                     </Button>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -2564,36 +2601,35 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                     {
                         httpHeaderNameFields.map((field, index) => (
                             
-
                             <Box key={field.id} display="flex" flexDirection="column" gap={2}>
-
 
                                 <Tooltip title="" slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                                     <Box display="flex" alignItems="center" marginTop='20px'>
                                         <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
-                                            http_header {index}
+                                            {httpHeaderNameInputValuesRef.current[index].key || `http_header_name[${index}]`} 의 HTTP 값을 입력해 주세요.
                                         </Box>
                                         <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
                                     </Box>
                                 </Tooltip>
 
                                 {
-                                    httpHeaderFields.map((innerField, innerIndex) => (
+                                    httpHeaderFieldsWithOriginalIdx.filter((f) => Number(f.key) === index).sort((a, b) => a.originalIndex - b.originalIndex).map((innerField, innerIndex) => (
                                         <Box key={innerField.id} display="flex" alignItems="flex-start" gap={2}>
                                             <ControlledTextField
-                                                name={`http_header.${innerIndex}.key`}
+                                                name={`http_header.${innerField.originalIndex}.value`}
                                                 label={'optional'}
                                                 control={control}
-                                                onChange={(e) => {
-                                                    httpHeaderInputValuesRef.current[innerIndex].key = e.target.value;
-                                                }}
-                                                onBlur={() => {
-                                                    const value = httpHeaderInputValuesRef.current[innerIndex].key;
+                                                // onChange={(e) => {
+                                                //     httpHeaderInputValuesRef.current[innerIndex].value = e.target.value;
+                                                // }}
+                                                // onBlur={() => {
+                                                //     const value = httpHeaderInputValuesRef.current[innerIndex].value;
 
-                                                    handleFieldCommit([
-                                                        { innerIndex, name: `http_header.${innerIndex}.key`, value: value || '', setter: setHttpHeaderInputValues, ref: httpHeaderInputValuesRef }
-                                                    ], setValue)
-                                                }}
+                                                //     handleFieldCommit([
+                                                //         { index: innerIndex, name: `http_header.${innerIndex}.key`, value: index || '', setter: setHttpHeaderInputValues, ref: httpHeaderInputValuesRef },
+                                                //         { index: innerIndex, name: `http_header.${innerIndex}.value`, value: value || '', setter: setHttpHeaderInputValues, ref: httpHeaderInputValuesRef, targetField: 'value' }
+                                                //     ], setValue)
+                                                // }}
                                                 onKeyDown={(e) => {
                                                     if (e.key === 'Enter' || e.key === 'Escape') {
                                                         e.preventDefault();
@@ -2606,7 +2642,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                                 //         :
                                                 //         `Specify the HTTP Header value for ${httpHeaderNameInputValues?.[innerIndex]?.key || `http_header_name[${innerIndex}]`}.`
                                                 // }
-                                                helperText={innerIndex === httpHeaderLastIndex ? `. (e.g. ) (Up to ${5 - httpHeaderInputValuesRef.current.length} can be added)` : undefined}
+                                                // [start]
+                                                // helperText={innerIndex === httpHeaderLastIndex ? `. (e.g. ) (Up to ${5 - httpHeaderInputValuesRef.current.length} can be added)` : undefined}
                                                 idPrefix={formId.toString()}
                                                 sx={{
                                                     '& .MuiFormHelperText-root': {
@@ -2621,14 +2658,15 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                                 onClick={() => {
                                                     const activeElement = document.activeElement as HTMLElement | null;
 
-                                                    if (httpHeaderFields.length >= 2) {
-                                                        httpHeaderRemove(innerIndex);
+                                                    const filteredWithOriginalIdx = httpHeaderFieldsWithOriginalIdx.filter((f) => Number(f.key) === index).sort((a, b) => a.originalIndex - b.originalIndex);
+                                                    const target = filteredWithOriginalIdx[innerIndex];
 
-                                                        httpHeaderInputValuesRef.current.splice(innerIndex, 1);
-
+                                                    if (target && filteredWithOriginalIdx.length >= 2) {
+                                                        httpHeaderRemove(target.originalIndex);
+                                                        httpHeaderInputValuesRef.current.splice(target.originalIndex, 1);
                                                         setHttpHeaderInputValues((prev) => {
                                                             const newArr = [...prev];
-                                                            newArr.splice(innerIndex, 1);
+                                                            newArr.splice(target.originalIndex, 1);
                                                             return newArr;
                                                         });
                                                     }
@@ -2638,28 +2676,44 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                                         }
                                                     }, 0);
                                                 }}
-                                                disabled={httpHeaderFields.length === 1 || (innerIndex === 0 && httpHeaderFields.length >= 2)}
+                                                disabled={httpHeaderFieldsWithOriginalIdx.filter((f) => Number(f.key) === index).length === 1 || (innerIndex === 0 && httpHeaderFieldsWithOriginalIdx.filter((f) => Number(f.key) === index).length >= 2)}
                                                 sx={{
                                                     marginTop: '10px',
                                                     whiteSpace: 'nowrap',
-                                                    height: 'fit-content'
+                                                    height: 'fit-content',
+                                                    textTransform: 'none'
                                                 }}
                                                 >
-                                                    삭제
+                                                    Remove
                                             </Button>
                                         </Box>
                                     ))
                                 }
 
-                                <Button 
+                                <Button
                                     onClick={() => {
                                         const activeElement = document.activeElement as HTMLElement | null;
-                                        if (httpHeaderFields.length < 5) {
-                                            httpHeaderAppend({ key: `${index}`, value: '' });
 
-                                            httpHeaderInputValuesRef.current.push({ key: `${index}`, value: '' });
+                                        const filteredWithOriginalIdx = httpHeaderFieldsWithOriginalIdx.filter((f) => Number(f.key) === index).sort((a, b) => a.originalIndex - b.originalIndex);
 
-                                            setHttpHeaderInputValues((prev) => [ ...prev, { key: `${index}`, value: '' } ]);
+                                        if (filteredWithOriginalIdx.length < 5) {
+                                            const targetOriginalIdx = filteredWithOriginalIdx.length > 0 ?
+                                                filteredWithOriginalIdx[filteredWithOriginalIdx.length - 1].originalIndex + 1
+                                                :
+                                                httpHeaderFields.findIndex((f) => Number(f.key) > index) !== -1 ?
+                                                    httpHeaderFields.findIndex((field) => Number(field.key) > index)
+                                                    :
+                                                    httpHeaderFields.length;
+
+                                            httpHeaderInsert(targetOriginalIdx, { key: `${index}`, value: '' });
+
+                                            httpHeaderInputValuesRef.current.splice(targetOriginalIdx, 0, { key: `${index}`, value: '' });
+
+                                            setHttpHeaderInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(targetOriginalIdx, 0, { key: `${index}`, value: '' });
+                                                return newArr;
+                                            });
                                         }
                                         setTimeout(() => {
                                             if (activeElement) {
@@ -2667,17 +2721,12 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                             }
                                         }, 0);
                                     }}
-                                    disabled={httpHeaderFields.length === 5 }
-                                    sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }}}
+                                    disabled={httpHeaderFieldsWithOriginalIdx.filter((f) => Number(f.key) === index).length === 5 }
+                                    sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none' }}
                                 >
-                                    헤더 추가
+                                    Add HTTP Header
                                 </Button>
-
-
-                                
                             </Box>
-
-                            
                         ))
                     }
 

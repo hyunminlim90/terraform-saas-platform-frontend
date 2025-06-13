@@ -21,11 +21,17 @@ export const FormFieldHandleProvider = ({ children }: FormFieldHandleProviderPro
     const handleFieldCommit = (fieldObjects: any[], setValue: UseFormSetValue<any>) => {
         const calledSetters = new Set();
 
-        fieldObjects.forEach(({ index, name, value, setter, ref }) => {
+        fieldObjects.forEach(({ index, name, value, setter, ref, targetField }) => {
             setValue(name, value);
 
             if (typeof index === 'number') {
-                ref.current[index].key = value;
+
+                if (targetField === 'value') {
+                    ref.current[index].value = value;
+                } else {
+                    ref.current[index].key = value;
+                }
+                
             } else {
                 ref.current = value;
             }
