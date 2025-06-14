@@ -4,6 +4,9 @@ import { useForm, useFieldArray } from 'react-hook-form';
 import { Accordion, AccordionSummary, AccordionDetails, Button, Tooltip, Typography, Box } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import IconButton from '@mui/material/IconButton';
+import DeleteIcon from '@mui/icons-material/Delete';
+import { grey } from '@mui/material/colors';
 
 import { AwsLbListenerRuleCreateFormProps } from '../types/AwsLbListenerRuleCreateForm'
 
@@ -141,7 +144,15 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
             host_header: filterParams(serializeKeyParams(formData?.host_header)),
             http_header_name: filterParams(serializeKeyParams(formData?.http_header_name)),
-            http_header: filterParams(serializeKeyValueParams(formData?.http_header, 'keyToValues'))
+            http_header: filterParams(serializeKeyValueParams(formData?.http_header, 'keyToValues')),
+            http_request_method: filterParams(serializeKeyParams(formData?.http_request_method)),
+            path_pattern: filterParams(serializeKeyParams(formData?.path_pattern)),
+
+
+
+
+
+            query_string: filterParams(serializeKeyValueParams(formData?.http_header, 'count')), // [must]
         };
     };
 
@@ -156,7 +167,10 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
             weight: parseKeyValueParams(formData?.weight),
             host_header: parseKeyValueParams(formData?.host_header),
             http_header_name: parseKeyValueParams(formData?.http_header_name),
-            http_header: parseKeyValueParams(formData?.http_header, 'keyToValues')
+            http_header: parseKeyValueParams(formData?.http_header, 'keyToValues'),
+            http_request_method: parseKeyValueParams(formData?.http_request_method),
+            path_pattern: parseKeyValueParams(formData?.path_pattern),
+            query_string_count: parseKeyValueParams(formData?.query_string, 'count') // UI 랜더링 용으로 실제로는 없는 파라미터.
         };
     };
 
@@ -201,13 +215,13 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
             query: '',
             redirect_status_code: '',
             host_header: [''],
-
             http_header_name: [''],
             http_header: [''],
+            http_request_method: [''],
+            path_pattern: [''],
 
-            http_request_method: '',
-            path_pattern: '',
-            query_string: '',
+            query_string: [''],
+
             source_ip: '',
             tags: ''
         };
@@ -481,13 +495,77 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
     });
 
     const httpHeaderFieldsWithOriginalIdx = httpHeaderFields.map((field, originalIndex) => ({ ...field, originalIndex }));
-
-    const httpHeaderLastIndex      = httpHeaderFields.length - 1;
-    const httpHeaderInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.http_header || [{ key: '', value: '' }]);
+    const httpHeaderInputValuesRef        = React.useRef<{ key: string; value: string }[]>(defaultFormValues.http_header || [{ key: '', value: '' }]);
     const [
         httpHeaderInputValues,
         setHttpHeaderInputValues
     ] = React.useState<{ key: string; value: string }[]>(defaultFormValues.http_header || [{ key: '', value: '' }]);
+
+    const { 
+        fields: httpRequestMethodFields,
+        append: httpRequestMethodAppend,
+        remove: httpRequestMethodRemove
+    } = useFieldArray({
+        control,
+        name: 'http_request_method'
+    });
+
+    const httpRequestMethodLastIndex      = httpRequestMethodFields.length - 1;
+    const httpRequestMethodInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.http_request_method || [{ key: '', value: '' }]);
+    const [
+        httpRequestMethodInputValues,
+        setHttpRequestMethodInputValues
+    ] = React.useState<{ key: string; value: string }[]>(defaultFormValues.http_request_method || [{ key: '', value: '' }]);
+
+    const { 
+        fields: pathPatternFields,
+        append: pathPatternAppend,
+        remove: pathPatternRemove
+    } = useFieldArray({
+        control,
+        name: 'path_pattern'
+    });
+
+    const pathPatternLastIndex      = pathPatternFields.length - 1;
+    const pathPatternInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.path_pattern || [{ key: '', value: '' }]);
+    const [
+        pathPatternInputValues,
+        setPathPatternInputValues
+    ] = React.useState<{ key: string; value: string }[]>(defaultFormValues.path_pattern || [{ key: '', value: '' }]);
+
+    const { 
+        fields: queryStringCountFields,
+        append: queryStringCountAppend,
+        remove: queryStringCountRemove
+    } = useFieldArray({
+        control,
+        name: 'query_string_count'
+    });
+
+    const {
+        fields: queryStringFields,
+        append: queryStringAppend,
+        insert: queryStringInsert,
+        remove: queryStringRemove
+    } = useFieldArray<{
+        query_string: {
+            customId?: number;
+            key: string;
+            value: string;
+            id?: string; // useFieldArray 에서 자동으로 관리하는 키.
+        }[];
+    }, 'query_string'>
+    ({
+        control,
+        name: 'query_string'
+    });
+
+    const queryStringFieldsWithOriginalIdx = queryStringFields.map((field, originalIndex) => ({ ...field, originalIndex }));
+    const queryStringInputValuesRef        = React.useRef<{ customId: number; key: string; value: string }[]>(defaultFormValues.query_string || [{ customId: 0, key: '', value: '' }]);
+    const [
+        queryStringInputValues,
+        setQueryStringInputValues
+    ] = React.useState<{ customId: number; key: string; value: string }[]>(defaultFormValues.query_string || [{ customId: 0, key: '', value: '' }]);
 
     React.useEffect(() => {
         if (registerGetValues) {
@@ -2427,26 +2505,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                         추가
                     </Button>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                    <Tooltip title="" slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    <Tooltip title="Specify the http_header_name to search in incoming requests." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center" marginTop='20px'>
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 http_header_name
@@ -2460,7 +2519,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                             <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
                                 <ControlledTextField
                                     name={`http_header_name.${index}.key`}
-                                    label='optional'
+                                    label='required'
                                     control={control}
                                     onChange={(e) => {
                                         httpHeaderNameInputValuesRef.current[index].key = e.target.value;
@@ -2478,7 +2537,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                             (e.target as HTMLInputElement).blur();
                                         }
                                     }}
-                                    helperText={index === httpHeaderNameLastIndex ? `. (e.g. ) (Up to ${5 - httpHeaderNameInputValuesRef.current.length} can be added)` : undefined}
+                                    helperText={index === httpHeaderNameLastIndex ? `Comparison is case insensitive. Only RFC7240 characters are supported. Wildcards are not supported. (Up to ${5 - httpHeaderNameInputValuesRef.current.length} can be added)` : undefined}
                                     idPrefix={formId.toString()}
                                     sx={{
                                         '& .MuiFormHelperText-root': {
@@ -2568,45 +2627,14 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                         Add
                     </Button>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                     {
                         httpHeaderNameFields.map((field, index) => (
-                            
                             <Box key={field.id} display="flex" flexDirection="column" gap={2}>
 
-                                <Tooltip title="" slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                                <Tooltip title="Specify the http_header value pattern(s) to search in incoming requests." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                                     <Box display="flex" alignItems="center" marginTop='20px'>
-                                        <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
-                                            {httpHeaderNameInputValuesRef.current[index].key || `http_header_name[${index}]`} 의 HTTP 값을 입력해 주세요.
+                                        <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px', color: grey[500] }}>
+                                            {httpHeaderNameInputValuesRef.current[index].key || `http_header[${index}]`}
                                         </Box>
                                         <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
                                     </Box>
@@ -2617,33 +2645,15 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                         <Box key={innerField.id} display="flex" alignItems="flex-start" gap={2}>
                                             <ControlledTextField
                                                 name={`http_header.${innerField.originalIndex}.value`}
-                                                label={'optional'}
+                                                label={'required'}
                                                 control={control}
-                                                // onChange={(e) => {
-                                                //     httpHeaderInputValuesRef.current[innerIndex].value = e.target.value;
-                                                // }}
-                                                // onBlur={() => {
-                                                //     const value = httpHeaderInputValuesRef.current[innerIndex].value;
-
-                                                //     handleFieldCommit([
-                                                //         { index: innerIndex, name: `http_header.${innerIndex}.key`, value: index || '', setter: setHttpHeaderInputValues, ref: httpHeaderInputValuesRef },
-                                                //         { index: innerIndex, name: `http_header.${innerIndex}.value`, value: value || '', setter: setHttpHeaderInputValues, ref: httpHeaderInputValuesRef, targetField: 'value' }
-                                                //     ], setValue)
-                                                // }}
                                                 onKeyDown={(e) => {
                                                     if (e.key === 'Enter' || e.key === 'Escape') {
                                                         e.preventDefault();
                                                         (e.target as HTMLInputElement).blur();
                                                     }
                                                 }}
-                                                // helperText={
-                                                //     innerIndex === httpHeaderLastIndex ?
-                                                //         `Specify the HTTP Header value for ${httpHeaderNameInputValues?.[innerIndex]?.key || `http_header_name[${innerIndex}]`}. (Up to ${5 - httpHeaderInputValuesRef.current.length} can be added)`
-                                                //         :
-                                                //         `Specify the HTTP Header value for ${httpHeaderNameInputValues?.[innerIndex]?.key || `http_header_name[${innerIndex}]`}.`
-                                                // }
-                                                // [start]
-                                                // helperText={innerIndex === httpHeaderLastIndex ? `. (e.g. ) (Up to ${5 - httpHeaderInputValuesRef.current.length} can be added)` : undefined}
+                                                helperText={innerIndex === httpHeaderFieldsWithOriginalIdx.filter((f) => Number(f.key) === index).length - 1 ? `Comparison is case insensitive. Wildcards * and ? are supported. Each pattern can be up to 128 characters. (Up to ${5 - httpHeaderFieldsWithOriginalIdx.filter((f) => Number(f.key) === index).length} can be added)` : undefined}
                                                 idPrefix={formId.toString()}
                                                 sx={{
                                                     '& .MuiFormHelperText-root': {
@@ -2724,7 +2734,486 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                     disabled={httpHeaderFieldsWithOriginalIdx.filter((f) => Number(f.key) === index).length === 5 }
                                     sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none' }}
                                 >
-                                    Add HTTP Header
+                                    Add http_header
+                                </Button>
+                            </Box>
+                        ))
+                    }
+
+                    <Tooltip title="Specify the http_request_method to match in incoming requests." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center" marginTop='20px'>
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                http_request_method
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    {
+                        httpRequestMethodFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`http_request_method.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        httpRequestMethodInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = httpRequestMethodInputValuesRef.current[index].key;
+
+                                        handleFieldCommit([
+                                            { index, name: `http_request_method.${index}.key`, value: value || '', setter: setHttpRequestMethodInputValues, ref: httpRequestMethodInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === httpRequestMethodLastIndex ? `Only allowed characters are A-Z, hyphen (-) and underscore (_). Comparison is case sensitive. Wildcards are not supported. (Up to ${5 - httpRequestMethodInputValuesRef.current.length} can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+
+                                        if (httpRequestMethodFields.length >= 2) {
+                                            httpRequestMethodRemove(index);
+
+                                            httpRequestMethodInputValuesRef.current.splice(index, 1);
+
+                                            setHttpRequestMethodInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={httpRequestMethodFields.length === 1 || (index === 0 && httpRequestMethodFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (httpRequestMethodFields.length < 5) {
+                                httpRequestMethodAppend({ key: '', value: '' });
+
+                                httpRequestMethodInputValuesRef.current.push({ key: '', value: '' });
+
+                                setHttpRequestMethodInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={httpRequestMethodFields.length === 5 }
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none' }}
+                    >
+                        Add
+                    </Button>
+
+                    <Tooltip title="Specify the path_pattern to match the URL path in incoming requests." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center" marginTop='20px'>
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                path_pattern
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    {
+                        pathPatternFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`path_pattern.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        pathPatternInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = pathPatternInputValuesRef.current[index].key;
+
+                                        handleFieldCommit([
+                                            { index, name: `path_pattern.${index}.key`, value: value || '', setter: setPathPatternInputValues, ref: pathPatternInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === pathPatternLastIndex ? `The * and ? wildcard characters are supported. Only one pattern needs to match for the condition to be satisfied. (Up to ${5 - pathPatternInputValuesRef.current.length} can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+
+                                        if (pathPatternFields.length >= 2) {
+                                            pathPatternRemove(index);
+
+                                            pathPatternInputValuesRef.current.splice(index, 1);
+
+                                            setPathPatternInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={pathPatternFields.length === 1 || (index === 0 && pathPatternFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (pathPatternFields.length < 5) {
+                                pathPatternAppend({ key: '', value: '' });
+
+                                pathPatternInputValuesRef.current.push({ key: '', value: '' });
+
+                                setPathPatternInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={pathPatternFields.length === 5 }
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none' }}
+                    >
+                        Add
+                    </Button>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                    <Tooltip title="" slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center" marginTop='20px'>
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                query_string
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+
+                            if (queryStringCountFields.length < 5) {
+                                const newIndex = queryStringCountFields.length;
+                    
+                                const insertAt = queryStringFields.findIndex((f) => Number(f.key) > newIndex);
+                                const targetInsertIndex = insertAt !== -1 ? insertAt : httpHeaderFields.length;
+                    
+                                httpHeaderInsert(targetInsertIndex, { key: `${newIndex}`, value: '' });
+                                httpHeaderInputValuesRef.current.splice(targetInsertIndex, 0, { key: `${newIndex}`, value: '' });
+                                setHttpHeaderInputValues((prev) => {
+                                    const newArr = [...prev];
+                                    newArr.splice(targetInsertIndex, 0, { key: `${newIndex}`, value: '' });
+                                    return newArr;
+                                });
+                    
+                                httpHeaderNameAppend({ key: '', value: '' });
+                                httpHeaderNameInputValuesRef.current.push({ key: '', value: '' });
+                                setHttpHeaderNameInputValues((prev) => [...prev, { key: '', value: '' } ]);
+                            }
+
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={httpHeaderNameFields.length === 5 }
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none' }}
+                    >
+                        Add
+                    </Button>
+
+                    {
+                        queryStringCountFields.map((field, index) => (
+                            <Box key={field.id} display="flex" flexDirection="column" gap={2}>
+
+                                <Box display="flex" alignItems="flex-start" gap={2}>
+
+                                    <Tooltip title="" slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                                        <Box display="flex" alignItems="center" marginTop='20px'>
+                                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px', color: grey[500] }}>
+                                                query_string[{index}]
+                                            </Box>
+                                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                        </Box>
+                                    </Tooltip>
+
+                                    <Box sx={{ flexGrow: 1 }} />
+
+                                    <IconButton
+                                        color="error"
+                                        onClick={() => {
+                                            const activeElement = document.activeElement as HTMLElement | null;
+
+                                            if (httpHeaderNameFields.length >= 2) {
+                                                const currentValues = getValues('http_header');
+                                                const targetHttpHeaderIndexes = httpHeaderFields.map((f, i) => ({ ...f, i })).filter((f) => Number(f.key) === index).map((f) => f.i);
+
+                                                let updatedValues = [...currentValues];
+                                                for (let i = targetHttpHeaderIndexes.length - 1; i >= 0; i--) { updatedValues.splice(targetHttpHeaderIndexes[i], 1) }
+                                                updatedValues = shiftKeys(index, updatedValues);
+
+                                                httpHeaderInputValuesRef.current = updatedValues;
+                                                setHttpHeaderInputValues([...updatedValues]);
+                                                for (let i = httpHeaderFields.length - 1; i >= 0; i--) { httpHeaderRemove(i); }
+                                                updatedValues.forEach((item) => { httpHeaderAppend(item); });
+
+                                                httpHeaderNameRemove(index);
+                                                httpHeaderNameInputValuesRef.current.splice(index, 1);
+                                                setHttpHeaderNameInputValues((prev) => {
+                                                    const newArr = [...prev];
+                                                    newArr.splice(index, 1);
+                                                    return newArr;
+                                                });
+                                            }
+                                            setTimeout(() => {
+                                                if (activeElement) {
+                                                    activeElement.focus();
+                                                }
+                                            }, 0);
+                                        }}
+                                        disabled={httpHeaderNameFields.length === 1 || (index === 0 && httpHeaderNameFields.length >= 2)}
+                                        sx={{
+                                            marginTop: '10px',
+                                            marginRight: '20px',
+                                            whiteSpace: 'nowrap',
+                                            height: 'fit-content'
+                                        }}
+                                        >
+                                        <DeleteIcon />
+                                    </IconButton>
+
+                                </Box>
+                                
+                                {
+                                    queryStringFieldsWithOriginalIdx.filter((f) => Number(f.key) === index).sort((a, b) => a.originalIndex - b.originalIndex).map((innerField, innerIndex) => (
+                                        <Box key={innerField.id} display="flex" alignItems="flex-start" gap={2}>
+                                            <ControlledTextField
+                                                name={`query_string.${innerField.originalIndex}.key`}
+                                                label={'optional'}
+                                                control={control}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter' || e.key === 'Escape') {
+                                                        e.preventDefault();
+                                                        (e.target as HTMLInputElement).blur();
+                                                    }
+                                                }}
+                                                helperText={innerIndex === queryStringFieldsWithOriginalIdx.filter((f) => Number(f.key) === index).length - 1 ? `. (Up to ${5 - queryStringFields.length} can be added)` : undefined}
+                                                idPrefix={formId.toString()}
+                                                sx={{
+                                                    '& .MuiFormHelperText-root': {
+                                                        marginTop: '10px',
+                                                        fontSize: '0.65rem'
+                                                    }
+                                                }}
+                                            />
+                                            <ControlledTextField
+                                                name={`query_string.${innerField.originalIndex}.value`}
+                                                label={'required'}
+                                                control={control}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter' || e.key === 'Escape') {
+                                                        e.preventDefault();
+                                                        (e.target as HTMLInputElement).blur();
+                                                    }
+                                                }}
+                                                idPrefix={formId.toString()}
+                                                sx={{
+                                                    '& .MuiFormHelperText-root': {
+                                                        marginTop: '10px',
+                                                        fontSize: '0.65rem'
+                                                    }
+                                                }}
+                                            />
+                                            <Button
+                                                variant="outlined"
+                                                color="error"
+                                                onClick={() => {
+                                                    const activeElement = document.activeElement as HTMLElement | null;
+
+                                                    const filteredWithOriginalIdx = httpHeaderFieldsWithOriginalIdx.filter((f) => Number(f.key) === index).sort((a, b) => a.originalIndex - b.originalIndex);
+                                                    const target = filteredWithOriginalIdx[innerIndex];
+
+                                                    if (target && filteredWithOriginalIdx.length >= 2) {
+                                                        httpHeaderRemove(target.originalIndex);
+                                                        httpHeaderInputValuesRef.current.splice(target.originalIndex, 1);
+                                                        setHttpHeaderInputValues((prev) => {
+                                                            const newArr = [...prev];
+                                                            newArr.splice(target.originalIndex, 1);
+                                                            return newArr;
+                                                        });
+                                                    }
+                                                    setTimeout(() => {
+                                                        if (activeElement) {
+                                                            activeElement.focus();
+                                                        }
+                                                    }, 0);
+                                                }}
+                                                disabled={httpHeaderFieldsWithOriginalIdx.filter((f) => Number(f.key) === index).length === 1 || (innerIndex === 0 && httpHeaderFieldsWithOriginalIdx.filter((f) => Number(f.key) === index).length >= 2)}
+                                                sx={{
+                                                    marginTop: '10px',
+                                                    whiteSpace: 'nowrap',
+                                                    height: 'fit-content',
+                                                    textTransform: 'none'
+                                                }}
+                                                >
+                                                    Remove
+                                            </Button>
+                                        </Box>
+                                    ))
+                                }
+
+                                <Button
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+
+                                        const filteredWithOriginalIdx = httpHeaderFieldsWithOriginalIdx.filter((f) => Number(f.key) === index).sort((a, b) => a.originalIndex - b.originalIndex);
+
+                                        if (filteredWithOriginalIdx.length < 5) {
+                                            const targetOriginalIdx = filteredWithOriginalIdx.length > 0 ?
+                                                filteredWithOriginalIdx[filteredWithOriginalIdx.length - 1].originalIndex + 1
+                                                :
+                                                httpHeaderFields.findIndex((f) => Number(f.key) > index) !== -1 ?
+                                                    httpHeaderFields.findIndex((field) => Number(field.key) > index)
+                                                    :
+                                                    httpHeaderFields.length;
+
+                                            httpHeaderInsert(targetOriginalIdx, { key: `${index}`, value: '' });
+
+                                            httpHeaderInputValuesRef.current.splice(targetOriginalIdx, 0, { key: `${index}`, value: '' });
+
+                                            setHttpHeaderInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(targetOriginalIdx, 0, { key: `${index}`, value: '' });
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={httpHeaderFieldsWithOriginalIdx.filter((f) => Number(f.key) === index).length === 5 }
+                                    sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none' }}
+                                >
+                                    Add query_string
                                 </Button>
                             </Box>
                         ))
@@ -2735,45 +3224,6 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                    
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                     
 
 
@@ -2784,6 +3234,14 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
 
                     
+
+
+
+
+
+
+
+
 
 
 

@@ -17,6 +17,8 @@ export const ParsingProvider = ({ children }: ParsingProviderProps) => {
                 return param.split('&').map((item) => ({
                     key: String(index), value: item
                 }))
+            } else if (mode === 'count') {
+                return [{ key: param, value: '' }];
             } else {
                 const [key = '', value = ''] = param.split('{{__:__}}');
                 return { key, value };
