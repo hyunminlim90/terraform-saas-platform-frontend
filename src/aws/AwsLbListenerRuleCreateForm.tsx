@@ -6,6 +6,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import IconButton from '@mui/material/IconButton';
 import DeleteIcon from '@mui/icons-material/Delete';
+import AddBoxIcon from '@mui/icons-material/AddBox';
 import { grey } from '@mui/material/colors';
 
 import { AwsLbListenerRuleCreateFormProps } from '../types/AwsLbListenerRuleCreateForm'
@@ -147,12 +148,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
             http_header: filterParams(serializeKeyValueParams(formData?.http_header, 'keyToValues')),
             http_request_method: filterParams(serializeKeyParams(formData?.http_request_method)),
             path_pattern: filterParams(serializeKeyParams(formData?.path_pattern)),
-
-
-
-
-
-            query_string: filterParams(serializeKeyValueParams(formData?.http_header, 'count')), // [must]
+            query_string: filterParams(serializeKeyValueParams(formData?.query_string, 'customId'))
         };
     };
 
@@ -170,7 +166,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
             http_header: parseKeyValueParams(formData?.http_header, 'keyToValues'),
             http_request_method: parseKeyValueParams(formData?.http_request_method),
             path_pattern: parseKeyValueParams(formData?.path_pattern),
-            query_string_count: parseKeyValueParams(formData?.query_string, 'count') // UI 랜더링 용으로 실제로는 없는 파라미터.
+            query_string_count: parseKeyValueParams(formData?.query_string, 'count'), // UI 랜더링 용으로 실제로는 없는 파라미터.
+            query_string: parseKeyValueParams(formData?.query_string, 'customId')
         };
     };
 
@@ -215,12 +212,12 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
             query: '',
             redirect_status_code: '',
             host_header: [''],
-            http_header_name: [''],
-            http_header: [''],
+            http_header_name: [''], // switch 처리 필요. (required 처리 필요.)
+            http_header: [''], // switch 처리 필요. (required 처리 필요.)
             http_request_method: [''],
             path_pattern: [''],
 
-            query_string: [''],
+            query_string: [''], // value 값에 대한 required 처리 필요. (switch 처리 필요.)
 
             source_ip: '',
             tags: ''
@@ -652,14 +649,21 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
         );
     };
 
-    const shiftKeys = (deletedIndex: number, fields: { key: string; value: string }[]) => {
+    const shiftKeys = (deletedIndex: number, fields: { customId?: number; key: string; value: string }[], mode: string = '' ) => {
         return fields.map((f) => {
-            const keyNum = Number(f.key);
-
-            return keyNum > deletedIndex ?
-                { ...f, key: String(keyNum - 1) }
-                :
-                f;
+            if (mode === 'keyToValues') {
+                const keyNum = Number(f.key);
+                return keyNum > deletedIndex ?
+                    { ...f, key: String(keyNum - 1) }
+                    :
+                    f;
+            } else {
+                const keyNum = Number(f.customId);
+                return keyNum > deletedIndex ?
+                    { ...f, customId: (keyNum - 1) }
+                    :
+                    f;
+            }
         });
     };
 
@@ -2558,7 +2562,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
                                             let updatedValues = [...currentValues];
                                             for (let i = targetHttpHeaderIndexes.length - 1; i >= 0; i--) { updatedValues.splice(targetHttpHeaderIndexes[i], 1) }
-                                            updatedValues = shiftKeys(index, updatedValues);
+                                            updatedValues = shiftKeys(index, updatedValues, 'keyToValues');
 
                                             httpHeaderInputValuesRef.current = updatedValues;
                                             setHttpHeaderInputValues([...updatedValues]);
@@ -2958,6 +2962,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
 
 
+
+
                     
 
 
@@ -2967,86 +2973,61 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
 
 
+                    <Box display="flex" alignItems="center" justifyContent="center" gap={1} sx={{ mt: '30px' }}>
 
+                        <Typography>Click right to add <span style={{ fontWeight: 'bold' }}>query_string</span> group</Typography>
 
+                        <IconButton 
+                            onClick={() => {
+                                const activeElement = document.activeElement as HTMLElement | null;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                    <Tooltip title="" slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
-                        <Box display="flex" alignItems="center" marginTop='20px'>
-                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
-                                query_string
-                            </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
-                        </Box>
-                    </Tooltip>
-
-                    <Button 
-                        onClick={() => {
-                            const activeElement = document.activeElement as HTMLElement | null;
-
-                            if (queryStringCountFields.length < 5) {
-                                const newIndex = queryStringCountFields.length;
-                    
-                                const insertAt = queryStringFields.findIndex((f) => Number(f.key) > newIndex);
-                                const targetInsertIndex = insertAt !== -1 ? insertAt : httpHeaderFields.length;
-                    
-                                httpHeaderInsert(targetInsertIndex, { key: `${newIndex}`, value: '' });
-                                httpHeaderInputValuesRef.current.splice(targetInsertIndex, 0, { key: `${newIndex}`, value: '' });
-                                setHttpHeaderInputValues((prev) => {
-                                    const newArr = [...prev];
-                                    newArr.splice(targetInsertIndex, 0, { key: `${newIndex}`, value: '' });
-                                    return newArr;
-                                });
-                    
-                                httpHeaderNameAppend({ key: '', value: '' });
-                                httpHeaderNameInputValuesRef.current.push({ key: '', value: '' });
-                                setHttpHeaderNameInputValues((prev) => [...prev, { key: '', value: '' } ]);
-                            }
-
-                            setTimeout(() => {
-                                if (activeElement) {
-                                    activeElement.focus();
+                                if (queryStringCountFields.length < 5) {
+                                    const newIndex = queryStringCountFields.length;
+                        
+                                    const insertAt = queryStringFields.findIndex((f) => Number(f.customId) > newIndex);
+                                    const targetInsertIndex = insertAt !== -1 ? insertAt : queryStringFields.length;
+                        
+                                    queryStringInsert(targetInsertIndex, { customId: newIndex, key: '', value: '' });
+                                    queryStringInputValuesRef.current.splice(targetInsertIndex, 0, { customId: newIndex, key: '', value: '' });
+                                    setQueryStringInputValues((prev) => {
+                                        const newArr = [...prev];
+                                        newArr.splice(targetInsertIndex, 0, { customId: newIndex, key: '', value: '' });
+                                        return newArr;
+                                    });
+                        
+                                    queryStringCountAppend({ key: '', value: '' });
                                 }
-                            }, 0);
-                        }}
-                        disabled={httpHeaderNameFields.length === 5 }
-                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none' }}
-                    >
-                        Add
-                    </Button>
+
+                                setTimeout(() => {
+                                    if (activeElement) {
+                                        activeElement.focus();
+                                    }
+                                }, 0);
+                            }}
+                            disabled={queryStringFields.length === 5 }
+                            sx={{
+                                width: 36,
+                                height: 36,
+                                padding: 0,
+                                borderRadius: '8px',
+                                minWidth: 0,
+                                '&:hover': {
+                                    backgroundColor: 'rgba(0, 0, 0, 0.05)'
+                                }
+                            }}
+                        >
+                            <AddBoxIcon />
+                        </IconButton>
+                    </Box>
 
                     {
                         queryStringCountFields.map((field, index) => (
-                            <Box key={field.id} display="flex" flexDirection="column" gap={2}>
+                            <Box key={field.id} display="flex" flexDirection="column" gap={2} sx={{ marginTop: index === 0 ? 0 : '20px' }}>
 
-                                <Box display="flex" alignItems="flex-start" gap={2}>
+                                <Box display="flex" alignItems="center" gap={2}>
 
                                     <Tooltip title="" slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
-                                        <Box display="flex" alignItems="center" marginTop='20px'>
+                                        <Box display="flex" alignItems="center">
                                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px', color: grey[500] }}>
                                                 query_string[{index}]
                                             </Box>
@@ -3061,26 +3042,20 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                         onClick={() => {
                                             const activeElement = document.activeElement as HTMLElement | null;
 
-                                            if (httpHeaderNameFields.length >= 2) {
-                                                const currentValues = getValues('http_header');
-                                                const targetHttpHeaderIndexes = httpHeaderFields.map((f, i) => ({ ...f, i })).filter((f) => Number(f.key) === index).map((f) => f.i);
+                                            if (queryStringCountFields.length >= 2) {
+                                                const currentValues = getValues('query_string');
+                                                const targetQueryStringIndexes = queryStringFields.map((f, i) => ({ ...f, i })).filter((f) => Number(f.customId) === index).map((f) => f.i);
 
                                                 let updatedValues = [...currentValues];
-                                                for (let i = targetHttpHeaderIndexes.length - 1; i >= 0; i--) { updatedValues.splice(targetHttpHeaderIndexes[i], 1) }
+                                                for (let i = targetQueryStringIndexes.length - 1; i >= 0; i--) { updatedValues.splice(targetQueryStringIndexes[i], 1) }
                                                 updatedValues = shiftKeys(index, updatedValues);
 
-                                                httpHeaderInputValuesRef.current = updatedValues;
-                                                setHttpHeaderInputValues([...updatedValues]);
-                                                for (let i = httpHeaderFields.length - 1; i >= 0; i--) { httpHeaderRemove(i); }
-                                                updatedValues.forEach((item) => { httpHeaderAppend(item); });
+                                                queryStringInputValuesRef.current = updatedValues;
+                                                setQueryStringInputValues([...updatedValues]);
+                                                for (let i = queryStringFields.length - 1; i >= 0; i--) { queryStringRemove(i); }
+                                                updatedValues.forEach((item) => { queryStringAppend(item); });
 
-                                                httpHeaderNameRemove(index);
-                                                httpHeaderNameInputValuesRef.current.splice(index, 1);
-                                                setHttpHeaderNameInputValues((prev) => {
-                                                    const newArr = [...prev];
-                                                    newArr.splice(index, 1);
-                                                    return newArr;
-                                                });
+                                                queryStringCountRemove(index);
                                             }
                                             setTimeout(() => {
                                                 if (activeElement) {
@@ -3088,21 +3063,18 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                                 }
                                             }, 0);
                                         }}
-                                        disabled={httpHeaderNameFields.length === 1 || (index === 0 && httpHeaderNameFields.length >= 2)}
+                                        disabled={queryStringCountFields.length === 1 || (index === 0 && queryStringCountFields.length >= 2)}
                                         sx={{
-                                            marginTop: '10px',
-                                            marginRight: '20px',
                                             whiteSpace: 'nowrap',
                                             height: 'fit-content'
                                         }}
                                         >
-                                        <DeleteIcon />
+                                            <DeleteIcon />
                                     </IconButton>
-
                                 </Box>
-                                
+
                                 {
-                                    queryStringFieldsWithOriginalIdx.filter((f) => Number(f.key) === index).sort((a, b) => a.originalIndex - b.originalIndex).map((innerField, innerIndex) => (
+                                    queryStringFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).sort((a, b) => a.originalIndex - b.originalIndex).map((innerField, innerIndex) => (
                                         <Box key={innerField.id} display="flex" alignItems="flex-start" gap={2}>
                                             <ControlledTextField
                                                 name={`query_string.${innerField.originalIndex}.key`}
@@ -3114,7 +3086,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                                         (e.target as HTMLInputElement).blur();
                                                     }
                                                 }}
-                                                helperText={innerIndex === queryStringFieldsWithOriginalIdx.filter((f) => Number(f.key) === index).length - 1 ? `. (Up to ${5 - queryStringFields.length} can be added)` : undefined}
+                                                helperText={innerIndex === queryStringFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).length - 1 ? `. (Up to ${5 - queryStringFields.length} can be added)` : undefined}
                                                 idPrefix={formId.toString()}
                                                 sx={{
                                                     '& .MuiFormHelperText-root': {
@@ -3147,13 +3119,13 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                                 onClick={() => {
                                                     const activeElement = document.activeElement as HTMLElement | null;
 
-                                                    const filteredWithOriginalIdx = httpHeaderFieldsWithOriginalIdx.filter((f) => Number(f.key) === index).sort((a, b) => a.originalIndex - b.originalIndex);
+                                                    const filteredWithOriginalIdx = queryStringFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).sort((a, b) => a.originalIndex - b.originalIndex);
                                                     const target = filteredWithOriginalIdx[innerIndex];
 
                                                     if (target && filteredWithOriginalIdx.length >= 2) {
-                                                        httpHeaderRemove(target.originalIndex);
-                                                        httpHeaderInputValuesRef.current.splice(target.originalIndex, 1);
-                                                        setHttpHeaderInputValues((prev) => {
+                                                        queryStringRemove(target.originalIndex);
+                                                        queryStringInputValuesRef.current.splice(target.originalIndex, 1);
+                                                        setQueryStringInputValues((prev) => {
                                                             const newArr = [...prev];
                                                             newArr.splice(target.originalIndex, 1);
                                                             return newArr;
@@ -3165,7 +3137,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                                         }
                                                     }, 0);
                                                 }}
-                                                disabled={httpHeaderFieldsWithOriginalIdx.filter((f) => Number(f.key) === index).length === 1 || (innerIndex === 0 && httpHeaderFieldsWithOriginalIdx.filter((f) => Number(f.key) === index).length >= 2)}
+                                                disabled={queryStringFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).length === 1 || (innerIndex === 0 && queryStringFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).length >= 2)}
                                                 sx={{
                                                     marginTop: '10px',
                                                     whiteSpace: 'nowrap',
@@ -3183,24 +3155,24 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                     onClick={() => {
                                         const activeElement = document.activeElement as HTMLElement | null;
 
-                                        const filteredWithOriginalIdx = httpHeaderFieldsWithOriginalIdx.filter((f) => Number(f.key) === index).sort((a, b) => a.originalIndex - b.originalIndex);
+                                        const filteredWithOriginalIdx = queryStringFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).sort((a, b) => a.originalIndex - b.originalIndex);
 
                                         if (filteredWithOriginalIdx.length < 5) {
                                             const targetOriginalIdx = filteredWithOriginalIdx.length > 0 ?
                                                 filteredWithOriginalIdx[filteredWithOriginalIdx.length - 1].originalIndex + 1
                                                 :
-                                                httpHeaderFields.findIndex((f) => Number(f.key) > index) !== -1 ?
-                                                    httpHeaderFields.findIndex((field) => Number(field.key) > index)
+                                                queryStringFields.findIndex((f) => Number(f.customId) > index) !== -1 ?
+                                                    queryStringFields.findIndex((field) => Number(field.customId) > index)
                                                     :
-                                                    httpHeaderFields.length;
+                                                    queryStringFields.length;
 
-                                            httpHeaderInsert(targetOriginalIdx, { key: `${index}`, value: '' });
+                                            queryStringInsert(targetOriginalIdx, { customId: index, key: '', value: '' });
 
-                                            httpHeaderInputValuesRef.current.splice(targetOriginalIdx, 0, { key: `${index}`, value: '' });
+                                            queryStringInputValuesRef.current.splice(targetOriginalIdx, 0, { customId: index, key: '', value: '' });
 
-                                            setHttpHeaderInputValues((prev) => {
+                                            setQueryStringInputValues((prev) => {
                                                 const newArr = [...prev];
-                                                newArr.splice(targetOriginalIdx, 0, { key: `${index}`, value: '' });
+                                                newArr.splice(targetOriginalIdx, 0, { customId: index, key: '', value: '' });
                                                 return newArr;
                                             });
                                         }
@@ -3210,7 +3182,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                             }
                                         }, 0);
                                     }}
-                                    disabled={httpHeaderFieldsWithOriginalIdx.filter((f) => Number(f.key) === index).length === 5 }
+                                    disabled={queryStringFields.length === 5 }
                                     sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none' }}
                                 >
                                     Add query_string
@@ -3218,6 +3190,45 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                             </Box>
                         ))
                     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

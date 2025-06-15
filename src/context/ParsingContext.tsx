@@ -10,7 +10,7 @@ export const ParsingContext = React.createContext<ParsingContextType>({
 
 export const ParsingProvider = ({ children }: ParsingProviderProps) => {
 
-    const parseKeyValueParams = (params: string[] = [], mode: string = ''): { key: string; value: string }[] => {
+    const parseKeyValueParams = (params: string[] = [], mode: string = ''): { customId?: number; key: string; value: string }[] => {
         return params.flatMap((param, index) => {
 
             if (mode === 'keyToValues') {
@@ -19,6 +19,15 @@ export const ParsingProvider = ({ children }: ParsingProviderProps) => {
                 }))
             } else if (mode === 'count') {
                 return [{ key: param, value: '' }];
+            } else if (mode === 'customId') {
+                return param.split('{{__,__}}').map((entry) => {
+                    const [key = '', value = ''] = entry.split('{{__:__}}');
+                    return {
+                        customId: index,
+                        key,
+                        value
+                    };
+                });
             } else {
                 const [key = '', value = ''] = param.split('{{__:__}}');
                 return { key, value };
@@ -27,7 +36,7 @@ export const ParsingProvider = ({ children }: ParsingProviderProps) => {
         });
     };
 
-    const serializeKeyValueParams = (params: { key: string; value: string }[] = [], mode: string = ''): string[] => {
+    const serializeKeyValueParams = (params: { customId?: number; key: string; value: string }[] = [], mode: string = ''): string[] => {
         if (mode === 'keyToValues') {
             const grouped: Record<number, string[]> = {};
 
@@ -42,6 +51,30 @@ export const ParsingProvider = ({ children }: ParsingProviderProps) => {
 
             for (let i = 0; i <= maxIndex; i++) {
                 result.push(grouped[i]?.join('&') || '');
+            }
+
+            return result;
+        } else if (mode === 'customId') {
+            const grouped: Record<number, { customId?: number; key: string; value: string }[]> = {};
+
+            for (const param of params) {
+                if (param.customId === undefined) { continue };
+                const id = param.customId;
+                if (!grouped[id]) { grouped[id] = [] };
+                grouped[id].push(param);
+            }
+
+            const maxIndex = Math.max(...Object.keys(grouped).map(Number), 0);
+            const result: string[] = [];
+
+            for (let i = 0; i <= maxIndex; i++) {
+                if (!grouped[i]) {
+                    result.push('');
+                    continue;
+                }
+
+                const str = grouped[i].map(({ key, value }) => (key ? `${key}{{__:__}}${value}` : `{{__:__}}${value}`)).join('{{__,__}}');
+                result.push(str);
             }
 
             return result;
