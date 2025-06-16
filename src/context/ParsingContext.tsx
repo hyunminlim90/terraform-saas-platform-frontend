@@ -50,7 +50,7 @@ export const ParsingProvider = ({ children }: ParsingProviderProps) => {
             const maxIndex = Math.max(...Object.keys(grouped).map(Number), 0);
 
             for (let i = 0; i <= maxIndex; i++) {
-                result.push(grouped[i]?.join('&') || '');
+                result.push(grouped[i]?.join('{{__&__}}') || '');
             }
 
             return result;
