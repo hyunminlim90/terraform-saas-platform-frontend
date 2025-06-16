@@ -4,8 +4,10 @@ import { ParsingProviderProps, ParsingContextType } from '../types/context/Parsi
 
 export const ParsingContext = React.createContext<ParsingContextType>({
     parseKeyValueParams: () => [],
+    parseObjectToParams: () => [],
     serializeKeyValueParams: () => [],
-    serializeKeyParams: () => []
+    serializeKeyParams: () => [],
+    serializeArrayToParams: () => ({})
 });
 
 export const ParsingProvider = ({ children }: ParsingProviderProps) => {
@@ -34,6 +36,10 @@ export const ParsingProvider = ({ children }: ParsingProviderProps) => {
             }
 
         });
+    };
+
+    const parseObjectToParams = (params: { [key: string]: string } = {}): { key: string; value: string }[] => {
+        return Object.entries(params).map(([key, value]) => ({ key, value }));
     };
 
     const serializeKeyValueParams = (params: { customId?: number; key: string; value: string }[] = [], mode: string = ''): string[] => {
@@ -87,12 +93,23 @@ export const ParsingProvider = ({ children }: ParsingProviderProps) => {
         return params.map(({ key }) => `${key}`);
     };
 
+    const serializeArrayToParams = (params: { key: string; value: string }[] = []): { [key: string]: string } => {
+        const result: { [key: string]: string } = {};
+        params.forEach(({ key, value }) => {
+            if (key) { result[key] = value; }
+        });
+
+        return result;
+    };
+
     // console.log("ParsingContext 렌더링됨");
     return (
         <ParsingContext.Provider value={{
             parseKeyValueParams,
+            parseObjectToParams,
             serializeKeyValueParams,
-            serializeKeyParams
+            serializeKeyParams,
+            serializeArrayToParams
         }}> 
             {children} 
         </ParsingContext.Provider>

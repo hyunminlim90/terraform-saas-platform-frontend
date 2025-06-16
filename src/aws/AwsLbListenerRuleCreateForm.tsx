@@ -34,8 +34,10 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
     const {
         parseKeyValueParams,
+        parseObjectToParams,
         serializeKeyValueParams,
-        serializeKeyParams
+        serializeKeyParams,
+        serializeArrayToParams
     } = React.useContext(ParsingContext);
 
     const {
@@ -151,7 +153,10 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
             http_request_method: filterParams(serializeKeyParams(formData?.http_request_method)),
             path_pattern: filterParams(serializeKeyParams(formData?.path_pattern)),
             query_string: isDuplicateMode || queryStringSwitchValues ?
-                filterParams(serializeKeyValueParams(formData?.query_string, 'customId')) : []
+                filterParams(serializeKeyValueParams(formData?.query_string, 'customId')) : [],
+            source_ip: filterParams(serializeKeyParams(formData?.source_ip)),
+            tags: isDuplicateMode || tagsSwitchValues ?
+                serializeArrayToParams(formData?.tags) : {}
         };
     };
 
@@ -170,7 +175,9 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
             http_request_method: parseKeyValueParams(formData?.http_request_method),
             path_pattern: parseKeyValueParams(formData?.path_pattern),
             query_string_count: parseKeyValueParams(formData?.query_string, 'count'), // UI 랜더링 용으로 실제로는 없는 파라미터.
-            query_string: parseKeyValueParams(formData?.query_string, 'customId')
+            query_string: parseKeyValueParams(formData?.query_string, 'customId'),
+            source_ip: parseKeyValueParams(formData?.source_ip),
+            tags: parseObjectToParams(formData?.tags)
         };
     };
 
@@ -215,15 +222,13 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
             query: '',
             redirect_status_code: '',
             host_header: [''],
-            http_header_name: [''], // (required 처리 필요.)
-            http_header: [''], // (required 처리 필요.)
+            http_header_name: [''],
+            http_header: [''],
             http_request_method: [''],
             path_pattern: [''],
-            query_string: [''], // value 값에 대한 required 처리 필요.
-
-            source_ip: '',
-            
-            tags: ''
+            query_string: [''],
+            source_ip: [''],
+            tags: {'': ''}
         };
 
         const normalizedValues = normalizeFormData(defaultValues);
@@ -448,6 +453,50 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
             []
     }
 
+    const httpHeaderNameConditionalFields = (formData: any) => {
+        return httpHeaderNameSwitchValues ? 
+            [
+                ...formData.http_header_name.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
+                    field: '', name: `http_header_name.${index}.key`, type: 'manual', message: 'value is required.', accoSetter: setConditionAccoIsOpen
+                }))
+            ]
+            :
+            []
+    }
+
+    const httpHeaderConditionalFields = (formData: any) => {
+        return httpHeaderNameSwitchValues ? 
+            [
+                ...formData.http_header.map((item: any, index: number) => item.value === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
+                    field: '', name: `http_header.${index}.value`, type: 'manual', message: 'value is required.', accoSetter: setConditionAccoIsOpen
+                }))
+            ]
+            :
+            []
+    }
+
+    const queryStringConditionalFields = (formData: any) => {
+        return queryStringSwitchValues ? 
+            [
+                ...formData.query_string.map((item: any, index: number) => item.value === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
+                    field: '', name: `query_string.${index}.value`, type: 'manual', message: 'value is required.', accoSetter: setConditionAccoIsOpen
+                }))
+            ]
+            :
+            []
+    }
+
+    const tagsConditionalFields = (formData: any) => {
+        return tagsSwitchValues ? 
+            [
+                ...formData.tags.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
+                    field: '', name: `tags.${index}.key`, type: 'manual', message: 'key is required.', accoSetter: setBaseAccoIsOpen
+                }))
+            ]
+            :
+            []
+    }
+
     const { 
         fields: hostHeaderFields,
         append: hostHeaderAppend,
@@ -575,7 +624,32 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
         setQueryStringSwitchValues
     ] = React.useState<boolean>(defaultFormValues?.query_string_for_trigger || false);
 
+    const { 
+        fields: sourceIpFields,
+        append: sourceIpAppend,
+        remove: sourceIpRemove
+    } = useFieldArray({
+        control,
+        name: 'source_ip'
+    });
 
+    const sourceIpLastIndex                             = sourceIpFields.length - 1;
+    const sourceIpInputValuesRef                        = React.useRef<{ key: string; value: string }[]>(defaultFormValues.source_ip || [{ key: '', value: '' }]);
+    const [sourceIpInputValues, setSourceIpInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.source_ip || [{ key: '', value: '' }]);
+
+    const { 
+        fields: tagsFields,
+        append: tagsAppend,
+        remove: tagsRemove
+    } = useFieldArray({
+        control,
+        name: 'tags'
+    });
+
+    const tagsLastIndex                           = tagsFields.length - 1;
+    const tagsInputValuesRef                      = React.useRef<{ key: string; value: string }[]>(defaultFormValues.tags || [{ key: '', value: '' }]);
+    const [tagsInputValues, setTagsInputValues]   = React.useState<{ key: string; value: string }[]>(defaultFormValues.tags || [{ key: '', value: '' }]);
+    const [tagsSwitchValues, setTagsSwitchValues] = React.useState<boolean>(defaultFormValues?.tags_for_trigger || false);
 
     React.useEffect(() => {
         if (registerGetValues) {
@@ -611,7 +685,21 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                 ...userInfoEndpointConditionalFields(formData),
                 ...contentTypeConditionalFields(formData),
                 ...arnConditionalFields(formData),
-                ...redirectStatusCodeConditionalFields(formData)
+                ...redirectStatusCodeConditionalFields(formData),
+                ...httpHeaderNameConditionalFields(formData),
+                ...httpHeaderConditionalFields(formData),
+                ...queryStringConditionalFields(formData),
+
+
+
+
+
+
+
+
+
+
+                ...tagsConditionalFields(formData)
             ],
             setError, clearErrors, setFocus
         )
@@ -765,11 +853,157 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                         sx={{
                             '& .MuiFormHelperText-root': {
                                 marginTop: '10px',
-                                marginBottom: '20px',
                                 fontSize: '0.65rem'
                             }
                         }}
                     />
+
+                    <Tooltip title="Specify a map of tags to assign to the resource." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center" marginTop='20px'>
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                tags
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='tags_for_trigger'
+                        label='Tag Configuration'
+                        control={control}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                            setTagsSwitchValues(e.target.checked);
+                        }}
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    {
+                        tagsSwitchValues ? (
+                            <>
+                                {
+                                    tagsFields.map((field, index) => (
+                                        <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                            <ControlledTextField
+                                                name={`tags.${index}.key`}
+                                                label='required'
+                                                control={control}
+                                                onChange={(e) => {
+                                                    tagsInputValuesRef.current[index].key = e.target.value;
+                                                }}
+                                                onBlur={() => {
+                                                    const value = tagsInputValuesRef.current[index].key;
+
+                                                    handleFieldCommit([
+                                                        { index, name: `tags.${index}.key`, value: value || '', setter: setTagsInputValues, ref: tagsInputValuesRef }
+                                                    ], setValue)
+                                                }}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter' || e.key === 'Escape') {
+                                                        e.preventDefault();
+                                                        (e.target as HTMLInputElement).blur();
+                                                    }
+                                                }}
+                                                helperText={index === tagsLastIndex ? 'Tags with matching keys override provider-level default_tags.' : undefined}
+                                                idPrefix={formId.toString()}
+                                                sx={{
+                                                    '& .MuiFormHelperText-root': {
+                                                        marginTop: '10px',
+                                                        fontSize: '0.65rem'
+                                                    }
+                                                }}
+                                            />
+                                            <ControlledTextField
+                                                name={`tags.${index}.value`}
+                                                label='optional'
+                                                control={control}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter' || e.key === 'Escape') {
+                                                        e.preventDefault();
+                                                        (e.target as HTMLInputElement).blur();
+                                                    }
+                                                }}
+                                                helperText={index === tagsLastIndex ? `(Up to ${50 - tagsInputValuesRef.current.length} can be added)` : undefined}
+                                                idPrefix={formId.toString()}
+                                                sx={{
+                                                    '& .MuiFormHelperText-root': {
+                                                        marginTop: '10px',
+                                                        fontSize: '0.65rem'
+                                                    }
+                                                }}
+                                            />
+                                            <Button
+                                                variant="outlined"
+                                                color="error"
+                                                onClick={() => {
+                                                    const activeElement = document.activeElement as HTMLElement | null;
+
+                                                    if (tagsFields.length >= 2) {
+                                                        tagsRemove(index);
+
+                                                        tagsInputValuesRef.current.splice(index, 1);
+
+                                                        setTagsInputValues((prev) => {
+                                                            const newArr = [...prev];
+                                                            newArr.splice(index, 1);
+                                                            return newArr;
+                                                        });
+                                                    }
+                                                    setTimeout(() => {
+                                                        if (activeElement) {
+                                                            activeElement.focus();
+                                                        }
+                                                    }, 0);
+                                                }}
+                                                disabled={tagsFields.length === 1 || (index === 0 && tagsFields.length >= 2)}
+                                                sx={{
+                                                    marginTop: '10px',
+                                                    whiteSpace: 'nowrap',
+                                                    height: 'fit-content',
+                                                    textTransform: 'none'
+                                                }}
+                                                >
+                                                    Remove
+                                            </Button>
+                                        </Box>
+                                    ))
+                                }
+                            
+                                <Button 
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+
+                                        const len = tagsFields.length;
+
+                                        if (len <= 49) {
+                                            tagsAppend({ key: '', value: '' });
+
+                                            tagsInputValuesRef.current.push({ key: '', value: '' });
+                                            
+                                            setTagsInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={tagsFields.length >= 50 }
+                                    sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '20px' }}
+                                >
+                                    Add
+                                </Button>
+                            </>
+                        )
+                        :
+                        <Box></Box>
+                    }
                 </AccordionDetails>
             </Accordion>
 
@@ -2622,10 +2856,11 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                                 sx={{
                                                     marginTop: '10px',
                                                     whiteSpace: 'nowrap',
-                                                    height: 'fit-content'
+                                                    height: 'fit-content',
+                                                    textTransform: 'none'
                                                 }}
                                                 >
-                                                    삭제
+                                                    Remove
                                             </Button>
                                         </Box>  
                                     ))
@@ -2663,10 +2898,10 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                     disabled={httpHeaderNameFields.length === 5 }
                                     sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none' }}
                                 >
-                                    Add http_header_name
+                                    Add
                                 </Button>
 
-                                <Box display="flex" alignItems="center" justifyContent="center" gap={1} sx={{ mt: '30px', mb: '20px' }}>
+                                <Box display="flex" alignItems="center" justifyContent="center" gap={1} sx={{ mt: '30px' }}>
                                     <Typography>Area for <span style={{ fontWeight: 'bold' }}>http_header</span> group</Typography>
                                 </Box>
 
@@ -2775,9 +3010,9 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                                     }, 0);
                                                 }}
                                                 disabled={httpHeaderFieldsWithOriginalIdx.filter((f) => Number(f.key) === index).length === 5 }
-                                                sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none' }}
+                                                sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: index === httpHeaderNameLastIndex ? '30px': '0px' }}
                                             >
-                                                Add http_header
+                                                Add
                                             </Button>
                                         </Box>
                                     ))
@@ -3219,7 +3454,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                                 disabled={queryStringFields.length === 5 }
                                                 sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none' }}
                                             >
-                                                Add query_string
+                                                Add
                                             </Button>
                                         </Box>
                                     ))
@@ -3228,108 +3463,111 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                         )
                     }
 
-
-
-
-
-                    
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                    
-
-
-
-
-
-
-
-
-                    
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-{/**
- * 
- * 각 condition 파라미터들을 필터함수로 검사해서 하나라도 설정되어 있으면 true 아니면 false
- * 
- */}
-
-
+                    <Tooltip title="Specify CIDR Blocks to match the source_ip of incoming requests." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center" marginTop='20px'>
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                source_ip
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    {
+                        sourceIpFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`source_ip.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        sourceIpInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = sourceIpInputValuesRef.current[index].key;
+
+                                        handleFieldCommit([
+                                            { index, name: `source_ip.${index}.key`, value: value || '', setter: setSourceIpInputValues, ref: sourceIpInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === sourceIpLastIndex ? `You can use both IPv4 and IPv6 addresses. Wildcards are not supported. (Up to ${5 - sourceIpInputValuesRef.current.length} can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+
+                                        if (sourceIpFields.length >= 2) {
+                                            sourceIpRemove(index);
+
+                                            sourceIpInputValuesRef.current.splice(index, 1);
+
+                                            setSourceIpInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={sourceIpFields.length === 1 || (index === 0 && sourceIpFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (sourceIpFields.length < 5) {
+                                sourceIpAppend({ key: '', value: '' });
+
+                                sourceIpInputValuesRef.current.push({ key: '', value: '' });
+
+                                setSourceIpInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={sourceIpFields.length === 5 }
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '20px', }}
+                    >
+                        Add
+                    </Button>
                 </AccordionDetails>
             </Accordion>
 
-            <div style={{ display: 'flex', gap: 12, marginTop: 16 }}>
-                <Button type="submit" variant="contained" aria-label="폼 저장">저장</Button>
-                <Button variant="outlined" color="error" onClick={handleFormDelete}>삭제</Button>
+            <div style={{ display: 'flex', gap: 25, marginTop: 16, justifyContent: 'center' }}>
+                <Button type="submit" variant="outlined" aria-label="save form" sx={{ textTransform: 'none', minWidth: 80 }}>Save</Button>
+                <Button variant="outlined" color="error" onClick={handleFormDelete} sx={{ textTransform: 'none', minWidth: 80 }}>Delete</Button>
             </div>
         </form>
     );
