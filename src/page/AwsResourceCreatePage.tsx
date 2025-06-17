@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { IconButton, Typography, Tooltip } from '@mui/material';
 import { ChevronLeft, ChevronRight } from '@mui/icons-material';
@@ -18,6 +19,8 @@ import ResourceSaveModal from '../component/ResourceSaveModal';
 import AwsLbListenerRuleCreateForm from '../aws/AwsLbListenerRuleCreateForm';
 
 const AwsResourceCreatePage: React.FC = () => {
+
+    const location = useLocation();
 
     const { 
         loadStsTokensFetchApi
@@ -45,6 +48,9 @@ const AwsResourceCreatePage: React.FC = () => {
         selectedRegion,
         tab,
 
+        resource,
+        setResource,
+
         showSaveModal,
         setShowSaveModal
     } = React.useContext(GlobalContext);
@@ -60,6 +66,12 @@ const AwsResourceCreatePage: React.FC = () => {
             authEmail
         );
     }, []);
+
+    React.useEffect(() => {
+        if (location.pathname === '/aws/resource/create') {
+          setResource(null);
+        }
+    }, [location.pathname]);
 
     React.useEffect(() => {
         if (createFormKeys.length === 0) {
@@ -181,6 +193,10 @@ const AwsResourceCreatePage: React.FC = () => {
         console.log(valuesArray);
     }, [createFormDataMap]);
 
+    React.useEffect(() => {
+        console.log(resource);
+    }, [resource]);
+
     // console.log("AwsResourceCreatePage 렌더링됨");
     return (
         <div className="aws-resource-create-page-container">
@@ -260,9 +276,16 @@ const AwsResourceCreatePage: React.FC = () => {
                                 <div className='aws-resource-create-page-header right'>
                                     <button
                                         className="aws-resource-create-page-header-save-button"
-                                        onClick={() => setShowSaveModal(true)}
+                                        onClick={() => {
+                                            if (!createFormDataMap) {
+                                                toast.error('Specify the details of the resource to create first.', toastOptions.message);
+                                                return;
+                                            }
+                                            setResource({ [tab]: Object.values(createFormDataMap || {}) });
+                                            setShowSaveModal(true);
+                                        }}
                                     >
-                                        💾 &nbsp;&nbsp;리소스 임시 저장
+                                        💾 &nbsp;&nbsp;Save as Draft
                                     </button>
                                 </div>
                             </div>

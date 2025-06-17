@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLocation } from 'react-router-dom';
 import { Tooltip } from 'react-tooltip';
 
 import '../css/aws-resource-update-page.css';
@@ -15,6 +16,8 @@ import ResourceSaveModal from '../component/ResourceSaveModal';
 import Sidebar from '../component/Sidebar';
 
 const AwsResourceUpdatePage: React.FC = () => {
+
+    const location = useLocation();
 
     const { 
         handleColumnCopy,
@@ -50,6 +53,7 @@ const AwsResourceUpdatePage: React.FC = () => {
         authEmail,
         
         resource,
+        setResource,
 
         selectedRegion,
 
@@ -66,6 +70,12 @@ const AwsResourceUpdatePage: React.FC = () => {
             authEmail
         );
     }, []);
+
+    React.useEffect(() => {
+        if (location.pathname === '/aws/resource/update') {
+            setResource(null);
+        }
+    }, [location.pathname]);
 
     React.useEffect(() => {
         if (currentPage !== 1) {
@@ -138,7 +148,7 @@ const AwsResourceUpdatePage: React.FC = () => {
                                         className="aws-resource-update-page-save-button"
                                         onClick={() => setShowSaveModal(true)}
                                     >
-                                        💾 &nbsp;&nbsp;리소스 임시 저장
+                                        💾 &nbsp;&nbsp;Save as Draft
                                     </button>
                                 </div>
                             </div>

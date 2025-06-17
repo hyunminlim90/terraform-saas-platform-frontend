@@ -24,16 +24,18 @@ export const FormFieldHandleProvider = ({ children }: FormFieldHandleProviderPro
         fieldObjects.forEach(({ index, name, value, setter, ref, targetField }) => {
             setValue(name, value);
 
-            if (typeof index === 'number') {
+            if (ref) {
+                if (typeof index === 'number') {
 
-                if (targetField === 'value') {
-                    ref.current[index].value = value;
+                    if (targetField === 'value') {
+                        ref.current[index].value = value;
+                    } else {
+                        ref.current[index].key = value;
+                    }
+                    
                 } else {
-                    ref.current[index].key = value;
+                    ref.current = value;
                 }
-                
-            } else {
-                ref.current = value;
             }
 
             if (setter && !calledSetters.has(setter)) {

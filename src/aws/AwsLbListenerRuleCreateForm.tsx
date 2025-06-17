@@ -8,6 +8,7 @@ import IconButton from '@mui/material/IconButton';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddBoxIcon from '@mui/icons-material/AddBox';
 import { grey } from '@mui/material/colors';
+import { v4 as uuidv4 } from 'uuid';
 
 import { AwsLbListenerRuleCreateFormProps } from '../types/AwsLbListenerRuleCreateForm'
 
@@ -25,7 +26,10 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
 
     const { 
         createFormDataMap,
-        setCreateFormDataMap
+        setCreateFormDataMap,
+
+        selectedAccount,
+        selectedRegion
     } = React.useContext(GlobalContext);
 
     const { 
@@ -71,8 +75,15 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
         const hasForward = formData.type.some((item: any) => item.key === 'forward');
         const hasRedirect = formData.type.some((item: any) => item.key === 'redirect');
 
+        const accountId = selectedAccount.split(',')[0];
+        const regionCode = selectedRegion.split(' ')[0];
+
         return {
             ...formData,
+            account_id: accountId,
+            region: regionCode,
+            id: uuidv4(),
+
             type: filterParams(serializeKeyParams(formData?.type)),
             order: filterParams(serializeKeyParams(formData?.order)),
 
@@ -689,16 +700,6 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                 ...httpHeaderNameConditionalFields(formData),
                 ...httpHeaderConditionalFields(formData),
                 ...queryStringConditionalFields(formData),
-
-
-
-
-
-
-
-
-
-
                 ...tagsConditionalFields(formData)
             ],
             setError, clearErrors, setFocus
@@ -1044,7 +1045,8 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                         const value = typeInputValuesRef.current[index].key;
 
                                         handleFieldCommit([
-                                            { index, name: `type.${index}.key`, value: value || '', setter: setTypeInputValues, ref: typeInputValuesRef }
+                                            { index, name: `type.${index}.key`, value: value || '', setter: setTypeInputValues, ref: typeInputValuesRef },
+                                            { index, name: `order.${index}.key`, value: `${value}:` || '', setter: null, ref: null }
                                         ], setValue)
 
                                         if (value === 'authenticate-cognito') {
@@ -1227,7 +1229,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                     }
 
                     <Tooltip title='트래픽을 라우팅할 대상 그룹 (Target Group)의 ARN입니다.' slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
-                        <Box display="flex" alignItems="center" marginTop='10px'>
+                        <Box display="flex" alignItems="center" marginTop='20px'>
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 target_group_arn
                             </Box>

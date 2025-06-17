@@ -81,7 +81,7 @@ const ResourceSaveModal: React.FC = () => {
     };
 
     const handleSaveResource = async () => {
-    
+
         setIsLoading(true);
 
         if (!resourceSaveName.trim()) {
@@ -141,13 +141,13 @@ const ResourceSaveModal: React.FC = () => {
                         className="resource-save-modal-save-name-cancel-btn"
                         onClick={() => setShowSaveModal(false)}
                     >
-                        취소
+                        Cancel
                     </button>
                     <button
                         className="resource-save-modal-save-name-confirm-btn"
                         onClick={handleSaveResource}
                     >
-                        저장
+                        Save
                     </button>
                 </div>
             </div>
