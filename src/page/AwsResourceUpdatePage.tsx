@@ -8,19 +8,17 @@ import { AwsHandleContext } from '../context/AwsHandleContext';
 import { ApiContext } from '../context/ApiContext';
 import { AwsPaginationContext } from '../context/AwsPaginationContext';
 import { SearchContext } from '../context/SearchContext';
-import { AwsColumnContext } from '../context/AwsColumnContext';
 import { GlobalContext } from '../context/GlobalContext';
 
-import AwsLbListenerRuleUpdateRows from '../aws/AwsLbListenerRuleUpdateRows';
 import ResourceSaveModal from '../component/ResourceSaveModal';
 import Sidebar from '../component/Sidebar';
+import AwsLbListenerRuleUpdateTable from '../aws/aws_lb_listener_rule/AwsLbListenerRuleUpdateTable';
 
 const AwsResourceUpdatePage: React.FC = () => {
 
     const location = useLocation();
 
     const { 
-        handleColumnCopy,
         isSidebarOpen
     } = React.useContext(AwsHandleContext);
 
@@ -33,9 +31,7 @@ const AwsResourceUpdatePage: React.FC = () => {
         setCurrentPage,
 
         itemsPerPage,
-        setItemsPerPage,
-
-        paginate
+        setItemsPerPage
     } = React.useContext(AwsPaginationContext);
 
     const {
@@ -44,10 +40,6 @@ const AwsResourceUpdatePage: React.FC = () => {
 
         filteredResourceItems
     } = React.useContext(SearchContext);
-
-    const { 
-        awsLbListenerRuleColumns
-    } = React.useContext(AwsColumnContext);
 
     const { 
         authEmail,
@@ -157,61 +149,7 @@ const AwsResourceUpdatePage: React.FC = () => {
                                 tab === 'awsLbListenerRule' && (
                                     <>
                                         <table className="aws-resource-update-page-table">
-                                            <thead>
-                                                <tr>
-                                                    <th>일련 번호</th>
-                                                    {
-                                                        awsLbListenerRuleColumns.map(
-                                                            (col, index) => (
-                                                                <th
-                                                                    key={index}
-                                                                    onClick={
-                                                                        (e) => {
-                                                                            const rows = e.currentTarget.closest('table')?.querySelectorAll('tbody tr');
-                                                                            if (rows) {
-                                                                                handleColumnCopy(rows as NodeListOf<HTMLTableRowElement>, index + 1);
-                                                                            }
-                                                                        }
-                                                                    }
-                                                                    data-tooltip-id="th-edit-tooltip"
-                                                                    data-tooltip-content="📋 컬럼 값 복사!"
-                                                                    style={{
-                                                                        cursor: 'pointer',
-                                                                        textDecoration: 'underline dotted',
-                                                                        textUnderlineOffset: '3px',
-                                                                    }}
-                                                                    dangerouslySetInnerHTML={{ __html: col }}
-                                                                />
-                                                            )
-                                                        )
-                                                    }
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {
-                                                    paginate(filteredResourceItems, currentPage, itemsPerPage).length === 0 ? 
-                                                        (
-                                                            <tr>
-                                                                <td colSpan={awsLbListenerRuleColumns.length + 1} style={{ textAlign: 'left', textIndent: '420px', padding: '10px' }}>
-                                                                    <strong>데이터가 없습니다...</strong>
-                                                                </td>
-                                                            </tr>
-                                                        )
-                                                        :
-                                                        (
-                                                            paginate(filteredResourceItems, currentPage, itemsPerPage).map(
-                                                                (rule, index) => (
-                                                                    <AwsLbListenerRuleUpdateRows
-                                                                        key={index}
-                                                                        index={index}
-                                                                        rule={rule}
-                                                                        itemsPerPage={itemsPerPage}
-                                                                    />                                                        
-                                                                )
-                                                            )
-                                                        )
-                                                }
-                                            </tbody>
+                                            <AwsLbListenerRuleUpdateTable/>
                                         </table>
                                         <Tooltip id="th-edit-tooltip" delayShow={0} />
                                         <Tooltip id="td-edit-tooltip" delayShow={0} />

@@ -16,7 +16,7 @@ import { ApiContext } from '../context/ApiContext';
 
 import Sidebar from '../component/Sidebar';
 import ResourceSaveModal from '../component/ResourceSaveModal';
-import AwsLbListenerRuleCreateForm from '../aws/AwsLbListenerRuleCreateForm';
+import AwsLbListenerRuleCreateForm from '../aws/aws_lb_listener_rule/AwsLbListenerRuleCreateForm';
 
 const AwsResourceCreatePage: React.FC = () => {
 

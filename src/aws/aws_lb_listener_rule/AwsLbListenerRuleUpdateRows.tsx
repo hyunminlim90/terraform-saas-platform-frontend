@@ -1,10 +1,10 @@
 import React from 'react';
 
-import { EditableTdProps } from '../types/EditableTdProps';
+import { EditableTdProps } from '../../types/EditableTdProps';
 
-import { AwsInlineEditingContext } from '../context/AwsInlineEditingContext';
-import { AwsPaginationContext } from '../context/AwsPaginationContext';
-import { GlobalContext } from '../context/GlobalContext';
+import { AwsInlineEditingContext } from '../../context/AwsInlineEditingContext';
+import { AwsPaginationContext } from '../../context/AwsPaginationContext';
+import { GlobalContext } from '../../context/GlobalContext';
 
 const AwsLbListenerRuleUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPerPage }) => {
 

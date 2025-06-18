@@ -163,44 +163,64 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; }> = ({ page, on
                             selectedAccount !== '----선택하세요----' && selectedRegion !== '' && tab !== '' && (
                                 <div className='sidebar-component-load-resource-group'>
                                     {
-                                        page === 'update' || page === 'delete' ?
+                                        page === 'update' ? 
                                             (
-                                                <button
-                                                    className='sidebar-component-load-resource-button'
-                                                    style={{ margin: '0px 0px 0px 0px' }}
-                                                    onClick={handleLoadResource}
-                                                >
-                                                    리소스 불러오기
-                                                </button>
+                                                <div style={{ display: 'flex', flexDirection: 'column', gap: '15px', width: '100%', marginTop: '55px' }}>
+                                                    <button
+                                                        className='sidebar-component-load-resource-button'
+                                                        style={{ margin: '0px 0px 0px 0px', width: '100%' }}
+                                                        onClick={handleLoadResource}
+                                                    >
+                                                        Load Resource as a Table
+                                                    </button>
+                                                    <button
+                                                        className='sidebar-component-load-resource-button'
+                                                        style={{ margin: '0px 0px 0px 0px', width: '100%' }}
+                                                        onClick={handleLoadResource}
+                                                    >
+                                                        Load Resource as Cards
+                                                    </button>
+                                                </div>
                                             )
-                                            :
-                                            page === 'draft-version' ?
+                                            : 
+                                            page === 'delete' ?
                                                 (
                                                     <button
                                                         className='sidebar-component-load-resource-button'
-                                                        style={{ margin: '0px 0px 0px 0px' }}
-                                                        onClick={() => {
-                                                            setShowJson(false);
-                                                            setDraftVersionJson(null);
-                                                            handleLoadDraftVersion();
-                                                        }}
+                                                        style={{ margin: '0px 0px 0px 0px', width: '100%' }}
+                                                        onClick={handleLoadResource}
                                                     >
-                                                        임시 리소스 불러오기
+                                                        Load Resource
                                                     </button>
                                                 )
                                                 :
-                                                page === 'create' ?
+                                                page === 'draft-version' ?
                                                     (
                                                         <button
                                                             className='sidebar-component-load-resource-button'
                                                             style={{ margin: '0px 0px 0px 0px', width: '100%' }}
-                                                            onClick={onAddForm}
+                                                            onClick={() => {
+                                                                setShowJson(false);
+                                                                setDraftVersionJson(null);
+                                                                handleLoadDraftVersion();
+                                                            }}
                                                         >
-                                                            + 리소스 추가
+                                                            Load Draft Resource
                                                         </button>
                                                     )
                                                     :
-                                                    (<></>)
+                                                    page === 'create' ?
+                                                        (
+                                                            <button
+                                                                className='sidebar-component-load-resource-button'
+                                                                style={{ margin: '0px 0px 0px 0px', width: '100%' }}
+                                                                onClick={onAddForm}
+                                                            >
+                                                                + Add Resource
+                                                            </button>
+                                                        )
+                                                        :
+                                                        (<></>)
                                     }
                                 </div>
                             )
