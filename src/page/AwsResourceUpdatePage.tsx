@@ -13,6 +13,7 @@ import { GlobalContext } from '../context/GlobalContext';
 import ResourceSaveModal from '../component/ResourceSaveModal';
 import Sidebar from '../component/Sidebar';
 import AwsLbListenerRuleUpdateTable from '../aws/aws_lb_listener_rule/AwsLbListenerRuleUpdateTable';
+import AwsResourceFormSlider from '../component/AwsResourceFormSlider';
 
 const AwsResourceUpdatePage: React.FC = () => {
 
@@ -163,7 +164,7 @@ const AwsResourceUpdatePage: React.FC = () => {
                                         {
                                             viewUpdateMode === 'card' && (
                                                 <>
-                                                    this is test
+                                                    <AwsResourceFormSlider />
                                                 </>
                                             )
                                         }

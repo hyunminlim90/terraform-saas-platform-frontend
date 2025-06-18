@@ -16,7 +16,7 @@ import { ApiContext } from '../context/ApiContext';
 
 import Sidebar from '../component/Sidebar';
 import ResourceSaveModal from '../component/ResourceSaveModal';
-import AwsLbListenerRuleCreateForm from '../aws/aws_lb_listener_rule/AwsLbListenerRuleCreateForm';
+import AwsResourceFormSlider from '../component/AwsResourceFormSlider';
 
 const AwsResourceCreatePage: React.FC = () => {
 
@@ -40,7 +40,6 @@ const AwsResourceCreatePage: React.FC = () => {
         createFormDataMap,
         setCreateFormDataMap,
 
-        formDefaultValuesMap,
         setFormDefaultValuesMap,
 
         getFormValuesRef,
@@ -115,18 +114,6 @@ const AwsResourceCreatePage: React.FC = () => {
         setCurrentFormIndex((idx) => idx + 1);
         toast.success('현재 입력된 리소스를 복제했어요.', toastOptions.message);
     };
-      
-    const handleDelete = React.useCallback((id: number) => {
-
-        setCreateFormKeys((prev) => prev.filter((key) => key !== id));
-        setCreateFormDataMap((prev) => {
-            const newMap = { ...prev };
-            delete newMap[id];
-            return newMap;
-        });
-
-        toast.success('생성 리스트에서 리소스를 삭했어요.', toastOptions.message);
-    }, [setCreateFormKeys, setCreateFormDataMap]);
 
     const handleAddForm = () => {
         setCreateFormKeys((prev) => [...prev, Date.now() + Math.random()]);
@@ -295,37 +282,7 @@ const AwsResourceCreatePage: React.FC = () => {
                 }
                 
                 {/** 리소스 생성 폼 슬라이더 */}
-                <div className="aws-resource-create-page-form-slider-wrapper">
-                    <div className="aws-resource-create-page-form-slider">
-                        {
-                            createFormKeys.map((key, index) => {
-                    
-                                return (
-                                    <div key={key} className={`aws-resource-create-page-form-slide ${index === currentFormIndex ? 'current' : ''}`}>
-                                        <div className="aws-resource-create-page-form-slide-inner" style={{ borderColor: createFormDataMap?.[key] ? 'green' : '#ffcccc' }}>
-                                            {
-                                                tab === 'awsLbListenerRule' && (
-                                                    <AwsLbListenerRuleCreateForm
-                                                        formId={key}
-                                                        onDelete={() => handleDelete(key)}
-                                                        defaultValues={formDefaultValuesMap?.[key]}
-                                                        registerGetValues={(getFormValues) => {
-                                                            if (getFormValuesRef.current) {
-                                                                getFormValuesRef.current[key] = getFormValues;
-                                                            } else {
-                                                                console.error('리소스 생성 입력 폼 값이 없습니다.');
-                                                            }
-                                                        }}
-                                                    />
-                                                )
-                                            }
-                                        </div>
-                                    </div>
-                                )
-                            })
-                        }
-                    </div>
-                </div>
+                <AwsResourceFormSlider />
 
                 {/** 임시 저장 버튼 모달 */}
                 {
