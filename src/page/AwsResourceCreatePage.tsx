@@ -70,6 +70,7 @@ const AwsResourceCreatePage: React.FC = () => {
     React.useEffect(() => {
         if (location.pathname === '/aws/resource/create') {
           setResource(null);
+          setCreateFormDataMap(null);
         }
     }, [location.pathname]);
 

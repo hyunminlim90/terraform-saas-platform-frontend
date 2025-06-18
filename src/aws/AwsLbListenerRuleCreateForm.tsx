@@ -811,7 +811,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                         }}
                     />
 
-                    <Tooltip title="규칙의 우선순위는 1에서 50000 사이여야 합니다. 값을 설정하지 않으면 현재 존재하는 가장 높은 우선순위 이후의 다음 값으로 자동 설정됩니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    <Tooltip title="A listener cannot have multiple rules with the same priority." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 priority
@@ -824,7 +824,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                         name='priority'
                         label='optional'
                         control={control}
-                        helperText='하나의 리스너에는 동일한 우선순위를 가진 규칙을 여러 개 설정할 수 없습니다.'
+                        helperText='If not specified, the priority is automatically set to the next available value above the current highest. Valid values range from 1 to 50000.'
                         idPrefix={formId.toString()}
                         type="number"
                         htmlInputProps={{ 
