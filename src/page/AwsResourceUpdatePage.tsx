@@ -55,6 +55,8 @@ const AwsResourceUpdatePage: React.FC = () => {
         setShowSaveModal
     } = React.useContext(GlobalContext);
 
+    const [viewUpdateMode, setViewUpdateMode] = React.useState<"table" | "card">("card");
+
     React.useEffect(() => {
         loadStsTokensFetchApi(
             'java-sts.opentofu.click:2443',
@@ -83,15 +85,14 @@ const AwsResourceUpdatePage: React.FC = () => {
     return (
         <div className="aws-resource-update-page-container">
 
-            <Sidebar page={'update'}/>
+            <Sidebar page={'update'} setViewUpdateMode={setViewUpdateMode} />
 
             {/* 리소스 상세 정보 */}
             <div className="aws-resource-update-page-detail-panel" style={{ marginLeft: isSidebarOpen ? '340px' : '0' }}>
-                
+
                 {
                     resource && (
                         <>
-                            
                             <h2 className="aws-resource-update-page-centered-element">
                                 📄&nbsp;
                                 {
@@ -100,7 +101,7 @@ const AwsResourceUpdatePage: React.FC = () => {
                                         : 
                                         ''
                                 }
-                                &nbsp;리소스 정보
+                                &nbsp;Resource Information
                             </h2>
 
                             {/* ⭐ 검색 입력창 */}
@@ -115,11 +116,11 @@ const AwsResourceUpdatePage: React.FC = () => {
                                             setItemsPerPage(Number(e.target.value));
                                         }}
                                     >
-                                        <option value={5}>5개</option>
-                                        <option value={10}>10개</option>
-                                        <option value={25}>25개</option>
-                                        <option value={50}>50개</option>
-                                        <option value={100}>100개</option>
+                                        <option value={5}>5 items</option>
+                                        <option value={10}>10 items</option>
+                                        <option value={25}>25 items</option>
+                                        <option value={50}>50 items</option>
+                                        <option value={100}>100 items</option>
                                     </select>
                                 </div>
                                 <div className='aws-resource-update-page-search center'>
@@ -148,11 +149,24 @@ const AwsResourceUpdatePage: React.FC = () => {
                             {
                                 tab === 'awsLbListenerRule' && (
                                     <>
-                                        <table className="aws-resource-update-page-table">
-                                            <AwsLbListenerRuleUpdateTable/>
-                                        </table>
-                                        <Tooltip id="th-edit-tooltip" delayShow={0} />
-                                        <Tooltip id="td-edit-tooltip" delayShow={0} />
+                                        {
+                                            viewUpdateMode === 'table' && (
+                                                <>
+                                                    <table className="aws-resource-update-page-table">
+                                                        <AwsLbListenerRuleUpdateTable/>
+                                                    </table>
+                                                    <Tooltip id="th-edit-tooltip" delayShow={0} />
+                                                    <Tooltip id="td-edit-tooltip" delayShow={0} />
+                                                </>
+                                            )
+                                        }
+                                        {
+                                            viewUpdateMode === 'card' && (
+                                                <>
+                                                    this is test
+                                                </>
+                                            )
+                                        }
                                     </>
                                 )
                             }

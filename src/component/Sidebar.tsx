@@ -7,7 +7,7 @@ import { AwsHandleContext } from '../context/AwsHandleContext';
 import { GlobalContext } from '../context/GlobalContext';
 import { JsonContext } from '../context/JsonContext';
 
-const Sidebar: React.FC<{ page: string, onAddForm?: () => void; }> = ({ page, onAddForm }) => {
+const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMode?: React.Dispatch<React.SetStateAction<"table" | "card">>; }> = ({ page, onAddForm, setViewUpdateMode }) => {
 
     const {
         setShowJson,
@@ -169,14 +169,20 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; }> = ({ page, on
                                                     <button
                                                         className='sidebar-component-load-resource-button'
                                                         style={{ margin: '0px 0px 0px 0px', width: '100%' }}
-                                                        onClick={handleLoadResource}
+                                                        onClick={() => {
+                                                            setViewUpdateMode?.('table');
+                                                            handleLoadResource();
+                                                        }}
                                                     >
                                                         Load Resource as a Table
                                                     </button>
                                                     <button
                                                         className='sidebar-component-load-resource-button'
                                                         style={{ margin: '0px 0px 0px 0px', width: '100%' }}
-                                                        onClick={handleLoadResource}
+                                                        onClick={() => {
+                                                            setViewUpdateMode?.('card');
+                                                            handleLoadResource();
+                                                        }}
                                                     >
                                                         Load Resource as Cards
                                                     </button>
