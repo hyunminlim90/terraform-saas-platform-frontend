@@ -14,6 +14,8 @@ import ResourceSaveModal from '../component/ResourceSaveModal';
 import Sidebar from '../component/Sidebar';
 import AwsLbListenerRuleUpdateTable from '../aws/aws_lb_listener_rule/AwsLbListenerRuleUpdateTable';
 import AwsResourceFormSlider from '../component/AwsResourceFormSlider';
+import AwsResourceFormHeaderLeft from '../component/AwsResourceFormHeaderLeft';
+import AwsResourceFormHeaderCenter from '../component/AwsResourceFormHeaderCenter';
 
 const AwsResourceUpdatePage: React.FC = () => {
 
@@ -45,18 +47,28 @@ const AwsResourceUpdatePage: React.FC = () => {
     const { 
         authEmail,
         
+        selectedRegion,
+        
+        tab,
+
         resource,
         setResource,
 
-        selectedRegion,
+        createFormDataMap,
+        setCreateFormDataMap,
 
-        tab,
+        createFormKeys,
+        setCreateFormKeys,
+
+        setCurrentFormIndex,
+
+        setFormDefaultValuesMap,
 
         showSaveModal,
         setShowSaveModal
     } = React.useContext(GlobalContext);
 
-    const [viewUpdateMode, setViewUpdateMode] = React.useState<"table" | "card">("card");
+    const [viewUpdateMode, setViewUpdateMode] = React.useState<"table" | "card">("table");
 
     React.useEffect(() => {
         loadStsTokensFetchApi(
@@ -69,6 +81,8 @@ const AwsResourceUpdatePage: React.FC = () => {
     React.useEffect(() => {
         if (location.pathname === '/aws/resource/update') {
             setResource(null);
+            setCreateFormDataMap(null);
+            setCreateFormKeys([]);
         }
     }, [location.pathname]);
 
@@ -77,6 +91,39 @@ const AwsResourceUpdatePage: React.FC = () => {
             setCurrentPage(1);
         }
     }, [tab, searchTerm]);
+
+    React.useEffect(() => {
+        if (createFormKeys.length === 0) {
+            setCurrentFormIndex(0);
+        } else {
+            setCurrentFormIndex((prev) => Math.max(0, Math.min(prev, createFormKeys.length - 1)));
+        }
+    }, [createFormKeys, setCurrentFormIndex]);
+
+    React.useEffect(() => {
+        if (viewUpdateMode === "card") {
+            const resources = resource?.[tab] ?? [];
+
+            const keys: number[] = [];
+            const newFormDefaultValuesMap: Record<number, any> = {};
+
+            resources.forEach((res: any, i: number) => {
+                const key = Date.now() + Math.random();
+                keys.push(key);
+                newFormDefaultValuesMap[key] = res;
+            });
+
+            setCreateFormKeys(keys);
+            setFormDefaultValuesMap(newFormDefaultValuesMap);
+        }
+    }, [resource]);
+
+    React.useEffect(() => {
+        if (!createFormDataMap) { return; }
+        
+        const valuesArray = Object.values(createFormDataMap);
+        console.log(valuesArray);
+    }, [createFormDataMap]);
 
     React.useEffect(() => {
         console.log(resource);
@@ -108,36 +155,64 @@ const AwsResourceUpdatePage: React.FC = () => {
                             {/* ⭐ 검색 입력창 */}
                             <div className="aws-resource-update-page-search-box">
                                 <div className='aws-resource-update-page-search left'>
-                                    <select
-                                        id="perUpdatePageSelect"
-                                        className="aws-resource-update-page-pagination-select"
-                                        value={itemsPerPage}
-                                        onChange={(e) => {
-                                            setCurrentPage(1);
-                                            setItemsPerPage(Number(e.target.value));
-                                        }}
-                                    >
-                                        <option value={5}>5 items</option>
-                                        <option value={10}>10 items</option>
-                                        <option value={25}>25 items</option>
-                                        <option value={50}>50 items</option>
-                                        <option value={100}>100 items</option>
-                                    </select>
+
+                                    {
+                                        viewUpdateMode === 'table' && (
+                                            <>
+                                                <select
+                                                    id="perUpdatePageSelect"
+                                                    className="aws-resource-update-page-pagination-select"
+                                                    value={itemsPerPage}
+                                                    onChange={(e) => {
+                                                        setCurrentPage(1);
+                                                        setItemsPerPage(Number(e.target.value));
+                                                    }}
+                                                >
+                                                    <option value={5}>5 items</option>
+                                                    <option value={10}>10 items</option>
+                                                    <option value={25}>25 items</option>
+                                                    <option value={50}>50 items</option>
+                                                    <option value={100}>100 items</option>
+                                                </select>
+                                            </>
+                                        )
+                                    }
+                                    {
+                                        viewUpdateMode === 'card' && (
+                                            <div style={{ display: 'flex', justifyContent: 'center', width: '100%', gap: '20px' }} >
+                                                <AwsResourceFormHeaderLeft />
+                                            </div>
+                                        )
+                                    }
+
                                 </div>
+
                                 <div className='aws-resource-update-page-search center'>
-                                    <input
-                                        id='aws-resource-update-page-search-content-input-id'
-                                        className="aws-resource-update-page-search-content-input"
-                                        type="text"
-                                        placeholder="🔍 태그 검색..."
-                                        value={searchTerm}
-                                        onChange={(e) => setSearchTerm(e.target.value)}
-                                    />
+                                    {
+                                        viewUpdateMode === 'table' && (
+                                            <>
+                                                <input
+                                                    id='aws-resource-update-page-search-content-input-id'
+                                                    className="aws-resource-update-page-search-content-input"
+                                                    type="text"
+                                                    placeholder="🔍 태그 검색..."
+                                                    value={searchTerm}
+                                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                                />
+                                                <p  className='aws-resource-update-page-search-resource-count-p'>
+                                                    (전체: {resource?.[tab]?.length || 0})
+                                                </p>
+                                            </>
+                                        )
+                                    }
+                                    {
+                                        viewUpdateMode === 'card' && (
+                                            <AwsResourceFormHeaderCenter />
+                                        )
+                                    }
                                 </div>
+
                                 <div className='aws-resource-update-page-search right'>
-                                    <p  className='aws-resource-update-page-search-resource-count-p'>
-                                        (전체: {resource?.[tab]?.length || 0})
-                                    </p>
                                     <button
                                         className="aws-resource-update-page-save-button"
                                         onClick={() => setShowSaveModal(true)}
@@ -163,9 +238,14 @@ const AwsResourceUpdatePage: React.FC = () => {
                                         }
                                         {
                                             viewUpdateMode === 'card' && (
-                                                <>
+
+                                                resource[tab].length === 0 ?
+
+                                                    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginTop: '40px', color: '#666' }}>
+                                                        <strong>No data available...</strong>
+                                                    </div>
+                                                    :
                                                     <AwsResourceFormSlider />
-                                                </>
                                             )
                                         }
                                     </>
@@ -174,20 +254,20 @@ const AwsResourceUpdatePage: React.FC = () => {
 
                             {/* 🔽 페이지네이션 UI */}
                             {
-                                filteredResourceItems.length > itemsPerPage && (
+                                filteredResourceItems.length > itemsPerPage && viewUpdateMode === 'table' && (
                                     <div className="aws-resource-update-page-pagination">
                                         <button 
                                             disabled={currentPage === 1}
                                             onClick={() => setCurrentPage(prev => prev - 1)}
                                         >
-                                            ◀ 이전
+                                            ◀ Prev
                                         </button>
                                         <span style={{ margin: '0 10px' }}>{currentPage}</span>
                                         <button 
                                             disabled={ !tab || !(tab in resource) || currentPage >= Math.ceil((resource[tab].length) / itemsPerPage) }
                                             onClick={() => setCurrentPage(prev => prev + 1)}
                                         >
-                                            다음 ▶
+                                            Next ▶
                                         </button>
                                     </div>
                                 )

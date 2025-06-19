@@ -68,7 +68,7 @@ const AwsLbListenerRuleUpdateTable: React.FC = () => {
                         (
                             <tr>
                                 <td colSpan={awsLbListenerRuleColumns.length + 1} style={{ textAlign: 'left', textIndent: '420px', padding: '10px' }}>
-                                    <strong>데이터가 없습니다...</strong>
+                                    <strong>No data available...</strong>
                                 </td>
                             </tr>
                         )
