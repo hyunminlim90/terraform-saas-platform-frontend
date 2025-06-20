@@ -22,7 +22,7 @@ import { FormFieldHandleContext } from '../../context/FormFieldHandleContext';
 
 import { ControlledTextField } from '../../component/FormFields'
 
-const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValues, registerGetValues }: AwsLbListenerRuleCreateFormProps ) => {
+const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValues, registerGetValues, onRendered }: AwsLbListenerRuleCreateFormProps ) => {
 
     const { 
         createFormDataMap,
@@ -669,6 +669,12 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
             });
         }
     }, [getValues, registerGetValues]);
+
+    React.useEffect(() => {
+        if (onRendered) {
+            onRendered(formId);
+        }
+    }, []);
 
     const handleFormSubmit = (formData: any) => {
 

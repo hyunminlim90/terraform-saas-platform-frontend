@@ -7,7 +7,14 @@ import { GlobalContext } from '../context/GlobalContext';
 import { ToastContext } from '../context/ToastContext';
 
 export const AwsResourceFormSliderContext = React.createContext<AwsResourceFormSliderContextType>({
-    handleDuplicateForm: () => {}
+    handleDuplicateForm: () => {},
+    handleFormRendered: (formId: number) => {},
+
+    renderedFormIds: new Set(),
+    setRenderedFormIds: () => {},
+
+    isFormRenderComplete: false,
+    setIsFormRenderComplete: () => {}
 });
 
 export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSliderProviderProps) => {
@@ -27,6 +34,9 @@ export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSlide
     const {
         toastOptions
     } = React.useContext(ToastContext);
+
+    const [renderedFormIds, setRenderedFormIds]           = React.useState<Set<number>>(new Set());
+    const [isFormRenderComplete, setIsFormRenderComplete] = React.useState<boolean>(false);
 
     const handleDuplicateForm = () => {
         const currentKey = createFormKeys[currentFormIndex];
@@ -62,10 +72,21 @@ export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSlide
         toast.success('현재 입력된 리소스를 복제했어요.', toastOptions.message);
     };
 
+    const handleFormRendered = (formId: number) => {
+        setRenderedFormIds((prev) => new Set(prev).add(formId));
+    };
+
     // console.log("AwsResourceFormSliderContext 렌더링됨");
     return (
         <AwsResourceFormSliderContext.Provider value={{
-            handleDuplicateForm
+            handleDuplicateForm,
+            handleFormRendered,
+
+            renderedFormIds,
+            setRenderedFormIds,
+
+            isFormRenderComplete,
+            setIsFormRenderComplete
         }}> 
             {children} 
         </AwsResourceFormSliderContext.Provider>
