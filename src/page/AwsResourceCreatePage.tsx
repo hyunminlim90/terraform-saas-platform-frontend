@@ -9,12 +9,12 @@ import { ToastContext } from '../context/ToastContext';
 import { GlobalContext } from '../context/GlobalContext';
 import { ApiContext } from '../context/ApiContext';
 
-
 import Sidebar from '../component/Sidebar';
 import ResourceSaveModal from '../component/ResourceSaveModal';
 import AwsResourceFormSlider from '../component/AwsResourceFormSlider';
 import AwsResourceFormHeaderLeft from '../component/AwsResourceFormHeaderLeft';
 import AwsResourceFormHeaderCenter from '../component/AwsResourceFormHeaderCenter';
+import AwsResourceFormHeaderSearch from '../component/AwsResourceFormHeaderSearch';
 
 const AwsResourceCreatePage: React.FC = () => {
 
@@ -113,6 +113,8 @@ const AwsResourceCreatePage: React.FC = () => {
                                 }
                                 &nbsp;리소스 정보
                             </h2>
+
+                            <AwsResourceFormHeaderSearch />
 
                             {/* ⭐ 헤더 */}
                             <div className="aws-resource-create-page-header-box">

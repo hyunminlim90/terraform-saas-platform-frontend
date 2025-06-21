@@ -8,4 +8,5 @@ export interface SearchContextType {
 
     filteredResourceItems: any[];
     filteredDraftItems: [string, any[]][];
+    filteredResourceFormItems: any[];
 }

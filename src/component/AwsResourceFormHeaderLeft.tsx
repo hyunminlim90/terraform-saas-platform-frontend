@@ -1,21 +1,27 @@
 import React from 'react';
 import { toast } from 'react-toastify';
+import { useLocation } from 'react-router-dom';
 import { IconButton, Tooltip } from '@mui/material';
 import ContentPasteIcon from '@mui/icons-material/ContentPaste';
 import DeleteIcon from '@mui/icons-material/Delete';
 import LibraryAddCheckIcon from '@mui/icons-material/LibraryAddCheck';
+import SearchIcon from '@mui/icons-material/Search';
 
-import '../css/aws-resource-create-page.css';
 import '../css/nav.css';
 
 import { AwsResourceFormSliderContext } from '../context/AwsResourceFormSliderContext';
 import { GlobalContext } from '../context/GlobalContext';
 import { ToastContext } from '../context/ToastContext';
+import { SearchContext } from '../context/SearchContext';
 
 const AwsResourceFormHeaderLeft: React.FC = () => {
 
+    const location = useLocation();
+
     const {
-        handleDuplicateForm
+        handleDuplicateForm, 
+
+        setShowSearchForm
     } = React.useContext(AwsResourceFormSliderContext);
 
     const {
@@ -116,6 +122,21 @@ const AwsResourceFormHeaderLeft: React.FC = () => {
                     <DeleteIcon />
                 </IconButton>
             </Tooltip>
+
+            {
+                location.pathname === '/aws/resource/update' && (
+                    <Tooltip title="Resource Search" placement="top">
+                        <IconButton 
+                            disableRipple
+                            sx={{ boxSizing: 'border-box', alignItems: 'flex-start' }} 
+                            onClick={() => { setShowSearchForm((prev) => !prev); }}
+                        >
+                            <SearchIcon />
+                        </IconButton>
+                    </Tooltip>
+                )
+            }
+
         </>
     )
 }

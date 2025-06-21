@@ -3,7 +3,6 @@ import { IconButton, Typography } from '@mui/material';
 import { ChevronLeft, ChevronRight } from '@mui/icons-material';
 
 import '../css/aws-resource-create-page.css';
-import '../css/nav.css';
 
 import { GlobalContext } from '../context/GlobalContext';
 
@@ -34,6 +33,7 @@ const AwsResourceFormHeaderCenter: React.FC = () => {
                             <ChevronRight />
                         </IconButton>
                     </div>
+                    
                 )
             }
         </>

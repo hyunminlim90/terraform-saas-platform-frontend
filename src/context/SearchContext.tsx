@@ -10,7 +10,8 @@ export const SearchContext = React.createContext<SearchContextType>({
     setSearchTerm: () => {},
 
     filteredResourceItems: [],
-    filteredDraftItems: []
+    filteredDraftItems: [],
+    filteredResourceFormItems: []
 });
 
 export const SearchProvider = ({ children }: SearchProviderProps) => {
@@ -70,6 +71,20 @@ export const SearchProvider = ({ children }: SearchProviderProps) => {
         return filtered;
     }, [draftVersion, tab, searchTerm]);
 
+    const filteredResourceFormItems: any[] = React.useMemo(() => {
+        const allItems = resource?.[tab] ?? [];
+
+        if (!searchTerm.trim()) { return allItems };
+    
+        return allItems.filter((item: any) => {
+            return Object.entries(item?.tags || {})
+                .map(([key, value]) => `${key} ${value}`)
+                .join(" ")
+                .toLowerCase()
+                .includes(searchTerm.toLowerCase());
+        });
+    }, [resource, tab, searchTerm]);
+
     // console.log("SearchContext 렌더링됨");
     return (
         <SearchContext.Provider value={{
@@ -77,7 +92,8 @@ export const SearchProvider = ({ children }: SearchProviderProps) => {
             setSearchTerm,
 
             filteredResourceItems,
-            filteredDraftItems
+            filteredDraftItems,
+            filteredResourceFormItems
         }}> 
             {children} 
         </SearchContext.Provider>

@@ -11,4 +11,10 @@ export interface AwsResourceFormSliderContextType {
     
     isFormRenderComplete: boolean;
     setIsFormRenderComplete: React.Dispatch<React.SetStateAction<boolean>>;
+
+    showSearchForm: boolean,
+    setShowSearchForm: React.Dispatch<React.SetStateAction<boolean>>;
+
+    viewUpdateMode: 'table' | 'card';
+    setViewUpdateMode: React.Dispatch<React.SetStateAction<'table' | 'card'>>;
 }

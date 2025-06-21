@@ -17,6 +17,7 @@ import AwsLbListenerRuleUpdateTable from '../aws/aws_lb_listener_rule/AwsLbListe
 import AwsResourceFormSlider from '../component/AwsResourceFormSlider';
 import AwsResourceFormHeaderLeft from '../component/AwsResourceFormHeaderLeft';
 import AwsResourceFormHeaderCenter from '../component/AwsResourceFormHeaderCenter';
+import AwsResourceFormHeaderSearch from '../component/AwsResourceFormHeaderSearch';
 
 const AwsResourceUpdatePage: React.FC = () => {
 
@@ -26,7 +27,10 @@ const AwsResourceUpdatePage: React.FC = () => {
         renderedFormIds,
 
         isFormRenderComplete,
-        setIsFormRenderComplete
+        setIsFormRenderComplete,
+
+        viewUpdateMode,
+        setViewUpdateMode
     } = React.useContext(AwsResourceFormSliderContext);
 
     const { 
@@ -49,7 +53,8 @@ const AwsResourceUpdatePage: React.FC = () => {
         searchTerm,
         setSearchTerm,
 
-        filteredResourceItems
+        filteredResourceItems,
+        filteredResourceFormItems
     } = React.useContext(SearchContext);
 
     const { 
@@ -73,10 +78,10 @@ const AwsResourceUpdatePage: React.FC = () => {
         setFormDefaultValuesMap,
 
         showSaveModal,
-        setShowSaveModal
-    } = React.useContext(GlobalContext);
+        setShowSaveModal,
 
-    const [viewUpdateMode, setViewUpdateMode] = React.useState<"table" | "card">("table");
+        formDefaultValuesMap
+    } = React.useContext(GlobalContext);
 
     React.useEffect(() => {
         loadStsTokensFetchApi(
@@ -110,21 +115,22 @@ const AwsResourceUpdatePage: React.FC = () => {
 
     React.useEffect(() => {
         if (viewUpdateMode === "card") {
-            const resources = resource?.[tab] ?? [];
+            const items = filteredResourceFormItems;
 
             const keys: number[] = [];
             const newFormDefaultValuesMap: Record<number, any> = {};
 
-            resources.forEach((res: any, i: number) => {
+            items.forEach((item: any, i: number) => {
                 const key = Date.now() + Math.random();
                 keys.push(key);
-                newFormDefaultValuesMap[key] = res;
+                newFormDefaultValuesMap[key] = item;
             });
 
             setCreateFormKeys(keys);
             setFormDefaultValuesMap(newFormDefaultValuesMap);
+            setCurrentFormIndex(0);
         }
-    }, [resource]);
+    }, [resource, searchTerm]);
 
     React.useEffect(() => {
         if (
@@ -169,6 +175,8 @@ const AwsResourceUpdatePage: React.FC = () => {
                                 }
                                 &nbsp;Resource Information
                             </h2>
+
+                            <AwsResourceFormHeaderSearch />
 
                             {/* ⭐ 검색 입력창 */}
                             <div className="aws-resource-update-page-search-box">
