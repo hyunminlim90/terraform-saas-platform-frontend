@@ -9,7 +9,7 @@ import { ApiContext } from '../context/ApiContext';
 import { FormValidationContext } from '../context/FormValidationContext';
 import { LoadingContext } from '../context/LoadingContext';
 
-const ResourceSaveModal: React.FC = () => {
+const ResourceSaveModal: React.FC = React.memo(() => {
 
     const {
         toastOptions
@@ -17,9 +17,6 @@ const ResourceSaveModal: React.FC = () => {
 
     const {
         authUserIndexRef,
-
-        resourceSaveName,
-        setResourceSaveName,
 
         setShowSaveModal,
 
@@ -44,7 +41,9 @@ const ResourceSaveModal: React.FC = () => {
         setIsLoading
     } = React.useContext(LoadingContext);
 
-    const handleSaveNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const [resourceSaveName, setResourceSaveName] = React.useState('');
+
+    const handleSaveNameChange = React.useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
         const original = e.target.value;
         const safe = xssSafeInput(original);
     
@@ -78,7 +77,7 @@ const ResourceSaveModal: React.FC = () => {
         }
     
         setResourceSaveName(filtered);
-    };
+    }, [xssSafeInput, toastOptions]);
 
     const handleSaveResource = async () => {
 
@@ -121,6 +120,7 @@ const ResourceSaveModal: React.FC = () => {
             );
         }
 
+        setResourceSaveName('');
         setIsLoading(false);
     };
 
@@ -153,6 +153,6 @@ const ResourceSaveModal: React.FC = () => {
             </div>
         </div>
     )
-}
+});
 
 export default ResourceSaveModal;

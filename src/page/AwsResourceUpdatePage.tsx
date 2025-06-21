@@ -1,4 +1,5 @@
 import React from 'react';
+import { toast } from 'react-toastify';
 import { useLocation } from 'react-router-dom';
 import { Tooltip } from 'react-tooltip';
 
@@ -10,6 +11,7 @@ import { AwsPaginationContext } from '../context/AwsPaginationContext';
 import { SearchContext } from '../context/SearchContext';
 import { GlobalContext } from '../context/GlobalContext';
 import { AwsResourceFormSliderContext } from '../context/AwsResourceFormSliderContext';
+import { ToastContext } from '../context/ToastContext';
 
 import ResourceSaveModal from '../component/ResourceSaveModal';
 import Sidebar from '../component/Sidebar';
@@ -22,6 +24,10 @@ import AwsResourceFormHeaderSearch from '../component/AwsResourceFormHeaderSearc
 const AwsResourceUpdatePage: React.FC = () => {
 
     const location = useLocation();
+
+    const {
+        toastOptions
+    } = React.useContext(ToastContext);
 
     const { 
         renderedFormIds,
@@ -53,8 +59,7 @@ const AwsResourceUpdatePage: React.FC = () => {
         searchTerm,
         setSearchTerm,
 
-        filteredResourceItems,
-        filteredResourceFormItems
+        filteredResourceItems
     } = React.useContext(SearchContext);
 
     const { 
@@ -70,17 +75,15 @@ const AwsResourceUpdatePage: React.FC = () => {
         createFormDataMap,
         setCreateFormDataMap,
 
+        setFormDefaultValuesMap,
+
         createFormKeys,
         setCreateFormKeys,
 
         setCurrentFormIndex,
 
-        setFormDefaultValuesMap,
-
         showSaveModal,
-        setShowSaveModal,
-
-        formDefaultValuesMap
+        setShowSaveModal
     } = React.useContext(GlobalContext);
 
     React.useEffect(() => {
@@ -114,8 +117,18 @@ const AwsResourceUpdatePage: React.FC = () => {
     }, [createFormKeys, setCurrentFormIndex]);
 
     React.useEffect(() => {
+        if (
+            createFormKeys.length > 0 &&
+            renderedFormIds.size === createFormKeys.length &&
+            !isFormRenderComplete
+        ) {
+            setIsFormRenderComplete(true);
+        }
+    }, [renderedFormIds, createFormKeys, isFormRenderComplete]);
+
+    React.useEffect(() => {
         if (viewUpdateMode === "card") {
-            const items = filteredResourceFormItems;
+            const items = resource?.[tab] ?? [];
 
             const keys: number[] = [];
             const newFormDefaultValuesMap: Record<number, any> = {};
@@ -130,17 +143,7 @@ const AwsResourceUpdatePage: React.FC = () => {
             setFormDefaultValuesMap(newFormDefaultValuesMap);
             setCurrentFormIndex(0);
         }
-    }, [resource, searchTerm]);
-
-    React.useEffect(() => {
-        if (
-            createFormKeys.length > 0 &&
-            renderedFormIds.size === createFormKeys.length &&
-            !isFormRenderComplete
-        ) {
-            setIsFormRenderComplete(true);
-        }
-    }, [renderedFormIds, createFormKeys, isFormRenderComplete]);
+    }, [resource]);
 
     React.useEffect(() => {
         if (!createFormDataMap) { return; }
@@ -241,7 +244,14 @@ const AwsResourceUpdatePage: React.FC = () => {
                                 <div className='aws-resource-update-page-search right'>
                                     <button
                                         className="aws-resource-update-page-save-button"
-                                        onClick={() => setShowSaveModal(true)}
+                                        onClick={() => {
+                                            if (!createFormDataMap) {
+                                                toast.error('Specify the details of the resource to create first.', toastOptions.message);
+                                                return;
+                                            }
+                                            setResource({ [tab]: Object.values(createFormDataMap || {}) });
+                                            setShowSaveModal(true);
+                                        }}
                                     >
                                         💾 &nbsp;&nbsp;Save as Draft
                                     </button>

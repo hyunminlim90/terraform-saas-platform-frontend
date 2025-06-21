@@ -11,7 +11,9 @@ export const SearchContext = React.createContext<SearchContextType>({
 
     filteredResourceItems: [],
     filteredDraftItems: [],
-    filteredResourceFormItems: []
+    filteredResourceFormItems: [],
+
+    handleFormSearch: () => {}
 });
 
 export const SearchProvider = ({ children }: SearchProviderProps) => {
@@ -23,7 +25,13 @@ export const SearchProvider = ({ children }: SearchProviderProps) => {
 
         tab,
 
-        draftVersion
+        draftVersion,
+
+        setCreateFormKeys,
+        
+        setCurrentFormIndex,
+
+        setFormDefaultValuesMap
     } = React.useContext(GlobalContext);
 
     const [searchTerm, setSearchTerm] = React.useState('');
@@ -85,6 +93,23 @@ export const SearchProvider = ({ children }: SearchProviderProps) => {
         });
     }, [resource, tab, searchTerm]);
 
+    const handleFormSearch = () => {
+        const items = filteredResourceFormItems;
+
+        const keys: number[] = [];
+        const newFormDefaultValuesMap: Record<number, any> = {};
+
+        items.forEach((item: any, i: number) => {
+            const key = Date.now() + Math.random();
+            keys.push(key);
+            newFormDefaultValuesMap[key] = item;
+        });
+
+        setCreateFormKeys(keys);
+        setFormDefaultValuesMap(newFormDefaultValuesMap);
+        setCurrentFormIndex(0);
+    }
+
     // console.log("SearchContext 렌더링됨");
     return (
         <SearchContext.Provider value={{
@@ -93,7 +118,9 @@ export const SearchProvider = ({ children }: SearchProviderProps) => {
 
             filteredResourceItems,
             filteredDraftItems,
-            filteredResourceFormItems
+            filteredResourceFormItems,
+
+            handleFormSearch
         }}> 
             {children} 
         </SearchContext.Provider>

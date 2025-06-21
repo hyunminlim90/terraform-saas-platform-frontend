@@ -52,7 +52,7 @@ const AwsResourceFormSlider: React.FC = () => {
             
             return (
                 <div key={key} className={`aws-resource-create-page-form-slide ${index === currentFormIndex ? 'current' : ''}`}>
-                    <div className="aws-resource-create-page-form-slide-inner" style={{ borderColor: createFormDataMap?.[key] ? 'green' : '#ffcccc' }}>
+                    <div className="aws-resource-create-page-form-slide-inner" style={{ borderColor: createFormDataMap?.[key] ? 'green' : '#ffcccc', display: index === currentFormIndex ? 'block' : 'none' }}>
                         {
                             tab === 'awsLbListenerRule' && (
                                 <AwsLbListenerRuleCreateForm

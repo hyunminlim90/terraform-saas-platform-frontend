@@ -75,9 +75,6 @@ export type GlobalContextType = {
     showSaveModal: boolean;
     setShowSaveModal: React.Dispatch<React.SetStateAction<boolean>>;
 
-    resourceSaveName: string;
-    setResourceSaveName: React.Dispatch<React.SetStateAction<string>>;
-
     toBoolean: (value: string) => boolean;
 };
 

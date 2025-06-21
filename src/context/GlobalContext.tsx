@@ -78,9 +78,6 @@ export const GlobalContext = React.createContext<GlobalContextType>({
     currentFormIndex: 0,
     setCurrentFormIndex: () => {},
 
-    resourceSaveName: '',
-    setResourceSaveName: () => {},
-
     toBoolean: () => false
 });
 
@@ -121,8 +118,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
     const [tab, setTab]                         = React.useState<string>('');
 
     const [showSaveModal, setShowSaveModal]       = React.useState(false);
-    const [resourceSaveName, setResourceSaveName] = React.useState('');
-
+    
     const [isSidebarOpen, setIsSidebarOpen]       = React.useState(true);
     const [createFormKeys, setCreateFormKeys]     = React.useState<number[]>([]);
     const [currentFormIndex, setCurrentFormIndex] = React.useState<number>(0);
@@ -468,9 +464,6 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
 
             currentFormIndex,
             setCurrentFormIndex,
-
-            resourceSaveName,
-            setResourceSaveName,
 
             toBoolean
         }}>

@@ -77,9 +77,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
 
         resolveResourceApiConfig,
 
-        setShowSaveModal,
-
-        setResourceSaveName
+        setShowSaveModal
     } = React.useContext(GlobalContext);
 
     const [emailVerificationCode, setEmailVerificationCode] = React.useState<string | null>(null);
@@ -410,7 +408,6 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 if (response1.ok) {
                     const data = await response1.json()
                     setShowSaveModal(false);
-                    setResourceSaveName('');
                     toast.success(`리소스 데이터를 정상적으로 저장했어요.`, toastOptions.message);
                 } else {
                     const data = await response1.json()
