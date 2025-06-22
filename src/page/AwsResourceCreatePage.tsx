@@ -15,6 +15,7 @@ import AwsResourceFormSlider from '../component/AwsResourceFormSlider';
 import AwsResourceFormHeaderLeft from '../component/AwsResourceFormHeaderLeft';
 import AwsResourceFormHeaderCenter from '../component/AwsResourceFormHeaderCenter';
 import AwsResourceFormHeaderSearch from '../component/AwsResourceFormHeaderSearch';
+import AwsResourceFormHeaderRight from '../component/AwsResourceFormHeaderRight';
 
 const AwsResourceCreatePage: React.FC = () => {
 
@@ -38,13 +39,13 @@ const AwsResourceCreatePage: React.FC = () => {
         setCreateFormDataMap,
         
         selectedRegion,
+
         tab,
 
         resource,
         setResource,
 
-        showSaveModal,
-        setShowSaveModal
+        showSaveModal
     } = React.useContext(GlobalContext);
 
     const {
@@ -125,19 +126,7 @@ const AwsResourceCreatePage: React.FC = () => {
                                     <AwsResourceFormHeaderCenter /> 
                                 </div>
                                 <div className='aws-resource-create-page-header right'>
-                                    <button
-                                        className="aws-resource-create-page-header-save-button"
-                                        onClick={() => {
-                                            if (!createFormDataMap) {
-                                                toast.error('Specify the details of the resource to create first.', toastOptions.message);
-                                                return;
-                                            }
-                                            setResource({ [tab]: Object.values(createFormDataMap || {}) });
-                                            setShowSaveModal(true);
-                                        }}
-                                    >
-                                        💾 &nbsp;&nbsp;Save as Draft
-                                    </button>
+                                    <AwsResourceFormHeaderRight />
                                 </div>
                             </div>
                         </>
@@ -149,7 +138,11 @@ const AwsResourceCreatePage: React.FC = () => {
 
                 {/** 임시 저장 버튼 모달 */}
                 {
-                    showSaveModal && (<ResourceSaveModal/>)
+                    showSaveModal && (
+                        <ResourceSaveModal 
+                            resource={{ [tab]: Object.values(createFormDataMap || {}) }}
+                        />
+                    )
                 }
             </div>
         </div>

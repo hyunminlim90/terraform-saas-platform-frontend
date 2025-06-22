@@ -9,7 +9,7 @@ import { ApiContext } from '../context/ApiContext';
 import { FormValidationContext } from '../context/FormValidationContext';
 import { LoadingContext } from '../context/LoadingContext';
 
-const ResourceSaveModal: React.FC = React.memo(() => {
+const ResourceSaveModal: React.FC<{ resource: { [key: string]: any[] } }> = React.memo(({ resource }) => {
 
     const {
         toastOptions
@@ -24,9 +24,7 @@ const ResourceSaveModal: React.FC = React.memo(() => {
         selectedRegion,
         tab,
 
-        tokens,
-
-        resource
+        tokens
     } = React.useContext(GlobalContext);
 
     const {

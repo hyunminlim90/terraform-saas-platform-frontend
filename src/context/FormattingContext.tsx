@@ -29,6 +29,11 @@ export const FormattingProvider = ({ children }: FormattingProviderProps) => {
         const result = { ...formData };
 
         for (const key in result) {
+
+            if (key === 'tags' && Object.keys(result[key]).length === 0) {
+                result[key] = {'': ''};
+            }
+            
             if (Array.isArray(result[key]) && result[key].length === 0) {
                 result[key] = [''];
             }

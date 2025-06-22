@@ -16,19 +16,19 @@ export const ParsingProvider = ({ children }: ParsingProviderProps) => {
         return params.flatMap((param, index) => {
 
             if (mode === 'keyToValues') {
-                return String(param).split('&').map((item) => ({
+                return String(param).split('{{__&__}}').map((item) => ({
                     key: String(index), value: item
                 }))
             } else if (mode === 'count') {
                 return [{ key: String(param), value: '' }];
             } else if (mode === 'customId') {
                 return String(param).split('{{__,__}}').map((entry) => {
-                    const [key = '', value = ''] = entry.split('{{__:__}}');
-                    return {
-                        customId: index,
-                        key,
-                        value
-                    };
+                    if (entry.includes('{{__:__}}')) {
+                        const [key = '', value = ''] = entry.split('{{__:__}}');
+                        return { customId: index, key, value };
+                    } else {
+                        return { customId: index, key: '', value: entry };
+                    }
                 });
             } else {
                 const [key = '', value = ''] = String(param).split('{{__:__}}');
@@ -79,7 +79,7 @@ export const ParsingProvider = ({ children }: ParsingProviderProps) => {
                     continue;
                 }
 
-                const str = grouped[i].map(({ key, value }) => (key ? `${key}{{__:__}}${value}` : `{{__:__}}${value}`)).join('{{__,__}}');
+                const str = grouped[i].map(({ key, value }) => (key ? `${key}{{__:__}}${value}` : `${value}`)).join('{{__,__}}');
                 result.push(str);
             }
 

@@ -12,7 +12,6 @@ import '../css/nav.css';
 import { AwsResourceFormSliderContext } from '../context/AwsResourceFormSliderContext';
 import { GlobalContext } from '../context/GlobalContext';
 import { ToastContext } from '../context/ToastContext';
-import { SearchContext } from '../context/SearchContext';
 
 const AwsResourceFormHeaderLeft: React.FC = () => {
 
@@ -136,7 +135,6 @@ const AwsResourceFormHeaderLeft: React.FC = () => {
                     </Tooltip>
                 )
             }
-
         </>
     )
 }

@@ -1,5 +1,4 @@
 import React from 'react';
-import { toast } from 'react-toastify';
 import { useLocation } from 'react-router-dom';
 import { Tooltip } from 'react-tooltip';
 
@@ -11,7 +10,6 @@ import { AwsPaginationContext } from '../context/AwsPaginationContext';
 import { SearchContext } from '../context/SearchContext';
 import { GlobalContext } from '../context/GlobalContext';
 import { AwsResourceFormSliderContext } from '../context/AwsResourceFormSliderContext';
-import { ToastContext } from '../context/ToastContext';
 
 import ResourceSaveModal from '../component/ResourceSaveModal';
 import Sidebar from '../component/Sidebar';
@@ -20,14 +18,11 @@ import AwsResourceFormSlider from '../component/AwsResourceFormSlider';
 import AwsResourceFormHeaderLeft from '../component/AwsResourceFormHeaderLeft';
 import AwsResourceFormHeaderCenter from '../component/AwsResourceFormHeaderCenter';
 import AwsResourceFormHeaderSearch from '../component/AwsResourceFormHeaderSearch';
+import AwsResourceFormHeaderRight from '../component/AwsResourceFormHeaderRight';
 
 const AwsResourceUpdatePage: React.FC = () => {
 
     const location = useLocation();
-
-    const {
-        toastOptions
-    } = React.useContext(ToastContext);
 
     const { 
         renderedFormIds,
@@ -82,8 +77,7 @@ const AwsResourceUpdatePage: React.FC = () => {
 
         setCurrentFormIndex,
 
-        showSaveModal,
-        setShowSaveModal
+        showSaveModal
     } = React.useContext(GlobalContext);
 
     React.useEffect(() => {
@@ -242,19 +236,7 @@ const AwsResourceUpdatePage: React.FC = () => {
                                 </div>
 
                                 <div className='aws-resource-update-page-search right'>
-                                    <button
-                                        className="aws-resource-update-page-save-button"
-                                        onClick={() => {
-                                            if (!createFormDataMap) {
-                                                toast.error('Specify the details of the resource to create first.', toastOptions.message);
-                                                return;
-                                            }
-                                            setResource({ [tab]: Object.values(createFormDataMap || {}) });
-                                            setShowSaveModal(true);
-                                        }}
-                                    >
-                                        💾 &nbsp;&nbsp;Save as Draft
-                                    </button>
+                                    <AwsResourceFormHeaderRight />
                                 </div>
                             </div>
 
@@ -339,7 +321,11 @@ const AwsResourceUpdatePage: React.FC = () => {
 
                 {/** 임시 저장 버튼 모달 */}
                 {
-                    showSaveModal && (<ResourceSaveModal/>)
+                    showSaveModal && (
+                        <ResourceSaveModal
+                            resource={{ [tab]: Object.values(createFormDataMap || {}) }}
+                        />
+                    )
                 }
             </div>
         </div>
