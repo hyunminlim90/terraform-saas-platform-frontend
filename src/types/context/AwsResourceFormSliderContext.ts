@@ -17,4 +17,7 @@ export interface AwsResourceFormSliderContextType {
 
     viewUpdateMode: 'table' | 'card';
     setViewUpdateMode: React.Dispatch<React.SetStateAction<'table' | 'card'>>;
+
+    draftConfigItems: Record<string, any>[];
+    setDraftConfigItems: React.Dispatch<React.SetStateAction<Record<string, any>[]>>;
 }

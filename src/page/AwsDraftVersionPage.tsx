@@ -1,4 +1,6 @@
 import React from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Tooltip } from 'react-tooltip';
 import { toast } from 'react-toastify';
 import { AnimatePresence } from 'framer-motion';
 import { JSONTree } from 'react-json-tree';
@@ -20,11 +22,19 @@ import { GlobalContext } from '../context/GlobalContext';
 import { ToastContext } from '../context/ToastContext';
 import { FormattingContext } from '../context/FormattingContext';
 import { JsonContext } from '../context/JsonContext';
+import { AwsResourceFormSliderContext } from '../context/AwsResourceFormSliderContext';
 
 import LogViewer from '../component/LogViewer';
 import Sidebar from '../component/Sidebar';
 
 const AwsDraftVersionPage: React.FC = () => {
+
+    const navigate = useNavigate();
+    const location = useLocation();
+
+    const {
+        setDraftConfigItems
+    } = React.useContext(AwsResourceFormSliderContext);
 
     const {
         showJson,
@@ -110,6 +120,12 @@ const AwsDraftVersionPage: React.FC = () => {
             authEmail
         );
     }, []);
+
+    React.useEffect(() => {
+        if (location.pathname === '/aws/draft/version') {
+            setDraftConfigItems([]);
+        }
+    }, [location.pathname]);
 
     React.useEffect(() => {
         if (currentPage !== 1) {
@@ -325,7 +341,17 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                 titleAccess="데이터 구조"
                                                             />
                                                         </td>
-                                                        <td>{resourceSaveName}</td>
+                                                        <td 
+                                                            data-tooltip-id="td-edit-tooltip"
+                                                            data-tooltip-content="Click here to reconfigure settings"
+                                                            style={{ cursor: 'pointer' }}
+                                                            onClick={() => { 
+                                                                setDraftConfigItems(items.map(convertTopLevelKeysToSnakeCase));
+                                                                navigate("/aws/resource/update"); 
+                                                            }}
+                                                        >
+                                                            {resourceSaveName}
+                                                        </td>
                                                         <td>
                                                             {
                                                                 new Date(items[0]?.createdAt).toLocaleString(undefined, {
@@ -368,6 +394,7 @@ const AwsDraftVersionPage: React.FC = () => {
                                     }
                                 </tbody>
                             </table>
+                            <Tooltip id="td-edit-tooltip" delayShow={0} />
                             
                             {/* 🔽 페이지네이션 UI */}
                             {
@@ -454,7 +481,6 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                 openPayloadStates[idx] && (
                                                                     <div style={{ padding: '3px 0px 0px 25px' }}>
                                                                         {
-                                                                            // start
                                                                             tab === 'awsLbListenerRule' && (
                                                                                 <JSONTree
                                                                                     data={omitKeys(convertTopLevelKeysToSnakeCase(item), [

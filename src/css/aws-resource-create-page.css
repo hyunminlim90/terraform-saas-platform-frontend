@@ -53,6 +53,7 @@
 .aws-resource-create-page-header.right {
   display: flex;
   justify-content: center;
+  gap: 50px;
 }
 .aws-resource-create-page-header-save-button {
   align-self: center;

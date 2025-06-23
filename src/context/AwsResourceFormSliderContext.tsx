@@ -20,7 +20,10 @@ export const AwsResourceFormSliderContext = React.createContext<AwsResourceFormS
     setShowSearchForm: () => {},
 
     viewUpdateMode: 'table',
-    setViewUpdateMode: () => {}
+    setViewUpdateMode: () => {},
+
+    draftConfigItems: [],
+    setDraftConfigItems: () => {}
 });
 
 export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSliderProviderProps) => {
@@ -45,6 +48,7 @@ export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSlide
     const [isFormRenderComplete, setIsFormRenderComplete] = React.useState<boolean>(false);
     const [showSearchForm, setShowSearchForm]             = React.useState<boolean>(false);
     const [viewUpdateMode, setViewUpdateMode]             = React.useState<"table" | "card">("table");
+    const [draftConfigItems, setDraftConfigItems]         = React.useState<Record<string, any>[]>([]);
 
     const handleDuplicateForm = () => {
         const currentKey = createFormKeys[currentFormIndex];
@@ -100,7 +104,10 @@ export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSlide
             setShowSearchForm,
 
             viewUpdateMode,
-            setViewUpdateMode
+            setViewUpdateMode,
+
+            draftConfigItems,
+            setDraftConfigItems
         }}> 
             {children} 
         </AwsResourceFormSliderContext.Provider>

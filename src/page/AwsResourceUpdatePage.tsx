@@ -31,7 +31,9 @@ const AwsResourceUpdatePage: React.FC = () => {
         setIsFormRenderComplete,
 
         viewUpdateMode,
-        setViewUpdateMode
+        setViewUpdateMode,
+
+        draftConfigItems
     } = React.useContext(AwsResourceFormSliderContext);
 
     const { 
@@ -138,6 +140,13 @@ const AwsResourceUpdatePage: React.FC = () => {
             setCurrentFormIndex(0);
         }
     }, [resource]);
+
+    React.useEffect(() => {
+        if (draftConfigItems.length > 0) {
+            setViewUpdateMode?.('card');
+            setResource({ [tab]: draftConfigItems });
+        }
+    }, [draftConfigItems]);
 
     React.useEffect(() => {
         if (!createFormDataMap) { return; }

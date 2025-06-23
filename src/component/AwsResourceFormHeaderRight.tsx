@@ -29,7 +29,7 @@ const AwsResourceFormHeaderRight: React.FC = () => {
     return (
         <>
             {
-                viewUpdateMode !== 'table' && (
+                (viewUpdateMode !== 'table' || location.pathname === '/aws/resource/create') && (
                     <p  className='aws-resource-update-page-search-resource-count-p'>
                         (saved: {Object.keys(createFormDataMap ?? {}).length || 0})
                     </p>
