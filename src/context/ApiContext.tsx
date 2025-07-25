@@ -852,6 +852,10 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                             'java-lb-listener-rule.opentofu.click:5443',
                             '/api/v1/auth/csrf-token'
                         );
+                        csrfTokenFetchApi (
+                            'java-instance.opentofu.click:6443',
+                            '/api/v1/auth/csrf-token'
+                        );
                     }
                 } else {
                     const data = await response1.json();

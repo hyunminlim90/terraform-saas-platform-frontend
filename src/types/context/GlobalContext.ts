@@ -37,6 +37,9 @@ export type GlobalContextType = {
     awsCloudLbListenerRuleCsrfToken: string;
     setAwsCloudLbListenerRuleCsrfToken: React.Dispatch<React.SetStateAction<string>>;
 
+    awsCloudInstanceCsrfToken: string;
+    setAwsCloudInstanceCsrfToken: React.Dispatch<React.SetStateAction<string>>;
+
     startTokenExpirationTimer: (expiresIn: number) => void;
 
     csrfTokenFetchApi: (fetchDomain: string, fetchUrl: string) => Promise<void>;

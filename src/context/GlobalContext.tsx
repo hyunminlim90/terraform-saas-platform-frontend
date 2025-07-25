@@ -30,6 +30,8 @@ export const GlobalContext = React.createContext<GlobalContextType>({
     setAwsCloudStsCsrfToken: () => {},
     awsCloudLbListenerRuleCsrfToken: '',
     setAwsCloudLbListenerRuleCsrfToken: () => {},
+    awsCloudInstanceCsrfToken: '',
+    setAwsCloudInstanceCsrfToken: () => {},
 
     startTokenExpirationTimer: (expiresIn: number) => {},
 
@@ -107,6 +109,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
 
     const [awsCloudStsCsrfToken, setAwsCloudStsCsrfToken]                       = React.useState<string>('');
     const [awsCloudLbListenerRuleCsrfToken, setAwsCloudLbListenerRuleCsrfToken] = React.useState<string>('');
+    const [awsCloudInstanceCsrfToken, setAwsCloudInstanceCsrfToken]             = React.useState<string>('');
 
     const [resource, setResource]                         = React.useState<Record<string, any> | null>(null);
     const [resourcesToDelete, setResourcesToDelete]       = React.useState<Record<string, any>[] | null>(null);
@@ -141,6 +144,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                 'java-lb-listener-rule.opentofu.click:5443',
                 '/api/v1/auth/csrf-token'
             );
+            csrfTokenFetchApi (
+                'java-instance.opentofu.click:6443',
+                '/api/v1/auth/csrf-token'
+            );
         } 
     }, [location]);
 
@@ -153,6 +160,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             'java-lb-listener-rule.opentofu.click:5443',
             '/api/v1/auth/csrf-token'
         );
+        csrfTokenFetchApi (
+            'java-instance.opentofu.click:6443',
+            '/api/v1/auth/csrf-token'
+        );
         loginStatusFetchApi();
     }, []);
 
@@ -160,6 +171,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
         if (!isLoggedInRef.current) {
             setAwsCloudStsCsrfToken('');
             setAwsCloudLbListenerRuleCsrfToken('');
+            setAwsCloudInstanceCsrfToken('');
         }
     }, [isLoggedInRef]); 
 
@@ -215,9 +227,15 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                     fetchUrl: 'aws_lb_listener_rule',
                     csrf: awsCloudLbListenerRuleCsrfToken
                 };
+            case 'awsInstance':
+                return {
+                    fetchDomain: 'java-instance.opentofu.click:6443',
+                    fetchUrl: 'aws_instance',
+                    csrf: awsCloudInstanceCsrfToken
+                };
             
             default:
-                throw new Error(`지원하지 않는 리소스 타입: ${resourceType}`);
+                throw new Error(`Unsupported resource type: ${resourceType}`);
         }
     };
 
@@ -375,6 +393,9 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                         case 'java-lb-listener-rule.opentofu.click:5443':
                             setAwsCloudLbListenerRuleCsrfToken(csrfToken);
                             return;
+                        case 'java-instance.opentofu.click:6443':
+                            setAwsCloudInstanceCsrfToken(csrfToken);
+                            return;
                         default:
                             return;
                     };
@@ -417,6 +438,8 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             setAwsCloudStsCsrfToken,
             awsCloudLbListenerRuleCsrfToken,
             setAwsCloudLbListenerRuleCsrfToken,
+            awsCloudInstanceCsrfToken,
+            setAwsCloudInstanceCsrfToken,
 
             startTokenExpirationTimer,
 

@@ -249,8 +249,9 @@ const AwsResourceUpdatePage: React.FC = () => {
                                 </div>
                             </div>
 
+                            {/* 서비스 파라미터 랜더링 */}
                             {
-                                tab === 'awsLbListenerRule' && (
+                                tab === 'awsLbListenerRule' ? (
                                     <>
                                         {
                                             viewUpdateMode === 'table' && (
@@ -302,6 +303,97 @@ const AwsResourceUpdatePage: React.FC = () => {
                                         }
                                     </>
                                 )
+                                :
+
+
+
+
+                                /**
+                                 * 
+                                 * EC2 Instance 파라미터 랜더링 소스 코드 작업 중. (start)
+                                 */
+
+                                tab === 'awsInstance' && (
+                                    <>
+                                        {
+                                            viewUpdateMode === 'table' && (
+                                                <>
+                                                    <table className="aws-resource-update-page-table">
+
+
+                                                        
+                                                        <AwsLbListenerRuleUpdateTable/>
+                                                    </table>
+                                                    <Tooltip id="th-edit-tooltip" delayShow={0} />
+                                                    <Tooltip id="td-edit-tooltip" delayShow={0} />
+                                                </>
+                                            )
+                                        }
+                                        {
+                                            viewUpdateMode === 'card' && (
+
+                                                resource[tab].length === 0 ?
+
+                                                    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginTop: '40px', color: '#666' }}>
+                                                        <strong>No data available...</strong>
+                                                    </div>
+                                                    :
+                                                    (
+                                                        <div style={{ position: !isFormRenderComplete ? 'relative' : 'unset' }}>
+                                                            <AwsResourceFormSlider />
+                                                            {
+                                                                !isFormRenderComplete && (
+                                                                    <div 
+                                                                        style={{
+                                                                            position: 'absolute', 
+                                                                            top: 0, left: 0, right: 0, bottom: 0,
+                                                                            display: 'flex', 
+                                                                            justifyContent: 'center', 
+                                                                            alignItems: 'flex-start',
+                                                                            paddingTop: 30,
+                                                                            backgroundColor: 'rgba(255,255,255,0.7)',
+                                                                            color: '#666', 
+                                                                            fontWeight: 'bold',
+                                                                            fontSize: 16,
+                                                                            zIndex: 100
+                                                                        }}
+                                                                    >
+                                                                        <strong>Wait...</strong>
+                                                                    </div>
+                                                                )
+                                                            }
+                                                        </div>
+                                                    )
+                                            )
+                                        }
+                                    </>
+                                )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
                             }
 
                             {/* 🔽 페이지네이션 UI */}

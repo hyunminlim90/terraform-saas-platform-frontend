@@ -152,6 +152,7 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMod
                                         onChange={handleChangeTab}
                                     >
                                             <option value="">----선택하세요----</option>
+                                            <option value="awsInstance">Elastic Compute Cloud</option>
                                             <option value="awsLbListenerRule">ELb Listener Rule</option>
                                     </select>
                                 </div>
