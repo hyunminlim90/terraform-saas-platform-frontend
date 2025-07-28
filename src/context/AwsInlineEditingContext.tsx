@@ -62,7 +62,8 @@ export const AwsInlineEditingProvider = ({ children }: AwsInlineEditingProviderP
                     editingCell?.rowIndex === index && editingCell.columnKey === compareKey ? 
                         (
                             compareKey === 'arn' ||
-                            compareKey === 'query_string' ? 
+                            compareKey === 'query_string' ||
+                            compareKey === 'ebs_delete_on_termination' ? 
                             (
                                 <textarea
                                     style={{
