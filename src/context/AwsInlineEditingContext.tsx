@@ -63,7 +63,19 @@ export const AwsInlineEditingProvider = ({ children }: AwsInlineEditingProviderP
                         (
                             compareKey === 'arn' ||
                             compareKey === 'query_string' ||
-                            compareKey === 'ebs_delete_on_termination' ? 
+                            compareKey === 'ebs_delete_on_termination' ||
+                            compareKey === 'ebs_device_name' ||
+                            compareKey === 'ebs_encrypted' ||
+                            compareKey === 'ebs_iops' ||
+                            compareKey === 'ebs_kms_key_id' ||
+                            compareKey === 'snapshot_id' ||
+                            compareKey === 'ebs_tags' ||
+                            compareKey === 'ebs_throughput' ||
+                            compareKey === 'ebs_volume_size' ||
+                            compareKey === 'ebs_volume_type' ||
+                            compareKey === 'ephemeral_device_name' ||
+                            compareKey === 'no_device' ||
+                            compareKey === 'virtual_name' ? 
                             (
                                 <textarea
                                     style={{

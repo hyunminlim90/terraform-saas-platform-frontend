@@ -13,12 +13,14 @@ import { AwsResourceFormSliderContext } from '../context/AwsResourceFormSliderCo
 
 import ResourceSaveModal from '../component/ResourceSaveModal';
 import Sidebar from '../component/Sidebar';
-import AwsLbListenerRuleUpdateTable from '../aws/aws_lb_listener_rule/AwsLbListenerRuleUpdateTable';
 import AwsResourceFormSlider from '../component/AwsResourceFormSlider';
 import AwsResourceFormHeaderLeft from '../component/AwsResourceFormHeaderLeft';
 import AwsResourceFormHeaderCenter from '../component/AwsResourceFormHeaderCenter';
 import AwsResourceFormHeaderSearch from '../component/AwsResourceFormHeaderSearch';
 import AwsResourceFormHeaderRight from '../component/AwsResourceFormHeaderRight';
+
+import AwsLbListenerRuleUpdateTable from '../aws/aws_lb_listener_rule/AwsLbListenerRuleUpdateTable';
+import AwsInstanceUpdateTable from '../aws/aws_instance/AwsInstanceUpdateTable';
 
 const AwsResourceUpdatePage: React.FC = () => {
 
@@ -321,8 +323,13 @@ const AwsResourceUpdatePage: React.FC = () => {
                                                     <table className="aws-resource-update-page-table">
 
 
+
+
+
+                                                        {/** here */}
                                                         
-                                                        <AwsLbListenerRuleUpdateTable/>
+
+                                                        <AwsInstanceUpdateTable/>
                                                     </table>
                                                     <Tooltip id="th-edit-tooltip" delayShow={0} />
                                                     <Tooltip id="td-edit-tooltip" delayShow={0} />

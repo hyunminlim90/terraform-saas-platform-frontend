@@ -183,20 +183,306 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    '컬럼명',
-                    rule.컬럼명?.join('\n') || '',
+                    'ebs_device_name',
+                    rule.ebs_device_name?.join('\n') || '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, '컬럼명', updatedValue.split('\n'));
+                        handleInlineEdit(rule, 'ebs_device_name', updatedValue.split('\n'));
                     },
                     'Enter one per line (Empty lines count as empty values)'
                 )
             }
+            {
+                editableTd(
+                    index,
+                    'ebs_encrypted',
+                    rule.ebs_encrypted?.join('\n') || '',
+                    (updatedValue: string) => {
+                        handleInlineEdit(rule, 'ebs_encrypted', updatedValue.split('\n'));
+                    },
+                    'Enter one per line (Empty lines count as empty values)'
+                )
+            }
+            {
+                editableTd(
+                    index,
+                    'ebs_iops',
+                    rule.ebs_iops?.join('\n') || '',
+                    (updatedValue: string) => {
+                        handleInlineEdit(rule, 'ebs_iops', updatedValue.split('\n'));
+                    },
+                    'Enter one per line (Empty lines count as empty values)'
+                )
+            }
+            {
+                editableTd(
+                    index,
+                    'ebs_kms_key_id',
+                    rule.ebs_kms_key_id?.join('\n') || '',
+                    (updatedValue: string) => {
+                        handleInlineEdit(rule, 'ebs_kms_key_id', updatedValue.split('\n'));
+                    },
+                    'Enter one per line (Empty lines count as empty values)'
+                )
+            }
+            {
+                editableTd(
+                    index,
+                    'snapshot_id',
+                    rule.snapshot_id?.join('\n') || '',
+                    (updatedValue: string) => {
+                        handleInlineEdit(rule, 'snapshot_id', updatedValue.split('\n'));
+                    },
+                    'Enter one per line (Empty lines count as empty values)'
+                )
+            }
+            {
+                editableTd(
+                    index,
+                    'ebs_tags',
+                    rule.ebs_tags?
+                        rule.ebs_tags
+                            .map((obj: any) => {
+                                return Object.entries(obj)
+                                    .map(
+                                        ([key, value]) => {
+                                            return `${key}{{__:__}}${value}`
+                                        }
+                                    )
+                                    .join('{{__,__}}')
+                            }).join('\n')
+                        : 
+                        '',
+                    (updatedValue: string) => {
+                        const parsedListObject = updatedValue
+                            .split('\n')
+                            .map((line) => {
+                                return line
+                                    .split('{{__,__}}')
+                                    .map((pair) => pair.split('{{__:__}}'))
+                                    .reduce(
+                                        (acc, [k, v]) => {
+                                            if (k) acc[k] = v ?? '';
+                                            return acc;
+                                        }, {} as Record<string, string>
+                                    )
+                            });
+                        handleInlineEdit(rule, 'ebs_tags', parsedListObject);
+                    },
+                    'e.g. k1{{__:__}}v1{{__,__}}k2{{__:__}}v2 (Enter for new line)'
+                )
+            }
+            {
+                editableTd(
+                    index,
+                    'ebs_throughput',
+                    rule.ebs_throughput?.join('\n') || '',
+                    (updatedValue: string) => {
+                        handleInlineEdit(rule, 'ebs_throughput', updatedValue.split('\n'));
+                    },
+                    'Enter one per line (Empty lines count as empty values)'
+                )
+            }
+            {
+                editableTd(
+                    index,
+                    'ebs_volume_size',
+                    rule.ebs_volume_size?.join('\n') || '',
+                    (updatedValue: string) => {
+                        handleInlineEdit(rule, 'ebs_volume_size', updatedValue.split('\n'));
+                    },
+                    'Enter one per line (Empty lines count as empty values)'
+                )
+            }
+            {
+                editableTd(
+                    index,
+                    'ebs_volume_type',
+                    rule.ebs_volume_type?.join('\n') || '',
+                    (updatedValue: string) => {
+                        handleInlineEdit(rule, 'ebs_volume_type', updatedValue.split('\n'));
+                    },
+                    'Enter one per line (Empty lines count as empty values)'
+                )
+            }
+            {
+                editableTd(
+                    index,
+                    'ebs_optimized',
+                    rule.ebs_optimized? 'true' : 'false',
+                    (updatedValue: string) => {
+                        handleInlineEdit(rule, 'ebs_optimized', toBoolean(updatedValue));
+                    },
+                    ''
+                )
+            }
+            {
+                editableTd(
+                    index,
+                    'enable_primary_ipv6',
+                    rule.enable_primary_ipv6? 'true' : 'false',
+                    (updatedValue: string) => {
+                        handleInlineEdit(rule, 'enable_primary_ipv6', toBoolean(updatedValue));
+                    },
+                    ''
+                )
+            }
+            {
+                editableTd(
+                    index,
+                    'enabled',
+                    rule.enabled? 'true' : 'false',
+                    (updatedValue: string) => {
+                        handleInlineEdit(rule, 'enabled', toBoolean(updatedValue));
+                    },
+                    ''
+                )
+            }
+            {
+                editableTd(
+                    index,
+                    'ephemeral_device_name',
+                    rule.ephemeral_device_name?.join('\n') || '',
+                    (updatedValue: string) => {
+                        handleInlineEdit(rule, 'ephemeral_device_name', updatedValue.split('\n'));
+                    },
+                    'Enter one per line (Empty lines count as empty values)'
+                )
+            }
+            {
+                editableTd(
+                    index,
+                    'no_device',
+                    rule.no_device?.join('\n') || '',
+                    (updatedValue: string) => {
+                        handleInlineEdit(rule, 'no_device', updatedValue.split('\n'));
+                    },
+                    'Enter one per line (Empty lines count as empty values)'
+                )
+            }
+            {
+                editableTd(
+                    index,
+                    'virtual_name',
+                    rule.virtual_name?.join('\n') || '',
+                    (updatedValue: string) => {
+                        handleInlineEdit(rule, 'virtual_name', updatedValue.split('\n'));
+                    },
+                    'Enter one per line (Empty lines count as empty values)'
+                )
+            }
+            {
+                editableTd(
+                    index,
+                    'get_password_data',
+                    rule.get_password_data? 'true' : 'false',
+                    (updatedValue: string) => {
+                        handleInlineEdit(rule, 'get_password_data', toBoolean(updatedValue));
+                    },
+                    ''
+                )
+            }
+            {
+                editableTd(
+                    index,
+                    'hibernation',
+                    rule.hibernation? 'true' : 'false',
+                    (updatedValue: string) => {
+                        handleInlineEdit(rule, 'hibernation', toBoolean(updatedValue));
+                    },
+                    ''
+                )
+            }
+            {
+                editableTd(
+                    index,
+                    'host_id',
+                    rule.host_id || '',
+                    (updatedValue: string) => {
+                        handleInlineEdit(rule, 'host_id', updatedValue);
+                    },
+                    ''
+                )
+            }
+            {
+                editableTd(
+                    index,
+                    'host_resource_group_arn',
+                    rule.host_resource_group_arn || '',
+                    (updatedValue: string) => {
+                        handleInlineEdit(rule, 'host_resource_group_arn', updatedValue);
+                    },
+                    ''
+                )
+            }
+            {
+                editableTd(
+                    index,
+                    'iam_instance_profile',
+                    rule.iam_instance_profile || '',
+                    (updatedValue: string) => {
+                        handleInlineEdit(rule, 'iam_instance_profile', updatedValue);
+                    },
+                    ''
+                )
+            }
+            {
+                editableTd(
+                    index,
+                    'instance_initiated_shutdown_behavior',
+                    rule.instance_initiated_shutdown_behavior || '',
+                    (updatedValue: string) => {
+                        handleInlineEdit(rule, 'instance_initiated_shutdown_behavior', updatedValue);
+                    },
+                    ''
+                )
+            }
+            {
+                editableTd(
+                    index,
+                    'market_type',
+                    rule.market_type || '',
+                    (updatedValue: string) => {
+                        handleInlineEdit(rule, 'market_type', updatedValue);
+                    },
+                    ''
+                )
+            }
+            {
+                editableTd(
+                    index,
+                    'instance_interruption_behavior',
+                    rule.instance_interruption_behavior || '',
+                    (updatedValue: string) => {
+                        handleInlineEdit(rule, 'instance_interruption_behavior', updatedValue);
+                    },
+                    ''
+                )
+            }
+            {
+                editableTd(
+                    index,
+                    'max_price',
+                    rule.max_price || '',
+                    (updatedValue: string) => {
+                        handleInlineEdit(rule, 'max_price', updatedValue);
+                    },
+                    ''
+                )
+            }
 
 
-ebs_device_name
+
 
 
 {/** start */}
+
+            
+            
+
+
+
+            
+
 
 
 
