@@ -321,14 +321,6 @@ const AwsResourceUpdatePage: React.FC = () => {
                                             viewUpdateMode === 'table' && (
                                                 <>
                                                     <table className="aws-resource-update-page-table">
-
-
-
-
-
-                                                        {/** here */}
-                                                        
-
                                                         <AwsInstanceUpdateTable/>
                                                     </table>
                                                     <Tooltip id="th-edit-tooltip" delayShow={0} />
@@ -336,6 +328,11 @@ const AwsResourceUpdatePage: React.FC = () => {
                                                 </>
                                             )
                                         }
+
+
+                                        {/** start */}
+
+
                                         {
                                             viewUpdateMode === 'card' && (
 

@@ -42,6 +42,38 @@ export const AwsInlineEditingProvider = ({ children }: AwsInlineEditingProviderP
         });
     };
 
+    const textareaArray = [
+        'arn',
+        'query_string',
+        'ebs_delete_on_termination',
+        'ebs_device_name',
+        'ebs_encrypted',
+        'ebs_iops',
+        'ebs_kms_key_id',
+        'snapshot_id',
+        'ebs_tags',
+        'ebs_throughput',
+        'ebs_volume_size',
+        'ebs_volume_type',
+        'ephemeral_device_name',
+        'no_device',
+        'virtual_name',
+        'ipv6_addresses',
+        'eni_delete_on_termination',
+        'device_index',
+        'network_card_index',
+        'network_interface_id',
+        'root_tags',
+        'secondary_private_ips',
+        'security_groups',
+        'user_data',
+        'volume_tags',
+        'vpc_security_group_ids',
+
+        /** 공통부 */
+        'tags'
+    ];
+
     const editableTd = (
         index: number,
         compareKey: string,
@@ -53,7 +85,25 @@ export const AwsInlineEditingProvider = ({ children }: AwsInlineEditingProviderP
             <td
                 data-tooltip-id="td-edit-tooltip"
                 data-tooltip-content="🔧 클릭!"
-                style={{ whiteSpace: 'pre-line' }}
+                style={{
+                    whiteSpace: 'pre-line',
+                    ...(
+                        compareKey === 'user_data' ? 
+                            {
+                                maxWidth: '650px',
+                                overflowWrap: 'break-word',
+                                wordBreak: 'break-word'
+                            }
+                            :
+                            {}
+                    ),
+                    ...(
+                        textareaArray.includes(compareKey) ? 
+                            { textAlign: 'left' }
+                            :
+                            {}
+                    )
+                }}
                 onClick={() =>
                     setEditingCell({ rowIndex: index, columnKey: compareKey, originalValue: renderValue ?? '' })
                 }
@@ -61,33 +111,24 @@ export const AwsInlineEditingProvider = ({ children }: AwsInlineEditingProviderP
                 {
                     editingCell?.rowIndex === index && editingCell.columnKey === compareKey ? 
                         (
-                            compareKey === 'arn' ||
-                            compareKey === 'query_string' ||
-                            compareKey === 'ebs_delete_on_termination' ||
-                            compareKey === 'ebs_device_name' ||
-                            compareKey === 'ebs_encrypted' ||
-                            compareKey === 'ebs_iops' ||
-                            compareKey === 'ebs_kms_key_id' ||
-                            compareKey === 'snapshot_id' ||
-                            compareKey === 'ebs_tags' ||
-                            compareKey === 'ebs_throughput' ||
-                            compareKey === 'ebs_volume_size' ||
-                            compareKey === 'ebs_volume_type' ||
-                            compareKey === 'ephemeral_device_name' ||
-                            compareKey === 'no_device' ||
-                            compareKey === 'virtual_name' ? 
+                            textareaArray.includes(compareKey) ? 
                             (
                                 <textarea
                                     style={{
                                         width: '100%',
-                                        minWidth: '650px',
                                         height: '100%',
                                         boxSizing: 'border-box',
                                         border: 'none',
                                         padding: '6px',
                                         fontSize: 'inherit',
                                         fontFamily: 'inherit',
-                                        background: 'transparent'
+                                        background: 'transparent',
+                                        ...(
+                                            compareKey === 'user_data' && renderValue !== '' ? 
+                                                { minHeight: '650px', minWidth: '650px' }
+                                                :
+                                                { minWidth: '350px', }
+                                        )
                                     }}
                                     placeholder={placeholder}
                                     autoFocus

@@ -469,51 +469,13 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
                     ''
                 )
             }
-
-
-
-
-
-{/** start */}
-
-            
-            
-
-
-
-            
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
             {
                 editableTd(
                     index,
-                    'listener_arn',
-                    rule.listener_arn || '',
+                    'spot_instance_type',
+                    rule.spot_instance_type || '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'listener_arn', updatedValue );
+                        handleInlineEdit(rule, 'spot_instance_type', updatedValue);
                     },
                     ''
                 )
@@ -521,10 +483,10 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'priority',
-                    rule.priority || '',
+                    'valid_until',
+                    rule.valid_until || '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'priority', updatedValue );
+                        handleInlineEdit(rule, 'valid_until', updatedValue);
                     },
                     ''
                 )
@@ -532,10 +494,10 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'type',
-                    rule.type?.join(', ') || '',
+                    'instance_type',
+                    rule.instance_type || '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'type', updatedValue.replace(/\s+/g, '').split(','));
+                        handleInlineEdit(rule, 'instance_type', updatedValue);
                     },
                     ''
                 )
@@ -543,21 +505,10 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'order',
-                    rule.order?.join(', ') || '',
+                    'ipv6_address_count',
+                    rule.ipv6_address_count || '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'order', updatedValue.replace(/\s+/g, '').split(','));
-                    },
-                    'type:order 형식으로 입력하세요. (예: forward:2, authenticate-cognito:1)'
-                )
-            }
-            {
-                editableTd(
-                    index,
-                    'target_group_arn',
-                    rule.target_group_arn || '',
-                    (updatedValue: string) => {
-                        handleInlineEdit(rule, 'target_group_arn', updatedValue);
+                        handleInlineEdit(rule, 'ipv6_address_count', updatedValue);
                     },
                     ''
                 )
@@ -565,21 +516,21 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'cognito_authentication_request_extra_params',
-                    rule.cognito_authentication_request_extra_params?.join('{{__,__}}') || '',
+                    'ipv6_addresses',
+                    rule.ipv6_addresses?.join('\n') || '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'cognito_authentication_request_extra_params', updatedValue.split('{{__,__}}'));
+                        handleInlineEdit(rule, 'ipv6_addresses', updatedValue.split('\n'));
                     },
-                    '예: key1{{__:__}}value1{{__,__}}key2{{__:__}}value2'
+                    'Enter one per line'
                 )
             }
             {
                 editableTd(
                     index,
-                    'cognito_on_unauthenticated_request',
-                    rule.cognito_on_unauthenticated_request || '',
+                    'key_name',
+                    rule.key_name || '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'cognito_on_unauthenticated_request', updatedValue);
+                        handleInlineEdit(rule, 'key_name', updatedValue);
                     },
                     ''
                 )
@@ -587,10 +538,10 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'cognito_scope',
-                    rule.cognito_scope || '',
+                    'lt_id',
+                    rule.lt_id || '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'cognito_scope', updatedValue);
+                        handleInlineEdit(rule, 'lt_id', updatedValue);
                     },
                     ''
                 )
@@ -598,10 +549,10 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'cognito_session_cookie_name',
-                    rule.cognito_session_cookie_name || '',
+                    'lt_name',
+                    rule.lt_name || '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'cognito_session_cookie_name', updatedValue);
+                        handleInlineEdit(rule, 'lt_name', updatedValue);
                     },
                     ''
                 )
@@ -609,10 +560,10 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'cognito_session_timeout',
-                    rule.cognito_session_timeout || '',
+                    'lt_version',
+                    rule.lt_version || '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'cognito_session_timeout', updatedValue);
+                        handleInlineEdit(rule, 'lt_version', updatedValue);
                     },
                     ''
                 )
@@ -620,10 +571,10 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'user_pool_arn',
-                    rule.user_pool_arn || '',
+                    'auto_recovery',
+                    rule.auto_recovery || '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'user_pool_arn', updatedValue);
+                        handleInlineEdit(rule, 'auto_recovery', updatedValue);
                     },
                     ''
                 )
@@ -631,10 +582,10 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'user_pool_client_id',
-                    rule.user_pool_client_id || '',
+                    'http_endpoint',
+                    rule.http_endpoint || '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'user_pool_client_id', updatedValue);
+                        handleInlineEdit(rule, 'http_endpoint', updatedValue);
                     },
                     ''
                 )
@@ -642,10 +593,10 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'user_pool_domain',
-                    rule.user_pool_domain || '',
+                    'http_protocol_ipv6',
+                    rule.http_protocol_ipv6 || '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'user_pool_domain', updatedValue);
+                        handleInlineEdit(rule, 'http_protocol_ipv6', updatedValue);
                     },
                     ''
                 )
@@ -653,21 +604,10 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'oidc_authentication_request_extra_params',
-                    rule.oidc_authentication_request_extra_params?.join('{{__,__}}') || '',
+                    'http_put_response_hop_limit',
+                    rule.http_put_response_hop_limit || '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'oidc_authentication_request_extra_params', updatedValue.split('{{__,__}}'));
-                    },
-                    '예: key1{{__:__}}value1{{__,__}}key2{{__:__}}value2'
-                )
-            }
-            {
-                editableTd(
-                    index,
-                    'authorization_endpoint',
-                    rule.authorization_endpoint || '',
-                    (updatedValue: string) => {
-                        handleInlineEdit(rule, 'authorization_endpoint', updatedValue);
+                        handleInlineEdit(rule, 'http_put_response_hop_limit', updatedValue);
                     },
                     ''
                 )
@@ -675,10 +615,10 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'client_id',
-                    rule.client_id || '',
+                    'http_tokens',
+                    rule.http_tokens || '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'client_id', updatedValue);
+                        handleInlineEdit(rule, 'http_tokens', updatedValue);
                     },
                     ''
                 )
@@ -686,10 +626,10 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'client_secret',
-                    rule.client_secret || '',
+                    'instance_metadata_tags',
+                    rule.instance_metadata_tags || '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'client_secret', updatedValue);
+                        handleInlineEdit(rule, 'instance_metadata_tags', updatedValue);
                     },
                     ''
                 )
@@ -697,10 +637,10 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'issuer',
-                    rule.issuer || '',
+                    'monitoring',
+                    rule.monitoring? 'true' : 'false',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'issuer', updatedValue);
+                        handleInlineEdit(rule, 'monitoring', toBoolean(updatedValue));
                     },
                     ''
                 )
@@ -708,10 +648,54 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'oidc_on_unauthenticated_request',
-                    rule.oidc_on_unauthenticated_request || '',
+                    'eni_delete_on_termination',
+                    rule.eni_delete_on_termination?.join('\n') || '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'oidc_on_unauthenticated_request', updatedValue);
+                        handleInlineEdit(rule, 'eni_delete_on_termination', updatedValue.split('\n'));
+                    },
+                    'Enter one per line (Empty lines count as empty values)'
+                )
+            }
+            {
+                editableTd(
+                    index,
+                    'device_index',
+                    rule.device_index?.join('\n') || '',
+                    (updatedValue: string) => {
+                        handleInlineEdit(rule, 'device_index', updatedValue.split('\n'));
+                    },
+                    'Enter one per line (Empty lines count as empty values)'
+                )
+            }
+            {
+                editableTd(
+                    index,
+                    'network_card_index',
+                    rule.network_card_index?.join('\n') || '',
+                    (updatedValue: string) => {
+                        handleInlineEdit(rule, 'network_card_index', updatedValue.split('\n'));
+                    },
+                    'Enter one per line (Empty lines count as empty values)'
+                )
+            }
+            {
+                editableTd(
+                    index,
+                    'network_interface_id',
+                    rule.network_interface_id?.join('\n') || '',
+                    (updatedValue: string) => {
+                        handleInlineEdit(rule, 'network_interface_id', updatedValue.split('\n'));
+                    },
+                    'Enter one per line (Empty lines count as empty values)'
+                )
+            }
+            {
+                editableTd(
+                    index,
+                    'placement_group',
+                    rule.placement_group || '',
+                    (updatedValue: string) => {
+                        handleInlineEdit(rule, 'placement_group', updatedValue);
                     },
                     ''
                 )
@@ -719,10 +703,10 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'oidc_scope',
-                    rule.oidc_scope || '',
+                    'placement_partition_number',
+                    rule.placement_partition_number || '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'oidc_scope', updatedValue);
+                        handleInlineEdit(rule, 'placement_partition_number', updatedValue);
                     },
                     ''
                 )
@@ -730,10 +714,10 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'oidc_session_cookie_name',
-                    rule.oidc_session_cookie_name || '',
+                    'enable_resource_name_dns_a_record',
+                    rule.enable_resource_name_dns_a_record? 'true' : 'false',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'oidc_session_cookie_name', updatedValue);
+                        handleInlineEdit(rule, 'enable_resource_name_dns_a_record', toBoolean(updatedValue));
                     },
                     ''
                 )
@@ -741,10 +725,10 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'oidc_session_timeout',
-                    rule.oidc_session_timeout || '',
+                    'enable_resource_name_dns_aaaa_record',
+                    rule.enable_resource_name_dns_aaaa_record? 'true' : 'false',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'oidc_session_timeout', updatedValue);
+                        handleInlineEdit(rule, 'enable_resource_name_dns_aaaa_record', toBoolean(updatedValue));
                     },
                     ''
                 )
@@ -752,10 +736,10 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'token_endpoint',
-                    rule.token_endpoint || '',
+                    'hostname_type',
+                    rule.hostname_type || '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'token_endpoint', updatedValue);
+                        handleInlineEdit(rule, 'hostname_type', updatedValue);
                     },
                     ''
                 )
@@ -763,10 +747,10 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'user_info_endpoint',
-                    rule.user_info_endpoint || '',
+                    'private_ip',
+                    rule.private_ip || '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'user_info_endpoint', updatedValue);
+                        handleInlineEdit(rule, 'private_ip', updatedValue);
                     },
                     ''
                 )
@@ -774,10 +758,10 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'content_type',
-                    rule.content_type || '',
+                    'root_delete_on_termination',
+                    rule.root_delete_on_termination? 'true' : 'false',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'content_type', updatedValue);
+                        handleInlineEdit(rule, 'root_delete_on_termination', toBoolean(updatedValue));
                     },
                     ''
                 )
@@ -785,10 +769,10 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'message_body',
-                    rule.message_body || '',
+                    'root_encrypted',
+                    rule.root_encrypted? 'true' : 'false',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'message_body', updatedValue);
+                        handleInlineEdit(rule, 'root_encrypted', toBoolean(updatedValue));
                     },
                     ''
                 )
@@ -796,10 +780,10 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'fixed_status_code',
-                    rule.fixed_status_code || '',
+                    'root_iops',
+                    rule.root_iops || '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'fixed_status_code', updatedValue);
+                        handleInlineEdit(rule, 'root_iops', updatedValue);
                     },
                     ''
                 )
@@ -807,10 +791,10 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'duration',
-                    rule.duration || '',
+                    'root_kms_key_id',
+                    rule.root_kms_key_id || '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'duration', updatedValue);
+                        handleInlineEdit(rule, 'root_kms_key_id', updatedValue);
                     },
                     ''
                 )
@@ -818,10 +802,10 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'enabled',
-                    rule.enabled? 'true' : 'false',
+                    'root_throughput',
+                    rule.root_throughput || '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'enabled', toBoolean(updatedValue));
+                        handleInlineEdit(rule, 'root_throughput', updatedValue);
                     },
                     ''
                 )
@@ -829,36 +813,10 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'arn',
-                    rule.arn?.join('\n') || '',
+                    'root_volume_size',
+                    rule.root_volume_size || '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'arn', updatedValue.split('\n').filter(Boolean));
-                    },
-                    'ARN을 한 줄에 하나씩 입력하세요. (Enter로 줄바꿈)'
-                )
-            }
-            {
-                editableTd(
-                    index,
-                    'weight',
-                    rule.weight?.join(', ') || '',
-                    (updatedValue: string) => {
-                        const cleanedValue = updatedValue.endsWith(',') ?
-                            updatedValue.slice(0, -1)
-                            : 
-                            updatedValue
-                        handleInlineEdit(rule, 'weight', cleanedValue.replace(/\s+/g, '').split(','));
-                    },
-                    '입력한 ARN 순서대로 weight 값을 쉼표로 구분해 입력해주세요. (예: 50,30,20)'
-                )
-            }
-            {
-                editableTd(
-                    index,
-                    'host',
-                    rule.host || '',
-                    (updatedValue: string) => {
-                        handleInlineEdit(rule, 'host', updatedValue);
+                        handleInlineEdit(rule, 'root_volume_size', updatedValue);
                     },
                     ''
                 )
@@ -866,10 +824,10 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'path',
-                    rule.path || '',
+                    'root_volume_type',
+                    rule.root_volume_type || '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'path', updatedValue);
+                        handleInlineEdit(rule, 'root_volume_type', updatedValue);
                     },
                     ''
                 )
@@ -877,10 +835,60 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'port',
-                    rule.port || '',
+                    'root_tags',
+                    rule.root_tags?
+                        Object.entries(rule.root_tags)
+                            .map(
+                                ([key, value]) => {
+                                    return `${key}{{__:__}}${value}`
+                                }
+                            ).join('\n')
+                        :
+                        '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'port', updatedValue);
+                        const parsedObject = updatedValue
+                            .split('\n')
+                            .map((pair) => pair.split('{{__:__}}'))
+                            .reduce(
+                                (acc, [k, v]) => {
+                                    if (k) acc[k] = v ?? '';
+                                    return acc;
+                                }, {} as Record<string, string>
+                            );
+                        handleInlineEdit(rule, 'root_tags', parsedObject);
+                    },
+                    'e.g. key1{{__:__}}value1 (Enter for new line)'
+                )
+            }
+            {
+                editableTd(
+                    index,
+                    'secondary_private_ips',
+                    rule.secondary_private_ips?.join('\n') || '',
+                    (updatedValue: string) => {
+                        handleInlineEdit(rule, 'secondary_private_ips', updatedValue.split('\n'));
+                    },
+                    'Enter one per line'
+                )
+            }
+            {
+                editableTd(
+                    index,
+                    'security_groups',
+                    rule.security_groups?.join('\n') || '',
+                    (updatedValue: string) => {
+                        handleInlineEdit(rule, 'security_groups', updatedValue.split('\n'));
+                    },
+                    'Enter one per line'
+                )
+            }
+            {
+                editableTd(
+                    index,
+                    'source_dest_check',
+                    rule.source_dest_check? 'true' : 'false',
+                    (updatedValue: string) => {
+                        handleInlineEdit(rule, 'source_dest_check', toBoolean(updatedValue));
                     },
                     ''
                 )
@@ -888,10 +896,10 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'protocol',
-                    rule.protocol || '',
+                    'subnet_id',
+                    rule.subnet_id || '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'protocol', updatedValue);
+                        handleInlineEdit(rule, 'subnet_id', updatedValue);
                     },
                     ''
                 )
@@ -899,10 +907,10 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'query',
-                    rule.query || '',
+                    'tenancy',
+                    rule.tenancy || '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'query', updatedValue);
+                        handleInlineEdit(rule, 'tenancy', updatedValue);
                     },
                     ''
                 )
@@ -910,10 +918,21 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'redirect_status_code',
-                    rule.redirect_status_code || '',
+                    'user_data',
+                    rule.user_data || '',
                     (updatedValue: string) => {
-                        handleInlineEdit(rule, 'redirect_status_code', updatedValue);
+                        handleInlineEdit(rule, 'user_data', updatedValue);
+                    },
+                    'Enter for new line'
+                )
+            }
+            {
+                editableTd(
+                    index,
+                    'user_data_replace_on_change',
+                    rule.user_data_replace_on_change? 'true' : 'false',
+                    (updatedValue: string) => {
+                        handleInlineEdit(rule, 'user_data_replace_on_change', toBoolean(updatedValue));
                     },
                     ''
                 )
@@ -921,98 +940,40 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
             {
                 editableTd(
                     index,
-                    'host_header',
-                    rule.host_header?.join(', ') || '',
+                    'volume_tags',
+                    rule.volume_tags?
+                        Object.entries(rule.volume_tags)
+                            .map(
+                                ([key, value]) => {
+                                    return `${key}{{__:__}}${value}`
+                                }
+                            ).join('\n')
+                        :
+                        '',
                     (updatedValue: string) => {
-                        const cleanedValue = updatedValue.endsWith(',') ?
-                            updatedValue.slice(0, -1)
-                            : 
-                            updatedValue
-                        handleInlineEdit(rule, 'host_header', cleanedValue.replace(/\s+/g, '').split(','));
+                        const parsedObject = updatedValue
+                            .split('\n')
+                            .map((pair) => pair.split('{{__:__}}'))
+                            .reduce(
+                                (acc, [k, v]) => {
+                                    if (k) acc[k] = v ?? '';
+                                    return acc;
+                                }, {} as Record<string, string>
+                            );
+                        handleInlineEdit(rule, 'volume_tags', parsedObject);
                     },
-                    'host header 값을 쉼표로 구분해 입력해주세요.'
+                    'e.g. key1{{__:__}}value1 (Enter for new line)'
                 )
             }
             {
                 editableTd(
                     index,
-                    'http_header_name',
-                    rule.http_header_name?.join(', ') || '',
+                    'vpc_security_group_ids',
+                    rule.vpc_security_group_ids?.join('\n') || '',
                     (updatedValue: string) => {
-                        const cleanedValue = updatedValue.endsWith(',') ?
-                            updatedValue.slice(0, -1)
-                            : 
-                            updatedValue
-                        handleInlineEdit(rule, 'http_header_name', cleanedValue.replace(/\s+/g, '').split(','));
+                        handleInlineEdit(rule, 'vpc_security_group_ids', updatedValue.split('\n'));
                     },
-                    'http header name 값을 쉼표로 구분해 입력해주세요.'
-                )
-            }
-            {
-                editableTd(
-                    index,
-                    'http_header',
-                    rule.http_header?.join('{{__,__}}') || '',
-                    (updatedValue: string) => {
-                        handleInlineEdit(rule, 'http_header', updatedValue.replace(/\s+/g, '').split('{{__,__}}'));
-                    },
-                    '입력한 http_header_name 순서대로 값을 입력해주세요. 예: v1-1{{__&__}}v1-2{{__,__}}v2 ...'
-                )
-            }
-            {
-                editableTd(
-                    index,
-                    'http_request_method',
-                    rule.http_request_method?.join(', ') || '',
-                    (updatedValue: string) => {
-                        const cleanedValue = updatedValue.endsWith(',') ?
-                            updatedValue.slice(0, -1)
-                            : 
-                            updatedValue
-                        handleInlineEdit(rule, 'http_request_method', cleanedValue.replace(/\s+/g, '').split(','));
-                    },
-                    'http request method 값을 쉼표로 구분해 입력해주세요.'
-                )
-            }
-            {
-                editableTd(
-                    index,
-                    'path_pattern',
-                    rule.path_pattern?.join(', ') || '',
-                    (updatedValue: string) => {
-                        const cleanedValue = updatedValue.endsWith(',') ?
-                            updatedValue.slice(0, -1)
-                            : 
-                            updatedValue
-                        handleInlineEdit(rule, 'path_pattern', cleanedValue.replace(/\s+/g, '').split(','));
-                    },
-                    'path pattern 값을 쉼표로 구분해 입력해주세요.'
-                )
-            }
-            {
-                editableTd(
-                    index,
-                    'query_string',
-                    rule.query_string?.join('\n') || '',
-                    (updatedValue: string) => {
-                        handleInlineEdit(rule, 'query_string', updatedValue.split('\n').filter(Boolean));
-                    },
-                    'query string 값을 한 줄에 하나씩 입력하세요. 예: k{{__:__}}v{{__,__}}vOnly ... (Enter로 줄바꿈)'
-                )
-            }
-            {
-                editableTd(
-                    index,
-                    'source_ip',
-                    rule.source_ip?.join(', ') || '',
-                    (updatedValue: string) => {
-                        const cleanedValue = updatedValue.endsWith(',') ?
-                            updatedValue.slice(0, -1)
-                            : 
-                            updatedValue
-                        handleInlineEdit(rule, 'source_ip', cleanedValue.replace(/\s+/g, '').split(','));
-                    },
-                    'source ip 값을 쉼표로 구분해 입력해주세요.'
+                    'Enter one per line'
                 )
             }
             {
@@ -1025,12 +986,12 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
                                 ([key, value]) => {
                                     return `${key}{{__:__}}${value}`
                                 }
-                            ).join('{{__,__}}')
+                            ).join('\n')
                         :
                         '',
                     (updatedValue: string) => {
                         const parsedObject = updatedValue
-                            .split('{{__,__}}')
+                            .split('\n')
                             .map((pair) => pair.split('{{__:__}}'))
                             .reduce(
                                 (acc, [k, v]) => {
@@ -1040,7 +1001,7 @@ const AwsInstanceUpdateRows: React.FC<EditableTdProps> = ({ index, rule, itemsPe
                             );
                         handleInlineEdit(rule, 'tags', parsedObject);
                     },
-                    '예: key1{{__:__}}value1{{__,__}}key2{{__:__}}value2'
+                    'e.g. key1{{__:__}}value1 (Enter for new line)'
                 )
             }
         </tr>
