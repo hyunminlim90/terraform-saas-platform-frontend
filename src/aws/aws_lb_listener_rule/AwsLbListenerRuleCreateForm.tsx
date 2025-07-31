@@ -10,7 +10,7 @@ import AddBoxIcon from '@mui/icons-material/AddBox';
 import { grey } from '@mui/material/colors';
 import { v4 as uuidv4 } from 'uuid';
 
-import { AwsLbListenerRuleCreateFormProps } from '../../types/AwsLbListenerRuleCreateForm'
+import { AwsCreateFormProps } from '../../types/AwsCreateForm'
 
 import '../../css/nav.css';
 
@@ -22,7 +22,7 @@ import { FormFieldHandleContext } from '../../context/FormFieldHandleContext';
 
 import { ControlledTextField } from '../../component/FormFields'
 
-const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValues, registerGetValues, onRendered }: AwsLbListenerRuleCreateFormProps ) => {
+const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValues, registerGetValues, onRendered }: AwsCreateFormProps ) => {
 
     const { 
         createFormDataMap,

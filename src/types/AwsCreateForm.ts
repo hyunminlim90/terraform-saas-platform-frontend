@@ -1,4 +1,4 @@
-export interface AwsLbListenerRuleCreateFormProps {
+export interface AwsCreateFormProps {
     formId: number;
     onDelete: () => void;
     defaultValues?: any;

@@ -8,6 +8,7 @@ import { ToastContext } from '../context/ToastContext';
 import { AwsResourceFormSliderContext } from '../context/AwsResourceFormSliderContext';
 
 import AwsLbListenerRuleCreateForm from '../aws/aws_lb_listener_rule/AwsLbListenerRuleCreateForm';
+import AwsInstanceCreateForm from '../aws/aws_instance/AwsInstanceCreateForm';
 
 const AwsResourceFormSlider: React.FC = () => {
 
@@ -54,21 +55,38 @@ const AwsResourceFormSlider: React.FC = () => {
                 <div key={key} className={`aws-resource-create-page-form-slide ${index === currentFormIndex ? 'current' : ''}`}>
                     <div className="aws-resource-create-page-form-slide-inner" style={{ borderColor: createFormDataMap?.[key] ? 'green' : '#ffcccc', display: index === currentFormIndex ? 'block' : 'none' }}>
                         {
-                            tab === 'awsLbListenerRule' && (
-                                <AwsLbListenerRuleCreateForm
-                                    formId={key}
-                                    onDelete={() => handleDelete(key)}
-                                    defaultValues={formDefaultValuesMap?.[key]}
-                                    registerGetValues={(getFormValues) => {
-                                        if (getFormValuesRef.current) {
-                                            getFormValuesRef.current[key] = getFormValues;
-                                        } else {
-                                            console.error('리소스 생성 입력 폼 값이 없습니다.');
-                                        }
-                                    }}
-                                    onRendered={handleFormRendered}
-                                />
-                            )
+                            tab === 'awsLbListenerRule' ? 
+                                (
+                                    <AwsLbListenerRuleCreateForm
+                                        formId={key}
+                                        onDelete={() => handleDelete(key)}
+                                        defaultValues={formDefaultValuesMap?.[key]}
+                                        registerGetValues={(getFormValues) => {
+                                            if (getFormValuesRef.current) {
+                                                getFormValuesRef.current[key] = getFormValues;
+                                            } else {
+                                                console.error('There is no input value for the resource creation form.');
+                                            }
+                                        }}
+                                        onRendered={handleFormRendered}
+                                    />
+                                )
+                                :
+                                tab === 'awsInstance' && (
+                                    <AwsInstanceCreateForm
+                                        formId={key}
+                                        onDelete={() => handleDelete(key)}
+                                        defaultValues={formDefaultValuesMap?.[key]}
+                                        registerGetValues={(getFormValues) => {
+                                            if (getFormValuesRef.current) {
+                                                getFormValuesRef.current[key] = getFormValues;
+                                            } else {
+                                                console.error('There is no input value for the resource creation form.');
+                                            }
+                                        }}
+                                        onRendered={handleFormRendered}
+                                    />
+                                )
                         }
                     </div>
                 </div>

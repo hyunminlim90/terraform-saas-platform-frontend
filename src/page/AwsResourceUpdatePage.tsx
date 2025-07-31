@@ -306,15 +306,6 @@ const AwsResourceUpdatePage: React.FC = () => {
                                     </>
                                 )
                                 :
-
-
-
-
-                                /**
-                                 * 
-                                 * EC2 Instance 파라미터 랜더링 소스 코드 작업 중. (start)
-                                 */
-
                                 tab === 'awsInstance' && (
                                     <>
                                         {
@@ -328,11 +319,6 @@ const AwsResourceUpdatePage: React.FC = () => {
                                                 </>
                                             )
                                         }
-
-
-                                        {/** start */}
-
-
                                         {
                                             viewUpdateMode === 'card' && (
 
@@ -372,32 +358,6 @@ const AwsResourceUpdatePage: React.FC = () => {
                                         }
                                     </>
                                 )
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                             }
 
                             {/* 🔽 페이지네이션 UI */}
