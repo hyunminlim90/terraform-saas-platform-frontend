@@ -95,29 +95,12 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
         return {
             ...formData,
 
+            /** Transform into {...}[] format, validate whether the parameter for switchValues is empty, and assign an appropriate value to switchValues. */
 
 
 
 
-
-            type: parseKeyValueParams(formData?.type),
-            order: parseKeyValueParams(formData?.order),
-            cognito_authentication_request_extra_params: parseKeyValueParams(formData?.cognito_authentication_request_extra_params),
-            cognito_extra_params_for_trigger: formData?.cognito_authentication_request_extra_params.some((value: any) => isMeaningfulValue(value)),
-            oidc_authentication_request_extra_params: parseKeyValueParams(formData?.oidc_authentication_request_extra_params),
-            oidc_extra_params_for_trigger: formData?.oidc_authentication_request_extra_params.some((value: any) => isMeaningfulValue(value)),
-            arn: parseKeyValueParams(formData?.arn),
-            weight: parseKeyValueParams(formData?.weight),
-            host_header: parseKeyValueParams(formData?.host_header),
-            http_header_name: parseKeyValueParams(formData?.http_header_name),
-            http_header_name_for_trigger: formData?.http_header_name.some((value: any) => isMeaningfulValue(value)),
-            http_header: parseKeyValueParams(formData?.http_header, 'keyToValues'),
-            http_request_method: parseKeyValueParams(formData?.http_request_method),
-            path_pattern: parseKeyValueParams(formData?.path_pattern),
-            query_string_count: parseKeyValueParams(formData?.query_string, 'count'), // UI 랜더링 용으로 실제로는 없는 파라미터.
-            query_string: parseKeyValueParams(formData?.query_string, 'customId'),
-            query_string_for_trigger: formData?.query_string.some((value: any) => isMeaningfulValue(value)),
-            source_ip: parseKeyValueParams(formData?.source_ip),
+            
             tags: parseObjectToParams(formData?.tags),
             tags_for_trigger: Object.keys(formData?.tags).some((value: any) => isMeaningfulValue(value))
         };
