@@ -78,7 +78,7 @@ const AwsResourceCreatePage: React.FC = () => {
 
     const handleAddForm = () => {
         setCreateFormKeys((prev) => [...prev, Date.now() + Math.random()]);
-        toast.info('리소스 입력 폼이 추가됐어요.', toastOptions.message);
+        toast.info('A resource input form has been added.', toastOptions.message);
     };
     
     React.useEffect(() => {
@@ -112,7 +112,7 @@ const AwsResourceCreatePage: React.FC = () => {
                                         : 
                                         ''
                                 }
-                                &nbsp;리소스 정보
+                                &nbsp;Resource Information
                             </h2>
 
                             <AwsResourceFormHeaderSearch />
