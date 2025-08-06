@@ -261,6 +261,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
             {/** Declaration section - Accordion */}
 
             <Accordion expanded={baseAccoIsOpen} onChange={() => setBaseAccoIsOpen((prev) => !prev)}>
+
                 <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
                     <Box sx={{ width: '100%', textAlign: 'center' }}>
                         <Typography sx={{ fontWeight: 'bold' }}>Default Settings</Typography>
@@ -269,83 +270,24 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
 
                 <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
 
-                    <Tooltip title="이 규칙을 연결할 대상 리스너의 ARN입니다." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
-                        <Box display="flex" alignItems="center">
-                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
-                                listener_arn
-                            </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
-                        </Box>
-                    </Tooltip>
 
-                    <ControlledTextField
-                        name='listener_arn'
-                        label='required'
-                        control={control}
-                        onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === 'Escape') {
-                                e.preventDefault();
-                                (e.target as HTMLInputElement).blur();
-                            }
-                        }}
-                        helperText="변경 시 새 리소스를 생성합니다."
-                        idPrefix={formId.toString()}
-                        sx={{
-                            '& .MuiFormHelperText-root': {
-                                marginTop: '10px',
-                                marginBottom: '10px',
-                                fontSize: '0.65rem'
-                            }
-                        }}
-                    />
 
-                    <Tooltip title="A listener cannot have multiple rules with the same priority." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
-                        <Box display="flex" alignItems="center">
-                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
-                                priority
-                            </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
-                        </Box>
-                    </Tooltip>
 
-                    <ControlledTextField
-                        name='priority'
-                        label='optional'
-                        control={control}
-                        helperText='If not specified, the priority is automatically set to the next available value above the current highest. Valid values range from 1 to 50000.'
-                        idPrefix={formId.toString()}
-                        type="number"
-                        htmlInputProps={{ 
-                            min: 1, 
-                            max: 50000,
-                            onWheel: (e) => e.currentTarget.blur(),
-                            onKeyDown: (e) => {
-                                if (['-', 'e', '+'].includes(e.key)) {
-                                    e.preventDefault();
-                                }
-                                if (e.key === 'Enter' || e.key === 'Escape') {
-                                    e.preventDefault();
-                                    (e.target as HTMLInputElement).blur();
-                                }
-                            }
-                        }}
-                        rules={{
-                            min: {
-                                value: 1,
-                                message: '최소값은 1입니다.',
-                            },
-                            max: {
-                                value: 50000,
-                                message: '최대값은 50000입니다.'
-                            }
-                        }}
-                        sx={{
-                            '& .MuiFormHelperText-root': {
-                                marginTop: '10px',
-                                fontSize: '0.65rem'
-                            }
-                        }}
-                    />
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                    
 
                     <Tooltip title="Specify a map of tags to assign to the resource." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center" marginTop='20px'>
