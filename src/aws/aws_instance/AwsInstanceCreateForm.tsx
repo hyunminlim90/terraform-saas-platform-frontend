@@ -109,6 +109,89 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
             /** Accepted types include: string, boolean, list, and object */
 
 
+
+            ami: '',
+            // associate_public_ip_address
+            // availability_zone
+            // capacity_reservation_preference
+            // capacity_reservation_id
+            // capacity_reservation_resource_group_arn
+            // amd_sev_snp
+            // core_count
+            // threads_per_core
+            // cpu_credits
+            // disable_api_stop
+            // disable_api_termination
+            // ebs_delete_on_termination
+            // ebs_device_name
+            // ebs_encrypted
+            // ebs_iops
+            // ebs_kms_key_id
+            // snapshot_id
+            // ebs_tags
+            // ebs_throughput
+            // ebs_volume_size
+            // ebs_volume_type
+            // ebs_optimized
+            // enable_primary_ipv6
+            // enabled
+            // ephemeral_device_name
+            // no_device
+            // virtual_name
+            // get_password_data
+            // hibernation
+            // host_id
+            // host_resource_group_arn
+            // iam_instance_profile
+            // instance_initiated_shutdown_behavior
+            // market_type
+            // instance_interruption_behavior
+            // max_price
+            // spot_instance_type
+            // valid_until
+            // instance_type
+            // ipv6_address_count
+            // ipv6_addresses
+            // key_name
+            // lt_id
+            // lt_name
+            // lt_version
+            // auto_recovery
+            // http_endpoint
+            // http_protocol_ipv6
+            // http_put_response_hop_limit
+            // http_tokens
+            // instance_metadata_tags
+            // monitoring
+            // eni_delete_on_termination
+            // device_index
+            // network_card_index
+            // network_interface_id
+            // placement_group
+            // placement_partition_number
+            // enable_resource_name_dns_a_record
+            // enable_resource_name_dns_aaaa_record
+            // hostname_type
+            // private_ip
+            // root_delete_on_termination
+            // root_encrypted
+            // root_iops
+            // root_kms_key_id
+            // root_throughput
+            // root_volume_size
+            // root_volume_type
+            // root_tags
+            // secondary_private_ips
+            // security_groups
+            // source_dest_check
+            // subnet_id
+            // tenancy
+            // user_data
+            // user_data_replace_on_change
+            // volume_tags
+            // vpc_security_group_ids
+
+
             tags: {'': ''}
         };
 
@@ -269,6 +352,37 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                 </AccordionSummary>
 
                 <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+
+                    <Tooltip title="Specifying an AMI will override the AMI specified in the Launch Template." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                ami
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='ami'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Specifying an AMI is required unless the Launch Template includes an AMI definition."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
 
 
 
