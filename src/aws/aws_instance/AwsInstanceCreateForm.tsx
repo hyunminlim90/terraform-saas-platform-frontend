@@ -55,7 +55,9 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
     } = React.useContext(FormFieldHandleContext);
 
     {/** Accordion IsOpen */}
-    const [baseAccoIsOpen, setBaseAccoIsOpen] = React.useState<boolean>(false);
+    const [baseAccoIsOpen, setBaseAccoIsOpen]       = React.useState<boolean>(false);
+    const [networkAccoIsOpen, setNetworkAccoIsOpen] = React.useState<boolean>(false);
+    const [advancedAccoIsOpen, setAdvancedAccoIsOpen] = React.useState<boolean>(false);
 
     const serializeFormData = (formData: any, mode: string) => {
         const isDuplicateMode = mode === 'duplicate';
@@ -108,20 +110,18 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
 
             /** Accepted types include: string, boolean, list, and object */
 
-
-
             ami: '',
-            // associate_public_ip_address
-            // availability_zone
-            // capacity_reservation_preference
-            // capacity_reservation_id
-            // capacity_reservation_resource_group_arn
-            // amd_sev_snp
-            // core_count
-            // threads_per_core
-            // cpu_credits
-            // disable_api_stop
-            // disable_api_termination
+            associate_public_ip_address: false,
+            availability_zone: '',
+            capacity_reservation_preference: '',
+            capacity_reservation_id: '',
+            capacity_reservation_resource_group_arn: '',
+            amd_sev_snp: '',
+            core_count: '',
+            threads_per_core: '',
+            cpu_credits: '',
+            disable_api_stop: false,
+            disable_api_termination: false,
             // ebs_delete_on_termination
             // ebs_device_name
             // ebs_encrypted
@@ -404,7 +404,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                     
 
                     <Tooltip title="Specify a map of tags to assign to the resource." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
-                        <Box display="flex" alignItems="center" marginTop='20px'>
+                        <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 tags
                             </Box>
@@ -551,6 +551,454 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                     }
                 </AccordionDetails>
             </Accordion>
+
+            <Accordion expanded={networkAccoIsOpen} onChange={() => setNetworkAccoIsOpen((prev) => !prev)}>
+                
+                <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
+                    <Box sx={{ width: '100%', textAlign: 'center' }}>
+                        <Typography sx={{ fontWeight: 'bold' }}>Network Settings</Typography>
+                    </Box>
+                </AccordionSummary>
+
+                <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+                    
+                    <Tooltip title="If not explicitly specified, the behavior is determined by the subnet's map_public_ip_on_launch setting." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                associate_public_ip_address
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='associate_public_ip_address'
+                        label='optional'
+                        control={control}
+                        helperText="Whether to associate a public IP address with an instance within a VPC."
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="If not specified, a default Availability Zone is chosen by AWS." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                availability_zone
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='availability_zone'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Availability Zone in which to launch the instance."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                </AccordionDetails>
+            </Accordion>
+
+            <Accordion expanded={advancedAccoIsOpen} onChange={() => setAdvancedAccoIsOpen((prev) => !prev)}>
+                
+                <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
+                    <Box sx={{ width: '100%', textAlign: 'center' }}>
+                        <Typography sx={{ fontWeight: 'bold' }}>Advanced Settings</Typography>
+                    </Box>
+                </AccordionSummary>
+                
+                <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+                    
+                    <Tooltip title="Can be 'open' or 'none'. (Default: 'open')." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                capacity_reservation_preference
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                    
+                    <ControlledTextField
+                        name='capacity_reservation_preference'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Indicates the instance's Capacity Reservation preferences."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="If specified, the instance shall be launched within the designated Capacity Reservation." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                capacity_reservation_id
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                    
+                    <ControlledTextField
+                        name='capacity_reservation_id'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="ID of the Capacity Reservation in which to run the instance."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="If specified, the instance will be launched within the Capacity Reservation resource group identified by the given ARN." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                capacity_reservation_resource_group_arn
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='capacity_reservation_resource_group_arn'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="ARN of the Capacity Reservation resource group in which to run the instance."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Valid values are enabled and disabled." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                amd_sev_snp
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                    
+                    <ControlledTextField
+                        name='amd_sev_snp'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Indicates whether to enable the instance for AMD SEV-SNP. AMD SEV-SNP is supported with M6a, R6a, and C6a instance types only."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="specifying this option for unsupported instance types will return an error from the EC2 API." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                core_count
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='core_count'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Sets the number of CPU cores for an instance. This option is only supported on creation of instance type that support CPU Options CPU Cores and Threads Per CPU Core Per Instance Type."
+                        idPrefix={formId.toString()}
+                        type="number"
+                        htmlInputProps={{ 
+                            min: 1, 
+                            max: 1024,
+                            onWheel: (e) => e.currentTarget.blur(),
+                            onKeyDown: (e) => {
+                                if (['-', 'e', '+'].includes(e.key)) {
+                                    e.preventDefault();
+                                }
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }
+                        }}
+                        rules={{
+                            min: {
+                                value: 1,
+                                message: 'The minimum value is 1.',
+                            },
+                            max: {
+                                value: 1024,
+                                message: 'The maximum value is 1024.'
+                            }
+                        }}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Defaults to 2 if not set." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                threads_per_core
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='threads_per_core'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="If set to 1, hyperthreading is disabled on the launched instance. has no effect unless core_count is also set."
+                        idPrefix={formId.toString()}
+                        type="number"
+                        htmlInputProps={{ 
+                            min: 1, 
+                            max: 2,
+                            onWheel: (e) => e.currentTarget.blur(),
+                            onKeyDown: (e) => {
+                                if (['-', 'e', '+'].includes(e.key)) {
+                                    e.preventDefault();
+                                }
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }
+                        }}
+                        rules={{
+                            min: {
+                                value: 1,
+                                message: 'The minimum value is 1.',
+                            },
+                            max: {
+                                value: 2,
+                                message: 'The maximum value is 2.'
+                            }
+                        }}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Valid values include standard or unlimited." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                cpu_credits
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                    
+                    <ControlledTextField
+                        name='cpu_credits'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Credit option for CPU usage. T3 instances are launched as unlimited by default. T2 instances are launched as standard by default."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="It does not prevent instance termination." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                disable_api_stop
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='disable_api_stop'
+                        label='optional'
+                        control={control}
+                        helperText="If true, enables EC2 Instance Stop Protection."
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+
+
+                    {/** start */}
+
+                    <Tooltip title="" slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                disable_api_termination
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='disable_api_termination'
+                        label='optional'
+                        control={control}
+                        helperText=""
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                </AccordionDetails>
+            </Accordion>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
             <div style={{ display: 'flex', gap: 25, marginTop: 16, justifyContent: 'center' }}>
