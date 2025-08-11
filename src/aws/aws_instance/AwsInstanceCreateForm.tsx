@@ -57,6 +57,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
     {/** Accordion IsOpen */}
     const [baseAccoIsOpen, setBaseAccoIsOpen]       = React.useState<boolean>(false);
     const [networkAccoIsOpen, setNetworkAccoIsOpen] = React.useState<boolean>(false);
+    const [storageAccoIsOpen, setStorageAccoIsOpen] = React.useState<boolean>(false);
     const [advancedAccoIsOpen, setAdvancedAccoIsOpen] = React.useState<boolean>(false);
 
     const serializeFormData = (formData: any, mode: string) => {
@@ -122,7 +123,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
             cpu_credits: '',
             disable_api_stop: false,
             disable_api_termination: false,
-            // ebs_delete_on_termination
+            ebs_delete_on_termination: [''],
             // ebs_device_name
             // ebs_encrypted
             // ebs_iops
@@ -214,6 +215,19 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
     });
 
     /** Declaration section - useFieldArray, LastIndex, useRef, useState, SwitchValues, ConditionalFields */
+
+    const { 
+        fields: ebsDeleteOnTerminationFields,
+        append: ebsDeleteOnTerminationAppend,
+        remove: ebsDeleteOnTerminationRemove
+    } = useFieldArray({
+        control,
+        name: 'ebs_delete_on_termination'
+    });
+
+    const ebsDeleteOnTerminationLastIndex      = ebsDeleteOnTerminationFields.length - 1;
+    const ebsDeleteOnTerminationInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.ebs_delete_on_termination || [{ key: '', value: '' }]);
+    const [ebsDeleteOnTerminationInputValues, setEbsDeleteOnTerminationInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.ebs_delete_on_termination || [{ key: '', value: '' }]);
 
     const { 
         fields: tagsFields,
@@ -636,6 +650,50 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                 </AccordionDetails>
             </Accordion>
 
+            <Accordion expanded={storageAccoIsOpen} onChange={() => setStorageAccoIsOpen((prev) => !prev)}>
+                
+                <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
+                    <Box sx={{ width: '100%', textAlign: 'center' }}>
+                        <Typography sx={{ fontWeight: 'bold' }}>Storage Settings</Typography>
+                    </Box>
+                </AccordionSummary>
+
+                <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+                    
+                    <Tooltip title="" slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                ebs_delete_on_termination
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                </AccordionDetails>
+            </Accordion>
+
             <Accordion expanded={advancedAccoIsOpen} onChange={() => setAdvancedAccoIsOpen((prev) => !prev)}>
                 
                 <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
@@ -931,11 +989,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         }}
                     />
 
-
-
-                    {/** start */}
-
-                    <Tooltip title="" slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    <Tooltip title="It does not prevent the instance from stopping." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 disable_api_termination
@@ -948,7 +1002,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         name='disable_api_termination'
                         label='optional'
                         control={control}
-                        helperText=""
+                        helperText="If true, enables EC2 Instance Termination Protection."
                         type='switch'
                         idPrefix={formId.toString()}
                         sx={{
@@ -979,7 +1033,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                 </AccordionDetails>
             </Accordion>
 
-
+            
 
 
 
