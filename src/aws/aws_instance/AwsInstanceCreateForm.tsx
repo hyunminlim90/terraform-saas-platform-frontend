@@ -79,6 +79,10 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
 
             /** Transform useFieldArray data and conditionally export values (default or actual values) */
 
+            ebs_delete_on_termination: filterParams(serializeKeyParams(formData?.ebs_delete_on_termination)),
+            ebs_device_name: isDuplicateMode || ebsDeviceNameSwitchValues ?
+                filterParams(serializeKeyParams(formData?.ebs_device_name)) : [],
+
             tags: isDuplicateMode || tagsSwitchValues ?
                 serializeArrayToParams(formData?.tags) : {}
         };
@@ -99,6 +103,10 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
             ...formData,
 
             /** Transform into {...}[] format, validate whether the parameter for switchValues is empty, and assign an appropriate value to switchValues. */
+
+            ebs_delete_on_termination: parseKeyValueParams(formData?.ebs_delete_on_termination),
+            ebs_device_name: parseKeyValueParams(formData?.ebs_device_name),
+            ebs_device_name_for_trigger: formData?.ebs_device_name.some((value: any) => isMeaningfulValue(value)),
             
             tags: parseObjectToParams(formData?.tags),
             tags_for_trigger: Object.keys(formData?.tags).some((value: any) => isMeaningfulValue(value))
@@ -124,7 +132,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
             disable_api_stop: false,
             disable_api_termination: false,
             ebs_delete_on_termination: [''],
-            // ebs_device_name
+            ebs_device_name: [''],
             // ebs_encrypted
             // ebs_iops
             // ebs_kms_key_id
@@ -228,6 +236,20 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
     const ebsDeleteOnTerminationLastIndex      = ebsDeleteOnTerminationFields.length - 1;
     const ebsDeleteOnTerminationInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.ebs_delete_on_termination || [{ key: '', value: '' }]);
     const [ebsDeleteOnTerminationInputValues, setEbsDeleteOnTerminationInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.ebs_delete_on_termination || [{ key: '', value: '' }]);
+
+    const { 
+        fields: ebsDeviceNameFields,
+        append: ebsDeviceNameAppend,
+        remove: ebsDeviceNameRemove
+    } = useFieldArray({
+        control,
+        name: 'ebs_device_name'
+    });
+        
+    const ebsDeviceNameLastIndex      = ebsDeviceNameFields.length - 1;
+    const ebsDeviceNameInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.ebs_device_name || [{ key: '', value: '' }]);
+    const [ebsDeviceNameInputValues, setEbsDeviceNameInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.ebs_device_name || [{ key: '', value: '' }]);
+    const [ebsDeviceNameSwitchValues, setEbsDeviceNameSwitchValues] = React.useState<boolean>(defaultFormValues?.ebs_device_name_for_trigger || false);
 
     const { 
         fields: tagsFields,
@@ -660,7 +682,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
 
                 <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
                     
-                    <Tooltip title="" slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    <Tooltip title="The valid values are true and false." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 ebs_delete_on_termination
@@ -669,7 +691,219 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         </Box>
                     </Tooltip>
 
-                    
+                    {
+                        ebsDeleteOnTerminationFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`ebs_delete_on_termination.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        ebsDeleteOnTerminationInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = ebsDeleteOnTerminationInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `ebs_delete_on_termination.${index}.key`, value: value || '', setter: setEbsDeleteOnTerminationInputValues, ref: ebsDeleteOnTerminationInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === ebsDeleteOnTerminationLastIndex ? 'Whether the volume should be destroyed on instance termination. Defaults to true.' : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (ebsDeleteOnTerminationFields.length >= 2) {
+                                            ebsDeleteOnTerminationRemove(index);
+                                                
+                                            ebsDeleteOnTerminationInputValuesRef.current.splice(index, 1);
+                                                
+                                            setEbsDeleteOnTerminationInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={ebsDeleteOnTerminationFields.length === 1 || (index === 0 && ebsDeleteOnTerminationFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (ebsDeleteOnTerminationFields.length < 32) {
+                                ebsDeleteOnTerminationAppend({ key: '', value: '' });
+                                
+                                ebsDeleteOnTerminationInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setEbsDeleteOnTerminationInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={ebsDeleteOnTerminationFields.length === 32}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
+
+                    <Tooltip title="" slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                ebs_device_name
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='ebs_device_name_for_trigger'
+                        label='ebsDeviceName setting'
+                        control={control}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                            setOidcExtraParamsSwitchValues(e.target.checked);
+                        }}
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+                        
+                    {
+                        oidcExtraParamsSwitchValues && (
+                            <>
+                                {
+                                    oidcExtraParamsFields.map((field, index) => (
+                                        <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                            <ControlledTextField
+                                                name={`oidc_authentication_request_extra_params.${index}.key`}
+                                                label='required'
+                                                control={control}
+                                                onChange={(e) => {
+                                                    oidcExtraParamsInputValuesRef.current[index].key = e.target.value;
+                                                }}
+                                                onBlur={() => {
+                                                    const value = oidcExtraParamsInputValuesRef.current[index].key;
+                            
+                                                    handleFieldCommit([
+                                                        { index, name: `oidc_authentication_request_extra_params.${index}.key`, value: value || '', setter: setOidcExtraParamsInputValues, ref: oidcExtraParamsInputValuesRef }
+                                                    ], setValue)
+                                                }}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter' || e.key === 'Escape') {
+                                                        e.preventDefault();
+                                                        (e.target as HTMLInputElement).blur();
+                                                    }
+                                                }}
+                                                helperText={index === oidcExtraParamsLastIndex ? `A maximum of 10 items is allowed. (up to ${10 - oidcExtraParamsInputValuesRef.current.length} more items can be added)` : undefined}
+                                                idPrefix={formId.toString()}
+                                                sx={{
+                                                    '& .MuiFormHelperText-root': {
+                                                        marginTop: '10px',
+                                                        fontSize: '0.65rem'
+                                                    }
+                                                }}
+                                            />
+                                            <Button
+                                                variant="outlined"
+                                                color="error"
+                                                onClick={() => {
+                                                    const activeElement = document.activeElement as HTMLElement | null;
+                                    
+                                                    if (oidcExtraParamsFields.length >= 2) {
+                                                        oidcExtraParamsRemove(index);
+                            
+                                                        oidcExtraParamsInputValuesRef.current.splice(index, 1);
+                            
+                                                        setOidcExtraParamsInputValues((prev) => {
+                                                            const newArr = [...prev];
+                                                            newArr.splice(index, 1);
+                                                            return newArr;
+                                                        });
+                                                    }
+                                                    setTimeout(() => {
+                                                        if (activeElement) {
+                                                            activeElement.focus();
+                                                        }
+                                                    }, 0);
+                                                }}
+                                                disabled={oidcExtraParamsFields.length === 1 || (index === 0 && oidcExtraParamsFields.length >= 2)}
+                                                sx={{
+                                                    marginTop: '10px',
+                                                    whiteSpace: 'nowrap',
+                                                    height: 'fit-content'
+                                                }}
+                                                >
+                                                    Remove
+                                            </Button>
+                                        </Box>
+                                    ))
+                                }
+                                
+                                <Button 
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                        if (pathPatternFields.length < 10) {
+                                            pathPatternAppend({ key: '', value: '' });
+                                    
+                                            pathPatternInputValuesRef.current.push({ key: '', value: '' });
+                                                
+                                            setPathPatternInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={pathPatternFields.length === 10}
+                                    sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                                >
+                                    Add
+                                </Button>
+                            </>
+                        )
+                    }
+
 
 
 
