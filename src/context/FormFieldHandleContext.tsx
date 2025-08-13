@@ -70,7 +70,7 @@ export const FormFieldHandleProvider = ({ children }: FormFieldHandleProviderPro
                     [],
                     setError, clearErrors
                 );
-                if (!toastShown) { toast.error('입력값을 다시 확인해주세요.', toastOptions.message); toastShown = true; }
+                if (!toastShown) { toast.error('Please verify the input values again.', toastOptions.message); toastShown = true; }
             };
 
             if (mode === 'required' && !field) { triggerFieldError(); return false; }

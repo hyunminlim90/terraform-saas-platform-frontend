@@ -739,7 +739,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
         else { toast.success('리소스를 추가했습니다.', toastOptions.message); }
     };
 
-    const handleFormInvalid = (errors?: Record<string, any>) => { toast.error('입력값을 다시 확인해주세요.', toastOptions.message); };
+    const handleFormInvalid = (errors?: Record<string, any>) => { toast.error('Please verify the input values again.', toastOptions.message); };
 
     const handleFormDelete = () => {
         toast(

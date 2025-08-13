@@ -82,6 +82,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
             ebs_delete_on_termination: filterParams(serializeKeyParams(formData?.ebs_delete_on_termination)),
             ebs_device_name: isDuplicateMode || ebsDeviceNameSwitchValues ?
                 filterParams(serializeKeyParams(formData?.ebs_device_name)) : [],
+            ebs_encrypted: filterParams(serializeKeyParams(formData?.ebs_encrypted)),
 
             tags: isDuplicateMode || tagsSwitchValues ?
                 serializeArrayToParams(formData?.tags) : {}
@@ -107,6 +108,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
             ebs_delete_on_termination: parseKeyValueParams(formData?.ebs_delete_on_termination),
             ebs_device_name: parseKeyValueParams(formData?.ebs_device_name),
             ebs_device_name_for_trigger: formData?.ebs_device_name.some((value: any) => isMeaningfulValue(value)),
+            ebs_encrypted: parseKeyValueParams(formData?.ebs_encrypted),
             
             tags: parseObjectToParams(formData?.tags),
             tags_for_trigger: Object.keys(formData?.tags).some((value: any) => isMeaningfulValue(value))
@@ -133,7 +135,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
             disable_api_termination: false,
             ebs_delete_on_termination: [''],
             ebs_device_name: [''],
-            // ebs_encrypted
+            ebs_encrypted: [''],
             // ebs_iops
             // ebs_kms_key_id
             // snapshot_id
@@ -251,6 +253,30 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
     const [ebsDeviceNameInputValues, setEbsDeviceNameInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.ebs_device_name || [{ key: '', value: '' }]);
     const [ebsDeviceNameSwitchValues, setEbsDeviceNameSwitchValues] = React.useState<boolean>(defaultFormValues?.ebs_device_name_for_trigger || false);
 
+    const ebsDeviceNameConditionalFields = (formData: any) => {
+        return ebsDeviceNameSwitchValues ? 
+            [
+                ...formData.ebs_device_name.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
+                    field: '', name: `ebs_device_name.${index}.key`, type: 'manual', message: 'value is required.', accoSetter: setStorageAccoIsOpen
+                }))
+            ]
+            :
+            []
+    }
+
+    const { 
+        fields: ebsEncryptedFields,
+        append: ebsEncryptedAppend,
+        remove: ebsEncryptedRemove
+    } = useFieldArray({
+        control,
+        name: 'ebs_encrypted'
+    });
+
+    const ebsEncryptedLastIndex      = ebsEncryptedFields.length - 1;
+    const ebsEncryptedInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.ebs_encrypted || [{ key: '', value: '' }]);
+    const [ebsEncryptedInputValues, setEbsEncryptedInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.ebs_encrypted || [{ key: '', value: '' }]);
+
     const { 
         fields: tagsFields,
         append: tagsAppend,
@@ -305,6 +331,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
             [
                 /** Validation Checklist for Conditionally Required Fields Using Falsy Checks */
 
+                ...ebsDeviceNameConditionalFields(formData),
                 ...tagsConditionalFields(formData)
             ],
             setError, clearErrors, setFocus
@@ -682,7 +709,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
 
                 <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
                     
-                    <Tooltip title="The valid values are true and false." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    <Tooltip title="The valid values are true and false. Defaults to true." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 ebs_delete_on_termination
@@ -714,7 +741,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                                             (e.target as HTMLInputElement).blur();
                                         }
                                     }}
-                                    helperText={index === ebsDeleteOnTerminationLastIndex ? 'Whether the volume should be destroyed on instance termination. Defaults to true.' : undefined}
+                                    helperText={index === ebsDeleteOnTerminationLastIndex ? `Whether the volume should be destroyed on instance termination. a maximum of 32 items is allowed. (up to ${32 - ebsDeleteOnTerminationInputValuesRef.current.length} more items can be added)` : undefined}
                                     idPrefix={formId.toString()}
                                     sx={{
                                         '& .MuiFormHelperText-root': {
@@ -782,7 +809,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         Add
                     </Button>
 
-                    <Tooltip title="" slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    <Tooltip title="Must be unique within the instance and may appear under a different name in the OS." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 ebs_device_name
@@ -793,10 +820,10 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
 
                     <ControlledTextField
                         name='ebs_device_name_for_trigger'
-                        label='ebsDeviceName setting'
+                        label='EBS device name setting'
                         control={control}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                            setOidcExtraParamsSwitchValues(e.target.checked);
+                            setEbsDeviceNameSwitchValues(e.target.checked);
                         }}
                         type='switch'
                         idPrefix={formId.toString()}
@@ -809,23 +836,23 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                     />
                         
                     {
-                        oidcExtraParamsSwitchValues && (
+                        ebsDeviceNameSwitchValues ? (
                             <>
                                 {
-                                    oidcExtraParamsFields.map((field, index) => (
+                                    ebsDeviceNameFields.map((field, index) => (
                                         <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
                                             <ControlledTextField
-                                                name={`oidc_authentication_request_extra_params.${index}.key`}
+                                                name={`ebs_device_name.${index}.key`}
                                                 label='required'
                                                 control={control}
                                                 onChange={(e) => {
-                                                    oidcExtraParamsInputValuesRef.current[index].key = e.target.value;
+                                                    ebsDeviceNameInputValuesRef.current[index].key = e.target.value;
                                                 }}
                                                 onBlur={() => {
-                                                    const value = oidcExtraParamsInputValuesRef.current[index].key;
+                                                    const value = ebsDeviceNameInputValuesRef.current[index].key;
                             
                                                     handleFieldCommit([
-                                                        { index, name: `oidc_authentication_request_extra_params.${index}.key`, value: value || '', setter: setOidcExtraParamsInputValues, ref: oidcExtraParamsInputValuesRef }
+                                                        { index, name: `ebs_device_name.${index}.key`, value: value || '', setter: setEbsDeviceNameInputValues, ref: ebsDeviceNameInputValuesRef }
                                                     ], setValue)
                                                 }}
                                                 onKeyDown={(e) => {
@@ -834,7 +861,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                                                         (e.target as HTMLInputElement).blur();
                                                     }
                                                 }}
-                                                helperText={index === oidcExtraParamsLastIndex ? `A maximum of 10 items is allowed. (up to ${10 - oidcExtraParamsInputValuesRef.current.length} more items can be added)` : undefined}
+                                                helperText={index === ebsDeviceNameLastIndex ? `Name of the device to mount. a maximum of 32 items is allowed. (up to ${32 - ebsDeviceNameInputValuesRef.current.length} more items can be added)` : undefined}
                                                 idPrefix={formId.toString()}
                                                 sx={{
                                                     '& .MuiFormHelperText-root': {
@@ -849,12 +876,12 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                                                 onClick={() => {
                                                     const activeElement = document.activeElement as HTMLElement | null;
                                     
-                                                    if (oidcExtraParamsFields.length >= 2) {
-                                                        oidcExtraParamsRemove(index);
+                                                    if (ebsDeviceNameFields.length >= 2) {
+                                                        ebsDeviceNameRemove(index);
                             
-                                                        oidcExtraParamsInputValuesRef.current.splice(index, 1);
+                                                        ebsDeviceNameInputValuesRef.current.splice(index, 1);
                             
-                                                        setOidcExtraParamsInputValues((prev) => {
+                                                        setEbsDeviceNameInputValues((prev) => {
                                                             const newArr = [...prev];
                                                             newArr.splice(index, 1);
                                                             return newArr;
@@ -866,7 +893,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                                                         }
                                                     }, 0);
                                                 }}
-                                                disabled={oidcExtraParamsFields.length === 1 || (index === 0 && oidcExtraParamsFields.length >= 2)}
+                                                disabled={ebsDeviceNameFields.length === 1 || (index === 0 && ebsDeviceNameFields.length >= 2)}
                                                 sx={{
                                                     marginTop: '10px',
                                                     whiteSpace: 'nowrap',
@@ -882,12 +909,12 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                                 <Button 
                                     onClick={() => {
                                         const activeElement = document.activeElement as HTMLElement | null;
-                                        if (pathPatternFields.length < 10) {
-                                            pathPatternAppend({ key: '', value: '' });
+                                        if (ebsDeviceNameFields.length < 32) {
+                                            ebsDeviceNameAppend({ key: '', value: '' });
                                     
-                                            pathPatternInputValuesRef.current.push({ key: '', value: '' });
+                                            ebsDeviceNameInputValuesRef.current.push({ key: '', value: '' });
                                                 
-                                            setPathPatternInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                                            setEbsDeviceNameInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
                                         }
                                         setTimeout(() => {
                                             if (activeElement) {
@@ -895,18 +922,116 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                                             }
                                         }, 0);
                                     }}
-                                    disabled={pathPatternFields.length === 10}
+                                    disabled={ebsDeviceNameFields.length === 32}
                                     sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
                                 >
                                     Add
                                 </Button>
                             </>
                         )
+                        :
+                        <><Box></Box></> // start required 에서만 컨플루언스에 작성
                     }
 
+                    <Tooltip title="" slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                ebs_encrypted
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
 
-
-
+                    {
+                        ebsEncryptedFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`ebs_encrypted.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        ebsEncryptedInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = ebsEncryptedInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `ebs_encrypted.${index}.key`, value: value || '', setter: setEbsEncryptedInputValues, ref: ebsEncryptedInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === ebsEncryptedLastIndex ? `main_description. a maximum of 32 items is allowed. (up to ${32 - ebsEncryptedInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (ebsEncryptedFields.length >= 2) {
+                                            ebsEncryptedRemove(index);
+                                                
+                                            ebsEncryptedInputValuesRef.current.splice(index, 1);
+                                                
+                                            setEbsEncryptedInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={ebsEncryptedFields.length === 1 || (index === 0 && ebsEncryptedFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (ebsEncryptedFields.length < 32) {
+                                ebsEncryptedAppend({ key: '', value: '' });
+                                
+                                ebsEncryptedInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setEbsEncryptedInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={ebsEncryptedFields.length === 32}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
 
 
 
