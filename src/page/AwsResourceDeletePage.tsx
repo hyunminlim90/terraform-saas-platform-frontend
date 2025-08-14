@@ -309,7 +309,7 @@ const AwsResourceDeletePage: React.FC = () => {
                                         </button>
                                         <span style={{ margin: '0 10px' }}>{currentPage}</span>
                                         <button 
-                                            disabled={ !tab || !(tab in resource) || currentPage >= Math.ceil((resource[tab].length) / itemsPerPage) }
+                                            disabled={ !tab || !(tab in resource) || currentPage >= Math.ceil((resource[tab]?.length) / itemsPerPage) }
                                             onClick={() => setCurrentPage(prev => prev + 1)}
                                         >
                                             다음 ▶

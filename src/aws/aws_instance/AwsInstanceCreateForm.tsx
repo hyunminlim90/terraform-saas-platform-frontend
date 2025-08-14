@@ -83,6 +83,9 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
             ebs_device_name: isDuplicateMode || ebsDeviceNameSwitchValues ?
                 filterParams(serializeKeyParams(formData?.ebs_device_name)) : [],
             ebs_encrypted: filterParams(serializeKeyParams(formData?.ebs_encrypted)),
+            ebs_iops: filterParams(serializeKeyParams(formData?.ebs_iops)),
+            ebs_kms_key_id: filterParams(serializeKeyParams(formData?.ebs_kms_key_id)),
+            snapshot_id: filterParams(serializeKeyParams(formData?.snapshot_id)),
 
             tags: isDuplicateMode || tagsSwitchValues ?
                 serializeArrayToParams(formData?.tags) : {}
@@ -109,6 +112,9 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
             ebs_device_name: parseKeyValueParams(formData?.ebs_device_name),
             ebs_device_name_for_trigger: formData?.ebs_device_name.some((value: any) => isMeaningfulValue(value)),
             ebs_encrypted: parseKeyValueParams(formData?.ebs_encrypted),
+            ebs_iops: parseKeyValueParams(formData?.ebs_iops),
+            ebs_kms_key_id: parseKeyValueParams(formData?.ebs_kms_key_id),
+            snapshot_id: parseKeyValueParams(formData?.snapshot_id),
             
             tags: parseObjectToParams(formData?.tags),
             tags_for_trigger: Object.keys(formData?.tags).some((value: any) => isMeaningfulValue(value))
@@ -136,10 +142,10 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
             ebs_delete_on_termination: [''],
             ebs_device_name: [''],
             ebs_encrypted: [''],
-            // ebs_iops
-            // ebs_kms_key_id
-            // snapshot_id
-            // ebs_tags
+            ebs_iops: [''],
+            ebs_kms_key_id: [''],
+            snapshot_id: [''],
+            ebs_tags: [''],
             // ebs_throughput
             // ebs_volume_size
             // ebs_volume_type
@@ -276,6 +282,77 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
     const ebsEncryptedLastIndex      = ebsEncryptedFields.length - 1;
     const ebsEncryptedInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.ebs_encrypted || [{ key: '', value: '' }]);
     const [ebsEncryptedInputValues, setEbsEncryptedInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.ebs_encrypted || [{ key: '', value: '' }]);
+
+    const { 
+        fields: ebsIopsFields,
+        append: ebsIopsAppend,
+        remove: ebsIopsRemove
+    } = useFieldArray({
+        control,
+        name: 'ebs_iops'
+    });
+
+    const ebsIopsLastIndex      = ebsIopsFields.length - 1;
+    const ebsIopsInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.ebs_iops || [{ key: '', value: '' }]);
+    const [ebsIopsInputValues, setEbsIopsInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.ebs_iops || [{ key: '', value: '' }]);
+
+    const { 
+        fields: ebsKmsKeyIdFields,
+        append: ebsKmsKeyIdAppend,
+        remove: ebsKmsKeyIdRemove
+    } = useFieldArray({
+        control,
+        name: 'ebs_kms_key_id'
+    });
+
+    const ebsKmsKeyIdLastIndex      = ebsKmsKeyIdFields.length - 1;
+    const ebsKmsKeyIdInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.ebs_kms_key_id || [{ key: '', value: '' }]);
+    const [ebsKmsKeyIdInputValues, setEbsKmsKeyIdInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.ebs_kms_key_id || [{ key: '', value: '' }]);
+
+    const { 
+        fields: snapshotIdFields,
+        append: snapshotIdAppend,
+        remove: snapshotIdRemove
+    } = useFieldArray({
+        control,
+        name: 'snapshot_id'
+    });
+
+    const snapshotIdLastIndex      = snapshotIdFields.length - 1;
+    const snapshotIdInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.snapshot_id || [{ key: '', value: '' }]);
+    const [snapshotIdInputValues, setSnapshotIdInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.snapshot_id || [{ key: '', value: '' }]);
+
+    const { 
+        fields: ebsTagsCountFields,
+        append: ebsTagsCountAppend,
+        remove: ebsTagsCountRemove
+    } = useFieldArray({
+        control,
+        name: 'ebs_tags_count'
+    });
+        
+    const {
+        fields: ebsTagsFields,
+        append: ebsTagsAppend,
+        insert: ebsTagsInsert,
+        remove: ebsTagsRemove
+    } = useFieldArray<{
+        ebs_tags: {
+            customId?: number;
+            key: string;
+            value: string;
+            id?: string; // useFieldArray 에서 자동으로 관리하는 키.
+        }[];
+    }, 'ebs_tags'>
+    ({
+        control,
+        name: 'ebs_tags'
+    });
+        
+    const ebsTagsFieldsWithOriginalIdx = ebsTagsFields.map((field, originalIndex) => ({ ...field, originalIndex }));
+    const ebsTagsInputValuesRef        = React.useRef<{ customId: number; key: string; value: string }[]>(defaultFormValues.ebs_tags || [{ customId: 0, key: '', value: '' }]);
+    const [ebsTagsInputValues, setEbsTagsInputValues] = React.useState<{ customId: number; key: string; value: string }[]>(defaultFormValues.ebs_tags || [{ customId: 0, key: '', value: '' }]);
+    const [ebsTagsSwitchValues, setEbsTagsSwitchValues] = React.useState<boolean>(defaultFormValues?.ebs_tags_for_trigger || false);
 
     const { 
         fields: tagsFields,
@@ -930,10 +1007,10 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                             </>
                         )
                         :
-                        <><Box></Box></> // start required 에서만 컨플루언스에 작성
+                        <><Box></Box></>
                     }
 
-                    <Tooltip title="" slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    <Tooltip title="Must be configured to perform drift detection. Defaults to false." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 ebs_encrypted
@@ -965,7 +1042,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                                             (e.target as HTMLInputElement).blur();
                                         }
                                     }}
-                                    helperText={index === ebsEncryptedLastIndex ? `main_description. a maximum of 32 items is allowed. (up to ${32 - ebsEncryptedInputValuesRef.current.length} more items can be added)` : undefined}
+                                    helperText={index === ebsEncryptedLastIndex ? `Enables EBS encryption on the volume. Cannot be used with snapshot_id. a maximum of 32 items is allowed. (up to ${32 - ebsEncryptedInputValuesRef.current.length} more items can be added)` : undefined}
                                     idPrefix={formId.toString()}
                                     sx={{
                                         '& .MuiFormHelperText-root': {
@@ -1032,6 +1109,310 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                     >
                         Add
                     </Button>
+
+                    <Tooltip title="Ensures consistent performance by allocating a predetermined number of IOPS." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                ebs_iops
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    {
+                        ebsIopsFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`ebs_iops.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        ebsIopsInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = ebsIopsInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `ebs_iops.${index}.key`, value: value || '', setter: setEbsIopsInputValues, ref: ebsIopsInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === ebsIopsLastIndex ? `Amount of provisioned IOPS. Only valid for volume_type of io1, io2 or gp3. a maximum of 32 items is allowed. (up to ${32 - ebsIopsInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (ebsIopsFields.length >= 2) {
+                                            ebsIopsRemove(index);
+                                                
+                                            ebsIopsInputValuesRef.current.splice(index, 1);
+                                                
+                                            setEbsIopsInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={ebsIopsFields.length === 1 || (index === 0 && ebsIopsFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (ebsIopsFields.length < 32) {
+                                ebsIopsAppend({ key: '', value: '' });
+                                
+                                ebsIopsInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setEbsIopsInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={ebsIopsFields.length === 32}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
+
+                    <Tooltip title="Must be configured to perform drift detection." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                ebs_kms_key_id
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    {
+                        ebsKmsKeyIdFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`ebs_kms_key_id.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        ebsKmsKeyIdInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = ebsKmsKeyIdInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `ebs_kms_key_id.${index}.key`, value: value || '', setter: setEbsKmsKeyIdInputValues, ref: ebsKmsKeyIdInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === ebsKmsKeyIdLastIndex ? `Amazon Resource Name of the KMS Key to use when encrypting the volume. a maximum of 32 items is allowed. (up to ${32 - ebsKmsKeyIdInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (ebsKmsKeyIdFields.length >= 2) {
+                                            ebsKmsKeyIdRemove(index);
+                                                
+                                            ebsKmsKeyIdInputValuesRef.current.splice(index, 1);
+                                                
+                                            setEbsKmsKeyIdInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={ebsKmsKeyIdFields.length === 1 || (index === 0 && ebsKmsKeyIdFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (ebsKmsKeyIdFields.length < 32) {
+                                ebsKmsKeyIdAppend({ key: '', value: '' });
+                                
+                                ebsKmsKeyIdInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setEbsKmsKeyIdInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={ebsKmsKeyIdFields.length === 32}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
+
+                    <Tooltip title="Specifies the ID of the EBS snapshot from which the volume will be created and mounted." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                snapshot_id
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    {
+                        snapshotIdFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`snapshot_id.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        snapshotIdInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = snapshotIdInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `snapshot_id.${index}.key`, value: value || '', setter: setSnapshotIdInputValues, ref: snapshotIdInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === snapshotIdLastIndex ? `Snapshot ID to mount. a maximum of 32 items is allowed. (up to ${32 - snapshotIdInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (snapshotIdFields.length >= 2) {
+                                            snapshotIdRemove(index);
+                                                
+                                            snapshotIdInputValuesRef.current.splice(index, 1);
+                                                
+                                            setSnapshotIdInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={snapshotIdFields.length === 1 || (index === 0 && snapshotIdFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (snapshotIdFields.length < 32) {
+                                snapshotIdAppend({ key: '', value: '' });
+                                
+                                snapshotIdInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setSnapshotIdInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={snapshotIdFields.length === 32}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
+
+
+
+
 
 
 

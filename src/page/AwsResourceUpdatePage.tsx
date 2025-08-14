@@ -269,7 +269,7 @@ const AwsResourceUpdatePage: React.FC = () => {
                                         {
                                             viewUpdateMode === 'card' && (
 
-                                                resource[tab].length === 0 ?
+                                                resource[tab]?.length === 0 ?
 
                                                     <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginTop: '40px', color: '#666' }}>
                                                         <strong>No data available...</strong>
@@ -322,7 +322,7 @@ const AwsResourceUpdatePage: React.FC = () => {
                                         {
                                             viewUpdateMode === 'card' && (
 
-                                                resource[tab].length === 0 ?
+                                                resource[tab]?.length === 0 ?
 
                                                     <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginTop: '40px', color: '#666' }}>
                                                         <strong>No data available...</strong>
@@ -372,7 +372,7 @@ const AwsResourceUpdatePage: React.FC = () => {
                                         </button>
                                         <span style={{ margin: '0 10px' }}>{currentPage}</span>
                                         <button 
-                                            disabled={ !tab || !(tab in resource) || currentPage >= Math.ceil((resource[tab].length) / itemsPerPage) }
+                                            disabled={ !tab || !(tab in resource) || currentPage >= Math.ceil((resource[tab]?.length) / itemsPerPage) }
                                             onClick={() => setCurrentPage(prev => prev + 1)}
                                         >
                                             Next ▶
