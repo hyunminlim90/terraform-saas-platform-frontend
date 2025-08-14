@@ -86,6 +86,8 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
             ebs_iops: filterParams(serializeKeyParams(formData?.ebs_iops)),
             ebs_kms_key_id: filterParams(serializeKeyParams(formData?.ebs_kms_key_id)),
             snapshot_id: filterParams(serializeKeyParams(formData?.snapshot_id)),
+            ebs_tags: isDuplicateMode || ebsTagsSwitchValues ?
+                filterParams(serializeKeyValueParams(formData?.ebs_tags, 'customIdArrayObjects')) : [],
 
             tags: isDuplicateMode || tagsSwitchValues ?
                 serializeArrayToParams(formData?.tags) : {}
@@ -115,6 +117,9 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
             ebs_iops: parseKeyValueParams(formData?.ebs_iops),
             ebs_kms_key_id: parseKeyValueParams(formData?.ebs_kms_key_id),
             snapshot_id: parseKeyValueParams(formData?.snapshot_id),
+            ebs_tags_count: parseKeyValueParams(formData?.ebs_tags, 'count'), // UI 랜더링 용으로 실제로는 없는 파라미터.
+            ebs_tags: parseKeyValueParams(formData?.ebs_tags, 'customId'),
+            ebs_tags_for_trigger: formData?.ebs_tags.some((value: any) => isMeaningfulValue(value)),
             
             tags: parseObjectToParams(formData?.tags),
             tags_for_trigger: Object.keys(formData?.tags).some((value: any) => isMeaningfulValue(value))
@@ -353,6 +358,17 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
     const ebsTagsInputValuesRef        = React.useRef<{ customId: number; key: string; value: string }[]>(defaultFormValues.ebs_tags || [{ customId: 0, key: '', value: '' }]);
     const [ebsTagsInputValues, setEbsTagsInputValues] = React.useState<{ customId: number; key: string; value: string }[]>(defaultFormValues.ebs_tags || [{ customId: 0, key: '', value: '' }]);
     const [ebsTagsSwitchValues, setEbsTagsSwitchValues] = React.useState<boolean>(defaultFormValues?.ebs_tags_for_trigger || false);
+
+    const ebsTagsConditionalFields = (formData: any) => {
+        return ebsTagsSwitchValues ? 
+            [
+                ...formData.ebs_tags.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
+                    field: '', name: `ebs_tags.${index}.key`, type: 'manual', message: 'key is required.', accoSetter: setStorageAccoIsOpen
+                }))
+            ]
+            :
+            []
+    }
 
     const { 
         fields: tagsFields,

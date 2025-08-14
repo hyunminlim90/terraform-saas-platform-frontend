@@ -42,7 +42,7 @@ export const ParsingProvider = ({ children }: ParsingProviderProps) => {
         return Object.entries(params).map(([key, value]) => ({ key, value }));
     };
 
-    const serializeKeyValueParams = (params: { customId?: number; key: string; value: string }[] = [], mode: string = ''): string[] => {
+    const serializeKeyValueParams = (params: { customId?: number; key: string; value: string }[] = [], mode: string = ''): any[] => {
         if (mode === 'keyToValues') {
             const grouped: Record<number, string[]> = {};
 
@@ -81,6 +81,33 @@ export const ParsingProvider = ({ children }: ParsingProviderProps) => {
 
                 const str = grouped[i].map(({ key, value }) => (key ? `${key}{{__:__}}${value}` : `${value}`)).join('{{__,__}}');
                 result.push(str);
+            }
+
+            return result;
+        } else if (mode === 'customIdArrayObjects') {
+            const grouped: Record<number, { customId?: number; key: string; value: string }[]> = {};
+
+            for (const param of params) {
+                if (param.customId === undefined) { continue };
+                const id = param.customId;
+                if (!grouped[id]) { grouped[id] = [] };
+                grouped[id].push(param);
+            }
+
+            const maxIndex = Math.max(...Object.keys(grouped).map(Number), 0);
+            const result: object[] = [];
+
+            for (let i = 0; i <= maxIndex; i++) {
+                if (!grouped[i]) {
+                    result.push({});
+                    continue;
+                }
+
+                const obj: { [key: string]: string } = {};
+                grouped[i].forEach(({ key, value }) => {
+                    if (key) obj[key] = value;
+                });
+                result.push(obj);
             }
 
             return result;
