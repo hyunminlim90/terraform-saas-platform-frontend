@@ -88,6 +88,13 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
             snapshot_id: filterParams(serializeKeyParams(formData?.snapshot_id)),
             ebs_tags: isDuplicateMode || ebsTagsSwitchValues ?
                 filterParams(serializeKeyValueParams(formData?.ebs_tags, 'customIdArrayObjects')) : [],
+            ebs_throughput: filterParams(serializeKeyParams(formData?.ebs_throughput)),
+            ebs_volume_size: filterParams(serializeKeyParams(formData?.ebs_volume_size)),
+            ebs_volume_type: filterParams(serializeKeyParams(formData?.ebs_volume_type)),
+            ephemeral_device_name: isDuplicateMode || ephemeralDeviceNameSwitchValues ?
+                filterParams(serializeKeyParams(formData?.ephemeral_device_name)) : [],
+            no_device: filterParams(serializeKeyParams(formData?.no_device)),
+            virtual_name: filterParams(serializeKeyParams(formData?.virtual_name)),
 
             tags: isDuplicateMode || tagsSwitchValues ?
                 serializeArrayToParams(formData?.tags) : {}
@@ -118,9 +125,16 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
             ebs_kms_key_id: parseKeyValueParams(formData?.ebs_kms_key_id),
             snapshot_id: parseKeyValueParams(formData?.snapshot_id),
             ebs_tags_count: parseKeyValueParams(formData?.ebs_tags, 'count'), // UI 랜더링 용으로 실제로는 없는 파라미터.
-            ebs_tags: parseKeyValueParams(formData?.ebs_tags, 'customId'),
+            ebs_tags: parseKeyValueParams(formData?.ebs_tags, 'customIdArrayObjects'),
             ebs_tags_for_trigger: formData?.ebs_tags.some((value: any) => isMeaningfulValue(value)),
-            
+            ebs_throughput: parseKeyValueParams(formData?.ebs_throughput),
+            ebs_volume_size: parseKeyValueParams(formData?.ebs_volume_size),
+            ebs_volume_type: parseKeyValueParams(formData?.ebs_volume_type),
+            ephemeral_device_name: parseKeyValueParams(formData?.ephemeral_device_name),
+            ephemeral_device_name_for_trigger: formData?.ephemeral_device_name.some((value: any) => isMeaningfulValue(value)),
+            no_device: parseKeyValueParams(formData?.no_device),
+            virtual_name: parseKeyValueParams(formData?.virtual_name),
+
             tags: parseObjectToParams(formData?.tags),
             tags_for_trigger: Object.keys(formData?.tags).some((value: any) => isMeaningfulValue(value))
         };
@@ -151,16 +165,16 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
             ebs_kms_key_id: [''],
             snapshot_id: [''],
             ebs_tags: [''],
-            // ebs_throughput
-            // ebs_volume_size
-            // ebs_volume_type
-            // ebs_optimized
-            // enable_primary_ipv6
-            // enabled
-            // ephemeral_device_name
-            // no_device
-            // virtual_name
-            // get_password_data
+            ebs_throughput: [''],
+            ebs_volume_size: [''],
+            ebs_volume_type: [''],
+            ebs_optimized: false,
+            enable_primary_ipv6: false,
+            enabled: false,
+            ephemeral_device_name: [''],
+            no_device: [''],
+            virtual_name: [''],
+            get_password_data: false,
             // hibernation
             // host_id
             // host_resource_group_arn
@@ -371,6 +385,96 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
     }
 
     const { 
+        fields: ebsThroughputFields,
+        append: ebsThroughputAppend,
+        remove: ebsThroughputRemove
+    } = useFieldArray({
+        control,
+        name: 'ebs_throughput'
+    });
+
+    const ebsThroughputLastIndex      = ebsThroughputFields.length - 1;
+    const ebsThroughputInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.ebs_throughput || [{ key: '', value: '' }]);
+    const [ebsThroughputInputValues, setEbsThroughputInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.ebs_throughput || [{ key: '', value: '' }]);
+
+    const { 
+        fields: ebsVolumeSizeFields,
+        append: ebsVolumeSizeAppend,
+        remove: ebsVolumeSizeRemove
+    } = useFieldArray({
+        control,
+        name: 'ebs_volume_size'
+    });
+
+    const ebsVolumeSizeLastIndex      = ebsVolumeSizeFields.length - 1;
+    const ebsVolumeSizeInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.ebs_volume_size || [{ key: '', value: '' }]);
+    const [ebsVolumeSizeInputValues, setEbsVolumeSizeInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.ebs_volume_size || [{ key: '', value: '' }]);
+
+    const { 
+        fields: ebsVolumeTypeFields,
+        append: ebsVolumeTypeAppend,
+        remove: ebsVolumeTypeRemove
+    } = useFieldArray({
+        control,
+        name: 'ebs_volume_type'
+    });
+
+    const ebsVolumeTypeLastIndex      = ebsVolumeTypeFields.length - 1;
+    const ebsVolumeTypeInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.ebs_volume_type || [{ key: '', value: '' }]);
+    const [ebsVolumeTypeInputValues, setEbsVolumeTypeInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.ebs_volume_type || [{ key: '', value: '' }]);
+
+    const { 
+        fields: ephemeralDeviceNameFields,
+        append: ephemeralDeviceNameAppend,
+        remove: ephemeralDeviceNameRemove
+    } = useFieldArray({
+        control,
+        name: 'ephemeral_device_name'
+    });
+        
+    const ephemeralDeviceNameLastIndex      = ephemeralDeviceNameFields.length - 1;
+    const ephemeralDeviceNameInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.ephemeral_device_name || [{ key: '', value: '' }]);
+    const [ephemeralDeviceNameInputValues, setEphemeralDeviceNameInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.ephemeral_device_name || [{ key: '', value: '' }]);
+    const [ephemeralDeviceNameSwitchValues, setEphemeralDeviceNameSwitchValues] = React.useState<boolean>(defaultFormValues?.ephemeral_device_name_for_trigger || false);
+
+    const ephemeralDeviceNameConditionalFields = (formData: any) => {
+        return ephemeralDeviceNameSwitchValues ? 
+            [
+                ...formData.ephemeral_device_name.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
+                    field: '', name: `ephemeral_device_name.${index}.key`, type: 'manual', message: 'value is required.', accoSetter: setStorageAccoIsOpen
+                }))
+            ]
+            :
+            []
+    }
+
+    const { 
+        fields: noDeviceFields,
+        append: noDeviceAppend,
+        remove: noDeviceRemove
+    } = useFieldArray({
+        control,
+        name: 'no_device'
+    });
+
+    const noDeviceLastIndex      = noDeviceFields.length - 1;
+    const noDeviceInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.no_device || [{ key: '', value: '' }]);
+    const [noDeviceInputValues, setNoDeviceInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.no_device || [{ key: '', value: '' }]);
+
+    const { 
+        fields: virtualNameFields,
+        append: virtualNameAppend,
+        remove: virtualNameRemove
+    } = useFieldArray({
+        control,
+        name: 'virtual_name'
+    });
+
+    const virtualNameLastIndex      = virtualNameFields.length - 1;
+    const virtualNameInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.virtual_name || [{ key: '', value: '' }]);
+    const [virtualNameInputValues, setVirtualNameInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.virtual_name || [{ key: '', value: '' }]);
+
+    const { 
         fields: tagsFields,
         append: tagsAppend,
         remove: tagsRemove
@@ -425,6 +529,9 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                 /** Validation Checklist for Conditionally Required Fields Using Falsy Checks */
 
                 ...ebsDeviceNameConditionalFields(formData),
+                ...ebsTagsConditionalFields(formData),
+                ...ephemeralDeviceNameConditionalFields(formData),
+
                 ...tagsConditionalFields(formData)
             ],
             setError, clearErrors, setFocus
@@ -570,7 +677,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
 
                     <ControlledTextField
                         name='tags_for_trigger'
-                        label='Tag Configuration'
+                        label='Tag setting'
                         control={control}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                             setTagsSwitchValues(e.target.checked);
@@ -772,6 +879,38 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                             }
                         }}
                     />
+
+                    <Tooltip title="Once enabled, the primary IPv6 address cannot be changed, and disabling it requires recreating the instance." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                enable_primary_ipv6
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='enable_primary_ipv6'
+                        label='optional'
+                        control={control}
+                        helperText="Whether to assign a primary IPv6 Global Unicast Address (GUA) to the instance when launched in a dual-stack or IPv6-only subnet."
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+
+
+
+
+
+
 
 
 
@@ -1426,6 +1565,891 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         Add
                     </Button>
 
+                    <Tooltip title="This is only valid for volume_type of gp3." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                ebs_throughput
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    {
+                        ebsThroughputFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`ebs_throughput.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        ebsThroughputInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = ebsThroughputInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `ebs_throughput.${index}.key`, value: value || '', setter: setEbsThroughputInputValues, ref: ebsThroughputInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === ebsThroughputLastIndex ? `Throughput to provision for a volume in mebibytes per second (MiB/s). a maximum of 32 items is allowed. (up to ${32 - ebsThroughputInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (ebsThroughputFields.length >= 2) {
+                                            ebsThroughputRemove(index);
+                                                
+                                            ebsThroughputInputValuesRef.current.splice(index, 1);
+                                                
+                                            setEbsThroughputInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={ebsThroughputFields.length === 1 || (index === 0 && ebsThroughputFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (ebsThroughputFields.length < 32) {
+                                ebsThroughputAppend({ key: '', value: '' });
+                                
+                                ebsThroughputInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setEbsThroughputInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={ebsThroughputFields.length === 32}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
+
+                    <Tooltip title="If not specified, it defaults to the size of the AMI's root volume." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                ebs_volume_size
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    {
+                        ebsVolumeSizeFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`ebs_volume_size.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        ebsVolumeSizeInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = ebsVolumeSizeInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `ebs_volume_size.${index}.key`, value: value || '', setter: setEbsVolumeSizeInputValues, ref: ebsVolumeSizeInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === ebsVolumeSizeLastIndex ? `Size of the volume in gibibytes (GiB). a maximum of 32 items is allowed. (up to ${32 - ebsVolumeSizeInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (ebsVolumeSizeFields.length >= 2) {
+                                            ebsVolumeSizeRemove(index);
+                                                
+                                            ebsVolumeSizeInputValuesRef.current.splice(index, 1);
+                                                
+                                            setEbsVolumeSizeInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={ebsVolumeSizeFields.length === 1 || (index === 0 && ebsVolumeSizeFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (ebsVolumeSizeFields.length < 32) {
+                                ebsVolumeSizeAppend({ key: '', value: '' });
+                                
+                                ebsVolumeSizeInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setEbsVolumeSizeInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={ebsVolumeSizeFields.length === 32}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
+
+                    <Tooltip title="Type of volume. Defaults to gp2." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                ebs_volume_type
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    {
+                        ebsVolumeTypeFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`ebs_volume_type.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        ebsVolumeTypeInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = ebsVolumeTypeInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `ebs_volume_type.${index}.key`, value: value || '', setter: setEbsVolumeTypeInputValues, ref: ebsVolumeTypeInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === ebsVolumeTypeLastIndex ? `Valid values include standard, gp2, gp3, io1, io2, sc1, or st1. a maximum of 32 items is allowed. (up to ${32 - ebsVolumeTypeInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (ebsVolumeTypeFields.length >= 2) {
+                                            ebsVolumeTypeRemove(index);
+                                                
+                                            ebsVolumeTypeInputValuesRef.current.splice(index, 1);
+                                                
+                                            setEbsVolumeTypeInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={ebsVolumeTypeFields.length === 1 || (index === 0 && ebsVolumeTypeFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (ebsVolumeTypeFields.length < 32) {
+                                ebsVolumeTypeAppend({ key: '', value: '' });
+                                
+                                ebsVolumeTypeInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setEbsVolumeTypeInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={ebsVolumeTypeFields.length === 32}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
+
+                    <Tooltip title="To configure tags for the EBS volume, please enable the switch below." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                ebs_tags
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='ebs_tags_for_trigger'
+                        label='EBS tag setting'
+                        control={control}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                            setEbsTagsSwitchValues(e.target.checked);
+                        }}
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    {
+                        ebsTagsSwitchValues ? (
+                            <>
+                                <Box display="flex" alignItems="center" justifyContent="center" gap={1} sx={{ mt: '5px' }}>
+                    
+                                    <Typography>Click right to add <span style={{ fontWeight: 'bold' }}>ebs_tags</span> entity</Typography>
+                    
+                                    <IconButton 
+                                        onClick={() => {
+                                            const activeElement = document.activeElement as HTMLElement | null;
+                        
+                                            if (ebsTagsCountFields.length < 32) {
+                                                const newIndex = ebsTagsCountFields.length;
+                        
+                                                const insertAt = ebsTagsFields.findIndex((f) => Number(f.customId) > newIndex);
+                                                const targetInsertIndex = insertAt !== -1 ? insertAt : ebsTagsFields.length;
+                        
+                                                ebsTagsInsert(targetInsertIndex, { customId: newIndex, key: '', value: '' });
+                                                ebsTagsInputValuesRef.current.splice(targetInsertIndex, 0, { customId: newIndex, key: '', value: '' });
+                                                setEbsTagsInputValues((prev) => {
+                                                    const newArr = [...prev];
+                                                    newArr.splice(targetInsertIndex, 0, { customId: newIndex, key: '', value: '' });
+                                                    return newArr;
+                                                });
+                            
+                                                ebsTagsCountAppend({ key: '', value: '' });
+                                            }
+                            
+                                            setTimeout(() => {
+                                                if (activeElement) {
+                                                    activeElement.focus();
+                                                }
+                                            }, 0);
+                                        }}
+                                        disabled={ebsTagsCountFields.length === 32 }
+                                        sx={{
+                                            width: 36,
+                                            height: 36,
+                                            padding: 0,
+                                            borderRadius: '8px',
+                                            minWidth: 0,
+                                            '&:hover': {
+                                                backgroundColor: 'rgba(0, 0, 0, 0.05)'
+                                            }
+                                        }}
+                                    >
+                                        <AddBoxIcon />
+                                    </IconButton>
+                                </Box>
+                            
+                                {
+                                    ebsTagsCountFields.map((field, index) => (
+                                        <Box key={field.id} display="flex" flexDirection="column" gap={1}>
+                            
+                                            <Box display="flex" alignItems="center">
+                                
+                                                <Tooltip title="These tags are applied directly to the created EBS volume resource." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                                                    <Box display="flex" alignItems="center" flexGrow={1} width="100%">
+                                                        <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px', color: grey[500] }}>
+                                                            ebs_tags[{index}]
+                                                        </Box>
+                                                        <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                                    </Box>
+                                                </Tooltip>
+                                
+                                                <IconButton
+                                                    color="error"
+                                                    onClick={() => {
+                                                        const activeElement = document.activeElement as HTMLElement | null;
+                                    
+                                                        if (ebsTagsCountFields.length >= 2) {
+                                                            const currentValues = getValues('ebs_tags');
+                                                            const targetEbsTagsIndexes = ebsTagsFields.map((f, i) => ({ ...f, i })).filter((f) => Number(f.customId) === index).map((f) => f.i);
+                                        
+                                                            let updatedValues = [...currentValues];
+                                                            for (let i = targetEbsTagsIndexes.length - 1; i >= 0; i--) { updatedValues.splice(targetEbsTagsIndexes[i], 1) }
+                                                            updatedValues = shiftKeys(index, updatedValues);
+                                        
+                                                            ebsTagsInputValuesRef.current = updatedValues;
+                                                            setEbsTagsInputValues([...updatedValues]);
+                                                            for (let i = ebsTagsFields.length - 1; i >= 0; i--) { ebsTagsRemove(i); }
+                                                            updatedValues.forEach((item) => { ebsTagsAppend(item); });
+                                        
+                                                            ebsTagsCountRemove(index);
+                                                        }
+                                                        setTimeout(() => {
+                                                            if (activeElement) {
+                                                                activeElement.focus();
+                                                            }
+                                                        }, 0);
+                                                    }}
+                                                    disabled={ebsTagsCountFields.length === 1 || (index === 0 && ebsTagsCountFields.length >= 2)}
+                                                    sx={{
+                                                        whiteSpace: 'nowrap',
+                                                        height: 'fit-content'
+                                                    }}
+                                                    >
+                                                        <DeleteIcon />
+                                                </IconButton>
+                                            </Box>
+                                            
+                                            {
+                                                ebsTagsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).sort((a, b) => a.originalIndex - b.originalIndex).map((innerField, innerIndex) => (
+                                                    <Box key={innerField.id} display="flex" alignItems="flex-start" gap={2}>
+                                                        <ControlledTextField
+                                                            name={`ebs_tags.${innerField.originalIndex}.key`}
+                                                            label={'required'}
+                                                            control={control}
+                                                            onKeyDown={(e) => {
+                                                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                                                    e.preventDefault();
+                                                                    (e.target as HTMLInputElement).blur();
+                                                                }
+                                                            }}
+                                                            helperText={innerIndex === ebsTagsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).length - 1 ? `Map of tags to assign to the device.` : undefined}
+                                                            idPrefix={formId.toString()}
+                                                            sx={{
+                                                                '& .MuiFormHelperText-root': {
+                                                                    marginTop: '10px',
+                                                                    fontSize: '0.65rem'
+                                                                }
+                                                            }}
+                                                        />
+                                                        <ControlledTextField
+                                                            name={`ebs_tags.${innerField.originalIndex}.value`}
+                                                            label={'optional'}
+                                                            control={control}
+                                                            onKeyDown={(e) => {
+                                                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                                                    e.preventDefault();
+                                                                    (e.target as HTMLInputElement).blur();
+                                                                }
+                                                            }}
+                                                            helperText={innerIndex === ebsTagsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).length - 1 ? `(Up to ${50 - ebsTagsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).length} can be added)` : undefined}
+                                                            idPrefix={formId.toString()}
+                                                            sx={{
+                                                                '& .MuiFormHelperText-root': {
+                                                                    marginTop: '10px',
+                                                                    fontSize: '0.65rem'
+                                                                }
+                                                            }}
+                                                        />
+                                                        <Button
+                                                            variant="outlined"
+                                                            color="error"
+                                                            onClick={() => {
+                                                                const activeElement = document.activeElement as HTMLElement | null;
+                                                
+                                                                const filteredWithOriginalIdx = ebsTagsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).sort((a, b) => a.originalIndex - b.originalIndex);
+                                                                const target = filteredWithOriginalIdx[innerIndex];
+                                                    
+                                                                if (target && filteredWithOriginalIdx.length >= 2) {
+                                                                    ebsTagsRemove(target.originalIndex);
+                                                                    ebsTagsInputValuesRef.current.splice(target.originalIndex, 1);
+                                                                    setEbsTagsInputValues((prev) => {
+                                                                        const newArr = [...prev];
+                                                                        newArr.splice(target.originalIndex, 1);
+                                                                        return newArr;
+                                                                    });
+                                                                }
+                                                                setTimeout(() => {
+                                                                    if (activeElement) {
+                                                                        activeElement.focus();
+                                                                    }
+                                                                }, 0);
+                                                            }}
+                                                            disabled={ebsTagsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).length === 1 || (innerIndex === 0 && ebsTagsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).length >= 2)}
+                                                            sx={{
+                                                                marginTop: '10px',
+                                                                whiteSpace: 'nowrap',
+                                                                height: 'fit-content',
+                                                                textTransform: 'none'
+                                                            }}
+                                                            >
+                                                                Remove
+                                                        </Button>
+                                                    </Box>
+                                                ))
+                                            }
+                                            
+                                            <Button
+                                                onClick={() => {
+                                                    const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                                    const filteredWithOriginalIdx = ebsTagsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).sort((a, b) => a.originalIndex - b.originalIndex);
+                                            
+                                                    if (filteredWithOriginalIdx.length < 50) {
+                                                        const targetOriginalIdx = filteredWithOriginalIdx.length > 0 ?
+                                                            filteredWithOriginalIdx[filteredWithOriginalIdx.length - 1].originalIndex + 1
+                                                            :
+                                                            ebsTagsFields.findIndex((f) => Number(f.customId) > index) !== -1 ?
+                                                                ebsTagsFields.findIndex((field) => Number(field.customId) > index)
+                                                                :
+                                                                ebsTagsFields.length;
+                                                    
+                                                        ebsTagsInsert(targetOriginalIdx, { customId: index, key: '', value: '' });
+                                                        
+                                                        ebsTagsInputValuesRef.current.splice(targetOriginalIdx, 0, { customId: index, key: '', value: '' });
+                                                                
+                                                        setEbsTagsInputValues((prev) => {
+                                                            const newArr = [...prev];
+                                                            newArr.splice(targetOriginalIdx, 0, { customId: index, key: '', value: '' });
+                                                            return newArr;
+                                                        });
+                                                    }
+                                                    setTimeout(() => {
+                                                        if (activeElement) {
+                                                            activeElement.focus();
+                                                        }
+                                                    }, 0);
+                                                }}
+                                                disabled={ebsTagsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).sort((a, b) => a.originalIndex - b.originalIndex).length === 50}
+                                                sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none' }}
+                                            >
+                                                Add
+                                            </Button>
+                                        </Box>
+                                    ))
+                                }
+                            </>
+                        )
+                        :
+                        <><Box></Box></>
+                    }
+
+                    <Tooltip title="Specifies the device name to attach the ephemeral block device on the instance." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                ephemeral_device_name
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='ephemeral_device_name_for_trigger'
+                        label='Ephemeral device name setting'
+                        control={control}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                            setEphemeralDeviceNameSwitchValues(e.target.checked);
+                        }}
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+                        
+                    {
+                        ephemeralDeviceNameSwitchValues ? (
+                            <>
+                                {
+                                    ephemeralDeviceNameFields.map((field, index) => (
+                                        <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                            <ControlledTextField
+                                                name={`ephemeral_device_name.${index}.key`}
+                                                label='required'
+                                                control={control}
+                                                onChange={(e) => {
+                                                    ephemeralDeviceNameInputValuesRef.current[index].key = e.target.value;
+                                                }}
+                                                onBlur={() => {
+                                                    const value = ephemeralDeviceNameInputValuesRef.current[index].key;
+                            
+                                                    handleFieldCommit([
+                                                        { index, name: `ephemeral_device_name.${index}.key`, value: value || '', setter: setEphemeralDeviceNameInputValues, ref: ephemeralDeviceNameInputValuesRef }
+                                                    ], setValue)
+                                                }}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter' || e.key === 'Escape') {
+                                                        e.preventDefault();
+                                                        (e.target as HTMLInputElement).blur();
+                                                    }
+                                                }}
+                                                helperText={index === ephemeralDeviceNameLastIndex ? `Name of the block device to mount on the instance. A maximum of 26 items is allowed. (up to ${26 - ephemeralDeviceNameInputValuesRef.current.length} more items can be added)` : undefined}
+                                                idPrefix={formId.toString()}
+                                                sx={{
+                                                    '& .MuiFormHelperText-root': {
+                                                        marginTop: '10px',
+                                                        fontSize: '0.65rem'
+                                                    }
+                                                }}
+                                            />
+                                            <Button
+                                                variant="outlined"
+                                                color="error"
+                                                onClick={() => {
+                                                    const activeElement = document.activeElement as HTMLElement | null;
+                                    
+                                                    if (ephemeralDeviceNameFields.length >= 2) {
+                                                        ephemeralDeviceNameRemove(index);
+                            
+                                                        ephemeralDeviceNameInputValuesRef.current.splice(index, 1);
+                            
+                                                        setEphemeralDeviceNameInputValues((prev) => {
+                                                            const newArr = [...prev];
+                                                            newArr.splice(index, 1);
+                                                            return newArr;
+                                                        });
+                                                    }
+                                                    setTimeout(() => {
+                                                        if (activeElement) {
+                                                            activeElement.focus();
+                                                        }
+                                                    }, 0);
+                                                }}
+                                                disabled={ephemeralDeviceNameFields.length === 1 || (index === 0 && ephemeralDeviceNameFields.length >= 2)}
+                                                sx={{
+                                                    marginTop: '10px',
+                                                    whiteSpace: 'nowrap',
+                                                    height: 'fit-content',
+                                                    textTransform: 'none'
+                                                }}
+                                                >
+                                                    Remove
+                                            </Button>
+                                        </Box>
+                                    ))
+                                }
+                                
+                                <Button 
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                        if (ephemeralDeviceNameFields.length < 26) {
+                                            ephemeralDeviceNameAppend({ key: '', value: '' });
+                                    
+                                            ephemeralDeviceNameInputValuesRef.current.push({ key: '', value: '' });
+                                                
+                                            setEphemeralDeviceNameInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={ephemeralDeviceNameFields.length === 26}
+                                    sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                                >
+                                    Add
+                                </Button>
+                            </>
+                        )
+                        : 
+                        <><Box></Box></>
+                    }
+
+                    <Tooltip title="Blocks the instance from exposing the specified AMI device." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                no_device
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    {
+                        noDeviceFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`no_device.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        noDeviceInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = noDeviceInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `no_device.${index}.key`, value: value || '', setter: setNoDeviceInputValues, ref: noDeviceInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === noDeviceLastIndex ? `Suppresses the specified device included in the AMI's block device mapping. a maximum of 26 items is allowed. (up to ${26 - noDeviceInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (noDeviceFields.length >= 2) {
+                                            noDeviceRemove(index);
+                                                
+                                            noDeviceInputValuesRef.current.splice(index, 1);
+                                                
+                                            setNoDeviceInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={noDeviceFields.length === 1 || (index === 0 && noDeviceFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (noDeviceFields.length < 26) {
+                                noDeviceAppend({ key: '', value: '' });
+                                
+                                noDeviceInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setNoDeviceInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={noDeviceFields.length === 26}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
+
+                    <Tooltip title="Specifies the name for the ephemeral instance store device to attach." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                virtual_name
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    {
+                        virtualNameFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`virtual_name.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        virtualNameInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = virtualNameInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `virtual_name.${index}.key`, value: value || '', setter: setVirtualNameInputValues, ref: virtualNameInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === virtualNameLastIndex ? `Instance Store Device Name (e.g., ephemeral0). a maximum of 26 items is allowed. (up to ${26 - virtualNameInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (virtualNameFields.length >= 2) {
+                                            virtualNameRemove(index);
+                                                
+                                            virtualNameInputValuesRef.current.splice(index, 1);
+                                                
+                                            setVirtualNameInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={virtualNameFields.length === 1 || (index === 0 && virtualNameFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (virtualNameFields.length < 26) {
+                                virtualNameAppend({ key: '', value: '' });
+                                
+                                virtualNameInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setVirtualNameInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={virtualNameFields.length === 26}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1769,6 +2793,88 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                             }
                         }}
                     />
+
+                    <Tooltip title="For instance types that are EBS-optimized by default, setting this parameter is unnecessary and disabling it has no effect." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                ebs_optimized
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='ebs_optimized'
+                        label='optional'
+                        control={control}
+                        helperText="If true, the launched EC2 instance will be EBS-optimized."
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Defaults to false." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                enabled
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='enabled'
+                        label='optional'
+                        control={control}
+                        helperText="Whether Nitro Enclaves will be enabled on the instance."
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="" slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                get_password_data
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='get_password_data'
+                        label='optional'
+                        control={control}
+                        helperText="main_description"
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+
+{/** start */}
+
+
+
+
 
 
 

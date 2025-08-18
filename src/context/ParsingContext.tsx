@@ -12,7 +12,7 @@ export const ParsingContext = React.createContext<ParsingContextType>({
 
 export const ParsingProvider = ({ children }: ParsingProviderProps) => {
 
-    const parseKeyValueParams = (params: string[] = [], mode: string = ''): { customId?: number; key: string; value: string }[] => {
+    const parseKeyValueParams = (params: any[] = [], mode: string = ''): { customId?: number; key: string; value: string }[] => {
         return params.flatMap((param, index) => {
 
             if (mode === 'keyToValues') {
@@ -30,6 +30,16 @@ export const ParsingProvider = ({ children }: ParsingProviderProps) => {
                         return { customId: index, key: '', value: entry };
                     }
                 });
+            } else if (mode === 'customIdArrayObjects') {
+                const entries = Object.entries(param || {});
+                return entries.length > 0 ? 
+                    entries.map(([key, value]) => ({
+                        customId: index,
+                        key,
+                        value: String(value ?? '')
+                    }))
+                    :
+                    [{ customId: index, key: '', value: '' }];
             } else {
                 const [key = '', value = ''] = String(param).split('{{__:__}}');
                 return { key, value };
