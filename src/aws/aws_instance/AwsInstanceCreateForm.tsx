@@ -95,6 +95,13 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                 filterParams(serializeKeyParams(formData?.ephemeral_device_name)) : [],
             no_device: filterParams(serializeKeyParams(formData?.no_device)),
             virtual_name: filterParams(serializeKeyParams(formData?.virtual_name)),
+            ipv6_addresses: filterParams(serializeKeyParams(formData?.ipv6_addresses)),
+            eni_delete_on_termination: filterParams(serializeKeyParams(formData?.eni_delete_on_termination)),
+            device_index: isDuplicateMode || deviceIndexSwitchValues ?
+                filterParams(serializeKeyParams(formData?.device_index)) : [],
+            network_card_index: filterParams(serializeKeyParams(formData?.network_card_index)),
+            network_interface_id: isDuplicateMode || networkInterfaceIdSwitchValues ?
+                filterParams(serializeKeyParams(formData?.network_interface_id)) : [],
 
             tags: isDuplicateMode || tagsSwitchValues ?
                 serializeArrayToParams(formData?.tags) : {}
@@ -134,6 +141,13 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
             ephemeral_device_name_for_trigger: formData?.ephemeral_device_name.some((value: any) => isMeaningfulValue(value)),
             no_device: parseKeyValueParams(formData?.no_device),
             virtual_name: parseKeyValueParams(formData?.virtual_name),
+            ipv6_addresses: parseKeyValueParams(formData?.ipv6_addresses),
+            eni_delete_on_termination: parseKeyValueParams(formData?.eni_delete_on_termination),
+            device_index: parseKeyValueParams(formData?.device_index),
+            device_index_for_trigger: formData?.device_index.some((value: any) => isMeaningfulValue(value)),
+            network_card_index: parseKeyValueParams(formData?.network_card_index),
+            network_interface_id: parseKeyValueParams(formData?.network_interface_id),
+            network_interface_id_for_trigger: formData?.network_interface_id.some((value: any) => isMeaningfulValue(value)),
 
             tags: parseObjectToParams(formData?.tags),
             tags_for_trigger: Object.keys(formData?.tags).some((value: any) => isMeaningfulValue(value))
@@ -175,41 +189,41 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
             no_device: [''],
             virtual_name: [''],
             get_password_data: false,
-            // hibernation
-            // host_id
-            // host_resource_group_arn
-            // iam_instance_profile
-            // instance_initiated_shutdown_behavior
-            // market_type
-            // instance_interruption_behavior
-            // max_price
-            // spot_instance_type
-            // valid_until
-            // instance_type
-            // ipv6_address_count
-            // ipv6_addresses
-            // key_name
-            // lt_id
-            // lt_name
-            // lt_version
-            // auto_recovery
-            // http_endpoint
-            // http_protocol_ipv6
-            // http_put_response_hop_limit
-            // http_tokens
-            // instance_metadata_tags
-            // monitoring
-            // eni_delete_on_termination
-            // device_index
-            // network_card_index
-            // network_interface_id
-            // placement_group
-            // placement_partition_number
-            // enable_resource_name_dns_a_record
-            // enable_resource_name_dns_aaaa_record
-            // hostname_type
-            // private_ip
-            // root_delete_on_termination
+            hibernation: false,
+            host_id: '',
+            host_resource_group_arn: '',
+            iam_instance_profile: '',
+            instance_initiated_shutdown_behavior: '',
+            market_type: '',
+            instance_interruption_behavior: '',
+            max_price: '',
+            spot_instance_type: '',
+            valid_until: '',
+            instance_type: '',
+            ipv6_address_count: '',
+            ipv6_addresses: [''],
+            key_name: '',
+            lt_id: '',
+            lt_name: '',
+            lt_version: '',
+            auto_recovery: '',
+            http_endpoint: '',
+            http_protocol_ipv6: '',
+            http_put_response_hop_limit: '',
+            http_tokens: '',
+            instance_metadata_tags: '',
+            monitoring: false,
+            eni_delete_on_termination: [''],
+            device_index: [''],
+            network_card_index: [''],
+            network_interface_id: [''],
+            placement_group: '',
+            placement_partition_number: '',
+            enable_resource_name_dns_a_record: false,
+            enable_resource_name_dns_aaaa_record: false,
+            hostname_type: '',
+            private_ip: '',
+            root_delete_on_termination    // start
             // root_encrypted
             // root_iops
             // root_kms_key_id
@@ -475,6 +489,95 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
     const [virtualNameInputValues, setVirtualNameInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.virtual_name || [{ key: '', value: '' }]);
 
     const { 
+        fields: ipv6AddressesFields,
+        append: ipv6AddressesAppend,
+        remove: ipv6AddressesRemove
+    } = useFieldArray({
+        control,
+        name: 'ipv6_addresses'
+    });
+
+    const ipv6AddressesLastIndex      = ipv6AddressesFields.length - 1;
+    const ipv6AddressesInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.ipv6_addresses || [{ key: '', value: '' }]);
+    const [ipv6AddressesInputValues, setIpv6AddressesInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.ipv6_addresses || [{ key: '', value: '' }]);
+
+    const { 
+        fields: eniDeleteOnTerminationFields,
+        append: eniDeleteOnTerminationAppend,
+        remove: eniDeleteOnTerminationRemove
+    } = useFieldArray({
+        control,
+        name: 'eni_delete_on_termination'
+    });
+
+    const eniDeleteOnTerminationLastIndex      = eniDeleteOnTerminationFields.length - 1;
+    const eniDeleteOnTerminationInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.eni_delete_on_termination || [{ key: '', value: '' }]);
+    const [eniDeleteOnTerminationInputValues, setEniDeleteOnTerminationInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.eni_delete_on_termination || [{ key: '', value: '' }]);
+
+    const { 
+        fields: deviceIndexFields,
+        append: deviceIndexAppend,
+        remove: deviceIndexRemove
+    } = useFieldArray({
+        control,
+        name: 'device_index'
+    });
+        
+    const deviceIndexLastIndex      = deviceIndexFields.length - 1;
+    const deviceIndexInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.device_index || [{ key: '', value: '' }]);
+    const [deviceIndexInputValues, setDeviceIndexInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.device_index || [{ key: '', value: '' }]);
+    const [deviceIndexSwitchValues, setDeviceIndexSwitchValues] = React.useState<boolean>(defaultFormValues?.device_index_for_trigger || false);
+
+    const deviceIndexConditionalFields = (formData: any) => {
+        return deviceIndexSwitchValues ? 
+            [
+                ...formData.device_index.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
+                    field: '', name: `device_index.${index}.key`, type: 'manual', message: 'value is required.', accoSetter: setNetworkAccoIsOpen
+                }))
+            ]
+            :
+            []
+    }
+
+    const { 
+        fields: networkCardIndexFields,
+        append: networkCardIndexAppend,
+        remove: networkCardIndexRemove
+    } = useFieldArray({
+        control,
+        name: 'network_card_index'
+    });
+
+    const networkCardIndexLastIndex      = networkCardIndexFields.length - 1;
+    const networkCardIndexInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.network_card_index || [{ key: '', value: '' }]);
+    const [networkCardIndexInputValues, setNetworkCardIndexInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.network_card_index || [{ key: '', value: '' }]);
+
+    const { 
+        fields: networkInterfaceIdFields,
+        append: networkInterfaceIdAppend,
+        remove: networkInterfaceIdRemove
+    } = useFieldArray({
+        control,
+        name: 'network_interface_id'
+    });
+        
+    const networkInterfaceIdLastIndex      = networkInterfaceIdFields.length - 1;
+    const networkInterfaceIdInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.network_interface_id || [{ key: '', value: '' }]);
+    const [networkInterfaceIdInputValues, setNetworkInterfaceIdInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.network_interface_id || [{ key: '', value: '' }]);
+    const [networkInterfaceIdSwitchValues, setNetworkInterfaceIdSwitchValues] = React.useState<boolean>(defaultFormValues?.network_interface_id_for_trigger || false);
+
+    const networkInterfaceIdConditionalFields = (formData: any) => {
+        return networkInterfaceIdSwitchValues ? 
+            [
+                ...formData.network_interface_id.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
+                    field: '', name: `network_interface_id.${index}.key`, type: 'manual', message: 'value is required.', accoSetter: setNetworkAccoIsOpen
+                }))
+            ]
+            :
+            []
+    }
+
+    const { 
         fields: tagsFields,
         append: tagsAppend,
         remove: tagsRemove
@@ -531,6 +634,8 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                 ...ebsDeviceNameConditionalFields(formData),
                 ...ebsTagsConditionalFields(formData),
                 ...ephemeralDeviceNameConditionalFields(formData),
+                ...deviceIndexConditionalFields(formData),
+                ...networkInterfaceIdConditionalFields(formData),
 
                 ...tagsConditionalFields(formData)
             ],
@@ -645,6 +750,161 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                             }
                         }}
                     />
+
+                    <Tooltip title="If an instance type is specified in the Launch Template, setting instance_type will override the instance type specified in the Launch Template." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                instance_type
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='instance_type'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Instance type to use for the instance. Required unless launch_template is specified and the Launch Template specifies an instance type."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="The specified Key Pair allows secure SSH access to the instance, and the key must exist in the AWS region where the instance is launched." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                key_name
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='key_name'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Key name of the Key Pair to use for the instance; which can be managed using the aws_key_pair resource."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Specifying the launch template ID ensures the instance is created using the exact template version, providing consistency across deployments." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                lt_id
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='lt_id'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="ID of the launch template. Conflicts with name."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Using the launch template name lets Terraform reference the template without the ID, improving readability." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                lt_name
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='lt_name'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Name of the launch template. Conflicts with id."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="The default value is $Default." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                lt_version
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='lt_version'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Template version. Can be a specific version number, $Latest or $Default."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+
+
+
+
 
 
 
@@ -824,6 +1084,36 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                 </AccordionSummary>
 
                 <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+
+                    <Tooltip title="Specifying a private IP ensures consistent internal network addressing for the instance within the VPC." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                private_ip
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='private_ip'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Private IP address to associate with the instance in a VPC."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
                     
                     <Tooltip title="If not explicitly specified, the behavior is determined by the subnet's map_public_ip_on_launch setting." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
@@ -904,6 +1194,625 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                             }
                         }}
                     />
+
+                    <Tooltip title="Amazon EC2 chooses the IPv6 addresses from the range of your subnet." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                ipv6_address_count
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='ipv6_address_count'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Number of IPv6 addresses to associate with the primary network interface."
+                        idPrefix={formId.toString()}
+                        type="number"
+                        htmlInputProps={{ 
+                            min: 1, 
+                            max: 22,
+                            onWheel: (e) => e.currentTarget.blur(),
+                            onKeyDown: (e) => {
+                                if (['-', 'e', '+'].includes(e.key)) {
+                                    e.preventDefault();
+                                }
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }
+                        }}
+                        rules={{
+                            min: {
+                                value: 1,
+                                message: 'The minimum value is 1.',
+                            },
+                            max: {
+                                value: 22,
+                                message: 'The maximum value is 22.'
+                            }
+                        }}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Each specified IPv6 address must fall within the subnet's allocated IPv6 range and be unique within the network interface." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                ipv6_addresses
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    {
+                        ipv6AddressesFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`ipv6_addresses.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        ipv6AddressesInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = ipv6AddressesInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `ipv6_addresses.${index}.key`, value: value || '', setter: setIpv6AddressesInputValues, ref: ipv6AddressesInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === ipv6AddressesLastIndex ? `Assign IPv6 addresses from the subnet to the primary interface. a maximum of 55 items is allowed. (up to ${55 - ipv6AddressesInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (ipv6AddressesFields.length >= 2) {
+                                            ipv6AddressesRemove(index);
+                                                
+                                            ipv6AddressesInputValuesRef.current.splice(index, 1);
+                                                
+                                            setIpv6AddressesInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={ipv6AddressesFields.length === 1 || (index === 0 && ipv6AddressesFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (ipv6AddressesFields.length < 55) {
+                                ipv6AddressesAppend({ key: '', value: '' });
+                                
+                                ipv6AddressesInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setIpv6AddressesInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={ipv6AddressesFields.length === 55}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
+
+                    <Tooltip title="Limited by instance type." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                device_index
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='device_index_for_trigger'
+                        label='Device index setting'
+                        control={control}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                            setDeviceIndexSwitchValues(e.target.checked);
+                        }}
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+                        
+                    {
+                        deviceIndexSwitchValues ? (
+                            <>
+                                {
+                                    deviceIndexFields.map((field, index) => (
+                                        <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                            <ControlledTextField
+                                                name={`device_index.${index}.key`}
+                                                label='required'
+                                                control={control}
+                                                onChange={(e) => {
+                                                    deviceIndexInputValuesRef.current[index].key = e.target.value;
+                                                }}
+                                                onBlur={() => {
+                                                    const value = deviceIndexInputValuesRef.current[index].key;
+                            
+                                                    handleFieldCommit([
+                                                        { index, name: `device_index.${index}.key`, value: value || '', setter: setDeviceIndexInputValues, ref: deviceIndexInputValuesRef }
+                                                    ], setValue)
+                                                }}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter' || e.key === 'Escape') {
+                                                        e.preventDefault();
+                                                        (e.target as HTMLInputElement).blur();
+                                                    }
+                                                }}
+                                                helperText={index === deviceIndexLastIndex ? `Integer index of the network interface attachment. A maximum of 55 items is allowed. (up to ${55 - deviceIndexInputValuesRef.current.length} more items can be added)` : undefined}
+                                                idPrefix={formId.toString()}
+                                                sx={{
+                                                    '& .MuiFormHelperText-root': {
+                                                        marginTop: '10px',
+                                                        fontSize: '0.65rem'
+                                                    }
+                                                }}
+                                            />
+                                            <Button
+                                                variant="outlined"
+                                                color="error"
+                                                onClick={() => {
+                                                    const activeElement = document.activeElement as HTMLElement | null;
+                                    
+                                                    if (deviceIndexFields.length >= 2) {
+                                                        deviceIndexRemove(index);
+                            
+                                                        deviceIndexInputValuesRef.current.splice(index, 1);
+                            
+                                                        setDeviceIndexInputValues((prev) => {
+                                                            const newArr = [...prev];
+                                                            newArr.splice(index, 1);
+                                                            return newArr;
+                                                        });
+                                                    }
+                                                    setTimeout(() => {
+                                                        if (activeElement) {
+                                                            activeElement.focus();
+                                                        }
+                                                    }, 0);
+                                                }}
+                                                disabled={deviceIndexFields.length === 1 || (index === 0 && deviceIndexFields.length >= 2)}
+                                                sx={{
+                                                    marginTop: '10px',
+                                                    whiteSpace: 'nowrap',
+                                                    height: 'fit-content',
+                                                    textTransform: 'none'
+                                                }}
+                                                >
+                                                    Remove
+                                            </Button>
+                                        </Box>
+                                    ))
+                                }
+                                
+                                <Button 
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                        if (deviceIndexFields.length < 55) {
+                                            deviceIndexAppend({ key: '', value: '' });
+                                    
+                                            deviceIndexInputValuesRef.current.push({ key: '', value: '' });
+                                                
+                                            setDeviceIndexInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={deviceIndexFields.length === 55}
+                                    sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                                >
+                                    Add
+                                </Button>
+                            </>
+                        )
+                        : 
+                        <><Box></Box></>
+                    }
+
+                    <Tooltip title="The specified network interface must exist in the same VPC and availability zone as the instance." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                network_interface_id
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='network_interface_id_for_trigger'
+                        label='Network interface id setting'
+                        control={control}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                            setNetworkInterfaceIdSwitchValues(e.target.checked);
+                        }}
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+                        
+                    {
+                        networkInterfaceIdSwitchValues ? (
+                            <>
+                                {
+                                    networkInterfaceIdFields.map((field, index) => (
+                                        <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                            <ControlledTextField
+                                                name={`network_interface_id.${index}.key`}
+                                                label='required'
+                                                control={control}
+                                                onChange={(e) => {
+                                                    networkInterfaceIdInputValuesRef.current[index].key = e.target.value;
+                                                }}
+                                                onBlur={() => {
+                                                    const value = networkInterfaceIdInputValuesRef.current[index].key;
+                            
+                                                    handleFieldCommit([
+                                                        { index, name: `network_interface_id.${index}.key`, value: value || '', setter: setNetworkInterfaceIdInputValues, ref: networkInterfaceIdInputValuesRef }
+                                                    ], setValue)
+                                                }}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter' || e.key === 'Escape') {
+                                                        e.preventDefault();
+                                                        (e.target as HTMLInputElement).blur();
+                                                    }
+                                                }}
+                                                helperText={index === networkInterfaceIdLastIndex ? `ID of the network interface to attach. A maximum of 55 items is allowed. (up to ${55 - networkInterfaceIdInputValuesRef.current.length} more items can be added)` : undefined}
+                                                idPrefix={formId.toString()}
+                                                sx={{
+                                                    '& .MuiFormHelperText-root': {
+                                                        marginTop: '10px',
+                                                        fontSize: '0.65rem'
+                                                    }
+                                                }}
+                                            />
+                                            <Button
+                                                variant="outlined"
+                                                color="error"
+                                                onClick={() => {
+                                                    const activeElement = document.activeElement as HTMLElement | null;
+                                    
+                                                    if (networkInterfaceIdFields.length >= 2) {
+                                                        networkInterfaceIdRemove(index);
+                            
+                                                        networkInterfaceIdInputValuesRef.current.splice(index, 1);
+                            
+                                                        setNetworkInterfaceIdInputValues((prev) => {
+                                                            const newArr = [...prev];
+                                                            newArr.splice(index, 1);
+                                                            return newArr;
+                                                        });
+                                                    }
+                                                    setTimeout(() => {
+                                                        if (activeElement) {
+                                                            activeElement.focus();
+                                                        }
+                                                    }, 0);
+                                                }}
+                                                disabled={networkInterfaceIdFields.length === 1 || (index === 0 && networkInterfaceIdFields.length >= 2)}
+                                                sx={{
+                                                    marginTop: '10px',
+                                                    whiteSpace: 'nowrap',
+                                                    height: 'fit-content',
+                                                    textTransform: 'none'
+                                                }}
+                                                >
+                                                    Remove
+                                            </Button>
+                                        </Box>
+                                    ))
+                                }
+                                
+                                <Button 
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                        if (networkInterfaceIdFields.length < 55) {
+                                            networkInterfaceIdAppend({ key: '', value: '' });
+                                    
+                                            networkInterfaceIdInputValuesRef.current.push({ key: '', value: '' });
+                                                
+                                            setNetworkInterfaceIdInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={networkInterfaceIdFields.length === 55}
+                                    sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                                >
+                                    Add
+                                </Button>
+                            </>
+                        )
+                        : 
+                        <><Box></Box></>
+                    }
+
+                    <Tooltip title="Defaults to false. Valid value is false, only supported for new network interfaces at launch." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                eni_delete_on_termination
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    {
+                        eniDeleteOnTerminationFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`eni_delete_on_termination.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        eniDeleteOnTerminationInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = eniDeleteOnTerminationInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `eni_delete_on_termination.${index}.key`, value: value || '', setter: setEniDeleteOnTerminationInputValues, ref: eniDeleteOnTerminationInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === eniDeleteOnTerminationLastIndex ? `Whether or not to delete the network interface on instance termination. a maximum of 55 items is allowed. (up to ${55 - eniDeleteOnTerminationInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (eniDeleteOnTerminationFields.length >= 2) {
+                                            eniDeleteOnTerminationRemove(index);
+                                                
+                                            eniDeleteOnTerminationInputValuesRef.current.splice(index, 1);
+                                                
+                                            setEniDeleteOnTerminationInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={eniDeleteOnTerminationFields.length === 1 || (index === 0 && eniDeleteOnTerminationFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (eniDeleteOnTerminationFields.length < 55) {
+                                eniDeleteOnTerminationAppend({ key: '', value: '' });
+                                
+                                eniDeleteOnTerminationInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setEniDeleteOnTerminationInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={eniDeleteOnTerminationFields.length === 55}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
+
+                    <Tooltip title="The default index is 0." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                network_card_index
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    {
+                        networkCardIndexFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`network_card_index.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        networkCardIndexInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = networkCardIndexInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `network_card_index.${index}.key`, value: value || '', setter: setNetworkCardIndexInputValues, ref: networkCardIndexInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === networkCardIndexLastIndex ? `Integer index of the network card. Limited by instance type. a maximum of 55 items is allowed. (up to ${55 - networkCardIndexInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (networkCardIndexFields.length >= 2) {
+                                            networkCardIndexRemove(index);
+                                                
+                                            networkCardIndexInputValuesRef.current.splice(index, 1);
+                                                
+                                            setNetworkCardIndexInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={networkCardIndexFields.length === 1 || (index === 0 && networkCardIndexFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (networkCardIndexFields.length < 55) {
+                                networkCardIndexAppend({ key: '', value: '' });
+                                
+                                networkCardIndexInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setNetworkCardIndexInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={networkCardIndexFields.length === 55}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -2844,7 +3753,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         }}
                     />
 
-                    <Tooltip title="" slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    <Tooltip title="The password data is exported to the password_data attribute." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 get_password_data
@@ -2857,7 +3766,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         name='get_password_data'
                         label='optional'
                         control={control}
-                        helperText="main_description"
+                        helperText="Useful for getting the administrator password for instances running Microsoft Windows."
                         type='switch'
                         idPrefix={formId.toString()}
                         sx={{
@@ -2869,10 +3778,695 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         }}
                     />
 
+                    <Tooltip title="Hibernation requires the root volume to be EBS and large enough to store the instance's RAM contents." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                hibernation
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
 
-{/** start */}
+                    <ControlledTextField
+                        name='hibernation'
+                        label='optional'
+                        control={control}
+                        helperText="If true, the launched EC2 instance will support hibernation."
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
 
+                    <Tooltip title="Use when an instance is to be launched on a specific dedicated host." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                host_id
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
 
+                    <ControlledTextField
+                        name='host_id'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="ID of a dedicated host that the instance will be assigned to."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="If you specify an ARN, omit the tenancy parameter or set it to host." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                host_resource_group_arn
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='host_resource_group_arn'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="ARN of the host resource group in which to launch the instances."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Ensure your credentials have the correct permission to assign the instance profile according to the EC2 documentation, notably iam:PassRole." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                iam_instance_profile
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='iam_instance_profile'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="IAM Instance Profile to launch the instance with. Specified as the name of the Instance Profile."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Cannot be set on instance-store instances. See Shutdown Behavior for more information." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                instance_initiated_shutdown_behavior
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='instance_initiated_shutdown_behavior'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Shutdown behavior for the instance. Amazon defaults this to stop for EBS-backed instances and terminate for instance-store instances."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Defaults to spot. Required if spot_options is specified." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                market_type
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='market_type'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Type of market for the instance. Valid values are spot and capacity-block. "
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="The default is terminate." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                instance_interruption_behavior
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='instance_interruption_behavior'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="The behavior when a Spot Instance is interrupted. Valid values include hibernate, stop, terminate."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Specifying max_price allows you to limit the cost of a Spot Instance per hour, preventing charges above your set threshold." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                max_price
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='max_price'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="The maximum hourly price that you're willing to pay for a Spot Instance."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="The Spot Instance request type. The default is one-time." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                spot_instance_type
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='spot_instance_type'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Valid values include one-time, persistent. Persistent Spot Instance requests are only supported when the instance interruption behavior is either hibernate or stop."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Supported only for persistent requests." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                valid_until
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='valid_until'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="The end date of the request, in UTC format (YYYY-MM-DDTHH:MM:SSZ)."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Can be 'default' or 'disabled'." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                auto_recovery
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='auto_recovery'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Automatic recovery behavior of the Instance."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Defaults to enabled." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                http_endpoint
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='http_endpoint'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Whether the metadata service is available. Valid values include enabled or disabled."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Defaults to disabled." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                http_protocol_ipv6
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='http_protocol_ipv6'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Whether the IPv6 endpoint for the instance metadata service is enabled."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Valid values are integer from 1 to 64. Defaults to 1." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                http_put_response_hop_limit
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='http_put_response_hop_limit'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Desired HTTP PUT response hop limit for instance metadata requests. The larger the number, the further instance metadata requests can travel."
+                        idPrefix={formId.toString()}
+                        type="number"
+                        htmlInputProps={{ 
+                            min: 1, 
+                            max: 64,
+                            onWheel: (e) => e.currentTarget.blur(),
+                            onKeyDown: (e) => {
+                                if (['-', 'e', '+'].includes(e.key)) {
+                                    e.preventDefault();
+                                }
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }
+                        }}
+                        rules={{
+                            min: {
+                                value: 1,
+                                message: 'The minimum value is 1.',
+                            },
+                            max: {
+                                value: 64,
+                                message: 'The maximum value is 64.'
+                            }
+                        }}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Valid values include optional or required." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                http_tokens
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='http_tokens'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Whether or not the metadata service requires session tokens, also referred to as Instance Metadata Service Version 2 (IMDSv2)."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Valid values include enabled or disabled. Defaults to disabled." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                instance_metadata_tags
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='instance_metadata_tags'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Enables or disables access to instance tags from the instance metadata service."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Available since v0.6.0" slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                monitoring
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='monitoring'
+                        label='optional'
+                        control={control}
+                        helperText="If true, the launched EC2 instance will have detailed monitoring enabled."
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="The specified placement group must exist in the same region and support the chosen instance type." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                placement_group
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='placement_group'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Placement Group to start the instance in."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Valid only if the aws_placement_group resource's strategy argument is set to 'partition'." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                placement_partition_number
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='placement_partition_number'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Number of the partition the instance is in."
+                        idPrefix={formId.toString()}
+                        type="number"
+                        htmlInputProps={{ 
+                            min: 0, 
+                            max: 999,
+                            onWheel: (e) => e.currentTarget.blur(),
+                            onKeyDown: (e) => {
+                                if (['-', 'e', '+'].includes(e.key)) {
+                                    e.preventDefault();
+                                }
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }
+                        }}
+                        rules={{
+                            min: {
+                                value: 0,
+                                message: 'The minimum value is 0.',
+                            },
+                            max: {
+                                value: 999,
+                                message: 'The maximum value is 999.'
+                            }
+                        }}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Enabling this returns the instance’s private IPv4 for DNS queries, aiding internal resolution." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                enable_resource_name_dns_a_record
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='enable_resource_name_dns_a_record'
+                        label='optional'
+                        control={control}
+                        helperText="Indicates whether to respond to DNS queries for instance hostnames with DNS A records."
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Enabling this returns the instance’s IPv6 address for DNS queries, supporting internal IPv6 resolution." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                enable_resource_name_dns_aaaa_record
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='enable_resource_name_dns_aaaa_record'
+                        label='optional'
+                        control={control}
+                        helperText="Indicates whether to respond to DNS queries for instance hostnames with DNS AAAA records."
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="For IPv6 native subnets, an instance DNS name must be based on the instance ID. Valid values: ip-name and resource-name." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                hostname_type
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='hostname_type'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Type of hostname for Amazon EC2 instances. For IPv4 only subnets, an instance DNS name must be based on the instance IPv4 address."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
 
 
 
