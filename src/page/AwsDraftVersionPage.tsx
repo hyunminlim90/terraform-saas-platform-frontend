@@ -480,32 +480,39 @@ const AwsDraftVersionPage: React.FC = () => {
                                                             {
                                                                 openPayloadStates[idx] && (
                                                                     <div style={{ padding: '3px 0px 0px 25px' }}>
-                                                                        {
-                                                                            tab === 'awsLbListenerRule' && (
-                                                                                <JSONTree
-                                                                                    data={omitKeys(convertTopLevelKeysToSnakeCase(item), [
-                                                                                        'pk',
-                                                                                        'tenant_id',
-                                                                                        'resource_save_name',
-                                                                                        'account_id',
-                                                                                        'region',
-                                                                                        'id',
-                                                                                        'name',
-                                                                                        'created_at',
-                                                                                        'updated_at',
-                                                                                        'version',
 
+                                                                        <JSONTree
+                                                                            data={omitKeys(convertTopLevelKeysToSnakeCase(item), [
+                                                                                'pk',
+                                                                                'tenant_id',
+                                                                                'resource_save_name',
+                                                                                'account_id',
+                                                                                'region',
+                                                                                'id',
+                                                                                'name',
+                                                                                'created_at',
+                                                                                'updated_at',
+                                                                                'version',
+                                                                                
+                                                                                /** Parameters that do not need to be exposed to the user */
+                                                                                
+                                                                                ...(
+                                                                                    tab === 'awsLbListenerRule' ? [
                                                                                         'rule_arn',
                                                                                         'listener_port',
                                                                                         'listener_protocol'
-                                                                                    ])}
-                                                                                    theme={theme}
-                                                                                    invertTheme={false}
-                                                                                    hideRoot={true}
-                                                                                />
-                                                                            )
-                                                                        }
-                                                                        
+                                                                                    ]
+                                                                                    :
+                                                                                    tab === 'awsInstance' ? [
+                                                                                    ]
+                                                                                    :
+                                                                                    []
+                                                                                )                                                                                
+                                                                            ])}
+                                                                            theme={theme}
+                                                                            invertTheme={false}
+                                                                            hideRoot={true}
+                                                                        />
                                                                     </div>
                                                                 )
                                                             }

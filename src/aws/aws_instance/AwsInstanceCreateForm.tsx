@@ -102,6 +102,13 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
             network_card_index: filterParams(serializeKeyParams(formData?.network_card_index)),
             network_interface_id: isDuplicateMode || networkInterfaceIdSwitchValues ?
                 filterParams(serializeKeyParams(formData?.network_interface_id)) : [],
+            root_tags: isDuplicateMode || rootTagsSwitchValues ?
+                serializeArrayToParams(formData?.root_tags) : {},
+            secondary_private_ips: filterParams(serializeKeyParams(formData?.secondary_private_ips)),
+            security_groups: filterParams(serializeKeyParams(formData?.security_groups)),
+            volume_tags: isDuplicateMode || volumeTagsSwitchValues ?
+                serializeArrayToParams(formData?.volume_tags) : {},
+            vpc_security_group_ids: filterParams(serializeKeyParams(formData?.vpc_security_group_ids)),
 
             tags: isDuplicateMode || tagsSwitchValues ?
                 serializeArrayToParams(formData?.tags) : {}
@@ -148,6 +155,11 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
             network_card_index: parseKeyValueParams(formData?.network_card_index),
             network_interface_id: parseKeyValueParams(formData?.network_interface_id),
             network_interface_id_for_trigger: formData?.network_interface_id.some((value: any) => isMeaningfulValue(value)),
+            root_tags: parseObjectToParams(formData?.root_tags),
+            secondary_private_ips: parseKeyValueParams(formData?.secondary_private_ips),
+            security_groups: parseKeyValueParams(formData?.security_groups),
+            volume_tags: parseObjectToParams(formData?.volume_tags),
+            vpc_security_group_ids: parseKeyValueParams(formData?.vpc_security_group_ids),
 
             tags: parseObjectToParams(formData?.tags),
             tags_for_trigger: Object.keys(formData?.tags).some((value: any) => isMeaningfulValue(value))
@@ -223,24 +235,23 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
             enable_resource_name_dns_aaaa_record: false,
             hostname_type: '',
             private_ip: '',
-            root_delete_on_termination    // start
-            // root_encrypted
-            // root_iops
-            // root_kms_key_id
-            // root_throughput
-            // root_volume_size
-            // root_volume_type
-            // root_tags
-            // secondary_private_ips
-            // security_groups
-            // source_dest_check
-            // subnet_id
-            // tenancy
-            // user_data
-            // user_data_replace_on_change
-            // volume_tags
-            // vpc_security_group_ids
-
+            root_delete_on_termination: false,
+            root_encrypted: false,
+            root_iops: '',
+            root_kms_key_id: '',
+            root_throughput: '',
+            root_volume_size: '',
+            root_volume_type: '',
+            root_tags: {'': ''},
+            secondary_private_ips: [''],
+            security_groups: [''],
+            source_dest_check: false,
+            subnet_id: '',
+            tenancy: '',
+            user_data: '',
+            user_data_replace_on_change: false,
+            volume_tags: {'': ''},
+            vpc_security_group_ids: [''],
 
             tags: {'': ''}
         };
@@ -578,6 +589,95 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
     }
 
     const { 
+        fields: rootTagsFields,
+        append: rootTagsAppend,
+        remove: rootTagsRemove
+    } = useFieldArray({
+        control,
+        name: 'root_tags'
+    });
+       
+    const rootTagsLastIndex                           = rootTagsFields.length - 1;
+    const rootTagsInputValuesRef                      = React.useRef<{ key: string; value: string }[]>(defaultFormValues.root_tags || [{ key: '', value: '' }]);
+    const [rootTagsInputValues, setRootTagsInputValues]   = React.useState<{ key: string; value: string }[]>(defaultFormValues.root_tags || [{ key: '', value: '' }]);
+    const [rootTagsSwitchValues, setRootTagsSwitchValues] = React.useState<boolean>(defaultFormValues?.root_tags_for_trigger || false);
+       
+    const rootTagsConditionalFields = (formData: any) => {
+        return rootTagsSwitchValues ? 
+            [
+                ...formData.root_tags.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
+                    field: '', name: `root_tags.${index}.key`, type: 'manual', message: 'key is required.', accoSetter: setStorageAccoIsOpen
+                }))
+            ]
+            :
+            []
+    }
+
+    const { 
+        fields: secondaryPrivateIpsFields,
+        append: secondaryPrivateIpsAppend,
+        remove: secondaryPrivateIpsRemove
+    } = useFieldArray({
+        control,
+        name: 'secondary_private_ips'
+    });
+
+    const secondaryPrivateIpsLastIndex      = secondaryPrivateIpsFields.length - 1;
+    const secondaryPrivateIpsInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.secondary_private_ips || [{ key: '', value: '' }]);
+    const [secondaryPrivateIpsInputValues, setSecondaryPrivateIpsInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.secondary_private_ips || [{ key: '', value: '' }]);
+
+    const { 
+        fields: securityGroupsFields,
+        append: securityGroupsAppend,
+        remove: securityGroupsRemove
+    } = useFieldArray({
+        control,
+        name: 'security_groups'
+    });
+
+    const securityGroupsLastIndex      = securityGroupsFields.length - 1;
+    const securityGroupsInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.security_groups || [{ key: '', value: '' }]);
+    const [securityGroupsInputValues, setSecurityGroupsInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.security_groups || [{ key: '', value: '' }]);
+
+    const { 
+        fields: volumeTagsFields,
+        append: volumeTagsAppend,
+        remove: volumeTagsRemove
+    } = useFieldArray({
+        control,
+        name: 'volume_tags'
+    });
+       
+    const volumeTagsLastIndex                           = volumeTagsFields.length - 1;
+    const volumeTagsInputValuesRef                      = React.useRef<{ key: string; value: string }[]>(defaultFormValues.volume_tags || [{ key: '', value: '' }]);
+    const [volumeTagsInputValues, setVolumeTagsInputValues]   = React.useState<{ key: string; value: string }[]>(defaultFormValues.volume_tags || [{ key: '', value: '' }]);
+    const [volumeTagsSwitchValues, setVolumeTagsSwitchValues] = React.useState<boolean>(defaultFormValues?.volume_tags_for_trigger || false);
+       
+    const volumeTagsConditionalFields = (formData: any) => {
+        return volumeTagsSwitchValues ? 
+            [
+                ...formData.volume_tags.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
+                    field: '', name: `volume_tags.${index}.key`, type: 'manual', message: 'key is required.', accoSetter: setStorageAccoIsOpen
+                }))
+            ]
+            :
+            []
+    }
+
+    const { 
+        fields: vpcSecurityGroupIdsFields,
+        append: vpcSecurityGroupIdsAppend,
+        remove: vpcSecurityGroupIdsRemove
+    } = useFieldArray({
+        control,
+        name: 'vpc_security_group_ids'
+    });
+
+    const vpcSecurityGroupIdsLastIndex      = vpcSecurityGroupIdsFields.length - 1;
+    const vpcSecurityGroupIdsInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.vpc_security_group_ids || [{ key: '', value: '' }]);
+    const [vpcSecurityGroupIdsInputValues, setVpcSecurityGroupIdsInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.vpc_security_group_ids || [{ key: '', value: '' }]);
+
+    const { 
         fields: tagsFields,
         append: tagsAppend,
         remove: tagsRemove
@@ -636,6 +736,8 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                 ...ephemeralDeviceNameConditionalFields(formData),
                 ...deviceIndexConditionalFields(formData),
                 ...networkInterfaceIdConditionalFields(formData),
+                ...rootTagsConditionalFields(formData),
+                ...volumeTagsConditionalFields(formData),
 
                 ...tagsConditionalFields(formData)
             ],
@@ -901,31 +1003,6 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         }}
                     />
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                    
-
                     <Tooltip title="Specify a map of tags to assign to the resource." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
@@ -1115,21 +1192,26 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         }}
                     />
                     
-                    <Tooltip title="If not explicitly specified, the behavior is determined by the subnet's map_public_ip_on_launch setting." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                    <Tooltip title="Specifies the VPC subnet where the instance's primary network interface will be created." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
-                                associate_public_ip_address
+                                subnet_id
                             </Box>
                             <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
                         </Box>
                     </Tooltip>
 
                     <ControlledTextField
-                        name='associate_public_ip_address'
+                        name='subnet_id'
                         label='optional'
                         control={control}
-                        helperText="Whether to associate a public IP address with an instance within a VPC."
-                        type='switch'
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="VPC Subnet ID to launch in."
                         idPrefix={formId.toString()}
                         sx={{
                             '& .MuiFormHelperText-root': {
@@ -1160,6 +1242,131 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                             }
                         }}
                         helperText="Availability Zone in which to launch the instance."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="VPC only." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                vpc_security_group_ids
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    {
+                        vpcSecurityGroupIdsFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`vpc_security_group_ids.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        vpcSecurityGroupIdsInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = vpcSecurityGroupIdsInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `vpc_security_group_ids.${index}.key`, value: value || '', setter: setVpcSecurityGroupIdsInputValues, ref: vpcSecurityGroupIdsInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === vpcSecurityGroupIdsLastIndex ? `List of security group IDs to associate with. a maximum of 20 items is allowed. (up to ${20 - vpcSecurityGroupIdsInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (vpcSecurityGroupIdsFields.length >= 2) {
+                                            vpcSecurityGroupIdsRemove(index);
+                                                
+                                            vpcSecurityGroupIdsInputValuesRef.current.splice(index, 1);
+                                                
+                                            setVpcSecurityGroupIdsInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={vpcSecurityGroupIdsFields.length === 1 || (index === 0 && vpcSecurityGroupIdsFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (vpcSecurityGroupIdsFields.length < 20) {
+                                vpcSecurityGroupIdsAppend({ key: '', value: '' });
+                                
+                                vpcSecurityGroupIdsInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setVpcSecurityGroupIdsInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={vpcSecurityGroupIdsFields.length === 20}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
+
+                    <Tooltip title="If not explicitly specified, the behavior is determined by the subnet's map_public_ip_on_launch setting." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                associate_public_ip_address
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='associate_public_ip_address'
+                        label='optional'
+                        control={control}
+                        helperText="Whether to associate a public IP address with an instance within a VPC."
+                        type='switch'
                         idPrefix={formId.toString()}
                         sx={{
                             '& .MuiFormHelperText-root': {
@@ -1800,42 +2007,230 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         Add
                     </Button>
 
+                    <Tooltip title="Can only be assigned to the primary network interface (eth0) created with the instance, not to a pre-existing one." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                secondary_private_ips
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
 
+                    {
+                        secondaryPrivateIpsFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`secondary_private_ips.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        secondaryPrivateIpsInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = secondaryPrivateIpsInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `secondary_private_ips.${index}.key`, value: value || '', setter: setSecondaryPrivateIpsInputValues, ref: secondaryPrivateIpsInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === secondaryPrivateIpsLastIndex ? `Secondary IPv4s for the instance's primary interface (eth0) in a VPC. a maximum of 50 items is allowed. (up to ${50 - secondaryPrivateIpsInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (secondaryPrivateIpsFields.length >= 2) {
+                                            secondaryPrivateIpsRemove(index);
+                                                
+                                            secondaryPrivateIpsInputValuesRef.current.splice(index, 1);
+                                                
+                                            setSecondaryPrivateIpsInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={secondaryPrivateIpsFields.length === 1 || (index === 0 && secondaryPrivateIpsFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (secondaryPrivateIpsFields.length < 50) {
+                                secondaryPrivateIpsAppend({ key: '', value: '' });
+                                
+                                secondaryPrivateIpsInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setSecondaryPrivateIpsInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={secondaryPrivateIpsFields.length === 50}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
 
+                    <Tooltip title="EC2-Classic and default VPC only." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                security_groups
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
 
+                    {
+                        securityGroupsFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`security_groups.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        securityGroupsInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = securityGroupsInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `security_groups.${index}.key`, value: value || '', setter: setSecurityGroupsInputValues, ref: securityGroupsInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === securityGroupsLastIndex ? `List of security group names to associate with. a maximum of 10 items is allowed. (up to ${10 - securityGroupsInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (securityGroupsFields.length >= 2) {
+                                            securityGroupsRemove(index);
+                                                
+                                            securityGroupsInputValuesRef.current.splice(index, 1);
+                                                
+                                            setSecurityGroupsInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={securityGroupsFields.length === 1 || (index === 0 && securityGroupsFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (securityGroupsFields.length < 10) {
+                                securityGroupsAppend({ key: '', value: '' });
+                                
+                                securityGroupsInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setSecurityGroupsInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={securityGroupsFields.length === 10}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
 
+                    <Tooltip title="Used for NAT or VPNs. Defaults true." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                source_dest_check
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                    <ControlledTextField
+                        name='source_dest_check'
+                        label='optional'
+                        control={control}
+                        helperText="Controls if traffic is routed to the instance when the destination address does not match the instance."
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
 
                 </AccordionDetails>
             </Accordion>
@@ -1850,6 +2245,428 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
 
                 <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
                     
+                    <Tooltip title="Defaults to true." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                root_delete_on_termination
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='root_delete_on_termination'
+                        label='optional'
+                        control={control}
+                        helperText="Whether the volume should be destroyed on instance termination."
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Must be configured to perform drift detection." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                root_encrypted
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='root_encrypted'
+                        label='optional'
+                        control={control}
+                        helperText="Whether to enable volume encryption. Defaults to false."
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Only valid for volume_type of io1, io2 or gp3." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                root_iops
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='root_iops'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Amount of provisioned IOPS."
+                        idPrefix={formId.toString()}
+                        type="number"
+                        htmlInputProps={{ 
+                            min: 100, 
+                            max: 300000,
+                            onWheel: (e) => e.currentTarget.blur(),
+                            onKeyDown: (e) => {
+                                if (['-', 'e', '+'].includes(e.key)) {
+                                    e.preventDefault();
+                                }
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }
+                        }}
+                        rules={{
+                            min: {
+                                value: 100,
+                                message: 'The minimum value is 100.',
+                            },
+                            max: {
+                                value: 300000,
+                                message: 'The maximum value is 300,000.'
+                            }
+                        }}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Must be configured to perform drift detection." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                root_kms_key_id
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='root_kms_key_id'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Amazon Resource Name (ARN) of the KMS Key to use when encrypting the volume."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="This is only valid for volume_type of gp3." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                root_throughput
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='root_throughput'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Throughput to provision for a volume in mebibytes per second (MiB/s)."
+                        idPrefix={formId.toString()}
+                        type="number"
+                        htmlInputProps={{ 
+                            min: 128, 
+                            max: 1200,
+                            onWheel: (e) => e.currentTarget.blur(),
+                            onKeyDown: (e) => {
+                                if (['-', 'e', '+'].includes(e.key)) {
+                                    e.preventDefault();
+                                }
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }
+                        }}
+                        rules={{
+                            min: {
+                                value: 128,
+                                message: 'The minimum value is 128.',
+                            },
+                            max: {
+                                value: 1200,
+                                message: 'The maximum value is 1,200.'
+                            }
+                        }}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="The root volume size must meet the AMI's minimum and AWS EBS type limits, with values beyond the maximum causing an error." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                root_volume_size
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='root_volume_size'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Size of the volume in gibibytes (GiB)."
+                        idPrefix={formId.toString()}
+                        type="number"
+                        htmlInputProps={{ 
+                            min: 8, 
+                            max: 20000,
+                            onWheel: (e) => e.currentTarget.blur(),
+                            onKeyDown: (e) => {
+                                if (['-', 'e', '+'].includes(e.key)) {
+                                    e.preventDefault();
+                                }
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }
+                        }}
+                        rules={{
+                            min: {
+                                value: 8,
+                                message: 'The minimum value is 8.',
+                            },
+                            max: {
+                                value: 20000,
+                                message: 'The maximum value is 20,000.'
+                            }
+                        }}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Defaults to the volume type that the AMI uses." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                root_volume_type
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='root_volume_type'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Type of volume. Valid values include standard, gp2, gp3, io1, io2, sc1, or st1."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Key-value tags for managing the root volume, applied at creation." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                root_tags
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='root_tags_for_trigger'
+                        label='Root tag setting'
+                        control={control}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                            setRootTagsSwitchValues(e.target.checked);
+                        }}
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+                    
+                    {
+                        rootTagsSwitchValues ? (
+                            <>
+                                {
+                                    rootTagsFields.map((field, index) => (
+                                        <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                            <ControlledTextField
+                                                name={`root_tags.${index}.key`}
+                                                label='required'
+                                                control={control}
+                                                onChange={(e) => {
+                                                    rootTagsInputValuesRef.current[index].key = e.target.value;
+                                                }}
+                                                onBlur={() => {
+                                                    const value = rootTagsInputValuesRef.current[index].key;
+                            
+                                                    handleFieldCommit([
+                                                        { index, name: `root_tags.${index}.key`, value: value || '', setter: setRootTagsInputValues, ref: rootTagsInputValuesRef }
+                                                    ], setValue)
+                                                }}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter' || e.key === 'Escape') {
+                                                        e.preventDefault();
+                                                        (e.target as HTMLInputElement).blur();
+                                                    }
+                                                }}
+                                                helperText={index === rootTagsLastIndex ? 'Map of tags to assign to the device.' : undefined}
+                                                idPrefix={formId.toString()}
+                                                sx={{
+                                                    '& .MuiFormHelperText-root': {
+                                                        marginTop: '10px',
+                                                        fontSize: '0.65rem'
+                                                    }
+                                                }}
+                                            />
+                                            <ControlledTextField
+                                                name={`root_tags.${index}.value`}
+                                                label='optional'
+                                                control={control}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter' || e.key === 'Escape') {
+                                                        e.preventDefault();
+                                                        (e.target as HTMLInputElement).blur();
+                                                    }
+                                                }}
+                                                helperText={index === rootTagsLastIndex ? `(Up to ${50 - rootTagsInputValuesRef.current.length} can be added)` : undefined}
+                                                idPrefix={formId.toString()}
+                                                sx={{
+                                                    '& .MuiFormHelperText-root': {
+                                                        marginTop: '10px',
+                                                        fontSize: '0.65rem'
+                                                    }
+                                                }}
+                                            />
+                                            <Button
+                                                variant="outlined"
+                                                color="error"
+                                                onClick={() => {
+                                                    const activeElement = document.activeElement as HTMLElement | null;
+                                    
+                                                    if (rootTagsFields.length >= 2) {
+                                                        rootTagsRemove(index);
+                                        
+                                                        rootTagsInputValuesRef.current.splice(index, 1);
+                                            
+                                                        setRootTagsInputValues((prev) => {
+                                                            const newArr = [...prev];
+                                                            newArr.splice(index, 1);
+                                                            return newArr;
+                                                        });
+                                                    }
+                                                    setTimeout(() => {
+                                                        if (activeElement) {
+                                                            activeElement.focus();
+                                                        }
+                                                    }, 0);
+                                                }}
+                                                disabled={rootTagsFields.length === 1 || (index === 0 && rootTagsFields.length >= 2)}
+                                                sx={{
+                                                    marginTop: '10px',
+                                                    whiteSpace: 'nowrap',
+                                                    height: 'fit-content',
+                                                    textTransform: 'none'
+                                                }}
+                                                >
+                                                    Remove
+                                            </Button>
+                                        </Box>
+                                    ))
+                                }
+                            
+                                <Button 
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                
+                                        const len = rootTagsFields.length;
+                                
+                                        if (len <= 49) {
+                                            rootTagsAppend({ key: '', value: '' });
+                                
+                                            rootTagsInputValuesRef.current.push({ key: '', value: '' });
+                                            
+                                            setRootTagsInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={rootTagsFields.length >= 50 }
+                                    sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '20px' }}
+                                >
+                                    Add
+                                </Button>
+                            </>
+                        )
+                        :
+                        <Box></Box>
+                    }
+
                     <Tooltip title="The valid values are true and false. Defaults to true." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
@@ -3350,35 +4167,152 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         Add
                     </Button>
 
+                    <Tooltip title="Tags are applied directly to the volume resources and persist independently of the instance lifecycle." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                volume_tags
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                    <ControlledTextField
+                        name='volume_tags_for_trigger'
+                        label='Volume tag setting'
+                        control={control}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                            setVolumeTagsSwitchValues(e.target.checked);
+                        }}
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+                    
+                    {
+                        volumeTagsSwitchValues ? (
+                            <>
+                                {
+                                    volumeTagsFields.map((field, index) => (
+                                        <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                            <ControlledTextField
+                                                name={`volume_tags.${index}.key`}
+                                                label='required'
+                                                control={control}
+                                                onChange={(e) => {
+                                                    volumeTagsInputValuesRef.current[index].key = e.target.value;
+                                                }}
+                                                onBlur={() => {
+                                                    const value = volumeTagsInputValuesRef.current[index].key;
+                            
+                                                    handleFieldCommit([
+                                                        { index, name: `volume_tags.${index}.key`, value: value || '', setter: setVolumeTagsInputValues, ref: volumeTagsInputValuesRef }
+                                                    ], setValue)
+                                                }}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter' || e.key === 'Escape') {
+                                                        e.preventDefault();
+                                                        (e.target as HTMLInputElement).blur();
+                                                    }
+                                                }}
+                                                helperText={index === volumeTagsLastIndex ? 'Tags to assign to root and EBS volumes at creation.' : undefined}
+                                                idPrefix={formId.toString()}
+                                                sx={{
+                                                    '& .MuiFormHelperText-root': {
+                                                        marginTop: '10px',
+                                                        fontSize: '0.65rem'
+                                                    }
+                                                }}
+                                            />
+                                            <ControlledTextField
+                                                name={`volume_tags.${index}.value`}
+                                                label='optional'
+                                                control={control}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter' || e.key === 'Escape') {
+                                                        e.preventDefault();
+                                                        (e.target as HTMLInputElement).blur();
+                                                    }
+                                                }}
+                                                helperText={index === volumeTagsLastIndex ? `(Up to ${50 - volumeTagsInputValuesRef.current.length} can be added)` : undefined}
+                                                idPrefix={formId.toString()}
+                                                sx={{
+                                                    '& .MuiFormHelperText-root': {
+                                                        marginTop: '10px',
+                                                        fontSize: '0.65rem'
+                                                    }
+                                                }}
+                                            />
+                                            <Button
+                                                variant="outlined"
+                                                color="error"
+                                                onClick={() => {
+                                                    const activeElement = document.activeElement as HTMLElement | null;
+                                    
+                                                    if (volumeTagsFields.length >= 2) {
+                                                        volumeTagsRemove(index);
+                                        
+                                                        volumeTagsInputValuesRef.current.splice(index, 1);
+                                            
+                                                        setVolumeTagsInputValues((prev) => {
+                                                            const newArr = [...prev];
+                                                            newArr.splice(index, 1);
+                                                            return newArr;
+                                                        });
+                                                    }
+                                                    setTimeout(() => {
+                                                        if (activeElement) {
+                                                            activeElement.focus();
+                                                        }
+                                                    }, 0);
+                                                }}
+                                                disabled={volumeTagsFields.length === 1 || (index === 0 && volumeTagsFields.length >= 2)}
+                                                sx={{
+                                                    marginTop: '10px',
+                                                    whiteSpace: 'nowrap',
+                                                    height: 'fit-content',
+                                                    textTransform: 'none'
+                                                }}
+                                                >
+                                                    Remove
+                                            </Button>
+                                        </Box>
+                                    ))
+                                }
+                            
+                                <Button 
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                
+                                        const len = volumeTagsFields.length;
+                                
+                                        if (len <= 49) {
+                                            volumeTagsAppend({ key: '', value: '' });
+                                
+                                            volumeTagsInputValuesRef.current.push({ key: '', value: '' });
+                                            
+                                            setVolumeTagsInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={volumeTagsFields.length >= 50 }
+                                    sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '20px' }}
+                                >
+                                    Add
+                                </Button>
+                            </>
+                        )
+                        :
+                        <Box></Box>
+                    }
 
                 </AccordionDetails>
             </Accordion>
@@ -4468,48 +5402,98 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         }}
                     />
 
+                    <Tooltip title="The host tenancy is not supported for the import-instance command. Valid values are default, dedicated, and host." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                tenancy
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
 
+                    <ControlledTextField
+                        name='tenancy'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Tenancy of the instance (if the instance is running in a VPC). An instance with a tenancy of dedicated runs on single-tenant hardware."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
 
+                    <Tooltip title="If the user_data_replace_on_change is set then updates to this field will trigger a destroy and recreate of the EC2 instance." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                user_data
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
 
+                    <ControlledTextField
+                        name='user_data'
+                        label='optional'
+                        control={control}
+                        multiline={true}
+                        rows={10}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="User data to provide when launching the instance. Updates to this field will trigger a stop/start of the EC2 instance by default."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiInputBase-input': {
+                                resize: 'vertical'
+                            },
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
 
+                    <Tooltip title="Defaults to false if not set." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                user_data_replace_on_change
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
 
-
-
-
-
-
-
-
-
-
-
-
-
+                    <ControlledTextField
+                        name='user_data_replace_on_change'
+                        label='optional'
+                        control={control}
+                        helperText="When used in combination with user_data or user_data_base64 will trigger a destroy and recreate of the EC2 instance when set to true."
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
 
                 </AccordionDetails>
             </Accordion>
-
-            
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
             <div style={{ display: 'flex', gap: 25, marginTop: 16, justifyContent: 'center' }}>
                 <Button type="submit" variant="outlined" aria-label="save form" sx={{ textTransform: 'none', minWidth: 80 }}>Save</Button>
