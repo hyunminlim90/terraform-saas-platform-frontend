@@ -469,7 +469,18 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                 style={{ fontWeight: openPayloadStates[idx] ? 'bold' : '500' }}
                                                                 onClick={() => togglePayloadOpen(idx)}
                                                                 title="토글">
-                                                                    {item.tags?.Name || '이름 없음'}&nbsp;&nbsp;&nbsp;&nbsp;{`(${item.id})`}
+                                                                    {item.tags?.Name || '이름 없음'}&nbsp;&nbsp;&nbsp;&nbsp;{
+                                                                        `(${
+
+                                                                            /** The section where the ID parameter changes depending on the selected tab */
+
+                                                                            tab === 'awsLbListenerRule' ? item.id
+                                                                            :
+                                                                            tab === 'awsInstance' ? item.instanceId
+                                                                            :
+                                                                            ''
+                                                                        })`
+                                                                    }
                                                                     {
                                                                         openPayloadStates[idx] ? 
                                                                             <ArrowDropDown fontSize="medium" style={{ paddingTop: '2px' }} />
@@ -504,6 +515,8 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                                     ]
                                                                                     :
                                                                                     tab === 'awsInstance' ? [
+                                                                                        'instance_arn',
+                                                                                        'instance_id'
                                                                                     ]
                                                                                     :
                                                                                     []

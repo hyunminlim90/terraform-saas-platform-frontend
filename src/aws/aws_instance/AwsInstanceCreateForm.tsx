@@ -1425,7 +1425,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         idPrefix={formId.toString()}
                         type="number"
                         htmlInputProps={{ 
-                            min: 1, 
+                            min: 0, 
                             max: 22,
                             onWheel: (e) => e.currentTarget.blur(),
                             onKeyDown: (e) => {
@@ -1440,8 +1440,8 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         }}
                         rules={{
                             min: {
-                                value: 1,
-                                message: 'The minimum value is 1.',
+                                value: 0,
+                                message: 'The minimum value is 0.',
                             },
                             max: {
                                 value: 22,
@@ -1561,8 +1561,18 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 device_index
+
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+
+                                <Box component="span" sx={{ fontSize: '0.75rem', marginLeft: '4px', marginTop: '15px', display: 'block' }}>
+                                    <Box component="span" sx={{ color: 'red' }}>
+                                        🔔 Use 'aws_network_interface' to modify existing network interfaces.
+                                    </Box>{' '}
+                                    <Box component="span" >
+                                        Ignore this message when creating a new network interface. (ignore_changes registered)
+                                    </Box>
+                                </Box>
                             </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
                         </Box>
                     </Tooltip>
 
@@ -1686,8 +1696,18 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 network_interface_id
+
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+
+                                <Box component="span" sx={{ fontSize: '0.75rem', marginLeft: '4px', marginTop: '15px', display: 'block' }}>
+                                    <Box component="span" sx={{ color: 'red' }}>
+                                        🔔 Use 'aws_network_interface' to modify existing network interfaces.
+                                    </Box>{' '}
+                                    <Box component="span" >
+                                        Ignore this message when creating a new network interface. (ignore_changes registered)
+                                    </Box>
+                                </Box>
                             </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
                         </Box>
                     </Tooltip>
 
@@ -1811,8 +1831,18 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 eni_delete_on_termination
+
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+
+                                <Box component="span" sx={{ fontSize: '0.75rem', marginLeft: '4px', marginTop: '15px', display: 'block' }}>
+                                    <Box component="span" sx={{ color: 'red' }}>
+                                        🔔 Use 'aws_network_interface' to modify existing network interfaces.
+                                    </Box>{' '}
+                                    <Box component="span" >
+                                        Ignore this message when creating a new network interface. (ignore_changes registered)
+                                    </Box>
+                                </Box>
                             </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
                         </Box>
                     </Tooltip>
 
@@ -1911,8 +1941,18 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 network_card_index
+
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+
+                                <Box component="span" sx={{ fontSize: '0.75rem', marginLeft: '4px', marginTop: '15px', display: 'block' }}>
+                                    <Box component="span" sx={{ color: 'red' }}>
+                                        🔔 Use 'aws_network_interface' to modify existing network interfaces.
+                                    </Box>{' '}
+                                    <Box component="span" >
+                                        Ignore this message when creating a new network interface. (ignore_changes registered)
+                                    </Box>
+                                </Box>
                             </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
                         </Box>
                     </Tooltip>
 
@@ -2318,7 +2358,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         idPrefix={formId.toString()}
                         type="number"
                         htmlInputProps={{ 
-                            min: 100, 
+                            min: 0, 
                             max: 300000,
                             onWheel: (e) => e.currentTarget.blur(),
                             onKeyDown: (e) => {
@@ -2333,8 +2373,8 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         }}
                         rules={{
                             min: {
-                                value: 100,
-                                message: 'The minimum value is 100.',
+                                value: 0,
+                                message: 'The minimum value is 0.',
                             },
                             max: {
                                 value: 300000,
@@ -2403,7 +2443,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         idPrefix={formId.toString()}
                         type="number"
                         htmlInputProps={{ 
-                            min: 128, 
+                            min: 0, 
                             max: 1200,
                             onWheel: (e) => e.currentTarget.blur(),
                             onKeyDown: (e) => {
@@ -2418,8 +2458,8 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         }}
                         rules={{
                             min: {
-                                value: 128,
-                                message: 'The minimum value is 128.',
+                                value: 0,
+                                message: 'The minimum value is 0.',
                             },
                             max: {
                                 value: 1200,
@@ -2458,7 +2498,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         idPrefix={formId.toString()}
                         type="number"
                         htmlInputProps={{ 
-                            min: 8, 
+                            min: 0, 
                             max: 20000,
                             onWheel: (e) => e.currentTarget.blur(),
                             onKeyDown: (e) => {
@@ -2473,8 +2513,8 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         }}
                         rules={{
                             min: {
-                                value: 8,
-                                message: 'The minimum value is 8.',
+                                value: 0,
+                                message: 'The minimum value is 0.',
                             },
                             max: {
                                 value: 20000,
@@ -2671,8 +2711,19 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 ebs_delete_on_termination
+
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                
+                                <Box component="span" sx={{ fontSize: '0.75rem', marginLeft: '4px', marginTop: '15px', display: 'block' }}>
+                                    <Box component="span" sx={{ color: 'red' }}>
+                                        🔔 Use 'aws_ebs_volume' to modify existing volumes.
+                                    </Box>{' '}
+                                    <Box component="span" >
+                                        Ignore this message when creating a new volume. (ignore_changes registered)
+                                    </Box>
+                                </Box>
+
                             </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
                         </Box>
                     </Tooltip>
 
@@ -2771,8 +2822,18 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 ebs_device_name
+
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                
+                                <Box component="span" sx={{ fontSize: '0.75rem', marginLeft: '4px', marginTop: '15px', display: 'block' }}>
+                                    <Box component="span" sx={{ color: 'red' }}>
+                                        🔔 Use 'aws_ebs_volume' to modify existing volumes.
+                                    </Box>{' '}
+                                    <Box component="span" >
+                                        Ignore this message when creating a new volume. (ignore_changes registered)
+                                    </Box>
+                                </Box>
                             </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
                         </Box>
                     </Tooltip>
 
@@ -2895,8 +2956,18 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 ebs_encrypted
+
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                
+                                <Box component="span" sx={{ fontSize: '0.75rem', marginLeft: '4px', marginTop: '15px', display: 'block' }}>
+                                    <Box component="span" sx={{ color: 'red' }}>
+                                        🔔 Use 'aws_ebs_volume' to modify existing volumes.
+                                    </Box>{' '}
+                                    <Box component="span" >
+                                        Ignore this message when creating a new volume. (ignore_changes registered)
+                                    </Box>
+                                </Box>
                             </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
                         </Box>
                     </Tooltip>
 
@@ -2995,8 +3066,18 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 ebs_iops
+
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                
+                                <Box component="span" sx={{ fontSize: '0.75rem', marginLeft: '4px', marginTop: '15px', display: 'block' }}>
+                                    <Box component="span" sx={{ color: 'red' }}>
+                                        🔔 Use 'aws_ebs_volume' to modify existing volumes.
+                                    </Box>{' '}
+                                    <Box component="span" >
+                                        Ignore this message when creating a new volume. (ignore_changes registered)
+                                    </Box>
+                                </Box>
                             </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
                         </Box>
                     </Tooltip>
 
@@ -3095,8 +3176,18 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 ebs_kms_key_id
+
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                
+                                <Box component="span" sx={{ fontSize: '0.75rem', marginLeft: '4px', marginTop: '15px', display: 'block' }}>
+                                    <Box component="span" sx={{ color: 'red' }}>
+                                        🔔 Use 'aws_ebs_volume' to modify existing volumes.
+                                    </Box>{' '}
+                                    <Box component="span" >
+                                        Ignore this message when creating a new volume. (ignore_changes registered)
+                                    </Box>
+                                </Box>
                             </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
                         </Box>
                     </Tooltip>
 
@@ -3195,8 +3286,18 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 snapshot_id
+
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                
+                                <Box component="span" sx={{ fontSize: '0.75rem', marginLeft: '4px', marginTop: '15px', display: 'block' }}>
+                                    <Box component="span" sx={{ color: 'red' }}>
+                                        🔔 Use 'aws_ebs_volume' to modify existing volumes.
+                                    </Box>{' '}
+                                    <Box component="span" >
+                                        Ignore this message when creating a new volume. (ignore_changes registered)
+                                    </Box>
+                                </Box>
                             </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
                         </Box>
                     </Tooltip>
 
@@ -3295,8 +3396,18 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 ebs_throughput
+
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                
+                                <Box component="span" sx={{ fontSize: '0.75rem', marginLeft: '4px', marginTop: '15px', display: 'block' }}>
+                                    <Box component="span" sx={{ color: 'red' }}>
+                                        🔔 Use 'aws_ebs_volume' to modify existing volumes.
+                                    </Box>{' '}
+                                    <Box component="span" >
+                                        Ignore this message when creating a new volume. (ignore_changes registered)
+                                    </Box>
+                                </Box>
                             </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
                         </Box>
                     </Tooltip>
 
@@ -3395,8 +3506,18 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 ebs_volume_size
+
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                
+                                <Box component="span" sx={{ fontSize: '0.75rem', marginLeft: '4px', marginTop: '15px', display: 'block' }}>
+                                    <Box component="span" sx={{ color: 'red' }}>
+                                        🔔 Use 'aws_ebs_volume' to modify existing volumes.
+                                    </Box>{' '}
+                                    <Box component="span" >
+                                        Ignore this message when creating a new volume. (ignore_changes registered)
+                                    </Box>
+                                </Box>
                             </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
                         </Box>
                     </Tooltip>
 
@@ -3495,8 +3616,18 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 ebs_volume_type
+
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                
+                                <Box component="span" sx={{ fontSize: '0.75rem', marginLeft: '4px', marginTop: '15px', display: 'block' }}>
+                                    <Box component="span" sx={{ color: 'red' }}>
+                                        🔔 Use 'aws_ebs_volume' to modify existing volumes.
+                                    </Box>{' '}
+                                    <Box component="span" >
+                                        Ignore this message when creating a new volume. (ignore_changes registered)
+                                    </Box>
+                                </Box>
                             </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
                         </Box>
                     </Tooltip>
 
@@ -3595,8 +3726,18 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 ebs_tags
+
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                
+                                <Box component="span" sx={{ fontSize: '0.75rem', marginLeft: '4px', marginTop: '15px', display: 'block' }}>
+                                    <Box component="span" sx={{ color: 'red' }}>
+                                        🔔 Use 'aws_ebs_volume' to modify existing volumes.
+                                    </Box>{' '}
+                                    <Box component="span" >
+                                        Ignore this message when creating a new volume. (ignore_changes registered)
+                                    </Box>
+                                </Box>
                             </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
                         </Box>
                     </Tooltip>
 
@@ -4470,7 +4611,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         idPrefix={formId.toString()}
                         type="number"
                         htmlInputProps={{ 
-                            min: 1, 
+                            min: 0, 
                             max: 1024,
                             onWheel: (e) => e.currentTarget.blur(),
                             onKeyDown: (e) => {
@@ -4485,8 +4626,8 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         }}
                         rules={{
                             min: {
-                                value: 1,
-                                message: 'The minimum value is 1.',
+                                value: 0,
+                                message: 'The minimum value is 0.',
                             },
                             max: {
                                 value: 1024,
@@ -4525,7 +4666,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         idPrefix={formId.toString()}
                         type="number"
                         htmlInputProps={{ 
-                            min: 1, 
+                            min: 0, 
                             max: 2,
                             onWheel: (e) => e.currentTarget.blur(),
                             onKeyDown: (e) => {
@@ -4540,8 +4681,8 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         }}
                         rules={{
                             min: {
-                                value: 1,
-                                message: 'The minimum value is 1.',
+                                value: 0,
+                                message: 'The minimum value is 0.',
                             },
                             max: {
                                 value: 2,
@@ -4861,8 +5002,13 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 market_type
+
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+
+                                <Box component="span" sx={{ color: 'red', fontSize: '0.75rem', marginLeft: '4px', marginTop: '15px', display: 'block' }}>
+                                    🔔 This can only be specified at creation. (ignore_changes registered)
+                                </Box>
                             </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
                         </Box>
                     </Tooltip>
 
@@ -4891,8 +5037,13 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 instance_interruption_behavior
+
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+
+                                <Box component="span" sx={{ color: 'red', fontSize: '0.75rem', marginLeft: '4px', marginTop: '15px', display: 'block' }}>
+                                    🔔 This can only be specified at creation. (ignore_changes registered)
+                                </Box>
                             </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
                         </Box>
                     </Tooltip>
 
@@ -4921,8 +5072,13 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 max_price
+
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+
+                                <Box component="span" sx={{ color: 'red', fontSize: '0.75rem', marginLeft: '4px', marginTop: '15px', display: 'block' }}>
+                                    🔔 This can only be specified at creation. (ignore_changes registered)
+                                </Box>
                             </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
                         </Box>
                     </Tooltip>
 
@@ -4951,8 +5107,13 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 spot_instance_type
+
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+
+                                <Box component="span" sx={{ color: 'red', fontSize: '0.75rem', marginLeft: '4px', marginTop: '15px', display: 'block' }}>
+                                    🔔 This can only be specified at creation. (ignore_changes registered)
+                                </Box>
                             </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
                         </Box>
                     </Tooltip>
 
@@ -4981,8 +5142,13 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         <Box display="flex" alignItems="center">
                             <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                 valid_until
+
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+
+                                <Box component="span" sx={{ color: 'red', fontSize: '0.75rem', marginLeft: '4px', marginTop: '15px', display: 'block' }}>
+                                    🔔 This can only be specified at creation. (ignore_changes registered)
+                                </Box>
                             </Box>
-                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
                         </Box>
                     </Tooltip>
 
@@ -5120,7 +5286,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         idPrefix={formId.toString()}
                         type="number"
                         htmlInputProps={{ 
-                            min: 1, 
+                            min: 0, 
                             max: 64,
                             onWheel: (e) => e.currentTarget.blur(),
                             onKeyDown: (e) => {
@@ -5135,8 +5301,8 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                         }}
                         rules={{
                             min: {
-                                value: 1,
-                                message: 'The minimum value is 1.',
+                                value: 0,
+                                message: 'The minimum value is 0.',
                             },
                             max: {
                                 value: 64,
