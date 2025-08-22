@@ -9,6 +9,7 @@ import ArrowDropDown from '@mui/icons-material/ArrowDropDown';
 import ArrowRight from '@mui/icons-material/ArrowRight';
 
 import '../css/aws-draft-version-page.css';
+import '../css/aws-resource-update-page.css';
 import '../css/nav.css';
 
 import { AwsHandleContext } from '../context/AwsHandleContext';
@@ -26,6 +27,7 @@ import { AwsResourceFormSliderContext } from '../context/AwsResourceFormSliderCo
 
 import LogViewer from '../component/LogViewer';
 import Sidebar from '../component/Sidebar';
+import DuplicateDraftToTargetModal from '../component/DuplicateDraftToTargetModal';
 
 const AwsDraftVersionPage: React.FC = () => {
 
@@ -107,7 +109,10 @@ const AwsDraftVersionPage: React.FC = () => {
         tab,
 
         draftVersion,
-        setDraftVersion
+        setDraftVersion,
+
+        showSaveModal,
+        setShowSaveModal
     } = React.useContext(GlobalContext);
 
     const [openPayloadStates, setOpenPayloadStates] = React.useState(draftVersionJson ? draftVersionJson.map(() => false) : []);
@@ -262,9 +267,8 @@ const AwsDraftVersionPage: React.FC = () => {
                                         : 
                                         ''
                                 }
-                                &nbsp;임시 저장 리소스 목록
+                                &nbsp;Draft Resource Records
                             </h2>
-
 
                             {/* ⭐ 검색 입력창 */}
                             <div className="aws-draft-version-page-search-box">
@@ -298,6 +302,13 @@ const AwsDraftVersionPage: React.FC = () => {
                                     <p  className='aws-draft-version-page-search-resource-count-p'>
                                         (전체: {Object.keys(draftVersion).length || 0})
                                     </p>
+                                    <button
+                                        className="aws-resource-update-page-save-button"
+                                        style={{ marginRight: '16px' }}
+                                        onClick={() => { setShowSaveModal(true); }}
+                                    >
+                                        💾 &nbsp;&nbsp;Duplicate Draft to Target
+                                    </button>
                                 </div>
                             </div>
                             <table className="aws-draft-version-page-table">
@@ -538,6 +549,13 @@ const AwsDraftVersionPage: React.FC = () => {
                                 )
                             }
                         </>
+                    )
+                }
+
+                {/** 임시 버전 대상 복제 버튼 모달 */}
+                {
+                    showSaveModal && !logVisible && (
+                        <DuplicateDraftToTargetModal />
                     )
                 }
             </div>
