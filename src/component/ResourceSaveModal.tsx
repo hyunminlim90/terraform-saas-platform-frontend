@@ -90,7 +90,7 @@ const ResourceSaveModal: React.FC<{ resource: { [key: string]: any[] } }> = Reac
         const regionCode = selectedRegion.split(' ')[0];
     
         if (
-            selectedAccount === '----선택하세요----' ||
+            selectedAccount === '----select----' ||
             selectedRegion === '' ||
             tab === '' ||
             !accountId ||

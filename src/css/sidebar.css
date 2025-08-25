@@ -34,13 +34,15 @@
 }
 .sidebar-component-account-dropdown-group,
 .sidebar-component-region-dropdown-group,
-.sidebar-component-service-dropdown-group
+.sidebar-component-service-dropdown-group,
+.sidebar-component-duplicate-draft-version-dropdown-group
 {
     margin-bottom: 20px;   
 }
 .sidebar-component-account-dropdown-group label,
 .sidebar-component-region-dropdown-group label,
-.sidebar-component-service-dropdown-group label
+.sidebar-component-service-dropdown-group label,
+.sidebar-component-duplicate-draft-version-dropdown-group label
 {
     font-size: 1.1rem;
     display: block;
@@ -48,7 +50,8 @@
 }
 .sidebar-component-account-dropdown-group select,
 .sidebar-component-region-dropdown-group select,
-.sidebar-component-service-dropdown-group select
+.sidebar-component-service-dropdown-group select,
+.sidebar-component-duplicate-draft-version-dropdown-group select
 {
     width: 100%;
     padding: 8px;
@@ -95,7 +98,8 @@
     }
     .sidebar-component-account-dropdown-group,
     .sidebar-component-region-dropdown-group,
-    .sidebar-component-service-dropdown-group
+    .sidebar-component-service-dropdown-group,
+    .sidebar-component-duplicate-draft-version-dropdown-group
     {
         margin-bottom: 15px;
     }

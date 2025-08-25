@@ -136,10 +136,10 @@ const AwsResourceStatePage: React.FC = () => {
                             <select
                                 value={selectedRegion}
                                 onChange={(e) => setSelectedRegion(e.target.value)}
-                                disabled={!selectedAccount || selectedAccount === '----선택하세요----'}
+                                disabled={!selectedAccount || selectedAccount === '----select----'}
                             >
                                 <option value="">
-                                    ----선택하세요----
+                                    ----select----
                                 </option>
                                 {
                                     regions.map(
@@ -157,11 +157,11 @@ const AwsResourceStatePage: React.FC = () => {
 
                         {/* 서비스 선택 */}
                         {
-                            selectedAccount !== '----선택하세요----' && selectedRegion !== '' && (
+                            selectedAccount !== '----select----' && selectedRegion !== '' && (
                                 <div className="aws-resource-state-page-service-dropdown-group">
                                     <label>서비스 선택</label>
                                     <select value={tab} onChange={handleChangeTab}>
-                                        <option value="">----선택하세요----</option>
+                                        <option value="">----select----</option>
                                         <option value="awsLbListenerRule">ELb Listener Rule</option>
                                     </select>
                                 </div>
@@ -170,7 +170,7 @@ const AwsResourceStatePage: React.FC = () => {
 
                         {/* 리소스 불러오기 버튼 */}
                         {
-                            selectedAccount !== '----선택하세요----' && selectedRegion !== '' && tab !== '' && (
+                            selectedAccount !== '----select----' && selectedRegion !== '' && tab !== '' && (
                                 <div style={{ marginTop: '20px' }}>
                                     <button onClick={handleLoadResource}>
                                         리소스 불러오기

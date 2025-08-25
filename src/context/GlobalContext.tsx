@@ -55,7 +55,7 @@ export const GlobalContext = React.createContext<GlobalContextType>({
     formDefaultValuesMap: {},
     setFormDefaultValuesMap: () => {},
 
-    selectedAccount: '----선택하세요----',
+    selectedAccount: '----select----',
     setSelectedAccount: () => {},
 
     selectedRegion: '',
@@ -116,7 +116,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
     const [createFormDataMap, setCreateFormDataMap]       = React.useState<Record<number, Record<string, any>> | null>(null);
     const [formDefaultValuesMap, setFormDefaultValuesMap] = React.useState<Record<number, any>>({});
 
-    const [selectedAccount, setSelectedAccount] = React.useState<string>('----선택하세요----');
+    const [selectedAccount, setSelectedAccount] = React.useState<string>('----select----');
     const [selectedRegion, setSelectedRegion]   = React.useState<string>('');
     const [tab, setTab]                         = React.useState<string>('');
 
@@ -243,7 +243,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
         return value.toLowerCase() === 'true';
     };
 
-    const regions = selectedAccount && selectedAccount !== '----선택하세요----' ? 
+    const regions = selectedAccount && selectedAccount !== '----select----' ? 
         [
             'us-east-1 (US East [N. Virginia])',
             'us-east-2 (US East [Ohio])',

@@ -92,6 +92,14 @@ export type ApiContextType = {
         resourceSaveName: string
     ) => Promise<void>;
 
+    duplicateDraftFetchApi: (
+        matchedToken: Token,
+        duplicateRegionCode: string,
+        authUserIndex: string,
+        tab: string,
+        duplicateDraftRecords: Array<Array<Record<string, any>>>
+    ) => Promise<void>;
+
     emailVerificationCode: string | null;
     setEmailVerificationCode: React.Dispatch<React.SetStateAction<string | null>>;
 };

@@ -146,7 +146,7 @@ const AwsDraftVersionPage: React.FC = () => {
         const regionCode = selectedRegion.split(' ')[0];
 
         if (
-            selectedAccount === '----선택하세요----' ||
+            selectedAccount === '----select----' ||
             selectedRegion === '' ||
             tab === '' ||
             !accountId ||

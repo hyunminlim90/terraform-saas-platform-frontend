@@ -1,14 +1,16 @@
 import React from 'react';
 import { toast } from 'react-toastify';
+import Select, { MultiValue } from 'react-select';
 
 import '../css/resource-save-modal.css';
+import '../css/sidebar.css';
 
 import { ToastContext } from '../context/ToastContext';
 import { GlobalContext } from '../context/GlobalContext';
 import { SearchContext } from '../context/SearchContext';
 import { ApiContext } from '../context/ApiContext';
-import { FormValidationContext } from '../context/FormValidationContext';
 import { LoadingContext } from '../context/LoadingContext';
+import { AwsHandleContext } from '../context/AwsHandleContext';
 
 const DuplicateDraftToTargetModal: React.FC = () => {
 
@@ -25,16 +27,14 @@ const DuplicateDraftToTargetModal: React.FC = () => {
         selectedRegion,
         tab,
 
+        regions,
+
         tokens
     } = React.useContext(GlobalContext);
 
     const {
-        saveResourceFetchApi
+        duplicateDraftFetchApi
     } = React.useContext(ApiContext);
-
-    const {
-        xssSafeInput
-    } = React.useContext(FormValidationContext);
 
     const {
         setIsLoading
@@ -44,86 +44,65 @@ const DuplicateDraftToTargetModal: React.FC = () => {
         filteredDraftItems
     } = React.useContext(SearchContext);
 
-    const [resourceSaveName, setResourceSaveName] = React.useState('');
+    const {
+        accounts
+    } = React.useContext(AwsHandleContext);
 
-    const handleSaveNameChange = React.useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-        const original = e.target.value;
-        const safe = xssSafeInput(original);
-    
-        let filtered = safe;
-    
-        if (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(filtered)) {
-            toast.error('저장할 이름에는 한글을 입력할 수 없습니다.', toastOptions.message);
-        }
-    
-        if (/\s/.test(filtered)) {
-            toast.error('저장할 이름에는 공백을 입력할 수 없습니다.', toastOptions.message);
-        }
-    
-        filtered = filtered.replace(/[ㄱ-ㅎㅏ-ㅣ가-힣]/g, '').replace(/\s/g, '');
-    
-        if (/@/.test(filtered)) {
-            toast.error('저장할 이름에는 @를 입력할 수 없습니다.', toastOptions.message);
-            filtered = filtered.replace(/@/g, '');
-        }
-    
-        const invalidChars = /[^a-zA-Z0-9._-]/g;
-        if (invalidChars.test(filtered)) {
-            toast.error('저장할 이름에는 영문, 숫자, 특수문자(._-)만 입력 가능합니다.', toastOptions.message);
-        }
-    
-        filtered = filtered.replace(invalidChars, '');
+    const [selectedDuplicateAccount, setSelectedDuplicateAccount]             = React.useState<string>('----select----');
+    const [selectedDuplicateRegion, setSelectedDuplicateRegion]               = React.useState<string>('');
+    const [selectedDuplicateDraftVersions, setSelectedDuplicateDraftVersions] = React.useState<{ value: string, label: string }[]>([]);
 
-        if (filtered.length > 40) {
-            toast.error('파일 이름은 40자 이하로 입력해주세요.', toastOptions.message);
-            return;
-        }
+    const handleChange = (selected: MultiValue<{ value: string; label: string }>) => {
+        setSelectedDuplicateDraftVersions([...selected]);
+    };
     
-        setResourceSaveName(filtered);
-    }, [xssSafeInput, toastOptions]);
+    const options = filteredDraftItems.map((item) => item.find((el) => typeof el === 'string'))
+        .filter((option): option is string => option !== undefined)
+        .map((option) => ({ value: option, label: option }));
 
     const handleSaveResource = async () => {
 
         setIsLoading(true);
 
-        if (!resourceSaveName.trim()) {
-            toast.error("저장할 이름을 입력해주세요.", toastOptions.message);
+        const duplicateAccountId = selectedDuplicateAccount.split(',')[0];
+        const duplicateRegionCode = selectedDuplicateRegion.split(' ')[0];
+
+        if (
+            selectedDuplicateAccount === '----select----' ||
+            selectedDuplicateRegion === '' ||
+            selectedDuplicateDraftVersions.length === 0 ||
+            !duplicateAccountId ||
+            !duplicateRegionCode
+        ) {
+            toast.error("Please select the target account, region, and records for replication.", toastOptions.message);
+            setIsLoading(false);
             return;
         }
 
-        const accountId = selectedAccount.split(',')[0];
-        const regionCode = selectedRegion.split(' ')[0];
-    
-        if (
-            selectedAccount === '----선택하세요----' ||
-            selectedRegion === '' ||
-            tab === '' ||
-            !accountId ||
-            !regionCode
-        ) {
-            toast.error("계정, 리전, 서비스 모두 선택해 주세요.", toastOptions.message);
-            return;
-        }
-    
-        const matchedToken = tokens.find((token) => { return token.accountId === selectedAccount } );
+        const matchedToken = tokens.find((token) => { return token.accountId === selectedDuplicateAccount } );
     
         if (!matchedToken) {
-            toast.error("선택된 계정에 대한 자격 증명 토큰이 없습니다. 다시 시도해 주세요.", toastOptions.message);
+            toast.error("No authentication token was found for the selected account. Please try again.", toastOptions.message);
+            setIsLoading(false);
             return;
         }
-        
+
+        const duplicateDraftRecords = filteredDraftItems
+            .filter((item): item is [string, any[]] => {
+                return typeof item[0] === 'string' && selectedDuplicateDraftVersions.map((item) => item.value).includes(item[0]);
+            })
+            .map(([_, arr]) => Array.isArray(arr) ? arr : []);
+      
         if (authUserIndexRef.current !== null) {
-            await saveResourceFetchApi(
+            await duplicateDraftFetchApi(
                 matchedToken,
-                regionCode,
+                duplicateRegionCode,
                 authUserIndexRef.current,
                 tab,
-                resourceSaveName,
-                {}
+                duplicateDraftRecords
             );
         }
 
-        setResourceSaveName('');
         setIsLoading(false);
     };
 
@@ -131,14 +110,138 @@ const DuplicateDraftToTargetModal: React.FC = () => {
     return (
         <div className="resource-save-modal-overlay">
             <div className="resource-save-modal-save-name-wrapper">
-                <p className="resource-save-modal-save-name-message">저장할 이름을 입력하세요</p>
-                <input
-                    type="text"
-                    className="resource-save-modal-save-name-input"
-                    value={resourceSaveName}
-                    onChange={handleSaveNameChange}
-                    placeholder="예: update.yymmdd.task-v1, restore.yymmdd.task-v1"
-                />
+
+                <p className="resource-save-modal-save-name-message">Please enter the information to be duplicated</p>
+
+                {/* 복제할 대상 계정 선택 */}
+                <div className="sidebar-component-account-dropdown-group">
+                    <label 
+                        htmlFor="duplicate-component-account-dropdown-select-id"
+                        style={{ marginTop: '20px', display: 'block', fontSize: '14px', fontWeight: 'normal' }}
+                    >
+                        Select Account
+                    </label>
+                    <select
+                        id="duplicate-component-account-dropdown-select-id"
+                        value={selectedDuplicateAccount}
+                        onChange={
+                            (e) => {
+                                setSelectedDuplicateAccount(e.target.value);
+                                setSelectedDuplicateRegion('');
+                            }
+                        }
+                    >
+                        {
+                            accounts.map(
+                                (acc, index) => (
+                                    <option 
+                                        key={index}
+                                        value={acc.value}>
+                                            {acc.label}
+                                    </option>
+                                )
+                            )
+                        }
+                    </select>
+                </div>
+
+                {/* 복제할 대상 리전 선택 */}
+                <div className="sidebar-component-region-dropdown-group">
+                    <label 
+                        htmlFor='duplicate-component-region-dropdown-select-id'
+                        style={{ fontSize: '14px', fontWeight: 'normal' }}
+                    >
+                        Select Region
+                    </label>
+                    <select
+                        id='duplicate-component-region-dropdown-select-id'
+                        value={selectedDuplicateRegion}
+                        onChange={(e) => {
+                            const selectedValue = e.target.value;
+
+                            if ((selectedValue.split(' ')[0] === selectedRegion.split(' ')[0]) && (selectedDuplicateAccount.split(',')[0] === selectedAccount.split(',')[0])) {
+                                toast.error("Replication cannot be performed for the same account and region.", toastOptions.message);
+                                setSelectedDuplicateRegion('');
+                            } else {
+                                setSelectedDuplicateRegion(e.target.value);
+                            }
+                        }}
+                        disabled={!selectedDuplicateAccount || selectedDuplicateAccount === '----select----'}
+                    >
+                        <option value="">
+                            ----select----
+                        </option>
+                        {
+                            regions.map(
+                                (region, index) => (
+                                    <option 
+                                        key={index}
+                                        value={region}>
+                                            {region}
+                                    </option>
+                                )
+                            )
+                        }
+                    </select>
+                </div>
+
+                {/* 복제할 대상 임시 저장 버전 선택 */}
+                <div className="sidebar-component-duplicate-draft-version-dropdown-group">
+                    <label 
+                        htmlFor='duplicate-component-draft-version-dropdown-select-id'
+                        style={{ fontSize: '14px', fontWeight: 'normal' }}
+                    >
+                        Select Draft Records
+                    </label>
+                    <Select
+                        inputId='duplicate-component-draft-version-dropdown-select-id'
+                        isMulti
+                        options={options}
+                        value={selectedDuplicateDraftVersions}
+                        onChange={handleChange}
+                        closeMenuOnSelect={false}
+                        hideSelectedOptions={false}
+                        placeholder='----select----'
+                        isDisabled={!selectedDuplicateAccount || selectedDuplicateAccount === '----select----' || !selectedDuplicateRegion || selectedDuplicateRegion === ''}
+                        styles={{
+                            control: (provided) => ({
+                                ...provided,
+                                fontSize: '14px',
+                                fontWeight: 'normal',
+                                backgroundColor: 'white',
+                                border: '1px solid #ccc',
+                                boxShadow: 'none',
+                            }),
+                            multiValueLabel: (provided) => ({
+                            ...provided,
+                            fontSize: '14px',
+                            fontWeight: 'normal'
+                            }),
+                            option: (provided, state) => ({
+                                ...provided,
+                                fontSize: '14px',
+                                fontWeight: 'normal',
+                                color: '#333',
+                                backgroundColor: state.isSelected ?
+                                    '#cce5ff'
+                                    : 
+                                    state.isFocused ?
+                                    '#f0f0f0'
+                                    :
+                                    'white'
+                            }),
+                            placeholder: (provided, state) => ({
+                                ...provided,
+                                fontSize: '14px',
+                                fontWeight: 'normal',
+                                fontFamily: '"Segoe UI", Tahoma, Geneva, Verdana, sans-serif',
+                                color: state.isDisabled ? 'rgb(204, 204, 204)' : '#000',
+                                backgroundColor: 'white'
+                              }),
+                          }}
+                    />
+                </div>
+
                 <div className="resource-save-modal-save-name-buttons">
                     <button
                         className="resource-save-modal-save-name-cancel-btn"
@@ -153,6 +256,7 @@ const DuplicateDraftToTargetModal: React.FC = () => {
                         Save
                     </button>
                 </div>
+
             </div>
         </div>
     )
@@ -164,8 +268,21 @@ export default DuplicateDraftToTargetModal;
 /**
  
 // 실제 백엔드로 보낼 때 가공된 데이터. [ [{..}, {..}], [{..}, {..}] ] (백엔드에서 중첩 반복문으로 save 처리)
-const listsOnly = filteredDraftItems.map((item) => item.find((el) => Array.isArray(el)));
 
-console.log(listsOnly);
+받아야 할 목록.
+
+1. 변경할 리전.
+2. 변경할 어카운트.
+
+
+
+
+
+
+백엔드에서 위 0, 1, 2에 대한 exist 조회.
+복제
+
+
+start : apiContext fetch 부분 백엔드 작업 중
 
  */

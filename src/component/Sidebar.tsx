@@ -122,10 +122,10 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMod
                                 id='sidebar-component-region-dropdown-select-id'
                                 value={selectedRegion}
                                 onChange={(e) => setSelectedRegion(e.target.value)}
-                                disabled={!selectedAccount || selectedAccount === '----선택하세요----'}
+                                disabled={!selectedAccount || selectedAccount === '----select----'}
                             >
                                 <option value="">
-                                    ----선택하세요----
+                                    ----select----
                                 </option>
                                 {
                                     regions.map(
@@ -143,7 +143,7 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMod
 
                         {/* 서비스 선택 */}
                         {
-                            selectedAccount !== '----선택하세요----' && selectedRegion !== '' && (
+                            selectedAccount !== '----select----' && selectedRegion !== '' && (
                                 <div className="sidebar-component-service-dropdown-group">
                                     <label htmlFor='sidebar-component-service-dropdown-select-id'>서비스 선택</label>
                                     <select 
@@ -151,7 +151,7 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMod
                                         value={tab}
                                         onChange={handleChangeTab}
                                     >
-                                            <option value="">----선택하세요----</option>
+                                            <option value="">----select----</option>
                                             <option value="awsInstance">Elastic Compute Cloud</option>
                                             <option value="awsLbListenerRule">ELb Listener Rule</option>
                                     </select>
@@ -161,7 +161,7 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMod
 
                         {/* 불러오기 & 추가하기 버튼 */}
                         {
-                            selectedAccount !== '----선택하세요----' && selectedRegion !== '' && tab !== '' && (
+                            selectedAccount !== '----select----' && selectedRegion !== '' && tab !== '' && (
                                 <div className='sidebar-component-load-resource-group'>
                                     {
                                         page === 'update' ? 

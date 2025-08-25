@@ -23,6 +23,7 @@ export const ApiContext = React.createContext<ApiContextType>({
     loadDraftVersionFetchApi: async (matchedToken: Token, regionCode: string, authUserIndex: string, tab: string) => {},
     execTofuCmdFetchApi: async (matchedToken: Token, regionCode: string, authUserIndex: string, tab: string, items: any[], cmd: string) => {},
     draftDeleteFetchApi: async (matchedToken: Token, regionCode: string, authUserIndex: string, tab: string, resourceSaveName: string) => {},
+    duplicateDraftFetchApi: async (matchedToken: Token, duplicateRegionCode: string, authUserIndex: string, tab: string, duplicateDraftRecords: Array<Array<Record<string, any>>>) => {},
 
     emailVerificationCode: null,
     setEmailVerificationCode: () => {}
@@ -85,6 +86,130 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
     const handleLoginSuccess = (expiresIn: number) => {
         startTokenExpirationTimer(expiresIn);
     };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    const duplicateDraftFetchApi = async (
+        matchedToken: Token,
+        duplicateRegionCode: string,
+        authUserIndex: string,
+        tab: string,
+        duplicateDraftRecords: Array<Array<Record<string, any>>>
+    ) => {
+        try {
+            await duplicateDraftTask1 (
+                matchedToken,
+                duplicateRegionCode,
+                authUserIndex,
+                tab,
+                duplicateDraftRecords
+            );
+        } catch (error) {
+            // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+        const duplicateDraftTask1 = async (
+            matchedToken: Token,
+            duplicateRegionCode: string,
+            authUserIndex: string,
+            tab: string,
+            duplicateDraftRecords: Array<Array<Record<string, any>>>
+        ) => {
+            try {
+                const config = resolveResourceApiConfig(tab);
+                const [
+                    response1
+                ] = await Promise.all([
+                    // response1
+                    fetch(`https://${config.fetchDomain}/api/v1/request/aws-resources/duplicate-draft/${config.fetchUrl}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-XSRF-TOKEN': config.csrf
+                        },
+                        body: JSON.stringify({
+                            'token': matchedToken,
+                            'region_code': regionCode,
+                            'auth_user_index': authUserIndex,
+                            'resource_save_name': resourceSaveName,
+                            'resource': resource
+                        }),
+                        credentials: 'include'
+                    })
+                ]);
+                if (response1.ok) {
+                    const data = await response1.json()
+                    setShowSaveModal(false);
+                    toast.success(`리소스 데이터를 정상적으로 저장했어요.`, toastOptions.message);
+                } else {
+                    const data = await response1.json()
+                    console.log(data);
+                    if (data.result === 'exists_resource_save_name_result_exists') {
+                        toast.error(`이미 존재하는 이름입니다. 다시 시도해 주세요.`, toastOptions.message);
+                    } else {
+                        toast.error(`리소스 데이터를 저장하는데 실패했어요. 다시 시도해 주세요.`, toastOptions.message);
+                    }
+                }
+            } catch (error) {
+                // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
+            } finally {
+            }
+        };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     /**
      * 
@@ -1026,6 +1151,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             loadDraftVersionFetchApi,
             execTofuCmdFetchApi,
             draftDeleteFetchApi,
+            duplicateDraftFetchApi,
 
             emailVerificationCode,
             setEmailVerificationCode

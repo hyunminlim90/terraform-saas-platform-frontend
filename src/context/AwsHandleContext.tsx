@@ -83,7 +83,7 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
 
     const accounts = [
         { 
-            label: '----선택하세요----',
+            label: '----select----',
             value: ''
         },
         ...tokens.map(
@@ -107,7 +107,7 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
         const regionCode = selectedRegion.split(' ')[0];
     
         if (
-            selectedAccount === '----선택하세요----' ||
+            selectedAccount === '----select----' ||
             selectedRegion === '' ||
             tab === '' ||
             !accountId ||
@@ -145,7 +145,7 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
         const regionCode = selectedRegion.split(' ')[0];
     
         if (
-            selectedAccount === '----선택하세요----' ||
+            selectedAccount === '----select----' ||
             selectedRegion === '' ||
             tab === '' ||
             !accountId ||
