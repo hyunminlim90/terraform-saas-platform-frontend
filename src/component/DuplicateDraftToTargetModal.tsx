@@ -11,6 +11,7 @@ import { SearchContext } from '../context/SearchContext';
 import { ApiContext } from '../context/ApiContext';
 import { LoadingContext } from '../context/LoadingContext';
 import { AwsHandleContext } from '../context/AwsHandleContext';
+import { FormattingContext } from '../context/FormattingContext';
 
 const DuplicateDraftToTargetModal: React.FC = () => {
 
@@ -47,6 +48,10 @@ const DuplicateDraftToTargetModal: React.FC = () => {
     const {
         accounts
     } = React.useContext(AwsHandleContext);
+
+    const {
+        convertTopLevelKeysToSnakeCase
+    } = React.useContext(FormattingContext);
 
     const [selectedDuplicateAccount, setSelectedDuplicateAccount]             = React.useState<string>('----select----');
     const [selectedDuplicateRegion, setSelectedDuplicateRegion]               = React.useState<string>('');
@@ -91,7 +96,8 @@ const DuplicateDraftToTargetModal: React.FC = () => {
             .filter((item): item is [string, any[]] => {
                 return typeof item[0] === 'string' && selectedDuplicateDraftVersions.map((item) => item.value).includes(item[0]);
             })
-            .map(([_, arr]) => Array.isArray(arr) ? arr : []);
+            .map(([_, arr]) => Array.isArray(arr) ? arr : [])
+            .map((innerList) => innerList.map((obj) => convertTopLevelKeysToSnakeCase(obj)));
       
         if (authUserIndexRef.current !== null) {
             await duplicateDraftFetchApi(
@@ -279,10 +285,16 @@ export default DuplicateDraftToTargetModal;
 
 
 
-백엔드에서 위 0, 1, 2에 대한 exist 조회.
+백엔드에서 위 0, 1, 2에 대한 exist 조회. (matchedToken 에 있는 어카운트 아이디, 클라언트로받은 리전코드 사용)
 복제
+테스트 케이스 
+1. 복제 후 중복 체크 (버전 하나씩 삭제하면서)
 
 
 start : apiContext fetch 부분 백엔드 작업 중
+
+
+
+
 
  */

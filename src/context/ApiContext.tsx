@@ -151,26 +151,43 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                         },
                         body: JSON.stringify({
                             'token': matchedToken,
-                            'region_code': regionCode,
+                            'region_code': duplicateRegionCode,
                             'auth_user_index': authUserIndex,
-                            'resource_save_name': resourceSaveName,
-                            'resource': resource
+                            'duplicate_draft_version': duplicateDraftRecords
                         }),
                         credentials: 'include'
                     })
                 ]);
                 if (response1.ok) {
                     const data = await response1.json()
-                    setShowSaveModal(false);
-                    toast.success(`리소스 데이터를 정상적으로 저장했어요.`, toastOptions.message);
-                } else {
-                    const data = await response1.json()
-                    console.log(data);
-                    if (data.result === 'exists_resource_save_name_result_exists') {
-                        toast.error(`이미 존재하는 이름입니다. 다시 시도해 주세요.`, toastOptions.message);
-                    } else {
-                        toast.error(`리소스 데이터를 저장하는데 실패했어요. 다시 시도해 주세요.`, toastOptions.message);
+
+
+                    console.log('data: ', data)
+
+
+                    if (data.result === 'Operation succeeded') {
+                        toast.success(`The records duplication has been successfully executed.`, toastOptions.message);
+                        setShowSaveModal(false);
+                    } else if (Array.isArray(data.result)) {
+                        toast.error(`The record already exists: ${data.result?.join(", ")}. Please try again.`, toastOptions.message);
                     }
+
+
+
+
+                    
+                } else {
+                    // const data = await response1.json()
+                    // console.log(data);
+
+
+
+                    
+                    // if (data.result === 'exists_resource_save_name_result_exists') {
+                    //     toast.error(`이미 존재하는 이름입니다. 다시 시도해 주세요.`, toastOptions.message);
+                    // } else {
+                    //     toast.error(`리소스 데이터를 저장하는데 실패했어요. 다시 시도해 주세요.`, toastOptions.message);
+                    // }
                 }
             } catch (error) {
                 // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
