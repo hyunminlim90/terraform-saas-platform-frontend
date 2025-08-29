@@ -269,32 +269,3 @@ const DuplicateDraftToTargetModal: React.FC = () => {
 };
 
 export default DuplicateDraftToTargetModal;
-
-
-/**
- 
-// 실제 백엔드로 보낼 때 가공된 데이터. [ [{..}, {..}], [{..}, {..}] ] (백엔드에서 중첩 반복문으로 save 처리)
-
-받아야 할 목록.
-
-1. 변경할 리전.
-2. 변경할 어카운트.
-
-
-
-
-
-
-백엔드에서 위 0, 1, 2에 대한 exist 조회. (matchedToken 에 있는 어카운트 아이디, 클라언트로받은 리전코드 사용)
-복제
-테스트 케이스 
-1. 복제 후 중복 체크 (버전 하나씩 삭제하면서)
-
-
-start : apiContext fetch 부분 백엔드 작업 중
-
-
-
-
-
- */

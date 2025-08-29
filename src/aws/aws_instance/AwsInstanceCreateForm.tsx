@@ -9,6 +9,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import AddBoxIcon from '@mui/icons-material/AddBox';
 import { grey } from '@mui/material/colors';
 import { v4 as uuidv4 } from 'uuid';
+import { useLocation } from 'react-router-dom';
 
 import { AwsCreateFormProps } from '../../types/AwsCreateForm'
 
@@ -23,6 +24,8 @@ import { FormFieldHandleContext } from '../../context/FormFieldHandleContext';
 import { ControlledTextField } from '../../component/FormFields'
 
 const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, registerGetValues, onRendered }: AwsCreateFormProps ) => {
+
+    const location = useLocation();
 
     const { 
         createFormDataMap,
@@ -76,6 +79,10 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
             account_id: accountId,
             region: regionCode,
             id: uuidv4(),
+
+            /** Resource ID must be changed */
+
+            ...(location.pathname === '/aws/resource/create' && {instance_id: `create-only-${uuidv4().replace(/-/g, "").substring(0, 17)}`}), 
 
             /** Transform useFieldArray data and conditionally export values (default or actual values) */
 
@@ -702,6 +709,21 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
             []
     }
 
+    /** Declaration of conditional validation fields for interdependent parameters: ConditionalFields */
+
+    const amiLaunchTemplateConditionalFields = (formData: any) => {
+
+        if (formData.ami.trim() === '' && formData.lt_id.trim() === '' && formData.lt_name.trim() === '') {
+            return [
+                { field: '', name: 'ami', type: 'manual', message: 'One of ami, lt_id, or lt_name must be specified.', accoSetter: setBaseAccoIsOpen },
+                { field: '', name: 'lt_id', type: 'manual', message: 'One of ami, lt_id, or lt_name must be specified.', accoSetter: setBaseAccoIsOpen },
+                { field: '', name: 'lt_name', type: 'manual', message: 'One of ami, lt_id, or lt_name must be specified.', accoSetter: setBaseAccoIsOpen }
+            ]
+        }
+
+        return [];
+    }
+
     React.useEffect(() => {
         if (registerGetValues) {
             registerGetValues(() => {
@@ -738,6 +760,10 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                 ...networkInterfaceIdConditionalFields(formData),
                 ...rootTagsConditionalFields(formData),
                 ...volumeTagsConditionalFields(formData),
+
+                /** Declaration of conditional validation fields for interdependent parameters: ConditionalFields */
+
+                ...amiLaunchTemplateConditionalFields(formData),
 
                 ...tagsConditionalFields(formData)
             ],

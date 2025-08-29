@@ -87,27 +87,16 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
         startTokenExpirationTimer(expiresIn);
     };
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    /**
+     * 
+     * @param matchedToken 
+     * @param duplicateRegionCode 
+     * @param authUserIndex 
+     * @param tab 
+     * @param duplicateDraftRecords 
+     * 
+     * Aws Draft Version 을 복제하는 API 호출 템플릿
+     */
     const duplicateDraftFetchApi = async (
         matchedToken: Token,
         duplicateRegionCode: string,
@@ -160,73 +149,22 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 ]);
                 if (response1.ok) {
                     const data = await response1.json()
-
-
                     console.log('data: ', data)
-
-
                     if (data.result === 'Operation succeeded') {
                         toast.success(`The records duplication has been successfully executed.`, toastOptions.message);
                         setShowSaveModal(false);
                     } else if (Array.isArray(data.result)) {
                         toast.error(`The record already exists: ${data.result?.join(", ")}. Please try again.`, toastOptions.message);
                     }
-
-
-
-
-                    
                 } else {
-                    // const data = await response1.json()
-                    // console.log(data);
-
-
-
-                    
-                    // if (data.result === 'exists_resource_save_name_result_exists') {
-                    //     toast.error(`이미 존재하는 이름입니다. 다시 시도해 주세요.`, toastOptions.message);
-                    // } else {
-                    //     toast.error(`리소스 데이터를 저장하는데 실패했어요. 다시 시도해 주세요.`, toastOptions.message);
-                    // }
+                    const data = await response1.json()
+                    console.log(data);
                 }
             } catch (error) {
                 // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
             } finally {
             }
         };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     /**
      * 
@@ -292,6 +230,8 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     const data = response1.json()
                     toast.success(`[${tab}]   ›   ${resourceSaveName} 버전을 정상적으로 삭제했습니다.`, toastOptions.message);
                 } else {
+                    const data = response1.json()
+                    console.log(data);
                     toast.error(`[${tab}]   ›   ${resourceSaveName} 버전을 삭제하는데 실패했습니다. 다시 시도해 주세요.`, toastOptions.message);
                 }
             } catch (error) {
@@ -472,6 +412,8 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     toast.success(`임시 리소스 데이터를 정상적으로 불러왔어요.`, toastOptions.message);
 
                 } else {
+                    const data = await response1.json()
+                    console.log(data)
                     toast.error(`임시 리소스 데이터를 불러오는데 실패했어요. 다시 시도해 주세요.`, toastOptions.message);
                     setDraftVersion({});
                     setTab('');
