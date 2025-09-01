@@ -69,6 +69,9 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
         const filterParams = (arr: string[]) =>
             (arr ?? []).filter((item) => item !== '' && item !== '{{__:__}}' && !/^:/.test(item));
 
+        const filterKeepEmpty = (arr: string[]) =>
+            (arr ?? []).filter((item) => item !== '{{__:__}}' && !/^:/.test(item));
+
         {/** Flag Checkers */}
 
         const accountId = selectedAccount.split(',')[0];
@@ -86,29 +89,33 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
 
             /** Transform useFieldArray data and conditionally export values (default or actual values) */
 
-            ebs_delete_on_termination: filterParams(serializeKeyParams(formData?.ebs_delete_on_termination)),
+            ebs_delete_on_termination: filterKeepEmpty(serializeKeyParams(formData?.ebs_delete_on_termination)),
             ebs_device_name: isDuplicateMode || ebsDeviceNameSwitchValues ?
-                filterParams(serializeKeyParams(formData?.ebs_device_name)) : [],
-            ebs_encrypted: filterParams(serializeKeyParams(formData?.ebs_encrypted)),
-            ebs_iops: filterParams(serializeKeyParams(formData?.ebs_iops)),
-            ebs_kms_key_id: filterParams(serializeKeyParams(formData?.ebs_kms_key_id)),
-            snapshot_id: filterParams(serializeKeyParams(formData?.snapshot_id)),
+                filterKeepEmpty(serializeKeyParams(formData?.ebs_device_name)) : [],
+            ebs_encrypted: filterKeepEmpty(serializeKeyParams(formData?.ebs_encrypted)),
+            ebs_iops: filterKeepEmpty(serializeKeyParams(formData?.ebs_iops)),
+            ebs_kms_key_id: filterKeepEmpty(serializeKeyParams(formData?.ebs_kms_key_id)),
+            snapshot_id: filterKeepEmpty(serializeKeyParams(formData?.snapshot_id)),
             ebs_tags: isDuplicateMode || ebsTagsSwitchValues ?
                 filterParams(serializeKeyValueParams(formData?.ebs_tags, 'customIdArrayObjects')) : [],
-            ebs_throughput: filterParams(serializeKeyParams(formData?.ebs_throughput)),
-            ebs_volume_size: filterParams(serializeKeyParams(formData?.ebs_volume_size)),
-            ebs_volume_type: filterParams(serializeKeyParams(formData?.ebs_volume_type)),
+            ebs_throughput: filterKeepEmpty(serializeKeyParams(formData?.ebs_throughput)),
+            ebs_volume_size: filterKeepEmpty(serializeKeyParams(formData?.ebs_volume_size)),
+            ebs_volume_type: filterKeepEmpty(serializeKeyParams(formData?.ebs_volume_type)),
+
             ephemeral_device_name: isDuplicateMode || ephemeralDeviceNameSwitchValues ?
-                filterParams(serializeKeyParams(formData?.ephemeral_device_name)) : [],
-            no_device: filterParams(serializeKeyParams(formData?.no_device)),
-            virtual_name: filterParams(serializeKeyParams(formData?.virtual_name)),
+                filterKeepEmpty(serializeKeyParams(formData?.ephemeral_device_name)) : [],
+            no_device: filterKeepEmpty(serializeKeyParams(formData?.no_device)),
+            virtual_name: filterKeepEmpty(serializeKeyParams(formData?.virtual_name)),
+
             ipv6_addresses: filterParams(serializeKeyParams(formData?.ipv6_addresses)),
-            eni_delete_on_termination: filterParams(serializeKeyParams(formData?.eni_delete_on_termination)),
+
+            eni_delete_on_termination: filterKeepEmpty(serializeKeyParams(formData?.eni_delete_on_termination)),
             device_index: isDuplicateMode || deviceIndexSwitchValues ?
-                filterParams(serializeKeyParams(formData?.device_index)) : [],
-            network_card_index: filterParams(serializeKeyParams(formData?.network_card_index)),
+                filterKeepEmpty(serializeKeyParams(formData?.device_index)) : [],
+            network_card_index: filterKeepEmpty(serializeKeyParams(formData?.network_card_index)),
             network_interface_id: isDuplicateMode || networkInterfaceIdSwitchValues ?
-                filterParams(serializeKeyParams(formData?.network_interface_id)) : [],
+                filterKeepEmpty(serializeKeyParams(formData?.network_interface_id)) : [],
+
             root_tags: isDuplicateMode || rootTagsSwitchValues ?
                 serializeArrayToParams(formData?.root_tags) : {},
             secondary_private_ips: filterParams(serializeKeyParams(formData?.secondary_private_ips)),
@@ -131,6 +138,10 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                 return Object.keys(value).length !== 0;
             }
             return true;
+        };
+
+        const parseBoolean = (value: any): boolean => {
+            return value === true || value === 'true';
         };
           
         return {
@@ -163,10 +174,30 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
             network_interface_id: parseKeyValueParams(formData?.network_interface_id),
             network_interface_id_for_trigger: formData?.network_interface_id.some((value: any) => isMeaningfulValue(value)),
             root_tags: parseObjectToParams(formData?.root_tags),
+            root_tags_for_trigger: Object.keys(formData?.root_tags).some((value: any) => isMeaningfulValue(value)),
             secondary_private_ips: parseKeyValueParams(formData?.secondary_private_ips),
             security_groups: parseKeyValueParams(formData?.security_groups),
             volume_tags: parseObjectToParams(formData?.volume_tags),
+            volume_tags_for_trigger: Object.keys(formData?.volume_tags).some((value: any) => isMeaningfulValue(value)),
             vpc_security_group_ids: parseKeyValueParams(formData?.vpc_security_group_ids),
+
+            /** Convert to boolean value (due to a library issue) */
+
+            associate_public_ip_address: parseBoolean(formData.associate_public_ip_address),
+            disable_api_stop: parseBoolean(formData.disable_api_stop),
+            disable_api_termination: parseBoolean(formData.disable_api_termination),
+            ebs_optimized: parseBoolean(formData.ebs_optimized),
+            enable_primary_ipv6: parseBoolean(formData.enable_primary_ipv6),
+            enabled: parseBoolean(formData.enabled),
+            get_password_data: parseBoolean(formData.get_password_data),
+            hibernation: parseBoolean(formData.hibernation),
+            monitoring: parseBoolean(formData.monitoring),
+            enable_resource_name_dns_a_record: parseBoolean(formData.enable_resource_name_dns_a_record),
+            enable_resource_name_dns_aaaa_record: parseBoolean(formData.enable_resource_name_dns_aaaa_record),
+            root_delete_on_termination: parseBoolean(formData.root_delete_on_termination),
+            root_encrypted: parseBoolean(formData.root_encrypted),
+            source_dest_check: parseBoolean(formData.source_dest_check),
+            user_data_replace_on_change: parseBoolean(formData.user_data_replace_on_change),
 
             tags: parseObjectToParams(formData?.tags),
             tags_for_trigger: Object.keys(formData?.tags).some((value: any) => isMeaningfulValue(value))
@@ -724,6 +755,19 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
         return [];
     }
 
+    const instanceTypeLaunchTemplateConditionalFields = (formData: any) => {
+
+        if (formData.instance_type.trim() === '' && formData.lt_id.trim() === '' && formData.lt_name.trim() === '') {
+            return [
+                { field: '', name: 'instance_type', type: 'manual', message: 'One of instance_type, lt_id, or lt_name must be specified.', accoSetter: setBaseAccoIsOpen },
+                { field: '', name: 'lt_id', type: 'manual', message: 'One of instance_type, lt_id, or lt_name must be specified.', accoSetter: setBaseAccoIsOpen },
+                { field: '', name: 'lt_name', type: 'manual', message: 'One of instance_type, lt_id, or lt_name must be specified.', accoSetter: setBaseAccoIsOpen }
+            ]
+        }
+
+        return [];
+    }
+
     React.useEffect(() => {
         if (registerGetValues) {
             registerGetValues(() => {
@@ -764,6 +808,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                 /** Declaration of conditional validation fields for interdependent parameters: ConditionalFields */
 
                 ...amiLaunchTemplateConditionalFields(formData),
+                ...instanceTypeLaunchTemplateConditionalFields(formData),
 
                 ...tagsConditionalFields(formData)
             ],
