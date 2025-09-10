@@ -3,10 +3,19 @@ import { Tooltip } from '@mui/material';
 
 import '../css/aws-resource-update-page.css';
 
+import { GlobalContext } from '../context/GlobalContext';
 import { SearchContext } from '../context/SearchContext';
 import { AwsResourceFormSliderContext } from '../context/AwsResourceFormSliderContext';
 
 const AwsResourceFormHeaderSearch: React.FC = () => {
+
+    const {        
+        createFormKeys,
+        
+        setFormDefaultValuesMap,
+
+        getFormValuesRef
+    } = React.useContext(GlobalContext);
 
     const {
         showSearchForm,
@@ -38,9 +47,23 @@ const AwsResourceFormHeaderSearch: React.FC = () => {
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter') {
                                         e.preventDefault();
-                                        handleFormSearch();;
+                                        handleFormSearch();
                                     }
                                 }}
+                                onFocus={() => {
+                                    const filteredValues = Object.entries(getFormValuesRef.current)
+                                        .filter(([key]) => createFormKeys.includes(Number(key)))
+                                        .reduce((acc, [id, getter]) => {
+                                            if (typeof getter === 'function') {
+                                                acc[Number(id)] = getter();
+                                            }
+                                            return acc;
+                                        }, {} as Record<number, any>);
+
+                                    setFormDefaultValuesMap((prev) => ({ ...prev, ...filteredValues }));
+                                    
+                                    console.log('filteredValues: ', filteredValues)
+                                }}                            
                             />
                         </Tooltip>
                     </div>

@@ -27,14 +27,15 @@ export const SearchProvider = ({ children }: SearchProviderProps) => {
 
         draftVersion,
 
+        createFormKeys,
         setCreateFormKeys,
         
         setCurrentFormIndex,
 
-        setFormDefaultValuesMap
+        formDefaultValuesMap
     } = React.useContext(GlobalContext);
 
-    const [searchTerm, setSearchTerm] = React.useState('');
+    const [searchTerm, setSearchTerm]         = React.useState('');
 
     React.useEffect(() => {
         setSearchTerm('');
@@ -94,19 +95,25 @@ export const SearchProvider = ({ children }: SearchProviderProps) => {
     }, [resource, tab, searchTerm]);
 
     const handleFormSearch = () => {
-        const items = filteredResourceFormItems;
 
-        const keys: number[] = [];
-        const newFormDefaultValuesMap: Record<number, any> = {};
+        let filteredResourceFormKeys: number[];
 
-        items.forEach((item: any, i: number) => {
-            const key = Date.now() + Math.random();
-            keys.push(key);
-            newFormDefaultValuesMap[key] = item;
-        });
+        if (!searchTerm.trim()) {
+            filteredResourceFormKeys = Object.keys(formDefaultValuesMap || {}).map((k) => Number(k))
+        } else {
+            filteredResourceFormKeys = createFormKeys.filter((key) => {
+                const item = formDefaultValuesMap?.[key];
+                if (!item) { return false };
 
-        setCreateFormKeys(keys);
-        setFormDefaultValuesMap(newFormDefaultValuesMap);
+                return Object.entries(item?.tags || {})
+                    .map(([key, value]) => `${key} ${value}`)
+                    .join(' ')
+                    .toLowerCase()
+                    .includes(searchTerm.toLowerCase());
+            });
+        }
+
+        setCreateFormKeys(filteredResourceFormKeys);
         setCurrentFormIndex(0);
     }
 

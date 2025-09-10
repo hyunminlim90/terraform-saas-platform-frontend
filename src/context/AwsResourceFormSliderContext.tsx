@@ -1,5 +1,6 @@
 import React from 'react';
 import { toast } from 'react-toastify';
+import { v4 as uuidv4 } from 'uuid';
 
 import { AwsResourceFormSliderProviderProps, AwsResourceFormSliderContextType } from '../types/context/AwsResourceFormSliderContext'
 
@@ -37,7 +38,9 @@ export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSlide
 
         getFormValuesRef, 
 
-        setFormDefaultValuesMap
+        setFormDefaultValuesMap,
+
+        tab
     } = React.useContext(GlobalContext);
 
     const {
@@ -64,8 +67,32 @@ export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSlide
             console.error(`${currentKey} 키에 리소스 생성 입력 폼 값이 등록되지 않았습니다.`);
             return;
         }
+
+        /** Declaration section for parameter initialization pre-processing */
+
+        const createOnlyValue = `create-only-${uuidv4().replace(/-/g, "").substring(0, 17)}`;
         
-        const currentValues = getFormValues();
+        const formValues = getFormValues();
+        const { 
+            ipv6_addresses = [],
+            network_interface_id = [],
+            secondary_private_ips = []
+        } = formValues;
+
+        const currentValues = {
+            ...getFormValues(),
+
+            /** Initialize module_id and creation-related parameters when duplicating a slide in createForm. */
+
+            ...(tab === 'awsInstance' && { 
+                instance_id: createOnlyValue,
+                
+                private_ip: '',
+                ipv6_addresses: Array(ipv6_addresses.length).fill(''),
+                network_interface_id: Array(network_interface_id.length).fill(''),
+                secondary_private_ips: Array(secondary_private_ips.length).fill(''),
+            })
+        };
         
         const newKey = Date.now() + Math.random();
         

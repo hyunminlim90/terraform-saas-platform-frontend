@@ -92,7 +92,7 @@ const AwsResourceFormHeaderLeft: React.FC = () => {
 
     return (
         <>
-            <Tooltip title="+ 리소스 복제" placement="top">
+            <Tooltip title="+ Duplicate Resource" placement="top">
                 <IconButton 
                     disableRipple
                     sx={{ boxSizing: 'border-box', alignItems: 'flex-start' }} 
@@ -102,7 +102,7 @@ const AwsResourceFormHeaderLeft: React.FC = () => {
                 </IconButton>
             </Tooltip>
 
-            <Tooltip title="전체 저장" placement="top">
+            <Tooltip title="Save All" placement="top">
                 <IconButton 
                     disableRipple
                     sx={{ boxSizing: 'border-box', alignItems: 'flex-start' }} 
@@ -112,7 +112,7 @@ const AwsResourceFormHeaderLeft: React.FC = () => {
                 </IconButton>
             </Tooltip>
 
-            <Tooltip title="전체 삭제" placement="top">
+            <Tooltip title="Delete All" placement="top">
                 <IconButton 
                     disableRipple
                     sx={{ boxSizing: 'border-box', alignItems: 'flex-start' }} 
