@@ -76,7 +76,15 @@ export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSlide
         const { 
             ipv6_addresses = [],
             network_interface_id = [],
-            secondary_private_ips = []
+            secondary_private_ips = [],
+
+            root_volume_type = '',
+            root_iops = '',
+            root_throughput = '',
+
+            ebs_volume_type = [],
+            ebs_iops = [],
+            ebs_throughput = []
         } = formValues;
 
         const currentValues = {
@@ -91,6 +99,16 @@ export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSlide
                 ipv6_addresses: Array(ipv6_addresses.length).fill(''),
                 network_interface_id: Array(network_interface_id.length).fill(''),
                 secondary_private_ips: Array(secondary_private_ips.length).fill(''),
+
+                root_iops: root_volume_type === 'gp2' ? '' : root_iops,
+                root_throughput: root_volume_type === 'gp2' ? '' : root_throughput,
+
+                ebs_iops: ebs_volume_type.map((type: string, idx: number) => {
+                    return type === 'gp2' ? '' : (ebs_iops[idx] ?? '')
+                }),
+                ebs_throughput: ebs_volume_type.map((type: string, idx: number) => {
+                    return type === 'gp2' ? '' : (ebs_throughput[idx] ?? '')
+                })
             })
         };
         
