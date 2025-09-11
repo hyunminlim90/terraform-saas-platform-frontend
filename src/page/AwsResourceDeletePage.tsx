@@ -98,7 +98,19 @@ const AwsResourceDeletePage: React.FC = () => {
         }
     }, [tab, searchTerm]);
 
-    const deleteResourceItem = (idToDelete: string, tagName: string) => {
+    /** Declaration using module_id based on the selected tab */
+
+    const tabIdMap: Record<string, string> = {
+        awsLbListenerRule: 'id',
+        awsInstance: 'instance_id'
+    };
+
+    const deleteResourceItem = (item: Record<string, any>) => {
+        if (!tab || !item) { return; }
+
+        const idKey = tabIdMap[tab] || 'id';
+        if (!item[idKey]) { return; }
+
         try {
             setResource((prevResource) => {
                 if (!prevResource || !tab) {
@@ -112,20 +124,17 @@ const AwsResourceDeletePage: React.FC = () => {
                     return prevResource;
                 }
 
-                const toDelete = prevList.find((item) => item.id === idToDelete);
-                const filteredList = prevList.filter((item) => item.id !== idToDelete);
+                const toDelete = prevList.find((i) => i[idKey] === item[idKey]);
+                const filteredList = prevList.filter((i) => i[idKey] !== item[idKey]);
         
                 if (filteredList.length === prevList.length) {
                 } else {
                     if (toDelete) {
-                        const clonedToDelete = cloneDeep(toDelete);
-                        const camelCasedToDelete = convertTopLevelKeysToCamelCase(clonedToDelete);
-
                         setResourcesToDelete((prev) => {
                             if (!prev) {
-                                return [camelCasedToDelete];
+                                return [toDelete];
                             }
-                            return [...prev, camelCasedToDelete];
+                            return [...prev, toDelete];
                         });
                     }
                 }
@@ -137,24 +146,27 @@ const AwsResourceDeletePage: React.FC = () => {
             });
         } catch (error) {
         }
-        toast.info(`${tagName || ''} 리소스를 삭제 리스트에 추가했어요.`, toastOptions.message);
+        toast.info(`${item.tags?.Name || ''} Resource has been added to the deletion list.`, toastOptions.message);
     };
 
-    const handleUndoDelete = (idToRestore: string) => {
+    const handleUndoDelete = (item: Record<string, any>) => {
+        const idKey = tabIdMap[tab] || 'id';
+        if (!item[idKey]) { return; }
+
         if (!tab || !resource || !Array.isArray(resourcesToDelete)) {
-            toast.error("리소스 상태가 유효하지 않습니다.", toastOptions.message);
+            toast.error("Resource state is invalid.", toastOptions.message);
             return;
         }
-    
-        const itemToRestore = resourcesToDelete.find((item) => item.id === idToRestore);
+
+        const itemToRestore = resourcesToDelete.find((i) => i[idKey] === item[idKey]);
         if (!itemToRestore) {
-            toast.error("되돌릴 리소스를 찾을 수 없습니다.", toastOptions.message);
+            toast.error("Resource to restore could not be found.", toastOptions.message);
             return;
         }
     
         setResourcesToDelete((prev) => {
             if (!Array.isArray(prev)) return prev;
-            return prev.filter((item) => item.id !== idToRestore);
+            return prev.filter((i) => i[idKey] !== item[idKey]);
         });
     
         setResource((prev) => {
@@ -165,12 +177,12 @@ const AwsResourceDeletePage: React.FC = () => {
             };
         });
     
-        toast.info(`${itemToRestore.tags?.Name || ''} 리소스를 복원했어요.`, toastOptions.message);
+        toast.info(`${itemToRestore.tags?.Name || ''} resource has been restored.`, toastOptions.message);
     };
     
     const handleUndoAll = () => {
         if (!tab || !resource || !Array.isArray(resourcesToDelete)) return;
-    
+
         setResource((prev) => {
             const newList = [...(prev?.[tab] || []), ...resourcesToDelete];
             return {
@@ -179,7 +191,7 @@ const AwsResourceDeletePage: React.FC = () => {
             };
         });
         setResourcesToDelete([]);
-        toast.info("모든 리소스를 복원했어요.", toastOptions.message);
+        toast.info("All resources have been restored.", toastOptions.message);
     };
 
     React.useEffect(() => {
@@ -210,7 +222,7 @@ const AwsResourceDeletePage: React.FC = () => {
                                         : 
                                         ''
                                 }
-                                &nbsp;리소스 목록
+                                &nbsp;Resource Information
                             </h2>
 
                             {/* ⭐ 검색 입력창 */}
@@ -225,25 +237,25 @@ const AwsResourceDeletePage: React.FC = () => {
                                             setItemsPerPage(Number(e.target.value));
                                         }}
                                     >
-                                        <option value={5}>5개</option>
-                                        <option value={10}>10개</option>
-                                        <option value={25}>25개</option>
-                                        <option value={50}>50개</option>
-                                        <option value={100}>100개</option>
+                                        <option value={5}>5 items</option>
+                                        <option value={10}>10 items</option>
+                                        <option value={25}>25 items</option>
+                                        <option value={50}>50 items</option>
+                                        <option value={100}>100 items</option>
                                     </select>
                                 </div>
                                 <div className='aws-resource-delete-page-search center'>
                                     <input
                                         className="aws-resource-delete-page-search-content-input"
                                         type="text"
-                                        placeholder="🔍 태그 검색..."
+                                        placeholder="🔍 Search by tag..."
                                         value={searchTerm}
                                         onChange={(e) => setSearchTerm(e.target.value)}
                                     />
                                 </div>
                                 <div className='aws-resource-delete-page-search right'>
                                     <p  className='aws-resource-delete-page-search-resource-count-p'>
-                                        (전체: {resource?.[tab]?.length || 0})
+                                        (Total: {resource?.[tab]?.length || 0})
                                     </p>
                                 </div>
                             </div>
@@ -251,10 +263,10 @@ const AwsResourceDeletePage: React.FC = () => {
                             <table className="aws-resource-delete-page-table">
                                 <thead>
                                     <tr>
-                                        <th>일련 번호</th>
-                                        <th>태그 이름</th>
-                                        <th>리소스 아이디</th>
-                                        <th>리소스 제거</th>
+                                        <th>Serial Number</th>
+                                        <th>Tag Name</th>
+                                        <th>Resource Details</th>
+                                        <th>Remove Resource</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -263,7 +275,7 @@ const AwsResourceDeletePage: React.FC = () => {
                                             (
                                                 <tr>
                                                      <td colSpan={5} style={{ textAlign: 'center', padding: '10px' }}>
-                                                        <strong>데이터가 없습니다.</strong>
+                                                        <strong>No data available.</strong>
                                                     </td>
                                                 </tr>
                                             )
@@ -271,13 +283,20 @@ const AwsResourceDeletePage: React.FC = () => {
                                             (
                                                 paginate(filteredResourceItems, currentPage, itemsPerPage).map((item, index) => (
                                                     <tr key={index}>
-                                                        <td>{String(filteredResourceItems.findIndex(i => i.id === item.id) + 1).padStart(3, '0')}</td>
-
                                                         {
-                                                            tab === 'awsLbListenerRule' && (
+                                                            tab === 'awsLbListenerRule' ? (
                                                                 <>
+                                                                    <td>{String(filteredResourceItems.findIndex(i => i.id === item.id) + 1).padStart(3, '0')}</td>
                                                                     <td>{item.tags?.Name || ''}</td>
                                                                     <td>로드밸런서: {item.listener_arn?.split("/")[2] || ''} 리스너: {item.listener_arn?.split("/").pop() || ''} 규칙: {item.id || ''}</td>
+                                                                </>
+                                                            )
+                                                            :
+                                                            tab === 'awsInstance' && (
+                                                                <>
+                                                                    <td>{String(filteredResourceItems.findIndex(i => i.instance_id === item.instance_id) + 1).padStart(3, '0')}</td>
+                                                                    <td>{item.tags?.Name || ''}</td>
+                                                                    <td>id: {item.instance_id || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ip: {item.private_ip || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;type: {item.instance_type || ''}</td>
                                                                 </>
                                                             )
                                                         }
@@ -285,9 +304,9 @@ const AwsResourceDeletePage: React.FC = () => {
                                                         <td>
                                                             <button 
                                                                 className="aws-resource-delete-page-delete-btn"
-                                                                onClick={() => { deleteResourceItem(item.id || '', item.tags?.Name || ''); }}
+                                                                onClick={() => { deleteResourceItem(item); }}
                                                             >
-                                                                삭제 추가
+                                                                Remove
                                                             </button>
                                                         </td>
                                                     </tr>
@@ -305,14 +324,14 @@ const AwsResourceDeletePage: React.FC = () => {
                                             disabled={currentPage === 1}
                                             onClick={() => setCurrentPage(prev => prev - 1)}
                                         >
-                                            ◀ 이전
+                                            ◀ Prev
                                         </button>
                                         <span style={{ margin: '0 10px' }}>{currentPage}</span>
                                         <button 
                                             disabled={ !tab || !(tab in resource) || currentPage >= Math.ceil((resource[tab]?.length) / itemsPerPage) }
                                             onClick={() => setCurrentPage(prev => prev + 1)}
                                         >
-                                            다음 ▶
+                                            Next ▶
                                         </button>
                                     </div>
                                 )
@@ -326,16 +345,16 @@ const AwsResourceDeletePage: React.FC = () => {
                                     <div className="aws-resource-delete-page-delete-list-header-box">
                                         <div className='aws-resource-delete-page-delete-list-header left' />
                                         <div className='aws-resource-delete-page-delete-list-header center'>
-                                            <h3>🗑 삭제 예정 리소스 목록</h3>
+                                            <h3>🗑 Resources to be Deleted</h3>
                                         </div>
                                         <div className='aws-resource-delete-page-delete-list-header right'>
-                                            <p className='aws-resource-delete-page-delete-list-header-count-p'>(전체: {resourcesToDelete?.length || 0})</p>
+                                            <p className='aws-resource-delete-page-delete-list-header-count-p'>(Added: {resourcesToDelete?.length || 0})</p>
                                             <button
                                                 className='aws-resource-delete-page-delete-list-header-restore-all-btn'
                                                 style={{ marginTop: 0 }}
                                                 onClick={handleUndoAll}
                                             >
-                                                🔁 전체 복원
+                                                🔁 Restore All
                                             </button>
                                         </div>
                                     </div>
@@ -344,10 +363,10 @@ const AwsResourceDeletePage: React.FC = () => {
                                     <table className="aws-resource-delete-page-delete-list-table">
                                         <thead>
                                             <tr>
-                                                <th>일련 번호</th>
-                                                <th>태그 이름</th>
-                                                <th>리소스 아이디</th>
-                                                <th>되돌리기</th>
+                                                <th>Serial Number</th>
+                                                <th>Tag Name</th>
+                                                <th>Resource Details</th>
+                                                <th>Restore Resource</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -356,7 +375,7 @@ const AwsResourceDeletePage: React.FC = () => {
                                                     (
                                                         <tr>
                                                             <td colSpan={4} style={{ textAlign: 'center', padding: '10px' }}>
-                                                                <strong>데이터가 없습니다.</strong>
+                                                                <strong>No data available.</strong>
                                                             </td>
                                                         </tr>
                                                     )
@@ -367,10 +386,17 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                 <td>{String(index + 1).padStart(3, '0')}</td>
                 
                                                                 {
-                                                                    tab === 'awsLbListenerRule' && (
+                                                                    tab === 'awsLbListenerRule' ? (
                                                                         <>
                                                                             <td>{item.tags?.Name || ''}</td>
-                                                                            <td>로드밸런서: {item.listenerArn?.split("/")[2] || ''} 리스너: {item.listenerArn?.split("/").pop() || ''} 규칙: {item.id || ''}</td>
+                                                                            <td>로드밸런서: {item.listener_arn?.split("/")[2] || ''} 리스너: {item.listener_arn?.split("/").pop() || ''} 규칙: {item.id || ''}</td>
+                                                                        </>
+                                                                    )
+                                                                    :
+                                                                    tab === 'awsInstance' && (
+                                                                        <>
+                                                                            <td>{item.tags?.Name || ''}</td>
+                                                                            <td>id: {item.instance_id || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ip: {item.private_ip || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;type: {item.instance_type || ''}</td>
                                                                         </>
                                                                     )
                                                                 }
@@ -378,9 +404,9 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                 <td>
                                                                     <button
                                                                         className="aws-resource-delete-page-delete-list-table-undo-btn"
-                                                                        onClick={() => handleUndoDelete(item.id)}
+                                                                        onClick={() => handleUndoDelete(item)}
                                                                     >
-                                                                        복원
+                                                                        Restore
                                                                     </button>
                                                                 </td>
                                                             </tr>
@@ -396,24 +422,26 @@ const AwsResourceDeletePage: React.FC = () => {
                                         <button
                                             onClick={() => { 
                                                 if (!Array.isArray(resourcesToDelete) || resourcesToDelete.length === 0) {
-                                                    toast.error("삭제할 리소스가 없습니다. 다시 시도해 주세요.", toastOptions.message);
+                                                    toast.error("No resources are available for deletion. Please try again.", toastOptions.message);
                                                     return;
                                                 }
-                                                handleTofuCmd(resourcesToDelete, 'plan-destroy', '플랜');
+                                                const clonedItems = cloneDeep(resourcesToDelete).map((obj) => convertTopLevelKeysToCamelCase(obj));
+                                                handleTofuCmd(clonedItems, 'plan-destroy', 'Plan');
                                             }}
                                         >
-                                            📝 플랜&nbsp;&nbsp;
+                                            📝 Plan&nbsp;&nbsp;
                                         </button>
                                         <button
                                             onClick={() => { 
                                                 if (!Array.isArray(resourcesToDelete) || resourcesToDelete.length === 0) {
-                                                    toast.error("삭제할 리소스가 없습니다. 다시 시도해 주세요.", toastOptions.message);
+                                                    toast.error("No resources are available for deletion. Please try again.", toastOptions.message);
                                                     return;
                                                 }
-                                                handleTofuCmd(resourcesToDelete, 'destroy', '파괴');
+                                                const clonedItems = cloneDeep(resourcesToDelete).map((obj) => convertTopLevelKeysToCamelCase(obj));
+                                                handleTofuCmd(clonedItems, 'destroy', 'Destroy');
                                             }}
                                         >
-                                            ⚠️ 파괴&nbsp;&nbsp;
+                                            ⚠️ Destroy&nbsp;&nbsp;
                                         </button>
                                     </div>
                                 </div>
