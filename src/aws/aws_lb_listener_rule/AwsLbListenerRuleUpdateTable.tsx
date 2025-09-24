@@ -34,7 +34,7 @@ const AwsLbListenerRuleUpdateTable: React.FC = () => {
         <>
             <thead>
                 <tr>
-                    <th>일련 번호</th>
+                    <th>Serial Number</th>
                     {
                         awsLbListenerRuleColumns.map(
                             (col, index) => (

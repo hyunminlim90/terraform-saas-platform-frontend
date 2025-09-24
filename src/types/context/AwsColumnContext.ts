@@ -5,4 +5,5 @@ export interface AwsColumnProviderProps {
 export interface AwsColumnContextType {
     awsLbListenerRuleColumns: string[];
     awsInstanceColumns: string[];
+    awsEcsTaskDefinitionColumns: string[];
 }

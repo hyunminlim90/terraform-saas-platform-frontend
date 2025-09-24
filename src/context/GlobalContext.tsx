@@ -26,12 +26,16 @@ export const GlobalContext = React.createContext<GlobalContextType>({
     authPassword: '',
     authSetPassword: () => {},
 
+    /** CSRF 토큰 공유 */
+
     awsCloudStsCsrfToken: '',
     setAwsCloudStsCsrfToken: () => {},
     awsCloudLbListenerRuleCsrfToken: '',
     setAwsCloudLbListenerRuleCsrfToken: () => {},
     awsCloudInstanceCsrfToken: '',
     setAwsCloudInstanceCsrfToken: () => {},
+    awsCloudEcsTaskDefinitionCsrfToken: '',
+    setAwsCloudEcsTaskDefinitionCsrfToken: () => {},
 
     startTokenExpirationTimer: (expiresIn: number) => {},
 
@@ -107,9 +111,12 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
     const [tokens, setTokens]             = React.useState<Token[]>([]);
     const [draftVersion, setDraftVersion] = React.useState<Record<string, any[]> | null>(null);
 
-    const [awsCloudStsCsrfToken, setAwsCloudStsCsrfToken]                       = React.useState<string>('');
-    const [awsCloudLbListenerRuleCsrfToken, setAwsCloudLbListenerRuleCsrfToken] = React.useState<string>('');
-    const [awsCloudInstanceCsrfToken, setAwsCloudInstanceCsrfToken]             = React.useState<string>('');
+    /** CSRF 토큰 저장 */
+
+    const [awsCloudStsCsrfToken, setAwsCloudStsCsrfToken]                             = React.useState<string>('');
+    const [awsCloudLbListenerRuleCsrfToken, setAwsCloudLbListenerRuleCsrfToken]       = React.useState<string>('');
+    const [awsCloudInstanceCsrfToken, setAwsCloudInstanceCsrfToken]                   = React.useState<string>('');
+    const [awsCloudEcsTaskDefinitionCsrfToken, setAwsCloudEcsTaskDefinitionCsrfToken] = React.useState<string>('');
 
     const [resource, setResource]                         = React.useState<Record<string, any> | null>(null);
     const [resourcesToDelete, setResourcesToDelete]       = React.useState<Record<string, any>[] | null>(null);
@@ -136,6 +143,8 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             
             loginStatusFetchApi();
 
+            /** 페이지 변경 시 CSRF 토큰 api 호출 */
+
             csrfTokenFetchApi (
                 'java-sts.opentofu.click:2443',
                 '/api/v1/auth/csrf-token'
@@ -148,10 +157,17 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                 'java-instance.opentofu.click:6443',
                 '/api/v1/auth/csrf-token'
             );
+            csrfTokenFetchApi (
+                'java-ecs-task-definition.opentofu.click:7443',
+                '/api/v1/auth/csrf-token'
+            );
         } 
     }, [location]);
 
     React.useEffect(() => {
+
+        /** 컴포넌트 마운트 시 CSRF 토큰 api 호출 */
+
         csrfTokenFetchApi (
             'java-sts.opentofu.click:2443',
             '/api/v1/auth/csrf-token'
@@ -164,14 +180,22 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             'java-instance.opentofu.click:6443',
             '/api/v1/auth/csrf-token'
         );
+        csrfTokenFetchApi (
+            'java-ecs-task-definition.opentofu.click:7443',
+            '/api/v1/auth/csrf-token'
+        );
         loginStatusFetchApi();
     }, []);
 
     React.useEffect(() => {
         if (!isLoggedInRef.current) {
+
+            /** 로그아웃 시 CSRF 토큰 초기화 */
+
             setAwsCloudStsCsrfToken('');
             setAwsCloudLbListenerRuleCsrfToken('');
             setAwsCloudInstanceCsrfToken('');
+            setAwsCloudEcsTaskDefinitionCsrfToken('');
         }
     }, [isLoggedInRef]); 
 
@@ -221,6 +245,9 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
 
     const resolveResourceApiConfig = (resourceType: string): ApiConfig => {
         switch (resourceType) {
+
+            /** api 호출 메타 정보 맵핑 */
+
             case 'awsLbListenerRule':
                 return {
                     fetchDomain: 'java-lb-listener-rule.opentofu.click:5443',
@@ -232,6 +259,12 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                     fetchDomain: 'java-instance.opentofu.click:6443',
                     fetchUrl: 'aws_instance',
                     csrf: awsCloudInstanceCsrfToken
+                };
+            case 'awsEcsTaskDefinition':
+                return {
+                    fetchDomain: 'java-ecs-task-definition.opentofu.click:7443',
+                    fetchUrl: 'aws_ecs_task_definition',
+                    csrf: awsCloudEcsTaskDefinitionCsrfToken
                 };
             
             default:
@@ -387,6 +420,9 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                 if (csrfToken) {
                     console.log(`The CSRF token has been successfully retrieved. (from ${fetchDomain}${fetchUrl})`);
                     switch (fetchDomain) {
+
+                        /** api 호출 응답 헤더에서 가져온 CSRF 토큰 저장 */
+
                         case 'java-sts.opentofu.click:2443':
                             setAwsCloudStsCsrfToken(csrfToken);
                             return;
@@ -396,6 +432,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                         case 'java-instance.opentofu.click:6443':
                             setAwsCloudInstanceCsrfToken(csrfToken);
                             return;
+                        case 'java-ecs-task-definition.opentofu.click:7443':
+                            setAwsCloudEcsTaskDefinitionCsrfToken(csrfToken);
+                            return;
+
                         default:
                             return;
                     };
@@ -440,6 +480,8 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             setAwsCloudLbListenerRuleCsrfToken,
             awsCloudInstanceCsrfToken,
             setAwsCloudInstanceCsrfToken,
+            awsCloudEcsTaskDefinitionCsrfToken,
+            setAwsCloudEcsTaskDefinitionCsrfToken,
 
             startTokenExpirationTimer,
 

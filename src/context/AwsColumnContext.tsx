@@ -4,7 +4,8 @@ import { AwsColumnProviderProps, AwsColumnContextType } from '../types/context/A
 
 export const AwsColumnContext = React.createContext<AwsColumnContextType>({
     awsLbListenerRuleColumns: [],
-    awsInstanceColumns: []
+    awsInstanceColumns: [],
+    awsEcsTaskDefinitionColumns: []
 });
 
 export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
@@ -143,11 +144,61 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
         'tags'
     ];
 
+    const awsEcsTaskDefinitionColumns = [
+        'name',
+        'container_definitions',
+        'cpu',
+        'enable_fault_injection',
+        'size_in_gib',
+        'execution_role_arn',
+        'family',
+        'ipc_mode',
+        'memory',
+        'network_mode',
+        'pid_mode',
+        'expression',
+        'constraints_type',
+        'container_name',
+        'proxy_type',
+        'AppPorts',
+        'EgressIgnoredIPs',
+        'IgnoredUID',
+        'ProxyEgressPort',
+        'ProxyIngressPort',
+        'region',
+        'requires_compatibilities',
+        'operating_system_family',
+        'cpu_architecture',
+        'skip_destroy',
+        'task_role_arn',
+        'track_latest',
+        'volume_name',
+        'host_path',
+        'configure_at_launch',
+        'autoprovision',
+        'driver',
+        'scope',
+        'labels',
+        'driver_opts',
+        'efs_file_system_id',
+        'efs_root_directory',
+        'transit_encryption',
+        'transit_encryption_port',
+        'access_point_id',
+        'iam',
+        'fsx_file_system_id',
+        'fsx_root_directory',
+        'credentials_parameter',
+        'domain',
+        'tags'
+    ];
+
     // console.log("AwsColumnContext 렌더링됨");
     return (
         <AwsColumnContext.Provider value={{
             awsLbListenerRuleColumns,
-            awsInstanceColumns
+            awsInstanceColumns,
+            awsEcsTaskDefinitionColumns
         }}> 
             {children} 
         </AwsColumnContext.Provider>

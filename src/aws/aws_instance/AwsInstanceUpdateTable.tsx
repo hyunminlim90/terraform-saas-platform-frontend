@@ -34,7 +34,7 @@ const AwsInstanceUpdateTable: React.FC = () => {
         <>
             <thead>
                 <tr>
-                    <th>일련 번호</th>
+                    <th>Serial Number</th>
                     {
                         awsInstanceColumns.map(
                             (col, index) => (

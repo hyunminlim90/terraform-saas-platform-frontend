@@ -31,6 +31,8 @@ export type GlobalContextType = {
     authPassword: string;
     authSetPassword: React.Dispatch<React.SetStateAction<string>>;
 
+    /** CSRF 토큰 공유 타입 */
+
     awsCloudStsCsrfToken: string;
     setAwsCloudStsCsrfToken: React.Dispatch<React.SetStateAction<string>>;
 
@@ -39,6 +41,9 @@ export type GlobalContextType = {
 
     awsCloudInstanceCsrfToken: string;
     setAwsCloudInstanceCsrfToken: React.Dispatch<React.SetStateAction<string>>;
+
+    awsCloudEcsTaskDefinitionCsrfToken: string;
+    setAwsCloudEcsTaskDefinitionCsrfToken: React.Dispatch<React.SetStateAction<string>>;
 
     startTokenExpirationTimer: (expiresIn: number) => void;
 

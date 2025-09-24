@@ -928,6 +928,9 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                         setTimeout(() => {
                             toast.success('🎉 로그인에 성공했습니다! 즐겁게 이용해주세요 :)', toastOptions.message);
                         }, 100);
+
+                        /** 로그인 시 CSRF 토큰 호출 api */
+
                         csrfTokenFetchApi(
                             'java-sts.opentofu.click:2443',
                             '/api/v1/auth/csrf-token'
@@ -938,6 +941,10 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                         );
                         csrfTokenFetchApi (
                             'java-instance.opentofu.click:6443',
+                            '/api/v1/auth/csrf-token'
+                        );
+                        csrfTokenFetchApi (
+                            'java-ecs-task-definition.opentofu.click:7443',
                             '/api/v1/auth/csrf-token'
                         );
                     }
