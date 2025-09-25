@@ -31,57 +31,50 @@ const AwsEcsTaskDefinitionUpdateRows: React.FC<EditableTdProps> = ({ index, rule
 
             {/** 테이블 바디 작업 (랜더 밸류 기능만) */}
 
-            
-            
-            container_definitions
-            cpu
-            enable_fault_injection
-            size_in_gib
-            execution_role_arn
-            family
-            ipc_mode
-            memory
-            network_mode
-            pid_mode
-            expression
-            constraints_type
-            container_name
-            proxy_type
-            AppPorts
-            EgressIgnoredIPs
-            IgnoredUID
-            ProxyEgressPort
-            ProxyIngressPort
-            region
-            requires_compatibilities
-            operating_system_family
-            cpu_architecture
-            skip_destroy
-            task_role_arn
-            track_latest
-            volume_name
-            host_path
-            configure_at_launch
-            autoprovision
-            driver
-            scope
-            labels
-            driver_opts
-            efs_file_system_id
-            efs_root_directory
-            transit_encryption
-            transit_encryption_port
-            access_point_id
-            iam
-            fsx_file_system_id
-            fsx_root_directory
-            credentials_parameter
-            domain
-            
-
-
-
-
+            { editableTd(index, 'container_definitions', rule.container_definitions || '', () => {}, '') }
+            { editableTd(index, 'cpu', rule.cpu || '', () => {}, '') }
+            { editableTd(index, 'enable_fault_injection', rule.enable_fault_injection? 'true' : 'false', () => {}, '') }
+            { editableTd(index, 'size_in_gib', rule.size_in_gib || '', () => {}, '') }
+            { editableTd(index, 'execution_role_arn', rule.execution_role_arn || '', () => {}, '') }
+            { editableTd(index, 'family', rule.family || '', () => {}, '') }
+            { editableTd(index, 'ipc_mode', rule.ipc_mode || '', () => {}, '') }
+            { editableTd(index, 'memory', rule.memory || '', () => {}, '') }
+            { editableTd(index, 'network_mode', rule.network_mode || '', () => {}, '') }
+            { editableTd(index, 'pid_mode', rule.pid_mode || '', () => {}, '') }
+            { editableTd(index, 'expression', rule.expression?.join('\n') || '', () => {}, '') }
+            { editableTd(index, 'constraints_type', rule.constraints_type?.join('\n') || '', () => {}, '') }
+            { editableTd(index, 'container_name', rule.container_name || '', () => {}, '') }
+            { editableTd(index, 'proxy_type', rule.proxy_type || '', () => {}, '') }
+            { editableTd(index, 'AppPorts', rule.AppPorts || '', () => {}, '') }
+            { editableTd(index, 'EgressIgnoredIPs', rule.EgressIgnoredIPs || '', () => {}, '') }
+            { editableTd(index, 'IgnoredUID', rule.IgnoredUID || '', () => {}, '') }
+            { editableTd(index, 'ProxyEgressPort', rule.ProxyEgressPort || '', () => {}, '') }
+            { editableTd(index, 'ProxyIngressPort', rule.ProxyIngressPort || '', () => {}, '') }
+            { editableTd(index, 'region', rule.region || '', () => {}, '') }
+            { editableTd(index, 'requires_compatibilities', rule.requires_compatibilities?.join('\n') || '', () => {}, '') }
+            { editableTd(index, 'operating_system_family', rule.operating_system_family || '', () => {}, '') }
+            { editableTd(index, 'cpu_architecture', rule.cpu_architecture || '', () => {}, '') }
+            { editableTd(index, 'skip_destroy', rule.skip_destroy? 'true' : 'false', () => {}, '') }
+            { editableTd(index, 'task_role_arn', rule.task_role_arn || '', () => {}, '') }
+            { editableTd(index, 'track_latest', rule.track_latest? 'true' : 'false', () => {}, '') }
+            { editableTd(index, 'volume_name', rule.volume_name?.join('\n') || '', () => {}, '') }
+            { editableTd(index, 'host_path', rule.host_path?.join('\n') || '', () => {}, '') }
+            { editableTd(index, 'configure_at_launch', rule.configure_at_launch?.join('\n') || '', () => {}, '') }
+            { editableTd(index, 'autoprovision', rule.autoprovision?.join('\n') || '', () => {}, '') }
+            { editableTd(index, 'driver', rule.driver?.join('\n') || '', () => {}, '') }
+            { editableTd(index, 'scope', rule.scope?.join('\n') || '', () => {}, '') }
+            { editableTd(index, 'labels', rule.labels? rule.labels.map((obj: any) => { return Object.entries(obj).map(([key, value]) => { return `${key}{{__:__}}${value}` }).join('{{__,__}}')}).join('\n') : '', () => {}, '') }
+            { editableTd(index, 'driver_opts', rule.driver_opts? rule.driver_opts.map((obj: any) => { return Object.entries(obj).map(([key, value]) => { return `${key}{{__:__}}${value}` }).join('{{__,__}}')}).join('\n') : '', () => {}, '') }
+            { editableTd(index, 'efs_file_system_id', rule.efs_file_system_id?.join('\n') || '', () => {}, '') }
+            { editableTd(index, 'efs_root_directory', rule.efs_root_directory?.join('\n') || '', () => {}, '') }
+            { editableTd(index, 'transit_encryption', rule.transit_encryption?.join('\n') || '', () => {}, '') }
+            { editableTd(index, 'transit_encryption_port', rule.transit_encryption_port?.join('\n') || '', () => {}, '') }
+            { editableTd(index, 'access_point_id', rule.access_point_id?.join('\n') || '', () => {}, '') }
+            { editableTd(index, 'iam', rule.iam?.join('\n') || '', () => {}, '') }
+            { editableTd(index, 'fsx_file_system_id', rule.fsx_file_system_id?.join('\n') || '', () => {}, '') }
+            { editableTd(index, 'fsx_root_directory', rule.fsx_root_directory?.join('\n') || '', () => {}, '') }
+            { editableTd(index, 'credentials_parameter', rule.credentials_parameter?.join('\n') || '', () => {}, '') }
+            { editableTd(index, 'domain', rule.domain?.join('\n') || '', () => {}, '') }
             
             { editableTd(index, 'tags', rule.tags? Object.entries(rule.tags).map(([key, value]) => { return `${key}{{__:__}}${value}` }).join('\n') : '', () => {}, '') }
         </tr>

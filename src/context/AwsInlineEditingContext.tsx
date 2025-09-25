@@ -45,6 +45,7 @@ export const AwsInlineEditingProvider = ({ children }: AwsInlineEditingProviderP
     const textareaArray = [
         'arn',
         'query_string',
+
         'ebs_delete_on_termination',
         'ebs_device_name',
         'ebs_encrypted',
@@ -69,6 +70,29 @@ export const AwsInlineEditingProvider = ({ children }: AwsInlineEditingProviderP
         'user_data',
         'volume_tags',
         'vpc_security_group_ids',
+
+        'container_definitions',
+        'expression',
+        'constraints_type',
+        'requires_compatibilities',
+        'volume_name',
+        'host_path',
+        'configure_at_launch',
+        'autoprovision',
+        'driver',
+        'scope',
+        'labels',
+        'driver_opts',
+        'efs_file_system_id',
+        'efs_root_directory',
+        'transit_encryption',
+        'transit_encryption_port',
+        'access_point_id',
+        'iam',
+        'fsx_file_system_id',
+        'fsx_root_directory',
+        'credentials_parameter',
+        'domain',
 
         /** 공통부 */
         'tags'
