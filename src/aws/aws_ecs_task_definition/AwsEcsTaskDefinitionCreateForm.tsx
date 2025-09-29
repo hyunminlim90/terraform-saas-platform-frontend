@@ -94,6 +94,16 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
             expression: filterKeepEmpty(serializeKeyParams(formData?.expression)),
             constraints_type: isDuplicateMode || constraintsTypeSwitchValues ?
                 filterParams(serializeKeyParams(formData?.constraints_type)) : [],
+            requires_compatibilities: filterParams(serializeKeyParams(formData?.requires_compatibilities)),
+            volume_name: isDuplicateMode || volumeNameSwitchValues ?
+                filterParams(serializeKeyParams(formData?.volume_name)) : [],
+            host_path: filterKeepEmpty(serializeKeyParams(formData?.host_path)),
+            configure_at_launch: filterKeepEmpty(serializeKeyParams(formData?.configure_at_launch)),
+            autoprovision: filterKeepEmpty(serializeKeyParams(formData?.autoprovision)),
+            driver: filterKeepEmpty(serializeKeyParams(formData?.driver)),
+            scope: filterKeepEmpty(serializeKeyParams(formData?.scope)),
+            labels: isDuplicateMode || labelsSwitchValues ?
+                serializeKeyValueParams(formData?.labels, 'customIdArrayObjects') : [],
 
             tags: isDuplicateMode || tagsSwitchValues ?
                 serializeArrayToParams(formData?.tags) : {}
@@ -123,6 +133,17 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
             expression: parseKeyValueParams(formData?.expression),
             constraints_type: parseKeyValueParams(formData?.constraints_type),
             constraints_type_for_trigger: formData?.constraints_type.some((value: any) => isMeaningfulValue(value)),
+            requires_compatibilities: parseKeyValueParams(formData?.requires_compatibilities),
+            volume_name: parseKeyValueParams(formData?.volume_name),
+            volume_name_for_trigger: formData?.volume_name.some((value: any) => isMeaningfulValue(value)),
+            host_path: parseKeyValueParams(formData?.host_path),
+            configure_at_launch: parseKeyValueParams(formData?.configure_at_launch),
+            autoprovision: parseKeyValueParams(formData?.autoprovision),
+            driver: parseKeyValueParams(formData?.driver),
+            scope: parseKeyValueParams(formData?.scope),
+            labels_count: parseKeyValueParams(formData?.labels, 'count'), // UI 랜더링 용으로 실제로는 없는 파라미터.
+            labels: parseKeyValueParams(formData?.labels, 'customIdArrayObjects'),
+            labels_for_trigger: formData?.labels.some((value: any) => isMeaningfulValue(value)),
 
             /** Convert to boolean value (due to a library issue) */
 
@@ -151,9 +172,7 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
             pid_mode: '',
             expression: [''],
             constraints_type: [''],
-
-
-            container_name: '',  // {{__start__}}
+            container_name: '',
             proxy_type: '',
             AppPorts: '',
             EgressIgnoredIPs: '',
@@ -174,6 +193,8 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
             driver: [''],
             scope: [''],
             labels: [''],
+
+
             driver_opts: [''],
             efs_file_system_id: [''],
             efs_root_directory: [''],
@@ -208,6 +229,152 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
     });
 
     /** Declaration section - useFieldArray, LastIndex, useRef, useState, SwitchValues, ConditionalFields */
+
+    const { 
+        fields: labelsCountFields,
+        append: labelsCountAppend,
+        remove: labelsCountRemove
+    } = useFieldArray({
+        control,
+        name: 'labels_count'
+    });
+        
+    const {
+        fields: labelsFields,
+        append: labelsAppend,
+        insert: labelsInsert,
+        remove: labelsRemove
+    } = useFieldArray<{
+        labels: {
+            customId?: number;
+            key: string;
+            value: string;
+            id?: string; // useFieldArray 에서 자동으로 관리하는 키.
+        }[];
+    }, 'labels'>
+    ({
+        control,
+        name: 'labels'
+    });
+                             
+    const labelsFieldsWithOriginalIdx = labelsFields.map((field, originalIndex) => ({ ...field, originalIndex }));
+    const labelsInputValuesRef        = React.useRef<{ customId: number; key: string; value: string }[]>(defaultFormValues.labels || [{ customId: 0, key: '', value: '' }]);
+    const [labelsInputValues, setLabelsInputValues] = React.useState<{ customId: number; key: string; value: string }[]>(defaultFormValues.labels || [{ customId: 0, key: '', value: '' }]);
+    const [labelsSwitchValues, setLabelsSwitchValues] = React.useState<boolean>(defaultFormValues?.labels_for_trigger || false);
+    
+    const labelsConditionalFields = (formData: any) => {
+        return labelsSwitchValues ? 
+            [
+                ...formData.labels.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
+                    field: '', name: `labels.${index}.key`, type: 'manual', message: 'key is required.', accoSetter: setStorageAccoIsOpen
+                }))
+            ]
+            :
+            []
+    }
+
+    const { 
+        fields: scopeFields,
+        append: scopeAppend,
+        remove: scopeRemove
+    } = useFieldArray({
+        control,
+        name: 'scope'
+    });
+         
+    const scopeLastIndex      = scopeFields.length - 1;
+    const scopeInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.scope || [{ key: '', value: '' }]);
+    const [scopeInputValues, setScopeInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.scope || [{ key: '', value: '' }]);
+
+    const { 
+        fields: driverFields,
+        append: driverAppend,
+        remove: driverRemove
+    } = useFieldArray({
+        control,
+        name: 'driver'
+    });
+         
+    const driverLastIndex      = driverFields.length - 1;
+    const driverInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.driver || [{ key: '', value: '' }]);
+    const [driverInputValues, setDriverInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.driver || [{ key: '', value: '' }]);
+
+    const { 
+        fields: autoprovisionFields,
+        append: autoprovisionAppend,
+        remove: autoprovisionRemove
+    } = useFieldArray({
+        control,
+        name: 'autoprovision'
+    });
+         
+    const autoprovisionLastIndex      = autoprovisionFields.length - 1;
+    const autoprovisionInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.autoprovision || [{ key: '', value: '' }]);
+    const [autoprovisionInputValues, setAutoprovisionInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.autoprovision || [{ key: '', value: '' }]);
+
+    const { 
+        fields: configureAtLaunchFields,
+        append: configureAtLaunchAppend,
+        remove: configureAtLaunchRemove
+    } = useFieldArray({
+        control,
+        name: 'configure_at_launch'
+    });
+         
+    const configureAtLaunchLastIndex      = configureAtLaunchFields.length - 1;
+    const configureAtLaunchInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.configure_at_launch || [{ key: '', value: '' }]);
+    const [configureAtLaunchInputValues, setConfigureAtLaunchInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.configure_at_launch || [{ key: '', value: '' }]);
+
+    const { 
+        fields: hostPathFields,
+        append: hostPathAppend,
+        remove: hostPathRemove
+    } = useFieldArray({
+        control,
+        name: 'host_path'
+    });
+         
+    const hostPathLastIndex      = hostPathFields.length - 1;
+    const hostPathInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.host_path || [{ key: '', value: '' }]);
+    const [hostPathInputValues, setHostPathInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.host_path || [{ key: '', value: '' }]);
+
+    const { 
+        fields: volumeNameFields,
+        append: volumeNameAppend,
+        remove: volumeNameRemove
+    } = useFieldArray({
+        control,
+        name: 'volume_name'
+    });
+        
+    const volumeNameLastIndex      = volumeNameFields.length - 1;
+    const volumeNameInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.volume_name || [{ key: '', value: '' }]);
+    const [volumeNameInputValues, setVolumeNameInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.volume_name || [{ key: '', value: '' }]);
+    const [volumeNameSwitchValues, setVolumeNameSwitchValues] = React.useState<boolean>(defaultFormValues?.volume_name_for_trigger || false);
+        
+    const volumeNameConditionalFields = (formData: any) => {
+        return volumeNameSwitchValues ? 
+            [
+                ...formData.volume_name.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
+                    field: '', name: `volume_name.${index}.key`, type: 'manual', message: 'value is required.', accoSetter: setStorageAccoIsOpen
+                }))
+            ]
+            :
+            []
+    }
+
+    const { 
+        fields: requiresCompatibilitiesFields,
+        append: requiresCompatibilitiesAppend,
+        remove: requiresCompatibilitiesRemove
+    } = useFieldArray({
+        control,
+        name: 'requires_compatibilities'
+    });
+    
+    const requiresCompatibilitiesLastIndex      = requiresCompatibilitiesFields.length - 1;
+    const requiresCompatibilitiesInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.requires_compatibilities || [{ key: '', value: '' }]);
+    const [requiresCompatibilitiesInputValues, setRequiresCompatibilitiesInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.requires_compatibilities || [{ key: '', value: '' }]);
 
     const { 
         fields: expressionFields,
@@ -308,6 +475,8 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                 /** Validation Checklist for Conditionally Required Fields Using Falsy Checks */
 
                 ...constraintsTypeConditionalFields(formData),
+                ...volumeNameConditionalFields(formData),
+                ...labelsConditionalFields(formData),
 
                 /** Declaration of conditional validation fields for interdependent parameters: ConditionalFields */
 
@@ -396,7 +565,39 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
 
                 <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
 
-                    
+                    <Tooltip title="Defaults to the Region set in the provider configuration." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                region
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>                    
+
+                    <ControlledTextField
+                        name='region'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Region where this resource will be managed."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+
+
+
 
 
 
@@ -775,6 +976,480 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                         }}
                     />
 
+                    <Tooltip title="This value must match the container definition in the task." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                container_name
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='container_name'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Name of the container that will serve as the App Mesh proxy."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="The only supported value is APPMESH." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                proxy_type
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='proxy_type'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Proxy type. The default value is APPMESH."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Network traffic to these ports is forwarded to the ProxyIngressPort and ProxyEgressPort." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                AppPorts
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='AppPorts'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="The list of ports that the application uses."
+                        idPrefix={formId.toString()}
+                        type="number"
+                        htmlInputProps={{ 
+                            min: 1, 
+                            max: 65535,
+                            onWheel: (e) => e.currentTarget.blur(),
+                            onKeyDown: (e) => {
+                                if (['-', 'e', '+'].includes(e.key)) {
+                                    e.preventDefault();
+                                }
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }
+                        }}
+                        rules={{
+                            min: {
+                                value: 1,
+                                message: 'The minimum value is 1.',
+                            },
+                            max: {
+                                value: 65535,
+                                message: 'The maximum value is 65535.'
+                            }
+                        }}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Provide as a comma-separated string of IP addresses. (e.g., '169.254.170.2,169.254.169.254')" slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                EgressIgnoredIPs
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='EgressIgnoredIPs'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="The egress traffic going to the specified IP addresses is ignored and not redirected to the ProxyEgressPort."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="This is used to ensure the proxy ignores its own traffic." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                IgnoredUID
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='IgnoredUID'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="The user ID (UID) of the proxy container as defined by the user parameter in a container definition."
+                        idPrefix={formId.toString()}
+                        type="number"
+                        htmlInputProps={{ 
+                            min: 0, 
+                            max: 100000,
+                            onWheel: (e) => e.currentTarget.blur(),
+                            onKeyDown: (e) => {
+                                if (['-', 'e', '+'].includes(e.key)) {
+                                    e.preventDefault();
+                                }
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }
+                        }}
+                        rules={{
+                            min: {
+                                value: 0,
+                                message: 'The minimum value is 0.',
+                            },
+                            max: {
+                                value: 100000,
+                                message: 'The maximum value is 100000.'
+                            }
+                        }}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Defines the egress port for outbound application traffic." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                ProxyEgressPort
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='ProxyEgressPort'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Specifies the port that outgoing traffic from the AppPorts is directed to."
+                        idPrefix={formId.toString()}
+                        type="number"
+                        htmlInputProps={{ 
+                            min: 1, 
+                            max: 65535,
+                            onWheel: (e) => e.currentTarget.blur(),
+                            onKeyDown: (e) => {
+                                if (['-', 'e', '+'].includes(e.key)) {
+                                    e.preventDefault();
+                                }
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }
+                        }}
+                        rules={{
+                            min: {
+                                value: 1,
+                                message: 'The minimum value is 1.',
+                            },
+                            max: {
+                                value: 65535,
+                                message: 'The maximum value is 65535.'
+                            }
+                        }}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Defines the ingress port for incoming application traffic." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                ProxyIngressPort
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='ProxyIngressPort'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Specifies the port that incoming traffic to the AppPorts is directed to."
+                        idPrefix={formId.toString()}
+                        type="number"
+                        htmlInputProps={{ 
+                            min: 1, 
+                            max: 65535,
+                            onWheel: (e) => e.currentTarget.blur(),
+                            onKeyDown: (e) => {
+                                if (['-', 'e', '+'].includes(e.key)) {
+                                    e.preventDefault();
+                                }
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }
+                        }}
+                        rules={{
+                            min: {
+                                value: 1,
+                                message: 'The minimum value is 1.',
+                            },
+                            max: {
+                                value: 65535,
+                                message: 'The maximum value is 65535.'
+                            }
+                        }}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="The valid values are EC2 and FARGATE." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                requires_compatibilities
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    {
+                        requiresCompatibilitiesFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`requires_compatibilities.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        requiresCompatibilitiesInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = requiresCompatibilitiesInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `requires_compatibilities.${index}.key`, value: value || '', setter: setRequiresCompatibilitiesInputValues, ref: requiresCompatibilitiesInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === requiresCompatibilitiesLastIndex ? `Set of launch types required by the task. a maximum of 5 items is allowed. (up to ${5 - requiresCompatibilitiesInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (requiresCompatibilitiesFields.length >= 2) {
+                                            requiresCompatibilitiesRemove(index);
+                                                
+                                            requiresCompatibilitiesInputValuesRef.current.splice(index, 1);
+                                                
+                                            setRequiresCompatibilitiesInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={requiresCompatibilitiesFields.length === 1 || (index === 0 && requiresCompatibilitiesFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (requiresCompatibilitiesFields.length < 5) {
+                                requiresCompatibilitiesAppend({ key: '', value: '' });
+                                
+                                requiresCompatibilitiesInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setRequiresCompatibilitiesInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={requiresCompatibilitiesFields.length === 5}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
+
+                    <Tooltip title="If the requires_compatibilities is FARGATE this field is required." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                operating_system_family
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='operating_system_family'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="must be set to a valid option from the operating system family in the runtime platform setting."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Must be set to either X86_64 or ARM64." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                cpu_architecture
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='cpu_architecture'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="This parameter specifies the CPU architecture for Fargate tasks and must be consistent across all task definitions in a service."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+
+
+
+
 
 
 
@@ -928,6 +1603,40 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                         }}
                     />
 
+                    <Tooltip title="Grants the task permission to access specified AWS services." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                task_role_arn
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='task_role_arn'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="ARN of IAM role that allows your Amazon ECS container task to make calls to other AWS services."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+
+
+
+
 
 
 
@@ -1013,6 +1722,900 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                             }
                         }}
                     />
+
+                    <Tooltip title="This name is referenced in the sourceVolume parameter of container definition in the mountPoints section." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                volume_name
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='volume_name_for_trigger'
+                        label='Volume setting'
+                        control={control}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                            setVolumeNameSwitchValues(e.target.checked);
+                        }}
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+                        
+                    {
+                        volumeNameSwitchValues ? (
+                            <>
+                                {
+                                    volumeNameFields.map((field, index) => (
+                                        <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                            <ControlledTextField
+                                                name={`volume_name.${index}.key`}
+                                                label='required'
+                                                control={control}
+                                                onChange={(e) => {
+                                                    volumeNameInputValuesRef.current[index].key = e.target.value;
+                                                }}
+                                                onBlur={() => {
+                                                    const value = volumeNameInputValuesRef.current[index].key;
+                            
+                                                    handleFieldCommit([
+                                                        { index, name: `volume_name.${index}.key`, value: value || '', setter: setVolumeNameInputValues, ref: volumeNameInputValuesRef }
+                                                    ], setValue)
+                                                }}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter' || e.key === 'Escape') {
+                                                        e.preventDefault();
+                                                        (e.target as HTMLInputElement).blur();
+                                                    }
+                                                }}
+                                                helperText={index === volumeNameLastIndex ? `Name of the volume. A maximum of 150 items is allowed. (up to ${150 - volumeNameInputValuesRef.current.length} more items can be added)` : undefined}
+                                                idPrefix={formId.toString()}
+                                                sx={{
+                                                    '& .MuiFormHelperText-root': {
+                                                        marginTop: '10px',
+                                                        fontSize: '0.65rem'
+                                                    }
+                                                }}
+                                            />
+                                            <Button
+                                                variant="outlined"
+                                                color="error"
+                                                onClick={() => {
+                                                    const activeElement = document.activeElement as HTMLElement | null;
+                                    
+                                                    if (volumeNameFields.length >= 2) {
+                                                        volumeNameRemove(index);
+                            
+                                                        volumeNameInputValuesRef.current.splice(index, 1);
+                            
+                                                        setVolumeNameInputValues((prev) => {
+                                                            const newArr = [...prev];
+                                                            newArr.splice(index, 1);
+                                                            return newArr;
+                                                        });
+                                                    }
+                                                    setTimeout(() => {
+                                                        if (activeElement) {
+                                                            activeElement.focus();
+                                                        }
+                                                    }, 0);
+                                                }}
+                                                disabled={volumeNameFields.length === 1 || (index === 0 && volumeNameFields.length >= 2)}
+                                                sx={{
+                                                    marginTop: '10px',
+                                                    whiteSpace: 'nowrap',
+                                                    height: 'fit-content',
+                                                    textTransform: 'none'
+                                                }}
+                                                >
+                                                    Remove
+                                            </Button>
+                                        </Box>
+                                    ))
+                                }
+                                
+                                <Button 
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                        if (volumeNameFields.length < 150) {
+                                            volumeNameAppend({ key: '', value: '' });
+                                    
+                                            volumeNameInputValuesRef.current.push({ key: '', value: '' });
+                                                
+                                            setVolumeNameInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={volumeNameFields.length === 150}
+                                    sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                                >
+                                    Add
+                                </Button>
+                            </>
+                        )
+                        : 
+                        <><Box></Box></>
+                    }
+
+                    <Tooltip title="If not set, ECS will create a nonpersistent data volume that starts empty and is deleted after the task has finished." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                host_path
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    {
+                        hostPathFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`host_path.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        hostPathInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = hostPathInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `host_path.${index}.key`, value: value || '', setter: setHostPathInputValues, ref: hostPathInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === hostPathLastIndex ? `Path on the host container instance that is presented to the container. a maximum of 150 items is allowed. (up to ${150 - hostPathInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (hostPathFields.length >= 2) {
+                                            hostPathRemove(index);
+                                                
+                                            hostPathInputValuesRef.current.splice(index, 1);
+                                                
+                                            setHostPathInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={hostPathFields.length === 1 || (index === 0 && hostPathFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (hostPathFields.length < 150) {
+                                hostPathAppend({ key: '', value: '' });
+                                
+                                hostPathInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setHostPathInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={hostPathFields.length === 150}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
+
+                    <Tooltip title="Used to create an Amazon EBS volume at launch; only one such volume is allowed per task definition revision." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                configure_at_launch
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    {
+                        configureAtLaunchFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`configure_at_launch.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        configureAtLaunchInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = configureAtLaunchInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `configure_at_launch.${index}.key`, value: value || '', setter: setConfigureAtLaunchInputValues, ref: configureAtLaunchInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === configureAtLaunchLastIndex ? `Whether the volume should be configured at launch time. a maximum of 150 items is allowed. (up to ${150 - configureAtLaunchInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (configureAtLaunchFields.length >= 2) {
+                                            configureAtLaunchRemove(index);
+                                                
+                                            configureAtLaunchInputValuesRef.current.splice(index, 1);
+                                                
+                                            setConfigureAtLaunchInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={configureAtLaunchFields.length === 1 || (index === 0 && configureAtLaunchFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (configureAtLaunchFields.length < 150) {
+                                configureAtLaunchAppend({ key: '', value: '' });
+                                
+                                configureAtLaunchInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setConfigureAtLaunchInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={configureAtLaunchFields.length === 150}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
+
+                    <Tooltip title="This field is only used if the scope is shared." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                autoprovision
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    {
+                        autoprovisionFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`autoprovision.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        autoprovisionInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = autoprovisionInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `autoprovision.${index}.key`, value: value || '', setter: setAutoprovisionInputValues, ref: autoprovisionInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === autoprovisionLastIndex ? `If this value is true, the Docker volume is created if it does not already exist. a maximum of 150 items is allowed. (up to ${150 - autoprovisionInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (autoprovisionFields.length >= 2) {
+                                            autoprovisionRemove(index);
+                                                
+                                            autoprovisionInputValuesRef.current.splice(index, 1);
+                                                
+                                            setAutoprovisionInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={autoprovisionFields.length === 1 || (index === 0 && autoprovisionFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (autoprovisionFields.length < 150) {
+                                autoprovisionAppend({ key: '', value: '' });
+                                
+                                autoprovisionInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setAutoprovisionInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={autoprovisionFields.length === 150}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
+
+                    <Tooltip title="The driver value must match the driver name provided by Docker because it is used for task placement." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                driver
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    {
+                        driverFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`driver.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        driverInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = driverInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `driver.${index}.key`, value: value || '', setter: setDriverInputValues, ref: driverInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === driverLastIndex ? `Docker volume driver to use. a maximum of 150 items is allowed. (up to ${150 - driverInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (driverFields.length >= 2) {
+                                            driverRemove(index);
+                                                
+                                            driverInputValuesRef.current.splice(index, 1);
+                                                
+                                            setDriverInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={driverFields.length === 1 || (index === 0 && driverFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (driverFields.length < 150) {
+                                driverAppend({ key: '', value: '' });
+                                
+                                driverInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setDriverInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={driverFields.length === 150}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
+
+                    <Tooltip title="Volumes scoped to a task are created and destroyed with the task, while shared volumes persist after the task ends." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                scope
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    {
+                        scopeFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`scope.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        scopeInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = scopeInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `scope.${index}.key`, value: value || '', setter: setScopeInputValues, ref: scopeInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === scopeLastIndex ? `Specifies the scope of the Docker volume, which determines its lifecycle. a maximum of 150 items is allowed. (up to ${150 - scopeInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (scopeFields.length >= 2) {
+                                            scopeRemove(index);
+                                                
+                                            scopeInputValuesRef.current.splice(index, 1);
+                                                
+                                            setScopeInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={scopeFields.length === 1 || (index === 0 && scopeFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (scopeFields.length < 150) {
+                                scopeAppend({ key: '', value: '' });
+                                
+                                scopeInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setScopeInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={scopeFields.length === 150}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
+
+                    <Tooltip title="To configure labels for the Docker volume, please enable the switch below." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                labels
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='labels_for_trigger'
+                        label='Label setting'
+                        control={control}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                            setLabelsSwitchValues(e.target.checked);
+                        }}
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+                    
+                    {
+                        labelsSwitchValues ? (
+                            <>
+                                <Box display="flex" alignItems="center" justifyContent="center" gap={1} sx={{ mt: '5px' }}>
+                                    
+                                    <Typography>Click right to add <span style={{ fontWeight: 'bold' }}>labels</span> entity</Typography>
+                                    
+                                    <IconButton 
+                                        onClick={() => {
+                                            const activeElement = document.activeElement as HTMLElement | null;
+                        
+                                            if (labelsCountFields.length < 150) {
+                                                const newIndex = labelsCountFields.length;
+                        
+                                                const insertAt = labelsFields.findIndex((f) => Number(f.customId) > newIndex);
+                                                const targetInsertIndex = insertAt !== -1 ? insertAt : labelsFields.length;
+                        
+                                                labelsInsert(targetInsertIndex, { customId: newIndex, key: '', value: '' });
+                                                labelsInputValuesRef.current.splice(targetInsertIndex, 0, { customId: newIndex, key: '', value: '' });
+                                                setLabelsInputValues((prev) => {
+                                                    const newArr = [...prev];
+                                                    newArr.splice(targetInsertIndex, 0, { customId: newIndex, key: '', value: '' });
+                                                    return newArr;
+                                                });
+                            
+                                                labelsCountAppend({ key: '', value: '' });
+                                            }
+                            
+                                            setTimeout(() => {
+                                                if (activeElement) {
+                                                    activeElement.focus();
+                                                }
+                                            }, 0);
+                                        }}
+                                        disabled={labelsCountFields.length === 150}
+                                        sx={{
+                                            width: 36,
+                                            height: 36,
+                                            padding: 0,
+                                            borderRadius: '8px',
+                                            minWidth: 0,
+                                            '&:hover': {
+                                                backgroundColor: 'rgba(0, 0, 0, 0.05)'
+                                            }
+                                        }}
+                                    >
+                                        <AddBoxIcon />
+                                    </IconButton>
+                                </Box>
+                            
+                                {
+                                    labelsCountFields.map((field, index) => (
+                                        <Box key={field.id} display="flex" flexDirection="column" gap={1}>
+                            
+                                            <Box display="flex" alignItems="center">
+                                
+                                                <Tooltip title="Key-value pairs to add descriptive metadata to the Docker volume." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                                                    <Box display="flex" alignItems="center" flexGrow={1} width="100%">
+                                                        <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px', color: grey[500] }}>
+                                                            labels[{index}]
+                                                        </Box>
+                                                        <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                                    </Box>
+                                                </Tooltip>
+                                
+                                                <IconButton
+                                                    color="error"
+                                                    onClick={() => {
+                                                        const activeElement = document.activeElement as HTMLElement | null;
+                                    
+                                                        if (labelsCountFields.length >= 2) {
+                                                            const currentValues = getValues('labels');
+                                                            const targetLabelsIndexes = labelsFields.map((f, i) => ({ ...f, i })).filter((f) => Number(f.customId) === index).map((f) => f.i);
+                                        
+                                                            let updatedValues = [...currentValues];
+                                                            for (let i = targetLabelsIndexes.length - 1; i >= 0; i--) { updatedValues.splice(targetLabelsIndexes[i], 1) }
+                                                            updatedValues = shiftKeys(index, updatedValues);
+                                        
+                                                            labelsInputValuesRef.current = updatedValues;
+                                                            setLabelsInputValues([...updatedValues]);
+                                                            for (let i = labelsFields.length - 1; i >= 0; i--) { labelsRemove(i); }
+                                                            updatedValues.forEach((item) => { labelsAppend(item); });
+                                        
+                                                            labelsCountRemove(index);
+                                                        }
+                                                        setTimeout(() => {
+                                                            if (activeElement) {
+                                                                activeElement.focus();
+                                                            }
+                                                        }, 0);
+                                                    }}
+                                                    disabled={labelsCountFields.length === 1 || (index === 0 && labelsCountFields.length >= 2)}
+                                                    sx={{
+                                                        whiteSpace: 'nowrap',
+                                                        height: 'fit-content'
+                                                    }}
+                                                    >
+                                                        <DeleteIcon />
+                                                </IconButton>
+                                            </Box>
+                                            
+                                            {
+                                                labelsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).sort((a, b) => a.originalIndex - b.originalIndex).map((innerField, innerIndex) => (
+                                                    <Box key={innerField.id} display="flex" alignItems="flex-start" gap={2}>
+                                                        <ControlledTextField
+                                                            name={`labels.${innerField.originalIndex}.key`}
+                                                            label={'required'}
+                                                            control={control}
+                                                            onKeyDown={(e) => {
+                                                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                                                    e.preventDefault();
+                                                                    (e.target as HTMLInputElement).blur();
+                                                                }
+                                                            }}
+                                                            helperText={innerIndex === labelsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).length - 1 ? `Map of custom metadata to add to your Docker volume.` : undefined}
+                                                            idPrefix={formId.toString()}
+                                                            sx={{
+                                                                '& .MuiFormHelperText-root': {
+                                                                    marginTop: '10px',
+                                                                    fontSize: '0.65rem'
+                                                                }
+                                                            }}
+                                                        />
+                                                        <ControlledTextField
+                                                            name={`labels.${innerField.originalIndex}.value`}
+                                                            label={'optional'}
+                                                            control={control}
+                                                            onKeyDown={(e) => {
+                                                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                                                    e.preventDefault();
+                                                                    (e.target as HTMLInputElement).blur();
+                                                                }
+                                                            }}
+                                                            helperText={innerIndex === labelsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).length - 1 ? `(Up to ${50 - labelsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).length} can be added)` : undefined}
+                                                            idPrefix={formId.toString()}
+                                                            sx={{
+                                                                '& .MuiFormHelperText-root': {
+                                                                    marginTop: '10px',
+                                                                    fontSize: '0.65rem'
+                                                                }
+                                                            }}
+                                                        />
+                                                        <Button
+                                                            variant="outlined"
+                                                            color="error"
+                                                            onClick={() => {
+                                                                const activeElement = document.activeElement as HTMLElement | null;
+                                                
+                                                                const filteredWithOriginalIdx = labelsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).sort((a, b) => a.originalIndex - b.originalIndex);
+                                                                const target = filteredWithOriginalIdx[innerIndex];
+                                                    
+                                                                if (target && filteredWithOriginalIdx.length >= 2) {
+                                                                    labelsRemove(target.originalIndex);
+                                                                    labelsInputValuesRef.current.splice(target.originalIndex, 1);
+                                                                    setLabelsInputValues((prev) => {
+                                                                        const newArr = [...prev];
+                                                                        newArr.splice(target.originalIndex, 1);
+                                                                        return newArr;
+                                                                    });
+                                                                }
+                                                                setTimeout(() => {
+                                                                    if (activeElement) {
+                                                                        activeElement.focus();
+                                                                    }
+                                                                }, 0);
+                                                            }}
+                                                            disabled={labelsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).length === 1 || (innerIndex === 0 && labelsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).length >= 2)}
+                                                            sx={{
+                                                                marginTop: '10px',
+                                                                whiteSpace: 'nowrap',
+                                                                height: 'fit-content',
+                                                                textTransform: 'none'
+                                                            }}
+                                                            >
+                                                                Remove
+                                                        </Button>
+                                                    </Box>
+                                                ))
+                                            }
+                                            
+                                            <Button
+                                                onClick={() => {
+                                                    const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                                    const filteredWithOriginalIdx = labelsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).sort((a, b) => a.originalIndex - b.originalIndex);
+                                            
+                                                    if (filteredWithOriginalIdx.length < 50) {
+                                                        const targetOriginalIdx = filteredWithOriginalIdx.length > 0 ?
+                                                            filteredWithOriginalIdx[filteredWithOriginalIdx.length - 1].originalIndex + 1
+                                                            :
+                                                            labelsFields.findIndex((f) => Number(f.customId) > index) !== -1 ?
+                                                                labelsFields.findIndex((field) => Number(field.customId) > index)
+                                                                :
+                                                                labelsFields.length;
+                                                    
+                                                        labelsInsert(targetOriginalIdx, { customId: index, key: '', value: '' });
+                                                        
+                                                        labelsInputValuesRef.current.splice(targetOriginalIdx, 0, { customId: index, key: '', value: '' });
+                                                                
+                                                        setLabelsInputValues((prev) => {
+                                                            const newArr = [...prev];
+                                                            newArr.splice(targetOriginalIdx, 0, { customId: index, key: '', value: '' });
+                                                            return newArr;
+                                                        });
+                                                    }
+                                                    setTimeout(() => {
+                                                        if (activeElement) {
+                                                            activeElement.focus();
+                                                        }
+                                                    }, 0);
+                                                }}
+                                                disabled={labelsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).sort((a, b) => a.originalIndex - b.originalIndex).length === 50}
+                                                sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none' }}
+                                            >
+                                                Add
+                                            </Button>
+                                        </Box>
+                                    ))
+                                }
+                            </>
+                        )
+                        :
+                        <><Box></Box></>
+                    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1288,6 +2891,56 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                         : 
                         <><Box></Box></>
                     }
+
+                    <Tooltip title="Default is false." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                skip_destroy
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='skip_destroy'
+                        label='optional'
+                        control={control}
+                        helperText="Whether to retain the old revision when the resource is destroyed or replacement is necessary."
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Default is false. Useful in the event the task definition is modified outside of this resource." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                track_latest
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='track_latest'
+                        label='optional'
+                        control={control}
+                        helperText="Whether should track latest ACTIVE task definition on AWS or the one created with the resource stored in state."
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
 
 
 
