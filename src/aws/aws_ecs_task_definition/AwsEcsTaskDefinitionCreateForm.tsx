@@ -104,6 +104,15 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
             scope: filterKeepEmpty(serializeKeyParams(formData?.scope)),
             labels: isDuplicateMode || labelsSwitchValues ?
                 serializeKeyValueParams(formData?.labels, 'customIdArrayObjects') : [],
+            driver_opts: isDuplicateMode || driverOptsSwitchValues ?
+                serializeKeyValueParams(formData?.driver_opts, 'customIdArrayObjects') : [],
+
+
+
+            /** {{__START__}} */
+
+
+
 
             tags: isDuplicateMode || tagsSwitchValues ?
                 serializeArrayToParams(formData?.tags) : {}
@@ -144,6 +153,10 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
             labels_count: parseKeyValueParams(formData?.labels, 'count'), // UI 랜더링 용으로 실제로는 없는 파라미터.
             labels: parseKeyValueParams(formData?.labels, 'customIdArrayObjects'),
             labels_for_trigger: formData?.labels.some((value: any) => isMeaningfulValue(value)),
+            driver_opts_count: parseKeyValueParams(formData?.driver_opts, 'count'), // UI 랜더링 용으로 실제로는 없는 파라미터.
+            driver_opts: parseKeyValueParams(formData?.driver_opts, 'customIdArrayObjects'),
+            driver_opts_for_trigger: formData?.driver_opts.some((value: any) => isMeaningfulValue(value)),
+            efs_file_system_id: parseKeyValueParams(formData?.efs_file_system_id),
 
             /** Convert to boolean value (due to a library issue) */
 
@@ -193,9 +206,9 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
             driver: [''],
             scope: [''],
             labels: [''],
-
-
             driver_opts: [''],
+
+
             efs_file_system_id: [''],
             efs_root_directory: [''],
             transit_encryption: [''],
@@ -229,6 +242,62 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
     });
 
     /** Declaration section - useFieldArray, LastIndex, useRef, useState, SwitchValues, ConditionalFields */
+
+    const { 
+        fields: efsFileSystemIdFields,
+        append: efsFileSystemIdAppend,
+        remove: efsFileSystemIdRemove
+    } = useFieldArray({
+        control,
+        name: 'efs_file_system_id'
+    });
+         
+    const efsFileSystemIdLastIndex      = efsFileSystemIdFields.length - 1;
+    const efsFileSystemIdInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.efs_file_system_id || [{ key: '', value: '' }]);
+    const [efsFileSystemIdInputValues, setEfsFileSystemIdInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.efs_file_system_id || [{ key: '', value: '' }]);
+
+    const { 
+        fields: driverOptsCountFields,
+        append: driverOptsCountAppend,
+        remove: driverOptsCountRemove
+    } = useFieldArray({
+        control,
+        name: 'driver_opts_count'
+    });
+        
+    const {
+        fields: driverOptsFields,
+        append: driverOptsAppend,
+        insert: driverOptsInsert,
+        remove: driverOptsRemove
+    } = useFieldArray<{
+        driver_opts: {
+            customId?: number;
+            key: string;
+            value: string;
+            id?: string; // useFieldArray 에서 자동으로 관리하는 키.
+        }[];
+    }, 'driver_opts'>
+    ({
+        control,
+        name: 'driver_opts'
+    });
+                             
+    const driverOptsFieldsWithOriginalIdx = driverOptsFields.map((field, originalIndex) => ({ ...field, originalIndex }));
+    const driverOptsInputValuesRef        = React.useRef<{ customId: number; key: string; value: string }[]>(defaultFormValues.driver_opts || [{ customId: 0, key: '', value: '' }]);
+    const [driverOptsInputValues, setDriverOptsInputValues] = React.useState<{ customId: number; key: string; value: string }[]>(defaultFormValues.driver_opts || [{ customId: 0, key: '', value: '' }]);
+    const [driverOptsSwitchValues, setDriverOptsSwitchValues] = React.useState<boolean>(defaultFormValues?.driver_opts_for_trigger || false);
+         
+    const driverOptsConditionalFields = (formData: any) => {
+        return driverOptsSwitchValues ? 
+            [
+                ...formData.driver_opts.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
+                    field: '', name: `driver_opts.${index}.key`, type: 'manual', message: 'key is required.', accoSetter: setStorageAccoIsOpen
+                }))
+            ]
+            :
+            []
+    }
 
     const { 
         fields: labelsCountFields,
@@ -477,6 +546,7 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                 ...constraintsTypeConditionalFields(formData),
                 ...volumeNameConditionalFields(formData),
                 ...labelsConditionalFields(formData),
+                ...driverOptsConditionalFields(formData),
 
                 /** Declaration of conditional validation fields for interdependent parameters: ConditionalFields */
 
@@ -2598,6 +2668,259 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                         :
                         <><Box></Box></>
                     }
+
+                    <Tooltip title="To configure driver opts for the Docker volume, please enable the switch below." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                driver_opts
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Box>
+                    </Tooltip>
+                    
+                    <ControlledTextField
+                        name='driver_opts_for_trigger'
+                        label='Driver opts setting'
+                        control={control}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                            setDriverOptsSwitchValues(e.target.checked);
+                        }}
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+                    
+                    {
+                        driverOptsSwitchValues ? (
+                            <>
+                                <Box display="flex" alignItems="center" justifyContent="center" gap={1} sx={{ mt: '5px' }}>
+                                        
+                                    <Typography>Click right to add <span style={{ fontWeight: 'bold' }}>driver_opts</span> entity</Typography>
+                                        
+                                    <IconButton 
+                                        onClick={() => {
+                                            const activeElement = document.activeElement as HTMLElement | null;
+                        
+                                            if (driverOptsCountFields.length < 150) {
+                                                const newIndex = driverOptsCountFields.length;
+                        
+                                                const insertAt = driverOptsFields.findIndex((f) => Number(f.customId) > newIndex);
+                                                const targetInsertIndex = insertAt !== -1 ? insertAt : driverOptsFields.length;
+                        
+                                                driverOptsInsert(targetInsertIndex, { customId: newIndex, key: '', value: '' });
+                                                driverOptsInputValuesRef.current.splice(targetInsertIndex, 0, { customId: newIndex, key: '', value: '' });
+                                                setDriverOptsInputValues((prev) => {
+                                                    const newArr = [...prev];
+                                                    newArr.splice(targetInsertIndex, 0, { customId: newIndex, key: '', value: '' });
+                                                    return newArr;
+                                                });
+                            
+                                                driverOptsCountAppend({ key: '', value: '' });
+                                            }
+                            
+                                            setTimeout(() => {
+                                                if (activeElement) {
+                                                    activeElement.focus();
+                                                }
+                                            }, 0);
+                                        }}
+                                        disabled={driverOptsCountFields.length === 150}
+                                        sx={{
+                                            width: 36,
+                                            height: 36,
+                                            padding: 0,
+                                            borderRadius: '8px',
+                                            minWidth: 0,
+                                            '&:hover': {
+                                                backgroundColor: 'rgba(0, 0, 0, 0.05)'
+                                            }
+                                        }}
+                                    >
+                                        <AddBoxIcon />
+                                    </IconButton>
+                                </Box>
+                            
+                                {
+                                    driverOptsCountFields.map((field, index) => (
+                                        <Box key={field.id} display="flex" flexDirection="column" gap={1}>
+                            
+                                            <Box display="flex" alignItems="center">
+                                
+                                                <Tooltip title="Defines custom options for the Docker volume driver." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                                                    <Box display="flex" alignItems="center" flexGrow={1} width="100%">
+                                                        <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px', color: grey[500] }}>
+                                                            driver_opts[{index}]
+                                                        </Box>
+                                                        <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                                    </Box>
+                                                </Tooltip>
+                                
+                                                <IconButton
+                                                    color="error"
+                                                    onClick={() => {
+                                                        const activeElement = document.activeElement as HTMLElement | null;
+                                    
+                                                        if (driverOptsCountFields.length >= 2) {
+                                                            const currentValues = getValues('driver_opts');
+                                                            const targetDriverOptsIndexes = driverOptsFields.map((f, i) => ({ ...f, i })).filter((f) => Number(f.customId) === index).map((f) => f.i);
+                                        
+                                                            let updatedValues = [...currentValues];
+                                                            for (let i = targetDriverOptsIndexes.length - 1; i >= 0; i--) { updatedValues.splice(targetDriverOptsIndexes[i], 1) }
+                                                            updatedValues = shiftKeys(index, updatedValues);
+                                        
+                                                            driverOptsInputValuesRef.current = updatedValues;
+                                                            setDriverOptsInputValues([...updatedValues]);
+                                                            for (let i = driverOptsFields.length - 1; i >= 0; i--) { driverOptsRemove(i); }
+                                                            updatedValues.forEach((item) => { driverOptsAppend(item); });
+                                        
+                                                            driverOptsCountRemove(index);
+                                                        }
+                                                        setTimeout(() => {
+                                                            if (activeElement) {
+                                                                activeElement.focus();
+                                                            }
+                                                        }, 0);
+                                                    }}
+                                                    disabled={driverOptsCountFields.length === 1 || (index === 0 && driverOptsCountFields.length >= 2)}
+                                                    sx={{
+                                                        whiteSpace: 'nowrap',
+                                                        height: 'fit-content'
+                                                    }}
+                                                    >
+                                                        <DeleteIcon />
+                                                </IconButton>
+                                            </Box>
+                                            
+                                            {
+                                                driverOptsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).sort((a, b) => a.originalIndex - b.originalIndex).map((innerField, innerIndex) => (
+                                                    <Box key={innerField.id} display="flex" alignItems="flex-start" gap={2}>
+                                                        <ControlledTextField
+                                                            name={`driver_opts.${innerField.originalIndex}.key`}
+                                                            label={'required'}
+                                                            control={control}
+                                                            onKeyDown={(e) => {
+                                                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                                                    e.preventDefault();
+                                                                    (e.target as HTMLInputElement).blur();
+                                                                }
+                                                            }}
+                                                            helperText={innerIndex === driverOptsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).length - 1 ? `Map of Docker driver specific options.` : undefined}
+                                                            idPrefix={formId.toString()}
+                                                            sx={{
+                                                                '& .MuiFormHelperText-root': {
+                                                                    marginTop: '10px',
+                                                                    fontSize: '0.65rem'
+                                                                }
+                                                            }}
+                                                        />
+                                                        <ControlledTextField
+                                                            name={`driver_opts.${innerField.originalIndex}.value`}
+                                                            label={'optional'}
+                                                            control={control}
+                                                            onKeyDown={(e) => {
+                                                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                                                    e.preventDefault();
+                                                                    (e.target as HTMLInputElement).blur();
+                                                                }
+                                                            }}
+                                                            helperText={innerIndex === driverOptsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).length - 1 ? `(Up to ${50 - driverOptsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).length} can be added)` : undefined}
+                                                            idPrefix={formId.toString()}
+                                                            sx={{
+                                                                '& .MuiFormHelperText-root': {
+                                                                    marginTop: '10px',
+                                                                    fontSize: '0.65rem'
+                                                                }
+                                                            }}
+                                                        />
+                                                        <Button
+                                                            variant="outlined"
+                                                            color="error"
+                                                            onClick={() => {
+                                                                const activeElement = document.activeElement as HTMLElement | null;
+                                                
+                                                                const filteredWithOriginalIdx = driverOptsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).sort((a, b) => a.originalIndex - b.originalIndex);
+                                                                const target = filteredWithOriginalIdx[innerIndex];
+                                                    
+                                                                if (target && filteredWithOriginalIdx.length >= 2) {
+                                                                    driverOptsRemove(target.originalIndex);
+                                                                    driverOptsInputValuesRef.current.splice(target.originalIndex, 1);
+                                                                    setDriverOptsInputValues((prev) => {
+                                                                        const newArr = [...prev];
+                                                                        newArr.splice(target.originalIndex, 1);
+                                                                        return newArr;
+                                                                    });
+                                                                }
+                                                                setTimeout(() => {
+                                                                    if (activeElement) {
+                                                                        activeElement.focus();
+                                                                    }
+                                                                }, 0);
+                                                            }}
+                                                            disabled={driverOptsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).length === 1 || (innerIndex === 0 && driverOptsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).length >= 2)}
+                                                            sx={{
+                                                                marginTop: '10px',
+                                                                whiteSpace: 'nowrap',
+                                                                height: 'fit-content',
+                                                                textTransform: 'none'
+                                                            }}
+                                                            >
+                                                                Remove
+                                                        </Button>
+                                                    </Box>
+                                                ))
+                                            }
+                                            
+                                            <Button
+                                                onClick={() => {
+                                                    const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                                    const filteredWithOriginalIdx = driverOptsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).sort((a, b) => a.originalIndex - b.originalIndex);
+                                            
+                                                    if (filteredWithOriginalIdx.length < 50) {
+                                                        const targetOriginalIdx = filteredWithOriginalIdx.length > 0 ?
+                                                            filteredWithOriginalIdx[filteredWithOriginalIdx.length - 1].originalIndex + 1
+                                                            :
+                                                            driverOptsFields.findIndex((f) => Number(f.customId) > index) !== -1 ?
+                                                                driverOptsFields.findIndex((field) => Number(field.customId) > index)
+                                                                :
+                                                                driverOptsFields.length;
+                                                    
+                                                        driverOptsInsert(targetOriginalIdx, { customId: index, key: '', value: '' });
+                                                        
+                                                        driverOptsInputValuesRef.current.splice(targetOriginalIdx, 0, { customId: index, key: '', value: '' });
+                                                                
+                                                        setDriverOptsInputValues((prev) => {
+                                                            const newArr = [...prev];
+                                                            newArr.splice(targetOriginalIdx, 0, { customId: index, key: '', value: '' });
+                                                            return newArr;
+                                                        });
+                                                    }
+                                                    setTimeout(() => {
+                                                        if (activeElement) {
+                                                            activeElement.focus();
+                                                        }
+                                                    }, 0);
+                                                }}
+                                                disabled={driverOptsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).sort((a, b) => a.originalIndex - b.originalIndex).length === 50}
+                                                sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none' }}
+                                            >
+                                                Add
+                                            </Button>
+                                        </Box>
+                                    ))
+                                }
+                            </>
+                        )
+                        :
+                        <><Box></Box></>
+                    }
+
+
 
 
 
