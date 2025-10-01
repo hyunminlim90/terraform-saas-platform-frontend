@@ -70,7 +70,7 @@ const Nav: React.FC = () => {
         toast(
             ({ closeToast }) => (
                 <div className="logout-toast">
-                    <p className="logout-message">정말 로그아웃 하시겠어요?</p>
+                    <p className="logout-message">Are you sure you want to log out?</p>
                     <div className="logout-buttons">
                         <button 
                             className="logout-confirm-btn"
@@ -85,13 +85,13 @@ const Nav: React.FC = () => {
                                 closeToast();
                             }}
                         >
-                                확인
+                            Confirm
                         </button>
                         <button 
                             className="logout-cancel-btn"
                             onClick={closeToast}
                         >
-                            취소
+                            Cancel
                         </button>
                     </div>
                 </div>
@@ -105,28 +105,28 @@ const Nav: React.FC = () => {
 
     const navItems = [
         {
-            title: '리소스 관리',
-            children: ['생성하기', '수정하기', '변경 적용하기', '삭제하기', '리소스 보기']
+            title: 'Resource Management',
+            children: ['Create', 'Edit', 'Apply Changes', 'Delete', 'View Resources']
         },
         {
-            title: '계정',
-            children: ['로그인', '회원가입', '내 정보', '알림 설정', '사용량 조회']
+            title: 'Account',
+            children: ['Login', 'Sign Up', 'Profile', 'Notification', 'Usage Overview']
         },
         {
-            title: '자격 증명',
-            children: ['임시 토큰 입력', '임시 토큰 관리', '자격 검증', '환경 변수 설정', '키 교체하기']
+            title: 'Credentials',
+            children: ['Add Token', 'Manage Tokens', 'Verify Credentials', 'Set Environments', 'Rotate Keys']
         },
         {
-            title: '사용 설명서',
-            children: ['도움말 센터', '문의하기', '파라미터 설정 방법', '버그 제보', '업데이트 로그']
+            title: 'Documentation',
+            children: ['Help Center', 'Contact Support', 'Parameter Guide', 'Report a Bug', 'Changelog']
         },
         {
-            title: '광고 문의',
-            children: ['광고 제휴', '노출 방식', '단가 문의', '연락처 정보', 'FAQ']
+            title: 'Advertising Inquiries',
+            children: ['Ad Partnerships', 'Display Methods', 'Pricing Inquiry', 'Contact Info', 'FAQ']
         },
         {
-            title: '검색',
-            children: ['리소스 검색', '모듈 검색', '계정 검색', '에러 코드 검색', '전체 검색']
+            title: 'Search',
+            children: ['Search Resources', 'Search Modules', 'Search Accounts', 'Search Error Codes', 'Full Search']
         }
     ];
 
@@ -134,46 +134,46 @@ const Nav: React.FC = () => {
 
         let label = child;
 
-        if (hoveredItem === '계정') {
-            if (child === '로그인' && isLoggedInRef.current) label = '로그아웃';
-            if (child === '회원가입' && isLoggedInRef.current) label = '보안 설정';
+        if (hoveredItem === 'Account') {
+            if (child === 'Login' && isLoggedInRef.current) label = 'Logout';
+            if (child === 'Sign Up' && isLoggedInRef.current) label = 'Security';
         }
     
         let linkTo: string | null = null;
     
         switch (label) {
-            case '로그인':
+            case 'Login':
                 linkTo = 'login';
                 break;
-            case '회원가입':
+            case 'Sign Up':
                 linkTo = 'signup';
                 break;
-            case '임시 토큰 입력':
+            case 'Add Token':
                 linkTo = 'sts/input';
                 break;
-            case '임시 토큰 관리':
+            case 'Manage Tokens':
                 linkTo = 'sts/token-list';
                 break;
-            case '리소스 보기':
-                linkTo = 'aws/resource/state';
-                break;
-            case '수정하기':
+            case 'View Resources': // 구상 중
                 linkTo = 'aws/resource/update';
                 break;
-            case '생성하기':
+            case 'Edit':
+                linkTo = 'aws/resource/update';
+                break;
+            case 'Create':
                 linkTo = 'aws/resource/create';
                 break;
-            case '변경 적용하기':
+            case 'Apply Changes':
                 linkTo = 'aws/draft/version';
                 break;
-            case '삭제하기':
+            case 'Delete':
                 linkTo = 'aws/resource/delete';
                 break;
             default:
                 linkTo = null;
         }
 
-        if (label === '로그아웃') {
+        if (label === 'Logout') {
             return (
                 <div key={child} className="dropdown-item" onClick={handleLogout}>
                     <div className="dropdown-label">{label}</div>
@@ -215,7 +215,7 @@ const Nav: React.FC = () => {
             } else if (response.status === 401) {
                 return response.json()
                 .then((data) => {
-                    toast.error(`로그아웃 시도가 실패했습니다. 다시 시도해 주세요.`, toastOptions.message);
+                    toast.error(`Logout attempt failed. Please try again.`, toastOptions.message);
                 })
             }
         })

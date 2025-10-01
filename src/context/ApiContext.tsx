@@ -926,7 +926,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                         handleLoginSuccess(10 * 60 * 1000 + 500);
                         navigate(from, { replace: true }); 
                         setTimeout(() => {
-                            toast.success('🎉 로그인에 성공했습니다! 즐겁게 이용해주세요 :)', toastOptions.message);
+                            toast.success('🎉 Login was successful! Please enjoy using the service :)', toastOptions.message);
                         }, 100);
 
                         /** 로그인 시 CSRF 토큰 호출 api */

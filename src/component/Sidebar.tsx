@@ -61,21 +61,21 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMod
                 isSidebarOpen && (
                     <div className='sidebar-component-sidebar-container'>
             
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '15px', margin: '1.5rem 0px 0px 0px' }}>
-                            <h3>AWS 설정</h3>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '15px', margin: '1.5rem 0px 1.5rem 0px' }}>
+                            <h3>AWS</h3>
                             <h5 style={{ paddingTop: '6px' }}>
                                 {
                                     page === 'update' ? 
-                                        '[수정하기]'
+                                        '[edit]'
                                         :
                                         page === 'draft-version' ?
-                                            '[변경 적용하기]'
+                                            '[apply changes]'
                                             :
                                             page === 'delete' ?
-                                                '[삭제하기]'
+                                                '[delete]'
                                                 :
                                                 page === 'create' ? 
-                                                '[생성하기]'
+                                                '[create]'
                                                 :
                                                 ''
                                 }
@@ -90,7 +90,7 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMod
 
                         {/* 계정 선택 */}
                         <div className="sidebar-component-account-dropdown-group">
-                            <label htmlFor="sidebar-component-account-dropdown-select-id">계정 선택</label>
+                            <label htmlFor="sidebar-component-account-dropdown-select-id" style={{ fontSize: '14px', color: '#333', fontWeight: '500' }}>Select Account</label>
                             <select
                                 id="sidebar-component-account-dropdown-select-id"
                                 value={selectedAccount}
@@ -117,7 +117,7 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMod
 
                         {/* 리전 선택 */}
                         <div className="sidebar-component-region-dropdown-group">
-                            <label htmlFor='sidebar-component-region-dropdown-select-id'>리전 선택</label>
+                            <label htmlFor='sidebar-component-region-dropdown-select-id' style={{ fontSize: '14px', color: '#333', fontWeight: '500' }}>Select Region</label>
                             <select
                                 id='sidebar-component-region-dropdown-select-id'
                                 value={selectedRegion}
@@ -145,7 +145,7 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMod
                         {
                             selectedAccount !== '----select----' && selectedRegion !== '' && (
                                 <div className="sidebar-component-service-dropdown-group">
-                                    <label htmlFor='sidebar-component-service-dropdown-select-id'>서비스 선택</label>
+                                    <label htmlFor='sidebar-component-service-dropdown-select-id' style={{ fontSize: '14px', color: '#333', fontWeight: '500' }}>Select Service</label>
                                     <select 
                                         id='sidebar-component-service-dropdown-select-id'
                                         value={tab}
