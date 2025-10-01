@@ -102,7 +102,8 @@ const AwsResourceDeletePage: React.FC = () => {
 
     const tabIdMap: Record<string, string> = {
         awsLbListenerRule: 'id',
-        awsInstance: 'instance_id'
+        awsInstance: 'instance_id',
+        awsEcsTaskDefinition: 'task_id'
     };
 
     const deleteResourceItem = (item: Record<string, any>) => {
@@ -283,6 +284,9 @@ const AwsResourceDeletePage: React.FC = () => {
                                             (
                                                 paginate(filteredResourceItems, currentPage, itemsPerPage).map((item, index) => (
                                                     <tr key={index}>
+
+                                                        {/** 삭제 대상 리소스 목록 랜더링부 */}
+
                                                         {
                                                             tab === 'awsLbListenerRule' ? (
                                                                 <>
@@ -292,11 +296,19 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                 </>
                                                             )
                                                             :
-                                                            tab === 'awsInstance' && (
+                                                            tab === 'awsInstance' ? (
                                                                 <>
                                                                     <td>{String(filteredResourceItems.findIndex(i => i.instance_id === item.instance_id) + 1).padStart(3, '0')}</td>
                                                                     <td>{item.tags?.Name || ''}</td>
                                                                     <td>id: {item.instance_id || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ip: {item.private_ip || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;type: {item.instance_type || ''}</td>
+                                                                </>
+                                                            )
+                                                            :
+                                                            tab === 'awsEcsTaskDefinition' && (
+                                                                <>
+                                                                    <td>{String(filteredResourceItems.findIndex(i => i.task_id === item.task_id) + 1).padStart(3, '0')}</td>
+                                                                    <td>{item.tags?.Name || ''}</td>
+                                                                    <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td>
                                                                 </>
                                                             )
                                                         }
@@ -385,6 +397,8 @@ const AwsResourceDeletePage: React.FC = () => {
                                                             <tr key={index}>
                                                                 <td>{String(index + 1).padStart(3, '0')}</td>
                 
+                                                                {/** 삭제 예정 리소스 목록 랜더링부 */}
+
                                                                 {
                                                                     tab === 'awsLbListenerRule' ? (
                                                                         <>
@@ -393,10 +407,17 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                         </>
                                                                     )
                                                                     :
-                                                                    tab === 'awsInstance' && (
+                                                                    tab === 'awsInstance' ? (
                                                                         <>
                                                                             <td>{item.tags?.Name || ''}</td>
                                                                             <td>id: {item.instance_id || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ip: {item.private_ip || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;type: {item.instance_type || ''}</td>
+                                                                        </>
+                                                                    )
+                                                                    :
+                                                                    tab === 'awsEcsTaskDefinition' && (
+                                                                        <>
+                                                                            <td>{item.tags?.Name || ''}</td>
+                                                                            <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td>
                                                                         </>
                                                                     )
                                                                 }
