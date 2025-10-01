@@ -106,13 +106,16 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                 serializeKeyValueParams(formData?.labels, 'customIdArrayObjects') : [],
             driver_opts: isDuplicateMode || driverOptsSwitchValues ?
                 serializeKeyValueParams(formData?.driver_opts, 'customIdArrayObjects') : [],
-
-
-
-            /** {{__START__}} */
-
-
-
+            efs_file_system_id: filterKeepEmpty(serializeKeyParams(formData?.efs_file_system_id)),
+            efs_root_directory: filterKeepEmpty(serializeKeyParams(formData?.efs_root_directory)),
+            transit_encryption: filterKeepEmpty(serializeKeyParams(formData?.transit_encryption)),
+            transit_encryption_port: filterKeepEmpty(serializeKeyParams(formData?.transit_encryption_port)),
+            access_point_id: filterKeepEmpty(serializeKeyParams(formData?.access_point_id)),
+            iam: filterKeepEmpty(serializeKeyParams(formData?.iam)),
+            fsx_file_system_id: filterKeepEmpty(serializeKeyParams(formData?.fsx_file_system_id)),
+            fsx_root_directory: filterKeepEmpty(serializeKeyParams(formData?.fsx_root_directory)),
+            credentials_parameter: filterKeepEmpty(serializeKeyParams(formData?.credentials_parameter)),
+            domain: filterKeepEmpty(serializeKeyParams(formData?.domain)),
 
             tags: isDuplicateMode || tagsSwitchValues ?
                 serializeArrayToParams(formData?.tags) : {}
@@ -157,6 +160,15 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
             driver_opts: parseKeyValueParams(formData?.driver_opts, 'customIdArrayObjects'),
             driver_opts_for_trigger: formData?.driver_opts.some((value: any) => isMeaningfulValue(value)),
             efs_file_system_id: parseKeyValueParams(formData?.efs_file_system_id),
+            efs_root_directory: parseKeyValueParams(formData?.efs_root_directory),
+            transit_encryption: parseKeyValueParams(formData?.transit_encryption),
+            transit_encryption_port: parseKeyValueParams(formData?.transit_encryption_port),
+            access_point_id: parseKeyValueParams(formData?.access_point_id),
+            iam: parseKeyValueParams(formData?.iam),
+            fsx_file_system_id: parseKeyValueParams(formData?.fsx_file_system_id),
+            fsx_root_directory: parseKeyValueParams(formData?.fsx_root_directory),
+            credentials_parameter: parseKeyValueParams(formData?.credentials_parameter),
+            domain: parseKeyValueParams(formData?.domain),
 
             /** Convert to boolean value (due to a library issue) */
 
@@ -207,8 +219,6 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
             scope: [''],
             labels: [''],
             driver_opts: [''],
-
-
             efs_file_system_id: [''],
             efs_root_directory: [''],
             transit_encryption: [''],
@@ -242,6 +252,123 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
     });
 
     /** Declaration section - useFieldArray, LastIndex, useRef, useState, SwitchValues, ConditionalFields */
+
+    const { 
+        fields: domainFields,
+        append: domainAppend,
+        remove: domainRemove
+    } = useFieldArray({
+        control,
+        name: 'domain'
+    });
+         
+    const domainLastIndex      = domainFields.length - 1;
+    const domainInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.domain || [{ key: '', value: '' }]);
+    const [domainInputValues, setDomainInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.domain || [{ key: '', value: '' }]);
+
+    const { 
+        fields: credentialsParameterFields,
+        append: credentialsParameterAppend,
+        remove: credentialsParameterRemove
+    } = useFieldArray({
+        control,
+        name: 'credentials_parameter'
+    });
+         
+    const credentialsParameterLastIndex      = credentialsParameterFields.length - 1;
+    const credentialsParameterInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.credentials_parameter || [{ key: '', value: '' }]);
+    const [credentialsParameterInputValues, setCredentialsParameterInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.credentials_parameter || [{ key: '', value: '' }]);
+
+    const { 
+        fields: fsxRootDirectoryFields,
+        append: fsxRootDirectoryAppend,
+        remove: fsxRootDirectoryRemove
+    } = useFieldArray({
+        control,
+        name: 'fsx_root_directory'
+    });
+         
+    const fsxRootDirectoryLastIndex      = fsxRootDirectoryFields.length - 1;
+    const fsxRootDirectoryInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.fsx_root_directory || [{ key: '', value: '' }]);
+    const [fsxRootDirectoryInputValues, setFsxRootDirectoryInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.fsx_root_directory || [{ key: '', value: '' }]);
+
+    const { 
+        fields: fsxFileSystemIdFields,
+        append: fsxFileSystemIdAppend,
+        remove: fsxFileSystemIdRemove
+    } = useFieldArray({
+        control,
+        name: 'fsx_file_system_id'
+    });
+         
+    const fsxFileSystemIdLastIndex      = fsxFileSystemIdFields.length - 1;
+    const fsxFileSystemIdInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.fsx_file_system_id || [{ key: '', value: '' }]);
+    const [fsxFileSystemIdInputValues, setFsxFileSystemIdInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.fsx_file_system_id || [{ key: '', value: '' }]);
+
+    const { 
+        fields: iamFields,
+        append: iamAppend,
+        remove: iamRemove
+    } = useFieldArray({
+        control,
+        name: 'iam'
+    });
+         
+    const iamLastIndex      = iamFields.length - 1;
+    const iamInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.iam || [{ key: '', value: '' }]);
+    const [iamInputValues, setIamInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.iam || [{ key: '', value: '' }]);
+
+    const { 
+        fields: accessPointIdFields,
+        append: accessPointIdAppend,
+        remove: accessPointIdRemove
+    } = useFieldArray({
+        control,
+        name: 'access_point_id'
+    });
+         
+    const accessPointIdLastIndex      = accessPointIdFields.length - 1;
+    const accessPointIdInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.access_point_id || [{ key: '', value: '' }]);
+    const [accessPointIdInputValues, setAccessPointIdInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.access_point_id || [{ key: '', value: '' }]);
+
+    const { 
+        fields: transitEncryptionPortFields,
+        append: transitEncryptionPortAppend,
+        remove: transitEncryptionPortRemove
+    } = useFieldArray({
+        control,
+        name: 'transit_encryption_port'
+    });
+         
+    const transitEncryptionPortLastIndex      = transitEncryptionPortFields.length - 1;
+    const transitEncryptionPortInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.transit_encryption_port || [{ key: '', value: '' }]);
+    const [transitEncryptionPortInputValues, setTransitEncryptionPortInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.transit_encryption_port || [{ key: '', value: '' }]);
+
+    const { 
+        fields: transitEncryptionFields,
+        append: transitEncryptionAppend,
+        remove: transitEncryptionRemove
+    } = useFieldArray({
+        control,
+        name: 'transit_encryption'
+    });
+         
+    const transitEncryptionLastIndex      = transitEncryptionFields.length - 1;
+    const transitEncryptionInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.transit_encryption || [{ key: '', value: '' }]);
+    const [transitEncryptionInputValues, setTransitEncryptionInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.transit_encryption || [{ key: '', value: '' }]);
+
+    const { 
+        fields: efsRootDirectoryFields,
+        append: efsRootDirectoryAppend,
+        remove: efsRootDirectoryRemove
+    } = useFieldArray({
+        control,
+        name: 'efs_root_directory'
+    });
+         
+    const efsRootDirectoryLastIndex      = efsRootDirectoryFields.length - 1;
+    const efsRootDirectoryInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.efs_root_directory || [{ key: '', value: '' }]);
+    const [efsRootDirectoryInputValues, setEfsRootDirectoryInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.efs_root_directory || [{ key: '', value: '' }]);
 
     const { 
         fields: efsFileSystemIdFields,
@@ -664,23 +791,6 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                             }
                         }}
                     />
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
                     <Tooltip title="Specify a map of tags to assign to the resource." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                         <Box display="flex" alignItems="center">
@@ -1510,33 +1620,11 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                         sx={{
                             '& .MuiFormHelperText-root': {
                                 marginTop: '10px',
-                                marginBottom: '10px',
+                                marginBottom: '20px',
                                 fontSize: '0.65rem'
                             }
                         }}
                     />
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                 </AccordionDetails>
             </Accordion>
 
@@ -1604,32 +1692,11 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                         sx={{
                             '& .MuiFormHelperText-root': {
                                 marginTop: '10px',
-                                marginBottom: '10px',
+                                marginBottom: '20px',
                                 fontSize: '0.65rem'
                             }
                         }}
                     />
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                 </AccordionDetails>                
             </Accordion>
 
@@ -1697,34 +1764,11 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                         sx={{
                             '& .MuiFormHelperText-root': {
                                 marginTop: '10px',
-                                marginBottom: '10px',
+                                marginBottom: '20px',
                                 fontSize: '0.65rem'
                             }
                         }}
                     />
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                 </AccordionDetails>
             </Accordion>
 
@@ -2920,38 +2964,1005 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                         <><Box></Box></>
                     }
 
+                    <Tooltip title="Specifies the Amazon EFS file system to be used for the task volume configuration." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                efs_file_system_id
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
 
+                    {
+                        efsFileSystemIdFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`efs_file_system_id.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        efsFileSystemIdInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = efsFileSystemIdInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `efs_file_system_id.${index}.key`, value: value || '', setter: setEfsFileSystemIdInputValues, ref: efsFileSystemIdInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === efsFileSystemIdLastIndex ? `ID of the EFS File System. a maximum of 150 items is allowed. (up to ${150 - efsFileSystemIdInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (efsFileSystemIdFields.length >= 2) {
+                                            efsFileSystemIdRemove(index);
+                                                
+                                            efsFileSystemIdInputValuesRef.current.splice(index, 1);
+                                                
+                                            setEfsFileSystemIdInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={efsFileSystemIdFields.length === 1 || (index === 0 && efsFileSystemIdFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (efsFileSystemIdFields.length < 150) {
+                                efsFileSystemIdAppend({ key: '', value: '' });
+                                
+                                efsFileSystemIdInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setEfsFileSystemIdInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={efsFileSystemIdFields.length === 150}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
 
+                    <Tooltip title="If omitted or set to '/', the root of the EFS volume is used, and the argument is ignored with authorization_config." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                efs_root_directory
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
 
+                    {
+                        efsRootDirectoryFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`efs_root_directory.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        efsRootDirectoryInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = efsRootDirectoryInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `efs_root_directory.${index}.key`, value: value || '', setter: setEfsRootDirectoryInputValues, ref: efsRootDirectoryInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === efsRootDirectoryLastIndex ? `Directory in the EFS file system to mount as the root inside the host. a maximum of 150 items is allowed. (up to ${150 - efsRootDirectoryInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (efsRootDirectoryFields.length >= 2) {
+                                            efsRootDirectoryRemove(index);
+                                                
+                                            efsRootDirectoryInputValuesRef.current.splice(index, 1);
+                                                
+                                            setEfsRootDirectoryInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={efsRootDirectoryFields.length === 1 || (index === 0 && efsRootDirectoryFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (efsRootDirectoryFields.length < 150) {
+                                efsRootDirectoryAppend({ key: '', value: '' });
+                                
+                                efsRootDirectoryInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setEfsRootDirectoryInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={efsRootDirectoryFields.length === 150}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
 
+                    <Tooltip title="Transit encryption is required with EFS IAM authorization; valid values are ENABLED or DISABLED, with DISABLED as the default." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                transit_encryption
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
 
+                    {
+                        transitEncryptionFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`transit_encryption.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        transitEncryptionInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = transitEncryptionInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `transit_encryption.${index}.key`, value: value || '', setter: setTransitEncryptionInputValues, ref: transitEncryptionInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === transitEncryptionLastIndex ? `Whether to enable encryption for EFS data in transit. a maximum of 150 items is allowed. (up to ${150 - transitEncryptionInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (transitEncryptionFields.length >= 2) {
+                                            transitEncryptionRemove(index);
+                                                
+                                            transitEncryptionInputValuesRef.current.splice(index, 1);
+                                                
+                                            setTransitEncryptionInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={transitEncryptionFields.length === 1 || (index === 0 && transitEncryptionFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (transitEncryptionFields.length < 150) {
+                                transitEncryptionAppend({ key: '', value: '' });
+                                
+                                transitEncryptionInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setTransitEncryptionInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={transitEncryptionFields.length === 150}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
 
+                    <Tooltip title="If you do not specify a transit encryption port, it will use the port selection strategy that the Amazon EFS mount helper uses." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                transit_encryption_port
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
 
+                    {
+                        transitEncryptionPortFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`transit_encryption_port.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        transitEncryptionPortInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = transitEncryptionPortInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `transit_encryption_port.${index}.key`, value: value || '', setter: setTransitEncryptionPortInputValues, ref: transitEncryptionPortInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === transitEncryptionPortLastIndex ? `Port to use for transit encryption. a maximum of 150 items is allowed. (up to ${150 - transitEncryptionPortInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (transitEncryptionPortFields.length >= 2) {
+                                            transitEncryptionPortRemove(index);
+                                                
+                                            transitEncryptionPortInputValuesRef.current.splice(index, 1);
+                                                
+                                            setTransitEncryptionPortInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={transitEncryptionPortFields.length === 1 || (index === 0 && transitEncryptionPortFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (transitEncryptionPortFields.length < 150) {
+                                transitEncryptionPortAppend({ key: '', value: '' });
+                                
+                                transitEncryptionPortInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setTransitEncryptionPortInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={transitEncryptionPortFields.length === 150}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
 
+                    <Tooltip title="If an access point is specified, the root directory is relative to it, and transit encryption is required." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                access_point_id
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
 
+                    {
+                        accessPointIdFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`access_point_id.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        accessPointIdInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = accessPointIdInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `access_point_id.${index}.key`, value: value || '', setter: setAccessPointIdInputValues, ref: accessPointIdInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === accessPointIdLastIndex ? `Access point ID to use. a maximum of 150 items is allowed. (up to ${150 - accessPointIdInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (accessPointIdFields.length >= 2) {
+                                            accessPointIdRemove(index);
+                                                
+                                            accessPointIdInputValuesRef.current.splice(index, 1);
+                                                
+                                            setAccessPointIdInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={accessPointIdFields.length === 1 || (index === 0 && accessPointIdFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (accessPointIdFields.length < 150) {
+                                accessPointIdAppend({ key: '', value: '' });
+                                
+                                accessPointIdInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setAccessPointIdInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={accessPointIdFields.length === 150}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
 
+                    <Tooltip title="If enabled, transit encryption in EFSVolumeConfiguration is required; valid values are ENABLED or DISABLED (default: DISABLED)." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                iam
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
 
+                    {
+                        iamFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`iam.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        iamInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = iamInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `iam.${index}.key`, value: value || '', setter: setIamInputValues, ref: iamInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === iamLastIndex ? `Whether to use the ECS task IAM role when mounting the EFS file system. a maximum of 150 items is allowed. (up to ${150 - iamInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (iamFields.length >= 2) {
+                                            iamRemove(index);
+                                                
+                                            iamInputValuesRef.current.splice(index, 1);
+                                                
+                                            setIamInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={iamFields.length === 1 || (index === 0 && iamFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (iamFields.length < 150) {
+                                iamAppend({ key: '', value: '' });
+                                
+                                iamInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setIamInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={iamFields.length === 150}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
 
+                    <Tooltip title="Identifies the specific FSx file system for the task volume." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                fsx_file_system_id
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                    
+                    {
+                        fsxFileSystemIdFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`fsx_file_system_id.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        fsxFileSystemIdInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = fsxFileSystemIdInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `fsx_file_system_id.${index}.key`, value: value || '', setter: setFsxFileSystemIdInputValues, ref: fsxFileSystemIdInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === fsxFileSystemIdLastIndex ? `The Amazon FSx for Windows File Server file system ID to use. a maximum of 150 items is allowed. (up to ${150 - fsxFileSystemIdInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (fsxFileSystemIdFields.length >= 2) {
+                                            fsxFileSystemIdRemove(index);
+                                                
+                                            fsxFileSystemIdInputValuesRef.current.splice(index, 1);
+                                                
+                                            setFsxFileSystemIdInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={fsxFileSystemIdFields.length === 1 || (index === 0 && fsxFileSystemIdFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (fsxFileSystemIdFields.length < 150) {
+                                fsxFileSystemIdAppend({ key: '', value: '' });
+                                
+                                fsxFileSystemIdInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setFsxFileSystemIdInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={fsxFileSystemIdFields.length === 150}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
 
+                    <Tooltip title="Specifies which FSx directory is mounted as the host root." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                fsx_root_directory
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    {
+                        fsxRootDirectoryFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`fsx_root_directory.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        fsxRootDirectoryInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = fsxRootDirectoryInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `fsx_root_directory.${index}.key`, value: value || '', setter: setFsxRootDirectoryInputValues, ref: fsxRootDirectoryInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === fsxRootDirectoryLastIndex ? `The FSx directory to mount as the host root. a maximum of 150 items is allowed. (up to ${150 - fsxRootDirectoryInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (fsxRootDirectoryFields.length >= 2) {
+                                            fsxRootDirectoryRemove(index);
+                                                
+                                            fsxRootDirectoryInputValuesRef.current.splice(index, 1);
+                                                
+                                            setFsxRootDirectoryInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={fsxRootDirectoryFields.length === 1 || (index === 0 && fsxRootDirectoryFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (fsxRootDirectoryFields.length < 150) {
+                                fsxRootDirectoryAppend({ key: '', value: '' });
+                                
+                                fsxRootDirectoryInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setFsxRootDirectoryInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={fsxRootDirectoryFields.length === 150}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
 
+                    <Tooltip title="Credentials can be provided via the ARN of a Secrets Manager secret or Parameter Store parameter." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                credentials_parameter
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    {
+                        credentialsParameterFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`credentials_parameter.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        credentialsParameterInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = credentialsParameterInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `credentials_parameter.${index}.key`, value: value || '', setter: setCredentialsParameterInputValues, ref: credentialsParameterInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === credentialsParameterLastIndex ? `The authorization credential option to use. a maximum of 150 items is allowed. (up to ${150 - credentialsParameterInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (credentialsParameterFields.length >= 2) {
+                                            credentialsParameterRemove(index);
+                                                
+                                            credentialsParameterInputValuesRef.current.splice(index, 1);
+                                                
+                                            setCredentialsParameterInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={credentialsParameterFields.length === 1 || (index === 0 && credentialsParameterFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (credentialsParameterFields.length < 150) {
+                                credentialsParameterAppend({ key: '', value: '' });
+                                
+                                credentialsParameterInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setCredentialsParameterInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={credentialsParameterFields.length === 150}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                    <Tooltip title="Specifies the AD domain used for authentication." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                domain
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    {
+                        domainFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`domain.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        domainInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = domainInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `domain.${index}.key`, value: value || '', setter: setDomainInputValues, ref: domainInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === domainLastIndex ? `Fully qualified domain name from Managed AD or self-hosted AD on EC2. a maximum of 150 items is allowed. (up to ${150 - domainInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (domainFields.length >= 2) {
+                                            domainRemove(index);
+                                                
+                                            domainInputValuesRef.current.splice(index, 1);
+                                                
+                                            setDomainInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={domainFields.length === 1 || (index === 0 && domainFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (domainFields.length < 150) {
+                                domainAppend({ key: '', value: '' });
+                                
+                                domainInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setDomainInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={domainFields.length === 150}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '20px' }}
+                    >
+                        Add
+                    </Button>
                 </AccordionDetails>
             </Accordion>
 
@@ -3259,32 +4270,11 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                         sx={{
                             '& .MuiFormHelperText-root': {
                                 marginTop: '10px',
-                                marginBottom: '10px',
+                                marginBottom: '20px',
                                 fontSize: '0.65rem'
                             }
                         }}
                     />
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                 </AccordionDetails>
             </Accordion>
 
