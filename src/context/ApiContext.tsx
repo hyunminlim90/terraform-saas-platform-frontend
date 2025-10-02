@@ -409,12 +409,12 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     }, {} as Record<string, any[]>);
 
                     setDraftVersion(groupedByResourceSaveName);
-                    toast.success(`임시 리소스 데이터를 정상적으로 불러왔어요.`, toastOptions.message);
+                    toast.success(`data has been successfully loaded.`, toastOptions.message);
 
                 } else {
                     const data = await response1.json()
                     console.log(data)
-                    toast.error(`임시 리소스 데이터를 불러오는데 실패했어요. 다시 시도해 주세요.`, toastOptions.message);
+                    toast.error(`Failed to load data. Please try again.`, toastOptions.message);
                     setDraftVersion({});
                     setTab('');
                 }
@@ -492,14 +492,14 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 if (response1.ok) {
                     const data = await response1.json()
                     setShowSaveModal(false);
-                    toast.success(`리소스 데이터를 정상적으로 저장했어요.`, toastOptions.message);
+                    toast.success(`Data has been successfully saved.`, toastOptions.message);
                 } else {
                     const data = await response1.json()
                     console.log(data);
                     if (data.result === 'exists_resource_save_name_result_exists') {
-                        toast.error(`이미 존재하는 이름입니다. 다시 시도해 주세요.`, toastOptions.message);
+                        toast.error(`Name already exists. Please try again with a different name.`, toastOptions.message);
                     } else {
-                        toast.error(`리소스 데이터를 저장하는데 실패했어요. 다시 시도해 주세요.`, toastOptions.message);
+                        toast.error(`Failed to save data. Please try again.`, toastOptions.message);
                     }
                 }
             } catch (error) {
@@ -566,15 +566,15 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 if (response1.ok) {
                     const data = await response1.json();
                     setResource({ [tab]: data.result });
-                    toast.success(`리소스 데이터를 정상적으로 불러왔어요.`, toastOptions.message);
+                    toast.success(`data has been successfully loaded.`, toastOptions.message);
                 } else {
                     const data = await response1.json();
                     console.log(data);
                     const message = typeof data?.result === 'string' ? data.result.split(' ').pop() : null;
                     if (message === 'python_load_resource_process_exit_value') {
-                        toast.error('임시 자격 증명이 만료됐어요. 인증 절차를 완료해 주세요.', toastOptions.message);
+                        toast.error('credentials have expired. Please complete the authentication process.', toastOptions.message);
                     } else {
-                        toast.error('리소스 데이터를 불러오는데 실패했어요. 다시 시도해 주세요.', toastOptions.message);
+                        toast.error('Failed to load data. Please try again.', toastOptions.message);
                     }
                     setResource(null);
                     setTab('');
@@ -634,9 +634,9 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     })
                 ]);
                 if (response1.ok) {
-                    toast.success(`🎉 ${accountId.split(',')[0]} 계정 삭제가 완료됐어요.`, toastOptions.message);
+                    toast.success(`🎉 ${accountId.split(',')[0]} has been successfully deleted.`, toastOptions.message);
                 } else {
-                    toast.error(`${accountId.split(',')[0]} 계정 삭제에 실패했어요. 다시 시도해 주세요.`, toastOptions.message);
+                    toast.error(`${accountId.split(',')[0]} Failed to delete account. Please try again.`, toastOptions.message);
                 }
             } catch (error) {
                 // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
@@ -849,13 +849,13 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     })
                 ]);
                 if (response1.ok) {
-                    toast.success(`🎉 토큰이 정상적으로 제출되었습니다.`, toastOptions.message);
+                    toast.success(`🎉 The token has been successfully submitted.`, toastOptions.message);
                 } else if (
                     response1.status === 401 ||
                     response1.status === 403 ||
                     response1.status === 500
                 ) {
-                    toast.error(`유효하지 않은 토큰입니다. 다시 시도해 주세요.`, toastOptions.message);
+                    toast.error(`The token is invalid. Please try again.`, toastOptions.message);
                 }
             } catch (error) {
                 // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);

@@ -86,11 +86,11 @@ const StsInputPage: React.FC = () => {
     return (
         <div className="sts-input-token-section-container">
             <div className="sts-input-token-content">
-                <h2>🔐 임시 토큰 입력</h2>
-                <p>보안 토큰을 입력하고 인증 절차를 완료하세요.</p>
+                <h2>🔐 Add Token</h2>
+                <p>Enter your security token to authenticate.</p>
 
                 <div className="sts-input-guide-box">
-                    <p className="sts-input-guide-title">🛠️ AWS CLI를 통해 임시 토큰을 생성하세요:</p>
+                    <p className="sts-input-guide-title">🛠️ Generate a security token via AWS CLI:</p>
                     <div className="sts-input-command-container">
                         <code className="sts-input-command">
                             aws sts assume-role --role-arn "arn:aws:iam::123456789012:role/iam-role-opentofu" --role-session-name "studio-opentofu" --duration-seconds 43200
@@ -99,22 +99,23 @@ const StsInputPage: React.FC = () => {
                             className={`sts-input-copy-btn ${copied ? 'copied' : ''}`}
                             onClick={handleCopy}
                         >
-                            복사
+                            Copy
                         </button>
                     </div>
                 </div>
 
                 <div className="sts-input-iam-guide-box">
-                    <p className="sts-input-iam-guide-title">🧾 역할 생성이 필요하신가요?</p>
+                    <p className="sts-input-iam-guide-title">🧾 Need to create a role?</p>
                     <p className="sts-input-iam-guide-desc">
-                        아래 단계를 따라 <span className="sts-input-iam-role-name">IAM Assume</span> 역할을 직접 생성할 수 있어요.
+                        Follow these steps to create the <span className="sts-input-iam-role-name">IAM Role</span> yourself.
                     </p>
                     <ol className="sts-input-iam-steps">
-                        <li><span className="sts-input-step-num">1.</span> AWS 콘솔 접속 → IAM → <strong>역할 생성</strong></li>
-                        <li><span className="sts-input-step-num">2.</span> 신뢰할 대상: <code>다른 AWS 계정</code>, 계정 ID: <strong>123456789012</strong></li>
-                        <li><span className="sts-input-step-num">3.</span> 정책: <strong>AdministratorAccess</strong> (또는 최소 권한)</li>
-                        <li><span className="sts-input-step-num">4.</span> 역할 이름: <strong>iam-role-opentofu</strong></li>
-                        <li><span className="sts-input-step-num">5.</span> 생성 후 위 명령어로 STS 토큰 생성</li>
+                        <li><span className="sts-input-step-num">1.</span> Access AWS Console → IAM → <strong>Create Role</strong></li>
+                        <li><span className="sts-input-step-num">2.</span> Trusted entity type: <code>AWS account</code> → Another AWS account</li>    
+                        <li><span className="sts-input-step-num">3.</span> Account ID: Your Account ID <strong>(123456789012)</strong></li>
+                        <li><span className="sts-input-step-num">4.</span> Policy: <strong>AdministratorAccess</strong> (or least privileges)</li>
+                        <li><span className="sts-input-step-num">5.</span> Role name: <strong>iam-role-opentofu</strong> (your IAM Role name)</li>
+                        <li style={{ display: "list-item", marginTop: "30px" }}>After creation, use the above command to generate the token.</li>
                     </ol>
                 </div>
 
@@ -143,7 +144,7 @@ const StsInputPage: React.FC = () => {
                 />
 
                 <button className="sts-input-token-button" onClick={handleSubmit}>
-                    제출하기
+                    Submit
                 </button>
 
             </div>

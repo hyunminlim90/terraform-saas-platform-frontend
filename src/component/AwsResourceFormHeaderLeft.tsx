@@ -55,30 +55,30 @@ const AwsResourceFormHeaderLeft: React.FC = () => {
     
         setCreateFormDataMap(newDataMap);
     
-        toast.success('모든 리소스를 생성 리스트에 추가했습니다.', toastOptions.message);
+        toast.success('All resources have been added to the list.', toastOptions.message);
     };
 
     const handleDeleteAllForms = () => {
         toast(
             ({ closeToast }) => (
                 <div className="form-delete-all-toast">
-                    <p className="form-delete-all-message">정말 삭제하시겠어요?</p>
+                    <p className="form-delete-all-message">Are you sure you want to delete?</p>
                     <div className="form-delete-all-buttons">
                         <button 
                             className="form-delete-all-confirm-btn"
                             onClick={() => {
                                 setCreateFormDataMap({});
-                                toast.success('모든 리소스를 생성 리스트에서 삭제했습니다.', toastOptions.message);
+                                toast.success('All resources have been removed from the list.', toastOptions.message);
                                 closeToast();
                             }}
                         >
-                            확인
+                            Confirm
                         </button>
                         <button 
                             className="form-delete-all-cancel-btn"
                             onClick={closeToast}
                         >
-                            취소
+                            Cancel
                         </button>
                     </div>
                 </div>

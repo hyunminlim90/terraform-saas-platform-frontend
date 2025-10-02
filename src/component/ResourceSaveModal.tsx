@@ -48,29 +48,29 @@ const ResourceSaveModal: React.FC<{ resource: { [key: string]: any[] } }> = Reac
         let filtered = safe;
     
         if (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(filtered)) {
-            toast.error('저장할 이름에는 한글을 입력할 수 없습니다.', toastOptions.message);
+            toast.error('The name must use only English letters and standard characters.', toastOptions.message);
         }
     
         if (/\s/.test(filtered)) {
-            toast.error('저장할 이름에는 공백을 입력할 수 없습니다.', toastOptions.message);
+            toast.error('The name cannot contain whitespace characters.', toastOptions.message);
         }
     
         filtered = filtered.replace(/[ㄱ-ㅎㅏ-ㅣ가-힣]/g, '').replace(/\s/g, '');
     
         if (/@/.test(filtered)) {
-            toast.error('저장할 이름에는 @를 입력할 수 없습니다.', toastOptions.message);
+            toast.error('The name cannot contain the "@" character.', toastOptions.message);
             filtered = filtered.replace(/@/g, '');
         }
     
         const invalidChars = /[^a-zA-Z0-9._-]/g;
         if (invalidChars.test(filtered)) {
-            toast.error('저장할 이름에는 영문, 숫자, 특수문자(._-)만 입력 가능합니다.', toastOptions.message);
+            toast.error('The name can only contain letters, numbers, and the special characters (._-).', toastOptions.message);
         }
     
         filtered = filtered.replace(invalidChars, '');
 
         if (filtered.length > 40) {
-            toast.error('파일 이름은 40자 이하로 입력해주세요.', toastOptions.message);
+            toast.error('The name must be 40 characters or fewer.', toastOptions.message);
             return;
         }
     

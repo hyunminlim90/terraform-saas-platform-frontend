@@ -81,19 +81,19 @@ const StsTokenListPage: React.FC = () => {
     
         toast(({ closeToast }) => (
             <div className="delete-token-toast">
-                <p className="delete-token-message">정말 삭제하시겠어요?</p>
+                <p className="delete-token-message">Are you sure you want to delete this?</p>
                 <div className="delete-token-buttons">
                     <button 
                         className="delete-token-confirm-btn"
                         onClick={() => handleConfirm(closeToast)}
                     >
-                        확인
+                        Confirm
                     </button>
                     <button 
                         className="delete-token-cancel-btn"
                         onClick={closeToast}
                     >
-                        취소
+                        Cancel
                     </button>
                 </div>
             </div>
@@ -108,21 +108,21 @@ const StsTokenListPage: React.FC = () => {
     // console.log("StsTokenListPage 렌더링됨");
     return (
         <div className="sts-token-list-container">
-            <h2>🔍 임시 자격 증명 목록</h2>
+            <h2>🔍 Credentials List</h2>
             {
                 tokens.length === 0 ? (
-                    <p className='sts-token-list-empty-p'>등록된 토큰이 없습니다.</p>
+                    <p className='sts-token-list-empty-p'>No registered tokens found.</p>
                 ) : (
                     <>
                         <table className="sts-token-list-table">
                             <thead>
                                 <tr>
-                                    <th>일련 번호</th>
-                                    <th>계정</th>
-                                    <th>별칭</th>
-                                    <th>역할 이름</th>
-                                    <th>생성 시간</th>
-                                    <th>업데이트 시간</th>
+                                    <th>Serial Number</th>
+                                    <th>Account</th>
+                                    <th>Alias</th>
+                                    <th>Role Name</th>
+                                    <th>Created At</th>
+                                    <th>Updated At</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -163,7 +163,7 @@ const StsTokenListPage: React.FC = () => {
                                                 className="sts-token-list-delete-btn"
                                                 onClick={() => {handleTokenDelete(token.accountId);}}
                                             >
-                                                삭제
+                                                Delete
                                             </button>
                                         </td>
                                     </tr>
@@ -173,7 +173,7 @@ const StsTokenListPage: React.FC = () => {
 
                         <div className="sts-token-list-validate-all-btn-container">
                             <button onClick={handleValidateAll} className="sts-token-list-validate-all-btn">
-                                전체 계정 유효성 검사
+                                Validate All Tokens
                             </button>
                         </div>
                     </>

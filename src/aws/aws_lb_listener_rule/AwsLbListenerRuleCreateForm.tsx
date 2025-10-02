@@ -745,7 +745,7 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
         toast(
             ({ closeToast }) => (
                 <div className="form-delete-toast">
-                    <p className="form-delete-message">정말 삭제하시겠어요?</p>
+                    <p className="form-delete-message">Are you sure you want to delete this?</p>
                     <div className="form-delete-buttons">
                         <button 
                             className="form-delete-confirm-btn"
@@ -754,13 +754,13 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
                                 closeToast();
                             }}
                         >
-                            확인
+                            Confirm
                         </button>
                         <button 
                             className="form-delete-cancel-btn"
                             onClick={closeToast}
                         >
-                            취소
+                            Cancel
                         </button>
                     </div>
                 </div>

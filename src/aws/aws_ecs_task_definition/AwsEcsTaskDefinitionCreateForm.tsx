@@ -142,6 +142,7 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
 
             /** Transform into {...}[] format, validate whether the parameter for switchValues is empty, and assign an appropriate value to switchValues. */
 
+            container_definitions: JSON.stringify(formData.container_definitions, null, 4),
             expression: parseKeyValueParams(formData?.expression),
             constraints_type: parseKeyValueParams(formData?.constraints_type),
             constraints_type_for_trigger: formData?.constraints_type.some((value: any) => isMeaningfulValue(value)),

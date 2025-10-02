@@ -293,7 +293,7 @@ const AwsDraftVersionPage: React.FC = () => {
                                     <input
                                         className="aws-draft-version-page-search-content-input"
                                         type="text"
-                                        placeholder="🔍 임시 저장 이름 검색..."
+                                        placeholder="🔍 Draft Version Search..."
                                         value={searchTerm}
                                         onChange={(e) => setSearchTerm(e.target.value)}
                                     />
@@ -489,6 +489,8 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                             :
                                                                             tab === 'awsInstance' ? item.instanceId
                                                                             :
+                                                                            tab === 'awsEcsTaskDefinition' ? item.taskId
+                                                                            :
                                                                             ''
                                                                         })`
                                                                     }
@@ -528,6 +530,10 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                                     tab === 'awsInstance' ? [
                                                                                         'instance_arn',
                                                                                         'instance_id'
+                                                                                    ]
+                                                                                    :
+                                                                                    tab === 'awsEcsTaskDefinition' ? [
+                                                                                        ''
                                                                                     ]
                                                                                     :
                                                                                     []
