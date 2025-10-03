@@ -195,13 +195,13 @@ const AwsDraftVersionPage: React.FC = () => {
                         className="aws-draft-version-page-confirm-btn"
                         onClick={() => handleConfirm(closeToast)}
                     >
-                        확인
+                        Confirm
                     </button>
                     <button 
                         className="aws-draft-version-page-cancel-btn"
                         onClick={closeToast}
                     >
-                        취소
+                        Cancel
                     </button>
                 </div>
             </div>
@@ -282,11 +282,11 @@ const AwsDraftVersionPage: React.FC = () => {
                                             setItemsPerPage(Number(e.target.value));
                                         }}
                                     >
-                                        <option value={5}>5개</option>
-                                        <option value={10}>10개</option>
-                                        <option value={25}>25개</option>
-                                        <option value={50}>50개</option>
-                                        <option value={100}>100개</option>
+                                        <option value={5}>5 items</option>
+                                        <option value={10}>10 items</option>
+                                        <option value={25}>25 items</option>
+                                        <option value={50}>50 items</option>
+                                        <option value={100}>100 items</option>
                                     </select>
                                 </div>
                                 <div className='aws-draft-version-page-search center'>
@@ -300,7 +300,7 @@ const AwsDraftVersionPage: React.FC = () => {
                                 </div>
                                 <div className='aws-draft-version-page-search right'>
                                     <p  className='aws-draft-version-page-search-resource-count-p'>
-                                        (전체: {Object.keys(draftVersion).length || 0})
+                                        (Total: {Object.keys(draftVersion).length || 0})
                                     </p>
                                     <button
                                         className="aws-resource-update-page-save-button"
@@ -314,13 +314,13 @@ const AwsDraftVersionPage: React.FC = () => {
                             <table className="aws-draft-version-page-table">
                                 <thead>
                                     <tr>
-                                        <th>일련 번호</th>
-                                        <th>페이로드</th>
-                                        <th>임시 저장 이름</th>
-                                        <th>생성 시간</th>
-                                        <th>플랜</th>
-                                        <th>배포</th>
-                                        <th>버전 삭제</th>
+                                        <th>Serial Number</th>
+                                        <th>Payload</th>
+                                        <th>Draft Name</th>
+                                        <th>Created At</th>
+                                        <th>Plan</th>
+                                        <th>Deploy</th>
+                                        <th>Delete Draft</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -329,7 +329,7 @@ const AwsDraftVersionPage: React.FC = () => {
                                             (
                                                 <tr>
                                                      <td colSpan={7} style={{ textAlign: 'center', padding: '10px' }}>
-                                                        <strong>데이터가 없습니다.</strong>
+                                                        <strong>No data available.</strong>
                                                     </td>
                                                 </tr>
                                             )
@@ -380,7 +380,7 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                 className="aws-draft-version-page-plan-btn"
                                                                 onClick={() => { handleTofuCmd(items, 'plan', resourceSaveName); }}
                                                             >
-                                                                테스트
+                                                                Plan
                                                             </button>
                                                         </td>
                                                         <td>
@@ -388,7 +388,7 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                 className="aws-draft-version-page-cmd-btn"
                                                                 onClick={() => { handleTofuCmd(items, 'apply', resourceSaveName); }}
                                                             >
-                                                                적용
+                                                                Apply
                                                             </button>
                                                         </td>
                                                         <td>
@@ -396,7 +396,7 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                 className="aws-draft-version-page-delete-btn"
                                                                 onClick={() => { handleDraftDelete(resourceSaveName); }}
                                                             >
-                                                                삭제
+                                                                Delete
                                                             </button>
                                                         </td>
                                                     </tr>
@@ -415,14 +415,14 @@ const AwsDraftVersionPage: React.FC = () => {
                                             disabled={currentPage === 1}
                                             onClick={() => setCurrentPage(prev => prev - 1)}
                                         >
-                                            ◀ 이전
+                                            ◀ Prev
                                         </button>
                                         <span style={{ margin: '0 10px' }}>{currentPage}</span>
                                         <button 
                                             disabled={ !tab || currentPage >= Math.ceil((filteredDraftItems.length) / itemsPerPage) }
                                             onClick={() => setCurrentPage(prev => prev + 1)}
                                         >
-                                            다음 ▶
+                                            Next ▶
                                         </button>
                                     </div>
                                 )
@@ -439,32 +439,32 @@ const AwsDraftVersionPage: React.FC = () => {
                                             <div className='aws-draft-version-page-resource-detail-json-header left' >
                                                 <button 
                                                     className='aws-draft-version-page-resource-detail-json-header-close-all-btn'
-                                                    style={{ margin: '16px 0px 0px 16px' }}
+                                                    style={{ margin: '16px 0px 0px 16px', borderRadius: "4px" }}
                                                     onClick={() => {
                                                         const next = !payloadAllOpen;
                                                         setPayloadAllOpen(next);
                                                         setOpenPayloadStates(draftVersionJson.map(() => next));
                                                     }}
                                                 >
-                                                    {!payloadAllOpen ? '전부 펼치기' : '전부 닫기'}
+                                                    {!payloadAllOpen ? 'Expand All' : 'Collapse All'}
                                                 </button>
                                             </div>
                                             <div className='aws-draft-version-page-resource-detail-json-header center'>
-                                                <h3>임시 저장 리소스 JSON 상세 정보</h3>
+                                                <h3>JSON Payload Details</h3>
                                             </div>
                                             <div className='aws-draft-version-page-resource-detail-json-header right'>
                                                 <p className='aws-draft-version-page-resource-detail-json-header-draft-version-count-p'>
-                                                    (전체: {draftVersionJson?.length || 0})
+                                                    (Total: {draftVersionJson?.length || 0})
                                                 </p>
                                                 <button
                                                     className='aws-draft-version-page-resource-detail-json-header-close-btn'
-                                                    style={{ margin: '16px 16px 0px 0px' }}
+                                                    style={{ margin: '16px 16px 0px 0px', borderRadius: "4px" }}
                                                     onClick={() => { 
                                                         setShowJson(false);
                                                         setDraftVersionJson(null);
                                                     }}
                                                 >
-                                                    페이로드 닫기
+                                                    Close Payload
                                                 </button>
                                             </div>
                                         </div>
@@ -480,7 +480,7 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                 style={{ fontWeight: openPayloadStates[idx] ? 'bold' : '500' }}
                                                                 onClick={() => togglePayloadOpen(idx)}
                                                                 title="토글">
-                                                                    {item.tags?.Name || '이름 없음'}&nbsp;&nbsp;&nbsp;&nbsp;{
+                                                                    {item.tags?.Name || 'Unnamed'}&nbsp;&nbsp;&nbsp;&nbsp;{
                                                                         `(${
 
                                                                             /** The section where the ID parameter changes depending on the selected tab */
@@ -533,7 +533,8 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                                     ]
                                                                                     :
                                                                                     tab === 'awsEcsTaskDefinition' ? [
-                                                                                        ''
+                                                                                        'task_id',
+                                                                                        'task_arn'
                                                                                     ]
                                                                                     :
                                                                                     []

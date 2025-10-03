@@ -350,12 +350,12 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                     if (data.remainingTimeInMillis) {
                         startTokenExpirationTimer(data.remainingTimeInMillis);
                     } else {
-                        toast.error('토큰 만료 시간 정보를 불러오지 못했습니다. 관리자에게 문의해주세요.', toastOptions.message);
+                        toast.error('Unable to retrieve token expiration information. Please contact the administrator.', toastOptions.message);
                     }
                     if (data.refreshTokenRemainingTime) {
                         // console.log("jwtRefreshToken: " + (data.refreshTokenRemainingTime / (1000 * 60)).toFixed(2) + "분");
                     } else {
-                        toast.error('토큰 시간이 만료됐습니다. 다시 로그인 후 이용해주세요.', toastOptions.message);
+                        toast.error('Token has expired. Please log in again to continue.', toastOptions.message);
                     }
                 })
             } else if (response.status === 401) {
@@ -363,19 +363,19 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                 .then((data) => {
                     isLoggedInRef.current = false;
                     if (data.message === 'jwtAccessTokenUserEmailDoesNotExist') {
-                        toast.error('회원 정보를 확인할 수 없습니다. 다시 로그인해주세요.', toastOptions.message);
+                        toast.error('Unable to verify account information. Please log in again.', toastOptions.message);
                     } else if (data.message === 'invalidJwtRefreshToken') {
-                        toast.error('인증 정보가 유효하지 않습니다. 다시 로그인해주세요.', toastOptions.message);
+                        toast.error('Authentication information is invalid. Please log in again.', toastOptions.message);
                     } else if (data.message === 'expiredJwtRefreshToken' && initialLoadRef.current === true) {
-                        toast.info('로그인 후 이용해주세요.', toastOptions.message);
+                        toast.info('Please log in to continue.', toastOptions.message);
                     } else if (data.message === 'expiredJwtRefreshToken' && authEmail !== '') {
-                        toast.error('세션이 만료되었습니다. 다시 로그인해주세요.', toastOptions.message);
+                        toast.error('Session has expired. Please log in again.', toastOptions.message);
                     } else if (data.message === 'jwtRefreshTokenUserEmailDoesNotExist') {
-                        toast.error('세션 정보가 유효하지 않습니다. 다시 로그인해주세요.', toastOptions.message);
+                        toast.error('Session information is invalid. Please log in again.', toastOptions.message);
                     } else if (data.message === 'jwtTokenUserEmailNotMatching') {
-                        toast.error('세션 정보가 올바르지 않습니다. 다시 로그인해주세요.', toastOptions.message);
+                        toast.error('Session information does not match. Please log in again.', toastOptions.message);
                     } else if (data.message === 'jwtTokenUnknownError') {
-                        toast.error('세션 오류가 발생했습니다. 다시 로그인해주세요.', toastOptions.message);
+                        toast.error('A session error has occurred. Please log in again.', toastOptions.message);
                     }
                     initialLoadRef.current = false;
                     setCreateFormKeys([]);

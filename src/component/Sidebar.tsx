@@ -50,11 +50,12 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMod
                 className="sidebar-component-sidebar-toggle-button" 
                 onClick={toggleSidebar}
                 style={{
-                    left: isSidebarOpen ? '270px' : '10px',
-                    top: isSidebarOpen ? '62px' : '9px'
+                    left: isSidebarOpen ? '255px' : '15px',
+                    top: isSidebarOpen ? '62px' : '9px',
+                    borderRadius: "4px"
                 }}
             >
-                {isSidebarOpen ? '닫기' : '열기'}
+                {isSidebarOpen ? 'Close' : 'Open'}
             </button>
 
             {
