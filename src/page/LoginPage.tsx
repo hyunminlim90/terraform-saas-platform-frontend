@@ -54,23 +54,23 @@ const LoginPage: React.FC = () => {
         let filtered = safe;
     
         if (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(filtered)) {
-            toast.error('이메일에는 한글을 입력할 수 없습니다.', toastOptions.message);
+            toast.error('Only standard English characters are allowed in the email address.', toastOptions.message);
         }
             
         if (/\s/.test(filtered)) {
-            toast.error('이메일에는 공백을 입력할 수 없습니다.', toastOptions.message);
+            toast.error('Spaces are not allowed in the email address.', toastOptions.message);
         }
     
         filtered = filtered.replace(/[ㄱ-ㅎㅏ-ㅣ가-힣]/g, '').replace(/\s/g, '');
     
         if (/@/.test(filtered)) {
-            toast.error('아이디에는 @를 입력할 수 없습니다.', toastOptions.message);
+            toast.error('The ID must not contain the “@” symbol.', toastOptions.message);
             filtered = filtered.replace(/@/g, '');
         }
     
         const invalidChars = /[^a-zA-Z0-9._-]/g;
         if (invalidChars.test(filtered)) {
-            toast.error('아이디에는 영문, 숫자, 특수문자(._-)만 입력 가능합니다.', toastOptions.message);
+            toast.error('The ID can contain only letters, numbers, and special characters (._-).', toastOptions.message);
         }
     
         filtered = filtered.replace(invalidChars, '');
@@ -83,17 +83,17 @@ const LoginPage: React.FC = () => {
         e.preventDefault();
         
         if (!authEmail || !authPassword) {
-            toast.error('아이디와 비밀번호를 모두 입력해주세요.', toastOptions.message);
+            toast.error('Please enter both your ID and password.', toastOptions.message);
             return;
         }
     
         if (!isValidLoginId(authEmail)) {
-            toast.error('아이디 형식이 올바르지 않습니다.', toastOptions.message);
+            toast.error('The ID format is invalid.', toastOptions.message);
             return;
         }
     
         if (!isValidPassword(authPassword)) {
-            toast.error('비밀번호는 최소 8자 이상이며, 영문자와 특수문자를 포함해야 합니다.', toastOptions.message);
+            toast.error('Passwords must be at least 8 characters long and include letters and special characters.', toastOptions.message);
             return;
         }
 
@@ -117,13 +117,13 @@ const LoginPage: React.FC = () => {
     return (
         <div className="login-page-group">
             <div className="login-page-content">
-                <h1>🔐 로그인</h1>
+                <h1>🔐 Sign In</h1>
                 <form onSubmit={handleSubmit}>
                     <input
                         id='login-page-content-email-id'
                         type="text"
                         className={isValidLoginId(authEmail) ? 'valid-id' : ''}
-                        placeholder="이메일 앞부분만 적어주세요 :)"
+                        placeholder="Enter part before @ only :)"
                         value={authEmail}
                         onChange={handleLoginIdChange}
                         required
@@ -132,16 +132,16 @@ const LoginPage: React.FC = () => {
                         id='login-page-content-password-id'
                         type="password"
                         className={isValidPassword(authPassword) ? 'valid-password' : ''}
-                        placeholder="비밀번호"
+                        placeholder="password"
                         value={authPassword}
                         onChange={(e) =>
                             handlePasswordChange(authSetPassword, e.target.value, 'password')
                         }
                         required
                     />
-                    <button type="submit">로그인</button>
+                    <button type="submit">Sign In</button>
                 </form>
-                <a href="/" className="login-page-link">홈으로 돌아가기</a>
+                <a href="/" className="login-page-link">Return to Home</a>
             </div>
         </div>
     )

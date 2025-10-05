@@ -189,7 +189,7 @@ const AwsDraftVersionPage: React.FC = () => {
 
         toast(({ closeToast }) => (
             <div className="aws-draft-version-page-toast">
-                <p className="aws-draft-version-page-message"><strong>[{tab}]</strong>&nbsp;&nbsp;&nbsp;›&nbsp;&nbsp;&nbsp;{resourceSaveName} 버전을 삭제하시겠어요?</p>
+                <p className="aws-draft-version-page-message"><strong>[{tab}]</strong>&nbsp;&nbsp;&nbsp;›&nbsp;&nbsp;&nbsp;{resourceSaveName} will be deleted. Would you like to proceed?</p>
                 <div className="aws-draft-version-page-buttons">
                     <button 
                         className="aws-draft-version-page-confirm-btn"

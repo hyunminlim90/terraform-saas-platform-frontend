@@ -137,12 +137,17 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
             return value === true || value === 'true';
         };
 
+        const formatJsonForTextarea = (value: any): string => {
+            if (!value) { return '' };
+            return typeof value === 'string' ? value : JSON.stringify(value, null, 4)
+        };
+
         return {
             ...formData,
 
             /** Transform into {...}[] format, validate whether the parameter for switchValues is empty, and assign an appropriate value to switchValues. */
 
-            container_definitions: formData.container_definitions === '' ? '' : JSON.stringify(formData.container_definitions, null, 4),
+            container_definitions: formatJsonForTextarea(formData.container_definitions),
             expression: parseKeyValueParams(formData?.expression),
             constraints_type: parseKeyValueParams(formData?.constraints_type),
             constraints_type_for_trigger: formData?.constraints_type.some((value: any) => isMeaningfulValue(value)),
@@ -660,7 +665,8 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                 /** Validation Checklist for Required Fields Using Falsy Value Checks */
 
                 { field: formData.container_definitions, name: 'container_definitions', type: 'manual', message: 'value is required.', accoSetter: setTaskAccoIsOpen },
-                { field: formData.family, name: 'family', type: 'manual', message: 'value is required.', accoSetter: setTaskAccoIsOpen }
+                { field: formData.family, name: 'family', type: 'manual', message: 'value is required.', accoSetter: setTaskAccoIsOpen },
+                { field: formData.container_name, name: 'container_name', type: 'manual', message: 'value is required.', accoSetter: setTaskAccoIsOpen }
                 
             ],
             setError, clearErrors, setFocus
@@ -1168,7 +1174,7 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
 
                     <ControlledTextField
                         name='container_name'
-                        label='optional'
+                        label='required'
                         control={control}
                         onKeyDown={(e) => {
                             if (e.key === 'Enter' || e.key === 'Escape') {
