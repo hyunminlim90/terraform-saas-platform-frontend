@@ -205,11 +205,11 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
             constraints_type: [''],
             container_name: '',
             proxy_type: '',
-            AppPorts: '',
-            EgressIgnoredIPs: '',
-            IgnoredUID: '',
-            ProxyEgressPort: '',
-            ProxyIngressPort: '',
+            app_ports: '',
+            egress_ignored_ips: '',
+            ignored_uid: '',
+            proxy_egress_port: '',
+            proxy_ingress_port: '',
             region: '',
             requires_compatibilities: [''],
             operating_system_family: '',
@@ -641,7 +641,7 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
             []
     }
 
-    /** Declaration of conditional validation fields for interdependent parameters: ConditionalFields */
+    /** Declaration of conditional validation fields for interdependent parameters: ConditionalFields (Logic) */
 
 
     React.useEffect(() => {
@@ -666,8 +666,10 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
 
                 { field: formData.container_definitions, name: 'container_definitions', type: 'manual', message: 'value is required.', accoSetter: setTaskAccoIsOpen },
                 { field: formData.family, name: 'family', type: 'manual', message: 'value is required.', accoSetter: setTaskAccoIsOpen },
-                { field: formData.container_name, name: 'container_name', type: 'manual', message: 'value is required.', accoSetter: setTaskAccoIsOpen }
-                
+                { field: formData.container_name, name: 'container_name', type: 'manual', message: 'value is required.', accoSetter: setTaskAccoIsOpen },
+                { field: formData.ignored_uid, name: 'ignored_uid', type: 'manual', message: 'value is required.', accoSetter: setTaskAccoIsOpen },
+                { field: formData.proxy_egress_port, name: 'proxy_egress_port', type: 'manual', message: 'value is required.', accoSetter: setTaskAccoIsOpen },
+                { field: formData.proxy_ingress_port, name: 'proxy_ingress_port', type: 'manual', message: 'value is required.', accoSetter: setTaskAccoIsOpen }
             ],
             setError, clearErrors, setFocus
         )
@@ -682,7 +684,7 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                 ...labelsConditionalFields(formData),
                 ...driverOptsConditionalFields(formData),
 
-                /** Declaration of conditional validation fields for interdependent parameters: ConditionalFields */
+                /** Declaration of conditional validation fields for interdependent parameters: ConditionalFields (Configuration) */
 
 
                 ...tagsConditionalFields(formData)
@@ -1233,7 +1235,7 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                     </Tooltip>
 
                     <ControlledTextField
-                        name='AppPorts'
+                        name='app_ports'
                         label='optional'
                         control={control}
                         onKeyDown={(e) => {
@@ -1288,7 +1290,7 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                     </Tooltip>
 
                     <ControlledTextField
-                        name='EgressIgnoredIPs'
+                        name='egress_ignored_ips'
                         label='optional'
                         control={control}
                         onKeyDown={(e) => {
@@ -1318,8 +1320,8 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                     </Tooltip>
 
                     <ControlledTextField
-                        name='IgnoredUID'
-                        label='optional'
+                        name='ignored_uid'
+                        label='required'
                         control={control}
                         onKeyDown={(e) => {
                             if (e.key === 'Enter' || e.key === 'Escape') {
@@ -1373,8 +1375,8 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                     </Tooltip>
 
                     <ControlledTextField
-                        name='ProxyEgressPort'
-                        label='optional'
+                        name='proxy_egress_port'
+                        label='required'
                         control={control}
                         onKeyDown={(e) => {
                             if (e.key === 'Enter' || e.key === 'Escape') {
@@ -1428,8 +1430,8 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                     </Tooltip>
 
                     <ControlledTextField
-                        name='ProxyIngressPort'
-                        label='optional'
+                        name='proxy_ingress_port'
+                        label='required'
                         control={control}
                         onKeyDown={(e) => {
                             if (e.key === 'Enter' || e.key === 'Escape') {

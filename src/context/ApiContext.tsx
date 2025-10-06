@@ -228,11 +228,11 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 ]);
                 if (response1.ok) {
                     const data = response1.json()
-                    toast.success(`[${tab}]   ›   ${resourceSaveName} 버전을 정상적으로 삭제했습니다.`, toastOptions.message);
+                    toast.success(`[${tab}]   ›   ${resourceSaveName} version deleted successfully.`, toastOptions.message);
                 } else {
                     const data = response1.json()
                     console.log(data);
-                    toast.error(`[${tab}]   ›   ${resourceSaveName} 버전을 삭제하는데 실패했습니다. 다시 시도해 주세요.`, toastOptions.message);
+                    toast.error(`[${tab}]   ›   ${resourceSaveName} version deletion failed. Please try again.`, toastOptions.message);
                 }
             } catch (error) {
                 // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
@@ -330,7 +330,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 } else {
                     const data = await response2.json();
                     console.log(data);
-                    toast.error('입력하신 파라미터에 문제가 있어 작업이 실패했습니다. 올바른 값으로 다시 시도해 주세요 😊', toastOptions.message);
+                    toast.error('An error occurred. Please use the refresh button in the sidebar and try again 😊', toastOptions.message);
                     handleCloseLogViewer();
                 }
 
