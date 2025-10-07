@@ -421,16 +421,16 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
     const [driverOptsInputValues, setDriverOptsInputValues] = React.useState<{ customId: number; key: string; value: string }[]>(defaultFormValues.driver_opts || [{ customId: 0, key: '', value: '' }]);
     const [driverOptsSwitchValues, setDriverOptsSwitchValues] = React.useState<boolean>(defaultFormValues?.driver_opts_for_trigger || false);
          
-    const driverOptsConditionalFields = (formData: any) => {
-        return driverOptsSwitchValues ? 
-            [
-                ...formData.driver_opts.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
-                    field: '', name: `driver_opts.${index}.key`, type: 'manual', message: 'key is required.', accoSetter: setStorageAccoIsOpen
-                }))
-            ]
-            :
-            []
-    }
+    // const driverOptsConditionalFields = (formData: any) => {
+    //     return driverOptsSwitchValues ? 
+    //         [
+    //             ...formData.driver_opts.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
+    //                 field: '', name: `driver_opts.${index}.key`, type: 'manual', message: 'key is required.', accoSetter: setStorageAccoIsOpen
+    //             }))
+    //         ]
+    //         :
+    //         []
+    // }
 
     const { 
         fields: labelsCountFields,
@@ -458,22 +458,22 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
         control,
         name: 'labels'
     });
-                             
+
     const labelsFieldsWithOriginalIdx = labelsFields.map((field, originalIndex) => ({ ...field, originalIndex }));
     const labelsInputValuesRef        = React.useRef<{ customId: number; key: string; value: string }[]>(defaultFormValues.labels || [{ customId: 0, key: '', value: '' }]);
     const [labelsInputValues, setLabelsInputValues] = React.useState<{ customId: number; key: string; value: string }[]>(defaultFormValues.labels || [{ customId: 0, key: '', value: '' }]);
     const [labelsSwitchValues, setLabelsSwitchValues] = React.useState<boolean>(defaultFormValues?.labels_for_trigger || false);
-    
-    const labelsConditionalFields = (formData: any) => {
-        return labelsSwitchValues ? 
-            [
-                ...formData.labels.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
-                    field: '', name: `labels.${index}.key`, type: 'manual', message: 'key is required.', accoSetter: setStorageAccoIsOpen
-                }))
-            ]
-            :
-            []
-    }
+
+    // const labelsConditionalFields = (formData: any) => {
+    //     return labelsSwitchValues ? 
+    //         [
+    //             ...formData.labels.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
+    //                 field: '', name: `labels.${index}.key`, type: 'manual', message: 'key is required.', accoSetter: setStorageAccoIsOpen
+    //             }))
+    //         ]
+    //         :
+    //         []
+    // }
 
     const { 
         fields: scopeFields,
@@ -681,8 +681,8 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
 
                 ...constraintsTypeConditionalFields(formData),
                 ...volumeNameConditionalFields(formData),
-                ...labelsConditionalFields(formData),
-                ...driverOptsConditionalFields(formData),
+                // ...labelsConditionalFields(formData),
+                // ...driverOptsConditionalFields(formData),
 
                 /** Declaration of conditional validation fields for interdependent parameters: ConditionalFields (Configuration) */
 
@@ -2603,7 +2603,7 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                                                     <Box key={innerField.id} display="flex" alignItems="flex-start" gap={2}>
                                                         <ControlledTextField
                                                             name={`labels.${innerField.originalIndex}.key`}
-                                                            label={'required'}
+                                                            label={'optional'}
                                                             control={control}
                                                             onKeyDown={(e) => {
                                                                 if (e.key === 'Enter' || e.key === 'Escape') {
@@ -2709,7 +2709,7 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                                                     }, 0);
                                                 }}
                                                 disabled={labelsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).sort((a, b) => a.originalIndex - b.originalIndex).length === 50}
-                                                sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none' }}
+                                                sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: index === labelsCountFields.length - 1 ? '20px' : '0px' }}
                                             >
                                                 Add
                                             </Button>
@@ -2854,7 +2854,7 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                                                     <Box key={innerField.id} display="flex" alignItems="flex-start" gap={2}>
                                                         <ControlledTextField
                                                             name={`driver_opts.${innerField.originalIndex}.key`}
-                                                            label={'required'}
+                                                            label={'optional'}
                                                             control={control}
                                                             onKeyDown={(e) => {
                                                                 if (e.key === 'Enter' || e.key === 'Escape') {
@@ -2960,7 +2960,7 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                                                     }, 0);
                                                 }}
                                                 disabled={driverOptsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).sort((a, b) => a.originalIndex - b.originalIndex).length === 50}
-                                                sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none' }}
+                                                sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: index === driverOptsCountFields.length - 1 ? '20px' : '0px' }}
                                             >
                                                 Add
                                             </Button>
