@@ -87,7 +87,7 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
 
             /** Resource ID must be changed */
 
-            ...(location.pathname === '/aws/resource/create' && {task_id: `create-only-${uuidv4().replace(/-/g, "").substring(0, 17)}`}), 
+            ...((location.pathname === '/aws/resource/create' || location.pathname === '/aws/resource/update') && {task_id: `create-only-${uuidv4().replace(/-/g, "").substring(0, 17)}`}), 
 
             /** Transform useFieldArray data and conditionally export values (default or actual values) */
 

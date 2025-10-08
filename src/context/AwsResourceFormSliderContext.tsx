@@ -126,7 +126,7 @@ export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSlide
         }));
         
         setCurrentFormIndex((idx) => idx + 1);
-        toast.success('현재 입력된 리소스를 복제했어요.', toastOptions.message);
+        toast.success('Resource has been successfully replicated.', toastOptions.message);
     };
 
     const handleFormRendered = (formId: number) => {
