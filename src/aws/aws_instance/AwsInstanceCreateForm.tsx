@@ -85,7 +85,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
 
             /** Resource ID must be changed */
 
-            ...((location.pathname === '/aws/resource/create' || location.pathname === '/aws/resource/update') && {instance_id: `create-only-${uuidv4().replace(/-/g, "").substring(0, 17)}`}), 
+            ...(location.pathname === '/aws/resource/create' && {instance_id: `create-only-${uuidv4().replace(/-/g, "").substring(0, 17)}`}), 
 
             /** Transform useFieldArray data and conditionally export values (default or actual values) */
 
