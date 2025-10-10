@@ -41,9 +41,9 @@ const LogViewer: React.FC<LogViewerProps> = ({ onClose }) => {
         <div className="log-viewer-modal">
             <div className="log-viewer-header">
                 <div className="log-viewer-header-spacer" />
-                <div className='log-viewer-header-title'>📦 실행 로그</div>
+                <div className='log-viewer-header-title'>📦 Execution Log</div>
                 <div className="log-viewer-close-btn-wrapper">
-                    <button onClick={onClose} className="log-viewer-close-button">닫기</button>
+                    <button onClick={onClose} className="log-viewer-close-button">Exit</button>
                 </div>
             </div>
             <div className="log-viewer-container" ref={logContainerRef}>
