@@ -31,7 +31,7 @@ const AwsEcsTaskDefinitionUpdateRows: React.FC<EditableTdProps> = ({ index, rule
 
             {/** 테이블 바디 작업 (랜더 밸류 기능만) */}
 
-            { editableTd(index, 'container_definitions', rule.container_definitions || '', () => {}, '') }
+            { editableTd(index, 'container_definitions', JSON.stringify(rule.container_definitions)  || '', () => {}, '') }
             { editableTd(index, 'cpu', rule.cpu || '', () => {}, '') }
             { editableTd(index, 'enable_fault_injection', rule.enable_fault_injection? 'true' : 'false', () => {}, '') }
             { editableTd(index, 'size_in_gib', rule.size_in_gib || '', () => {}, '') }
@@ -45,11 +45,11 @@ const AwsEcsTaskDefinitionUpdateRows: React.FC<EditableTdProps> = ({ index, rule
             { editableTd(index, 'constraints_type', rule.constraints_type?.join('\n') || '', () => {}, '') }
             { editableTd(index, 'container_name', rule.container_name || '', () => {}, '') }
             { editableTd(index, 'proxy_type', rule.proxy_type || '', () => {}, '') }
-            { editableTd(index, 'AppPorts', rule.AppPorts || '', () => {}, '') }
-            { editableTd(index, 'EgressIgnoredIPs', rule.EgressIgnoredIPs || '', () => {}, '') }
-            { editableTd(index, 'IgnoredUID', rule.IgnoredUID || '', () => {}, '') }
-            { editableTd(index, 'ProxyEgressPort', rule.ProxyEgressPort || '', () => {}, '') }
-            { editableTd(index, 'ProxyIngressPort', rule.ProxyIngressPort || '', () => {}, '') }
+            { editableTd(index, 'AppPorts', rule.app_ports || '', () => {}, '') }
+            { editableTd(index, 'EgressIgnoredIPs', rule.egress_ignored_ips || '', () => {}, '') }
+            { editableTd(index, 'IgnoredUID', rule.ignored_uid || '', () => {}, '') }
+            { editableTd(index, 'ProxyEgressPort', rule.proxy_egress_port || '', () => {}, '') }
+            { editableTd(index, 'ProxyIngressPort', rule.proxy_ingress_port || '', () => {}, '') }
             { editableTd(index, 'region', rule.region || '', () => {}, '') }
             { editableTd(index, 'requires_compatibilities', rule.requires_compatibilities?.join('\n') || '', () => {}, '') }
             { editableTd(index, 'operating_system_family', rule.operating_system_family || '', () => {}, '') }
