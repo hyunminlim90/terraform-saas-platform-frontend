@@ -36,6 +36,8 @@ export const GlobalContext = React.createContext<GlobalContextType>({
     setAwsCloudInstanceCsrfToken: () => {},
     awsCloudEcsTaskDefinitionCsrfToken: '',
     setAwsCloudEcsTaskDefinitionCsrfToken: () => {},
+    awsCloudEcsServiceCsrfToken: '',
+    setAwsCloudEcsServiceCsrfToken: () => {},
 
     startTokenExpirationTimer: (expiresIn: number) => {},
 
@@ -117,6 +119,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
     const [awsCloudLbListenerRuleCsrfToken, setAwsCloudLbListenerRuleCsrfToken]       = React.useState<string>('');
     const [awsCloudInstanceCsrfToken, setAwsCloudInstanceCsrfToken]                   = React.useState<string>('');
     const [awsCloudEcsTaskDefinitionCsrfToken, setAwsCloudEcsTaskDefinitionCsrfToken] = React.useState<string>('');
+    const [awsCloudEcsServiceCsrfToken, setAwsCloudEcsServiceCsrfToken]               = React.useState<string>('');
 
     const [resource, setResource]                         = React.useState<Record<string, any> | null>(null);
     const [resourcesToDelete, setResourcesToDelete]       = React.useState<Record<string, any>[] | null>(null);
@@ -265,6 +268,12 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                     fetchDomain: 'java-ecs-task-definition.opentofu.click:7443',
                     fetchUrl: 'aws_ecs_task_definition',
                     csrf: awsCloudEcsTaskDefinitionCsrfToken
+                };
+            case 'awsEcsService':
+                return {
+                    fetchDomain: 'java-ecs-service.opentofu.click:8443',
+                    fetchUrl: 'aws_ecs_service',
+                    csrf: awsCloudEcsServiceCsrfToken
                 };
             
             default:
@@ -482,6 +491,8 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             setAwsCloudInstanceCsrfToken,
             awsCloudEcsTaskDefinitionCsrfToken,
             setAwsCloudEcsTaskDefinitionCsrfToken,
+            awsCloudEcsServiceCsrfToken,
+            setAwsCloudEcsServiceCsrfToken,
 
             startTokenExpirationTimer,
 
