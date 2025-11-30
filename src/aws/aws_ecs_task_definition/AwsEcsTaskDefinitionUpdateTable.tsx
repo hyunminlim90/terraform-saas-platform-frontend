@@ -87,11 +87,11 @@ const AwsEcsTaskDefinitionUpdateTable: React.FC = () => {
 
                                 /** 첫번째 인자명 변경 및 컴포넌트 교체 */
 
-                                (taskDefinition, index) => (
+                                (firstResource, index) => (
                                     <AwsEcsTaskDefinitionUpdateRows
                                         key={index}
                                         index={index}
-                                        rule={taskDefinition}
+                                        rule={firstResource}
                                         itemsPerPage={itemsPerPage}
                                     />
                                 )

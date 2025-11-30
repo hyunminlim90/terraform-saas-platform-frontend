@@ -947,6 +947,10 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                             'java-ecs-task-definition.opentofu.click:7443',
                             '/api/v1/auth/csrf-token'
                         );
+                        csrfTokenFetchApi (
+                            'java-ecs-service.opentofu.click:8443',
+                            '/api/v1/auth/csrf-token'
+                        );
                     }
                 } else {
                     const data = await response1.json();

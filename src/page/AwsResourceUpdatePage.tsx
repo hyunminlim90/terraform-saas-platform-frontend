@@ -24,6 +24,7 @@ import AwsResourceFormHeaderRight from '../component/AwsResourceFormHeaderRight'
 import AwsLbListenerRuleUpdateTable from '../aws/aws_lb_listener_rule/AwsLbListenerRuleUpdateTable';
 import AwsInstanceUpdateTable from '../aws/aws_instance/AwsInstanceUpdateTable';
 import AwsEcsTaskDefinitionUpdateTable from '../aws/aws_ecs_task_definition/AwsEcsTaskDefinitionUpdateTable';
+import AwsEcsServiceUpdateTable from '../aws/aws_ecs_service/AwsEcsServiceUpdateTable';
 
 const AwsResourceUpdatePage: React.FC = () => {
 
@@ -362,7 +363,7 @@ const AwsResourceUpdatePage: React.FC = () => {
                                     </>
                                 )
                                 :
-                                tab === 'awsEcsTaskDefinition' && (
+                                tab === 'awsEcsTaskDefinition' ? (
                                     <>
                                         {
                                             viewUpdateMode === 'table' && (
@@ -372,6 +373,62 @@ const AwsResourceUpdatePage: React.FC = () => {
                                                         {/** 업데이트 테이블 컴포넌트 교체 */}
 
                                                         <AwsEcsTaskDefinitionUpdateTable/>
+                                                    </table>
+                                                    <Tooltip id="th-edit-tooltip" delayShow={0} />
+                                                    <Tooltip id="td-edit-tooltip" delayShow={0} />
+                                                </>
+                                            )
+                                        }
+                                        {
+                                            viewUpdateMode === 'card' && (
+
+                                                resource[tab]?.length === 0 ?
+
+                                                    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginTop: '40px', color: '#666' }}>
+                                                        <strong>No data available...</strong>
+                                                    </div>
+                                                    :
+                                                    (
+                                                        <div style={{ position: !isFormRenderComplete ? 'relative' : 'unset' }}>
+                                                            <AwsResourceFormSlider />
+                                                            {
+                                                                !isFormRenderComplete && (
+                                                                    <div 
+                                                                        style={{
+                                                                            position: 'absolute', 
+                                                                            top: 0, left: 0, right: 0, bottom: 0,
+                                                                            display: 'flex', 
+                                                                            justifyContent: 'center', 
+                                                                            alignItems: 'flex-start',
+                                                                            paddingTop: 30,
+                                                                            backgroundColor: 'rgba(255,255,255,0.7)',
+                                                                            color: '#666', 
+                                                                            fontWeight: 'bold',
+                                                                            fontSize: 16,
+                                                                            zIndex: 100
+                                                                        }}
+                                                                    >
+                                                                        <strong>Wait...</strong>
+                                                                    </div>
+                                                                )
+                                                            }
+                                                        </div>
+                                                    )
+                                            )
+                                        }
+                                    </>
+                                )
+                                :
+                                tab === 'awsEcsService' && (
+                                    <>
+                                        {
+                                            viewUpdateMode === 'table' && (
+                                                <>
+                                                    <table className="aws-resource-update-page-table">
+
+                                                        {/** 업데이트 테이블 컴포넌트 교체 */}
+
+                                                        <AwsEcsServiceUpdateTable/>
                                                     </table>
                                                     <Tooltip id="th-edit-tooltip" delayShow={0} />
                                                     <Tooltip id="td-edit-tooltip" delayShow={0} />

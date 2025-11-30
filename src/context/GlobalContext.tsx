@@ -164,6 +164,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                 'java-ecs-task-definition.opentofu.click:7443',
                 '/api/v1/auth/csrf-token'
             );
+            csrfTokenFetchApi (
+                'java-ecs-service.opentofu.click:8443',
+                '/api/v1/auth/csrf-token'
+            );
         } 
     }, [location]);
 
@@ -187,6 +191,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             'java-ecs-task-definition.opentofu.click:7443',
             '/api/v1/auth/csrf-token'
         );
+        csrfTokenFetchApi (
+            'java-ecs-service.opentofu.click:8443',
+            '/api/v1/auth/csrf-token'
+        );
         loginStatusFetchApi();
     }, []);
 
@@ -199,6 +207,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             setAwsCloudLbListenerRuleCsrfToken('');
             setAwsCloudInstanceCsrfToken('');
             setAwsCloudEcsTaskDefinitionCsrfToken('');
+            setAwsCloudEcsServiceCsrfToken('');
         }
     }, [isLoggedInRef]); 
 
@@ -443,6 +452,9 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                             return;
                         case 'java-ecs-task-definition.opentofu.click:7443':
                             setAwsCloudEcsTaskDefinitionCsrfToken(csrfToken);
+                            return;
+                        case 'java-ecs-service.opentofu.click:8443':
+                            setAwsCloudEcsServiceCsrfToken(csrfToken);
                             return;
 
                         default:
