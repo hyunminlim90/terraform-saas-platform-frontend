@@ -60,6 +60,7 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
     {/** Accordion IsOpen */}
     const [baseAccoIsOpen, setBaseAccoIsOpen]         = React.useState<boolean>(false);
     const [deploymentAccoIsOpen, setDeploymentAccoIsOpen] = React.useState<boolean>(false);
+    const [computeAccoIsOpen, setComputeAccoIsOpen] = React.useState<boolean>(false);
     
 
     const serializeFormData = (formData: any, mode: string) => {
@@ -89,6 +90,9 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
             /** Transform useFieldArray data and conditionally export values (default or actual values) */
 
             alarm_names: filterParams(serializeKeyParams(formData?.alarm_names)),
+            base: filterKeepEmpty(serializeKeyParams(formData?.base)),
+            capacity_provider: filterKeepEmpty(serializeKeyParams(formData?.capacity_provider)),
+            weight: filterKeepEmpty(serializeKeyParams(formData?.weight)),
 
 
 
@@ -123,7 +127,9 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
             /** Transform into {...}[] format, validate whether the parameter for switchValues is empty, and assign an appropriate value to switchValues. */
 
             alarm_names: parseKeyValueParams(formData?.alarm_names),
-
+            base: parseKeyValueParams(formData?.base),
+            capacity_provider: parseKeyValueParams(formData?.capacity_provider),
+            weight: parseKeyValueParams(formData?.weight),
 
 
 
@@ -268,6 +274,48 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
     const alarmNamesLastIndex      = alarmNamesFields.length - 1;
     const alarmNamesInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.alarm_names || [{ key: '', value: '' }]);
     const [alarmNamesInputValues, setAlarmNamesInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.alarm_names || [{ key: '', value: '' }]);
+
+    const { 
+        fields: baseFields,
+        append: baseAppend,
+        remove: baseRemove
+    } = useFieldArray({
+        control,
+        name: 'base'
+    });
+        
+    const baseLastIndex      = baseFields.length - 1;
+    const baseInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.base || [{ key: '', value: '' }]);
+    const [baseInputValues, setBaseInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.base || [{ key: '', value: '' }]);
+
+    const { 
+        fields: capacityProviderFields,
+        append: capacityProviderAppend,
+        remove: capacityProviderRemove
+    } = useFieldArray({
+        control,
+        name: 'capacity_provider'
+    });
+        
+    const capacityProviderLastIndex      = capacityProviderFields.length - 1;
+    const capacityProviderInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.capacity_provider || [{ key: '', value: '' }]);
+    const [capacityProviderInputValues, setCapacityProviderInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.capacity_provider || [{ key: '', value: '' }]);
+
+    const { 
+        fields: weightFields,
+        append: weightAppend,
+        remove: weightRemove
+    } = useFieldArray({
+        control,
+        name: 'weight'
+    });
+        
+    const weightLastIndex      = weightFields.length - 1;
+    const weightInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.weight || [{ key: '', value: '' }]);
+    const [weightInputValues, setWeightInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.weight || [{ key: '', value: '' }]);
+
+
+
 
 
 
@@ -427,14 +475,10 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
 
 
 
-base
-capacity_provider
-weight
-ecs_cluster
-circuit_breaker_enable
-circuit_breaker_rollback
-strategy
-bake_time_in_minutes
+
+
+
+
 hook_details
 hook_target_arn
 lifecycle_stages
@@ -529,6 +573,39 @@ wait_for_steady_state
                 </AccordionSummary>
 
                 <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+
+                    <Tooltip title="Specifies the ECS cluster where the service or resource will be deployed. Must reference an existing cluster ARN." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                ecs_cluster
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    <ControlledTextField
+                        name='ecs_cluster'
+                        // label='required'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="ARN of an ECS cluster."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                // marginBottom: '20px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
 
 
 
@@ -687,7 +764,347 @@ wait_for_steady_state
                 </AccordionDetails>
             </Accordion>
 
-            
+
+
+
+
+
+
+
+
+
+
+
+
+            <Accordion expanded={computeAccoIsOpen} onChange={() => setComputeAccoIsOpen((prev) => !prev)}>
+                                                
+                <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
+                    <Box sx={{ width: '100%', textAlign: 'center' }}>
+                        <Typography sx={{ fontWeight: 'bold' }}>Compute Settings</Typography>
+                    </Box>
+                </AccordionSummary>
+
+                <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+
+                    <Tooltip title="Within a capacity provider strategy, only one capacity provider can be assigned a base value." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                base
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    {
+                        baseFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`base.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        baseInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = baseInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `base.${index}.key`, value: value || '', setter: setBaseInputValues, ref: baseInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === baseLastIndex ? `The base sets the minimum tasks on the capacity provider. a maximum of 30 items is allowed. (up to ${30 - baseInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (baseFields.length >= 2) {
+                                            baseRemove(index);
+                                                
+                                            baseInputValuesRef.current.splice(index, 1);
+                                                
+                                            setBaseInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={baseFields.length === 1 || (index === 0 && baseFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (baseFields.length < 30) {
+                                baseAppend({ key: '', value: '' });
+                                
+                                baseInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setBaseInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={baseFields.length === 30}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
+
+                    <Tooltip title="Specifies which registered capacity provider the tasks should run on." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                capacity_provider
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    {
+                        capacityProviderFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`capacity_provider.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        capacityProviderInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = capacityProviderInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `capacity_provider.${index}.key`, value: value || '', setter: setCapacityProviderInputValues, ref: capacityProviderInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === capacityProviderLastIndex ? `Short name of the capacity provider. a maximum of 30 items is allowed. (up to ${30 - capacityProviderInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (capacityProviderFields.length >= 2) {
+                                            capacityProviderRemove(index);
+                                                
+                                            capacityProviderInputValuesRef.current.splice(index, 1);
+                                                
+                                            setCapacityProviderInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={capacityProviderFields.length === 1 || (index === 0 && capacityProviderFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (capacityProviderFields.length < 30) {
+                                capacityProviderAppend({ key: '', value: '' });
+                                
+                                capacityProviderInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setCapacityProviderInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={capacityProviderFields.length === 30}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
+
+                    <Tooltip title="It represents a proportion of the total number of launched tasks." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                weight
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    {
+                        weightFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`weight.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        weightInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = weightInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `weight.${index}.key`, value: value || '', setter: setWeightInputValues, ref: weightInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === weightLastIndex ? `The weight sets the task share for the capacity provider. a maximum of 30 items is allowed. (up to ${30 - weightInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (weightFields.length >= 2) {
+                                            weightRemove(index);
+                                                
+                                            weightInputValuesRef.current.splice(index, 1);
+                                                
+                                            setWeightInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={weightFields.length === 1 || (index === 0 && weightFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (weightFields.length < 30) {
+                                weightAppend({ key: '', value: '' });
+                                
+                                weightInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setWeightInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={weightFields.length === 30}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
+
+
+
+
+
+
+
+
+                    
+                </AccordionDetails>
+            </Accordion>
+
+
+
+
+
+
+
+
+
 
 
 
@@ -894,7 +1311,148 @@ wait_for_steady_state
                         }}
                     />
 
+                    <Tooltip title="Determines whether failed deployments trigger an automatic rollback to the previous stable version." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                circuit_breaker_enable
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    <ControlledTextField
+                        name='circuit_breaker_enable'
+                        // label='required'
+                        label='optional'
+                        control={control}
+                        helperText="Whether to enable the deployment circuit breaker logic for the service."
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                // marginBottom: '20px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
 
+                    <Tooltip title="If enabled, the service is rolled back to the last successfully completed deployment." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                circuit_breaker_rollback
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    <ControlledTextField
+                        name='circuit_breaker_rollback'
+                        // label='required'
+                        label='optional'
+                        control={control}
+                        helperText="The rollback parameter specifies whether ECS should revert the service if a deployment fails."
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                // marginBottom: '20px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="Valid values are ROLLING, BLUE_GREEN, LINEAR, and CANARY, with the default being ROLLING." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                strategy
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    <ControlledTextField
+                        name='strategy'
+                        // label='required'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="The strategy parameter specifies the type of deployment strategy for the service."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                // marginBottom: '20px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="It applies to BLUE_GREEN, LINEAR, and CANARY strategies, with a valid range of 0–1440 minutes." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                bake_time_in_minutes
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    <ControlledTextField
+                        name='bake_time_in_minutes'
+                        // label='required'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="The bake_time_in_minutes sets the wait time before replacing the old deployment."
+                        idPrefix={formId.toString()}
+                        type="number"
+                        htmlInputProps={{ 
+                            min: 0, 
+                            max: 1440,
+                            onWheel: (e) => e.currentTarget.blur(),
+                            onKeyDown: (e) => {
+                                if (['-', 'e', '+'].includes(e.key)) {
+                                    e.preventDefault();
+                                }
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }
+                        }}
+                        rules={{
+                            min: {
+                                value: 0,
+                                message: 'The minimum value is 0.',
+                            },
+                            max: {
+                                value: 1440,
+                                message: 'The maximum value is 1440 minutes (24 hours).'
+                            }
+                        }}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                // marginBottom: '20px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
 
 
 
