@@ -59,6 +59,7 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
 
     {/** Accordion IsOpen */}
     const [baseAccoIsOpen, setBaseAccoIsOpen]         = React.useState<boolean>(false);
+    const [deploymentAccoIsOpen, setDeploymentAccoIsOpen] = React.useState<boolean>(false);
     
 
     const serializeFormData = (formData: any, mode: string) => {
@@ -87,7 +88,9 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
 
             /** Transform useFieldArray data and conditionally export values (default or actual values) */
 
-            
+            alarm_names: filterParams(serializeKeyParams(formData?.alarm_names)),
+
+
 
             tags: isDuplicateMode || tagsSwitchValues ?
                 serializeArrayToParams(formData?.tags) : {}
@@ -119,7 +122,7 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
 
             /** Transform into {...}[] format, validate whether the parameter for switchValues is empty, and assign an appropriate value to switchValues. */
 
-            
+            alarm_names: parseKeyValueParams(formData?.alarm_names),
 
 
 
@@ -252,6 +255,22 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
     });
 
     /** Declaration section - useFieldArray, LastIndex, useRef, useState, SwitchValues, ConditionalFields */
+
+    const { 
+        fields: alarmNamesFields,
+        append: alarmNamesAppend,
+        remove: alarmNamesRemove
+    } = useFieldArray({
+        control,
+        name: 'alarm_names'
+    });
+        
+    const alarmNamesLastIndex      = alarmNamesFields.length - 1;
+    const alarmNamesInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.alarm_names || [{ key: '', value: '' }]);
+    const [alarmNamesInputValues, setAlarmNamesInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.alarm_names || [{ key: '', value: '' }]);
+
+
+
 
 
 
@@ -394,6 +413,112 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
         <form onSubmit={handleSubmit(handleFormSubmit, handleFormInvalid)} className="aws-resource-create-page-accordion-wrapper">
 
             {/** Declaration section - Accordion */}
+
+
+{/* 
+
+
+
+
+[순수파라미터]
+
+
+
+
+
+
+base
+capacity_provider
+weight
+ecs_cluster
+circuit_breaker_enable
+circuit_breaker_rollback
+strategy
+bake_time_in_minutes
+hook_details
+hook_target_arn
+lifecycle_stages
+lifecycle_hook_role_arn
+deployment_controller_type
+deployment_maximum_percent
+deployment_minimum_healthy_percent
+desired_count
+enable_ecs_managed_tags
+enable_execute_command
+force_delete
+force_new_deployment
+health_check_grace_period_seconds
+iam_role
+launch_type
+lb_container_name
+lb_container_port
+elb_name
+lb_target_group_arn
+alternate_target_group_arn
+production_listener_rule
+lb_advanced_role_arn
+test_listener_rule
+ecs_service_name
+assign_public_ip
+security_groups
+subnets
+field
+ordered_placement_type
+expression
+placement_constraint_type
+platform_version
+propagate_tags
+region
+scheduling_strategy
+service_connect_enabled
+namespace
+log_driver
+options
+secret_option_name
+value_from
+discovery_name
+ingress_port_override
+service_port_name
+dns_name
+client_alias_port
+header_name
+exact
+idle_timeout_seconds
+per_request_timeout_seconds
+tls_role_arn
+kms_key
+aws_pca_authority_arn
+registry_container_name
+registry_container_port
+registry_port
+registry_arn
+sigint_rollback
+task_definition
+triggers
+volume_name
+encrypted
+file_system_type
+iops
+kms_key_id
+volume_role_arn
+size_in_gb
+snapshot_id
+throughput
+volume_initialization_rate
+volume_type
+volume_propagate_tags
+resource_type
+volume_tags
+vpc_lattice_port_name
+vpc_lattice_role_arn
+vpc_lattice_target_group_arn
+wait_for_steady_state 
+
+*/}
+
+
+
+
 
             <Accordion expanded={baseAccoIsOpen} onChange={() => setBaseAccoIsOpen((prev) => !prev)}>
 
@@ -562,7 +687,224 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                 </AccordionDetails>
             </Accordion>
 
+            
 
+
+
+
+
+
+
+
+
+
+            <Accordion expanded={deploymentAccoIsOpen} onChange={() => setDeploymentAccoIsOpen((prev) => !prev)}>
+                                                
+                <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
+                    <Box sx={{ width: '100%', textAlign: 'center' }}>
+                        <Typography sx={{ fontWeight: 'bold' }}>Deployment Settings</Typography>
+                    </Box>
+                </AccordionSummary>
+
+                <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+
+                    <Tooltip title="Names must refer to existing CloudWatch alarms." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                alarm_names
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    {
+                        alarmNamesFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`alarm_names.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        alarmNamesInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = alarmNamesInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `alarm_names.${index}.key`, value: value || '', setter: setAlarmNamesInputValues, ref: alarmNamesInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === alarmNamesLastIndex ? `One or more CloudWatch alarm names. a maximum of 30 items is allowed. (up to ${30 - alarmNamesInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (alarmNamesFields.length >= 2) {
+                                            alarmNamesRemove(index);
+                                                
+                                            alarmNamesInputValuesRef.current.splice(index, 1);
+                                                
+                                            setAlarmNamesInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={alarmNamesFields.length === 1 || (index === 0 && alarmNamesFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (alarmNamesFields.length < 30) {
+                                alarmNamesAppend({ key: '', value: '' });
+                                
+                                alarmNamesInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setAlarmNamesInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={alarmNamesFields.length === 30}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
+
+                    <Tooltip title="Enables CloudWatch alarms to monitor deployments and trigger rollback if necessary." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                alarm_enable
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    <ControlledTextField
+                        name='alarm_enable'
+                        // label='required'
+                        label='optional'
+                        control={control}
+                        helperText="Whether to use the CloudWatch alarm option in the service deployment process."
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                // marginBottom: '20px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="When rollback is enabled, a failed deployment is reverted to the last successful deployment." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                alarm_rollback
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    <ControlledTextField
+                        name='alarm_rollback'
+                        // label='required'
+                        label='optional'
+                        control={control}
+                        helperText="Specifies whether Amazon ECS should roll back the service if a deployment fails."
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                // marginBottom: '20px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="If unspecified, new services default to ENABLED when compatible, existing services keep their current setting, and unset services are treated as DISABLED." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                availability_zone_rebalancing
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    <ControlledTextField
+                        name='availability_zone_rebalancing'
+                        // label='required'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Specifies whether ECS automatically redistributes tasks across Availability Zones to improve availability."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                // marginBottom: '20px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+
+
+
+
+
+
+
+
+                    
+                </AccordionDetails>
+            </Accordion>
 
 
 
