@@ -61,6 +61,9 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
     const [baseAccoIsOpen, setBaseAccoIsOpen]         = React.useState<boolean>(false);
     const [deploymentAccoIsOpen, setDeploymentAccoIsOpen] = React.useState<boolean>(false);
     const [computeAccoIsOpen, setComputeAccoIsOpen] = React.useState<boolean>(false);
+    const [serviceAccoIsOpen, setServiceAccoIsOpen] = React.useState<boolean>(false);
+    const [advancedAccoIsOpen, setAdvancedAccoIsOpen] = React.useState<boolean>(false);
+    const [troubleshootingAccoIsOpen, setTroubleshootingAccoIsOpen] = React.useState<boolean>(false);
     
 
     const serializeFormData = (formData: any, mode: string) => {
@@ -93,6 +96,14 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
             base: filterKeepEmpty(serializeKeyParams(formData?.base)),
             capacity_provider: filterKeepEmpty(serializeKeyParams(formData?.capacity_provider)),
             weight: filterKeepEmpty(serializeKeyParams(formData?.weight)),
+            hook_details: isDuplicateMode || hookDetailsSwitchValues ?
+            serializeKeyValueParams(formData?.hook_details, 'customIdArrayObjects') : [],
+            hook_target_arn: filterKeepEmpty(serializeKeyParams(formData?.hook_target_arn)),
+            lifecycle_stages: isDuplicateMode || lifecycleStagesSwitchValues ?
+                serializeKeyValueParams(formData?.lifecycle_stages, 'customIdArrayList') : [],
+            lifecycle_hook_role_arn: filterKeepEmpty(serializeKeyParams(formData?.lifecycle_hook_role_arn)),
+            
+                
 
 
 
@@ -130,8 +141,19 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
             base: parseKeyValueParams(formData?.base),
             capacity_provider: parseKeyValueParams(formData?.capacity_provider),
             weight: parseKeyValueParams(formData?.weight),
+            hook_details_count: parseKeyValueParams(formData?.hook_details, 'count'), // UI 랜더링 용으로 실제로는 없는 파라미터.
+            hook_details: parseKeyValueParams(formData?.hook_details, 'customIdArrayObjects'),
+            hook_details_for_trigger: formData?.hook_details.some((value: any) => isMeaningfulValue(value)),
+            hook_target_arn: parseKeyValueParams(formData?.hook_target_arn),
+            lifecycle_stages_count: parseKeyValueParams(formData?.lifecycle_stages, 'count'), // UI 랜더링 용으로 실제로는 없는 파라미터.
+            lifecycle_stages: parseKeyValueParams(formData?.lifecycle_stages, 'customIdArrayObjects'),
+            lifecycle_stages_for_trigger: formData?.lifecycle_stages.some((value: any) => isMeaningfulValue(value)),
+            lifecycle_hook_role_arn: parseKeyValueParams(formData?.lifecycle_hook_role_arn),
+            
+            
+            
 
-
+            
 
             /** Convert to boolean value (due to a library issue) */
 
@@ -162,7 +184,7 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
             bake_time_in_minutes: '',
             hook_details: [''],
             hook_target_arn: [''],
-            lifecycle_stages: [['']],
+            lifecycle_stages: [''],
             lifecycle_hook_role_arn: [''],
             deployment_controller_type: '',
             deployment_maximum_percent: '',
@@ -314,6 +336,118 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
     const weightInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.weight || [{ key: '', value: '' }]);
     const [weightInputValues, setWeightInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.weight || [{ key: '', value: '' }]);
 
+    const { 
+        fields: hookDetailsCountFields,
+        append: hookDetailsCountAppend,
+        remove: hookDetailsCountRemove
+    } = useFieldArray({
+        control,
+        name: 'hook_details_count'
+    });
+        
+    const {
+        fields: hookDetailsFields,
+        append: hookDetailsAppend,
+        insert: hookDetailsInsert,
+        remove: hookDetailsRemove
+    } = useFieldArray<{
+        hook_details: {
+            customId?: number;
+            key: string;
+            value: string;
+            id?: string; // useFieldArray 에서 자동으로 관리하는 키.
+        }[];
+    }, 'hook_details'>
+    ({
+        control,
+        name: 'hook_details'
+    });
+                            
+    const hookDetailsFieldsWithOriginalIdx = hookDetailsFields.map((field, originalIndex) => ({ ...field, originalIndex }));
+    const hookDetailsInputValuesRef        = React.useRef<{ customId: number; key: string; value: string }[]>(defaultFormValues.hook_details || [{ customId: 0, key: '', value: '' }]);
+    const [hookDetailsInputValues, setHookDetailsInputValues] = React.useState<{ customId: number; key: string; value: string }[]>(defaultFormValues.hook_details || [{ customId: 0, key: '', value: '' }]);
+    const [hookDetailsSwitchValues, setHookDetailsSwitchValues] = React.useState<boolean>(defaultFormValues?.hook_details_for_trigger || false);
+
+    // const hookDetailsConditionalFields = (formData: any) => {
+    //     return hookDetailsSwitchValues ? 
+    //         [
+    //             ...formData.hook_details.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
+    //                 field: '', name: `hook_details.${index}.key`, type: 'manual', message: 'key is required.', accoSetter: setDeploymentAccoIsOpen
+    //             }))
+    //         ]
+    //         :
+    //         []
+    // }
+
+    const { 
+        fields: hookTargetArnFields,
+        append: hookTargetArnAppend,
+        remove: hookTargetArnRemove
+    } = useFieldArray({
+        control,
+        name: 'hook_target_arn'
+    });
+        
+    const hookTargetArnLastIndex      = hookTargetArnFields.length - 1;
+    const hookTargetArnInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.hook_target_arn || [{ key: '', value: '' }]);
+    const [hookTargetArnInputValues, setHookTargetArnInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.hook_target_arn || [{ key: '', value: '' }]);
+
+    const { 
+        fields: lifecycleStagesCountFields,
+        append: lifecycleStagesCountAppend,
+        remove: lifecycleStagesCountRemove
+    } = useFieldArray({
+        control,
+        name: 'lifecycle_stages_count'
+    });
+        
+    const {
+        fields: lifecycleStagesFields,
+        append: lifecycleStagesAppend,
+        insert: lifecycleStagesInsert,
+        remove: lifecycleStagesRemove
+    } = useFieldArray<{
+        lifecycle_stages: {
+            customId?: number;
+            key: string;
+            value: string;
+            id?: string; // useFieldArray 에서 자동으로 관리하는 키.
+        }[];
+    }, 'lifecycle_stages'>
+    ({
+        control,
+        name: 'lifecycle_stages'
+    });
+                            
+    const lifecycleStagesFieldsWithOriginalIdx = lifecycleStagesFields.map((field, originalIndex) => ({ ...field, originalIndex }));
+    const lifecycleStagesInputValuesRef        = React.useRef<{ customId: number; key: string; value: string }[]>(defaultFormValues.lifecycle_stages || [{ customId: 0, key: '', value: '' }]);
+    const [lifecycleStagesInputValues, setLifecycleStagesInputValues] = React.useState<{ customId: number; key: string; value: string }[]>(defaultFormValues.lifecycle_stages || [{ customId: 0, key: '', value: '' }]);
+    const [lifecycleStagesSwitchValues, setLifecycleStagesSwitchValues] = React.useState<boolean>(defaultFormValues?.lifecycle_stages_for_trigger || false);
+
+    // const lifecycleStagesConditionalFields = (formData: any) => {
+    //     return lifecycleStagesSwitchValues ? 
+    //         [
+    //             ...formData.lifecycle_stages.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
+    //                 field: '', name: `lifecycle_stages.${index}.key`, type: 'manual', message: 'key is required.', accoSetter: setDeploymentAccoIsOpen
+    //             }))
+    //         ]
+    //         :
+    //         []
+    // }
+
+    const { 
+        fields: lifecycleHookRoleArnFields,
+        append: lifecycleHookRoleArnAppend,
+        remove: lifecycleHookRoleArnRemove
+    } = useFieldArray({
+        control,
+        name: 'lifecycle_hook_role_arn'
+    });
+        
+    const lifecycleHookRoleArnLastIndex      = lifecycleHookRoleArnFields.length - 1;
+    const lifecycleHookRoleArnInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.lifecycle_hook_role_arn || [{ key: '', value: '' }]);
+    const [lifecycleHookRoleArnInputValues, setLifecycleHookRoleArnInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.lifecycle_hook_role_arn || [{ key: '', value: '' }]);
+
 
 
 
@@ -383,6 +517,9 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
             [
                 /** Validation Checklist for Conditionally Required Fields Using Falsy Checks */
 
+                // ...hookDetailsConditionalFields(formData),
+                // ...lifecycleStagesConditionalFields(formData),
+                
                 
 
                 /** Declaration of conditional validation fields for interdependent parameters: ConditionalFields (Configuration) */
@@ -473,22 +610,6 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
 
 
 
-
-
-
-
-
-
-hook_details
-hook_target_arn
-lifecycle_stages
-lifecycle_hook_role_arn
-deployment_controller_type
-deployment_maximum_percent
-deployment_minimum_healthy_percent
-desired_count
-enable_ecs_managed_tags
-enable_execute_command
 force_delete
 force_new_deployment
 health_check_grace_period_seconds
@@ -763,6 +884,96 @@ wait_for_steady_state
                     }
                 </AccordionDetails>
             </Accordion>
+
+
+
+
+
+
+
+
+
+
+            <Accordion expanded={serviceAccoIsOpen} onChange={() => setServiceAccoIsOpen((prev) => !prev)}>
+                                                
+                <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
+                    <Box sx={{ width: '100%', textAlign: 'center' }}>
+                        <Typography sx={{ fontWeight: 'bold' }}>Service Settings</Typography>
+                    </Box>
+                </AccordionSummary>
+
+                <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+
+                    <Tooltip title="This parameter should not be provided when using the DAEMON scheduling strategy." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                desired_count
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    <ControlledTextField
+                        name='desired_count'
+                        // label='required'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Specifies the number of task definition instances that the service should launch and keep running, with a default value of 0."
+                        idPrefix={formId.toString()}
+                        type="number"
+                        htmlInputProps={{ 
+                            min: 0, 
+                            max: 500,
+                            onWheel: (e) => e.currentTarget.blur(),
+                            onKeyDown: (e) => {
+                                if (['-', 'e', '+'].includes(e.key)) {
+                                    e.preventDefault();
+                                }
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }
+                        }}
+                        rules={{
+                            min: {
+                                value: 0,
+                                message: 'The minimum value is 0.',
+                            },
+                            max: {
+                                value: 500,
+                                message: 'The maximum value is 500 count.'
+                            }
+                        }}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                // marginBottom: '20px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+
+
+
+
+
+
+
+                    
+                </AccordionDetails>
+            </Accordion>
+
+
+
 
 
 
@@ -1454,8 +1665,891 @@ wait_for_steady_state
                         }}
                     />
 
+                    <Tooltip title="To configure for the Hook Detail, please enable the switch below." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                hook_details
+                                
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />    
+                            </Box>
+                        </Box>
+                    </Tooltip>
+
+                    <ControlledTextField
+                        name='hook_details_for_trigger'
+                        label='Hook Detail setting'
+                        control={control}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                            setHookDetailsSwitchValues(e.target.checked);
+                        }}
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    {
+                        hookDetailsSwitchValues ? (
+                            <>
+                                <Box display="flex" alignItems="center" justifyContent="center" gap={1} sx={{ mt: '5px' }}>
+                                        
+                                    <Typography>Click right to add <span style={{ fontWeight: 'bold' }}>hook_details</span> entity</Typography>
+                                        
+                                    <IconButton 
+                                        onClick={() => {
+                                            const activeElement = document.activeElement as HTMLElement | null;
+                        
+                                            if (hookDetailsCountFields.length < 20) {
+                                                const newIndex = hookDetailsCountFields.length;
+                        
+                                                const insertAt = hookDetailsFields.findIndex((f) => Number(f.customId) > newIndex);
+                                                const targetInsertIndex = insertAt !== -1 ? insertAt : hookDetailsFields.length;
+                        
+                                                hookDetailsInsert(targetInsertIndex, { customId: newIndex, key: '', value: '' });
+                                                hookDetailsInputValuesRef.current.splice(targetInsertIndex, 0, { customId: newIndex, key: '', value: '' });
+                                                setHookDetailsInputValues((prev) => {
+                                                    const newArr = [...prev];
+                                                    newArr.splice(targetInsertIndex, 0, { customId: newIndex, key: '', value: '' });
+                                                    return newArr;
+                                                });
+                            
+                                                hookDetailsCountAppend({ key: '', value: '' });
+                                            }
+                            
+                                            setTimeout(() => {
+                                                if (activeElement) {
+                                                    activeElement.focus();
+                                                }
+                                            }, 0);
+                                        }}
+                                        disabled={hookDetailsCountFields.length === 20}
+                                        sx={{
+                                            width: 36,
+                                            height: 36,
+                                            padding: 0,
+                                            borderRadius: '8px',
+                                            minWidth: 0,
+                                            '&:hover': {
+                                                backgroundColor: 'rgba(0, 0, 0, 0.05)'
+                                            }
+                                        }}
+                                    >
+                                        <AddBoxIcon />
+                                    </IconButton>
+                                </Box>
+                            
+                                {
+                                    hookDetailsCountFields.map((field, index) => (
+                                        <Box key={field.id} display="flex" flexDirection="column" gap={1}>
+                            
+                                            <Box display="flex" alignItems="center">
+                                
+                                                <Tooltip title="These values can be forwarded to the target’s invocation, such as when invoking a Lambda function." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                                                    <Box display="flex" alignItems="center" flexGrow={1} width="100%">
+                                                        <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px', color: grey[500] }}>
+                                                            hook_details[{index}]
+                                                        </Box>
+                                                        <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                                    </Box>
+                                                </Tooltip>
+                                
+                                                <IconButton
+                                                    color="error"
+                                                    onClick={() => {
+                                                        const activeElement = document.activeElement as HTMLElement | null;
+                                    
+                                                        if (hookDetailsCountFields.length >= 2) {
+                                                            const currentValues = getValues('hook_details');
+                                                            const targetHookDetailsIndexes = hookDetailsFields.map((f, i) => ({ ...f, i })).filter((f) => Number(f.customId) === index).map((f) => f.i);
+                                        
+                                                            let updatedValues = [...currentValues];
+                                                            for (let i = targetHookDetailsIndexes.length - 1; i >= 0; i--) { updatedValues.splice(targetHookDetailsIndexes[i], 1) }
+                                                            updatedValues = shiftKeys(index, updatedValues);
+                                        
+                                                            hookDetailsInputValuesRef.current = updatedValues;
+                                                            setHookDetailsInputValues([...updatedValues]);
+                                                            for (let i = hookDetailsFields.length - 1; i >= 0; i--) { hookDetailsRemove(i); }
+                                                            updatedValues.forEach((item) => { hookDetailsAppend(item); });
+                                        
+                                                            hookDetailsCountRemove(index);
+                                                        }
+                                                        setTimeout(() => {
+                                                            if (activeElement) {
+                                                                activeElement.focus();
+                                                            }
+                                                        }, 0);
+                                                    }}
+                                                    disabled={hookDetailsCountFields.length === 1 || (index === 0 && hookDetailsCountFields.length >= 2)}
+                                                    sx={{
+                                                        whiteSpace: 'nowrap',
+                                                        height: 'fit-content'
+                                                    }}
+                                                    >
+                                                        <DeleteIcon />
+                                                </IconButton>
+                                            </Box>
+                                            
+                                            {
+                                                hookDetailsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).sort((a, b) => a.originalIndex - b.originalIndex).map((innerField, innerIndex) => (
+                                                    <Box key={innerField.id} display="flex" alignItems="flex-start" gap={2}>
+                                                        <ControlledTextField
+                                                            name={`hook_details.${innerField.originalIndex}.key`}
+                                                            // label={'required'}
+                                                            label={'optional'}
+                                                            control={control}
+                                                            onKeyDown={(e) => {
+                                                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                                                    e.preventDefault();
+                                                                    (e.target as HTMLInputElement).blur();
+                                                                }
+                                                            }}
+                                                            helperText={innerIndex === hookDetailsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).length - 1 ? `hook_details defines custom values sent to the lifecycle hook target.` : undefined}
+                                                            idPrefix={formId.toString()}
+                                                            sx={{
+                                                                '& .MuiFormHelperText-root': {
+                                                                    marginTop: '10px',
+                                                                    fontSize: '0.65rem'
+                                                                }
+                                                            }}
+                                                        />
+                                                        <ControlledTextField
+                                                            name={`hook_details.${innerField.originalIndex}.value`}
+                                                            label={'optional'}
+                                                            control={control}
+                                                            onKeyDown={(e) => {
+                                                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                                                    e.preventDefault();
+                                                                    (e.target as HTMLInputElement).blur();
+                                                                }
+                                                            }}
+                                                            helperText={innerIndex === hookDetailsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).length - 1 ? `(Up to ${30 - hookDetailsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).length} can be added)` : undefined}
+                                                            idPrefix={formId.toString()}
+                                                            sx={{
+                                                                '& .MuiFormHelperText-root': {
+                                                                    marginTop: '10px',
+                                                                    fontSize: '0.65rem'
+                                                                }
+                                                            }}
+                                                        />
+                                                        <Button
+                                                            variant="outlined"
+                                                            color="error"
+                                                            onClick={() => {
+                                                                const activeElement = document.activeElement as HTMLElement | null;
+                                                
+                                                                const filteredWithOriginalIdx = hookDetailsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).sort((a, b) => a.originalIndex - b.originalIndex);
+                                                                const target = filteredWithOriginalIdx[innerIndex];
+                                                    
+                                                                if (target && filteredWithOriginalIdx.length >= 2) {
+                                                                    hookDetailsRemove(target.originalIndex);
+                                                                    hookDetailsInputValuesRef.current.splice(target.originalIndex, 1);
+                                                                    setHookDetailsInputValues((prev) => {
+                                                                        const newArr = [...prev];
+                                                                        newArr.splice(target.originalIndex, 1);
+                                                                        return newArr;
+                                                                    });
+                                                                }
+                                                                setTimeout(() => {
+                                                                    if (activeElement) {
+                                                                        activeElement.focus();
+                                                                    }
+                                                                }, 0);
+                                                            }}
+                                                            disabled={hookDetailsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).length === 1 || (innerIndex === 0 && hookDetailsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).length >= 2)}
+                                                            sx={{
+                                                                marginTop: '10px',
+                                                                whiteSpace: 'nowrap',
+                                                                height: 'fit-content',
+                                                                textTransform: 'none'
+                                                            }}
+                                                            >
+                                                                Remove
+                                                        </Button>
+                                                    </Box>
+                                                ))
+                                            }
+                                            
+                                            <Button
+                                                onClick={() => {
+                                                    const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                                    const filteredWithOriginalIdx = hookDetailsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).sort((a, b) => a.originalIndex - b.originalIndex);
+                                            
+                                                    if (filteredWithOriginalIdx.length < 30) {
+                                                        const targetOriginalIdx = filteredWithOriginalIdx.length > 0 ?
+                                                            filteredWithOriginalIdx[filteredWithOriginalIdx.length - 1].originalIndex + 1
+                                                            :
+                                                            hookDetailsFields.findIndex((f) => Number(f.customId) > index) !== -1 ?
+                                                                hookDetailsFields.findIndex((field) => Number(field.customId) > index)
+                                                                :
+                                                                hookDetailsFields.length;
+                                                    
+                                                        hookDetailsInsert(targetOriginalIdx, { customId: index, key: '', value: '' });
+                                                        
+                                                        hookDetailsInputValuesRef.current.splice(targetOriginalIdx, 0, { customId: index, key: '', value: '' });
+                                                                
+                                                        setHookDetailsInputValues((prev) => {
+                                                            const newArr = [...prev];
+                                                            newArr.splice(targetOriginalIdx, 0, { customId: index, key: '', value: '' });
+                                                            return newArr;
+                                                        });
+                                                    }
+                                                    setTimeout(() => {
+                                                        if (activeElement) {
+                                                            activeElement.focus();
+                                                        }
+                                                    }, 0);
+                                                }}
+                                                disabled={hookDetailsFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).sort((a, b) => a.originalIndex - b.originalIndex).length === 30}
+                                                sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: index === hookDetailsCountFields.length - 1 ? '20px' : '0px' }}
+                                            >
+                                                Add
+                                            </Button>
+                                        </Box>
+                                    ))
+                                }
+                            </>
+                        )
+                        :
+                        <><Box></Box></>
+                    }
+
+                    <Tooltip title="The Lambda function must allow ECS to invoke it and handle lifecycle hook events." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                hook_target_arn
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    {
+                        hookTargetArnFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`hook_target_arn.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        hookTargetArnInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = hookTargetArnInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `hook_target_arn.${index}.key`, value: value || '', setter: setHookTargetArnInputValues, ref: hookTargetArnInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === hookTargetArnLastIndex ? `ARN of the Lambda function to invoke for the lifecycle hook. a maximum of 30 items is allowed. (up to ${30 - hookTargetArnInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (hookTargetArnFields.length >= 2) {
+                                            hookTargetArnRemove(index);
+                                                
+                                            hookTargetArnInputValuesRef.current.splice(index, 1);
+                                                
+                                            setHookTargetArnInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={hookTargetArnFields.length === 1 || (index === 0 && hookTargetArnFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (hookTargetArnFields.length < 30) {
+                                hookTargetArnAppend({ key: '', value: '' });
+                                
+                                hookTargetArnInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setHookTargetArnInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={hookTargetArnFields.length === 30}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
+
+                    <Tooltip title="To configure for the Lifecycle Stage, please enable the switch below." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                lifecycle_stages
+                                
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Box>
+                    </Tooltip>
+                    
+                    <ControlledTextField
+                        name='lifecycle_stages_for_trigger'
+                        label='Lifecycle Stage setting'
+                        control={control}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                            setLifecycleStagesSwitchValues(e.target.checked);
+                        }}
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+                    
+                    {
+                        lifecycleStagesSwitchValues ? (
+                            <>
+                                <Box display="flex" alignItems="center" justifyContent="center" gap={1} sx={{ mt: '5px' }}>
+                                        
+                                    <Typography>Click right to add <span style={{ fontWeight: 'bold' }}>lifecycle_stages</span> entity</Typography>
+                                        
+                                    <IconButton 
+                                        onClick={() => {
+                                            const activeElement = document.activeElement as HTMLElement | null;
+                        
+                                            if (lifecycleStagesCountFields.length < 20) {
+                                                const newIndex = lifecycleStagesCountFields.length;
+                        
+                                                const insertAt = lifecycleStagesFields.findIndex((f) => Number(f.customId) > newIndex);
+                                                const targetInsertIndex = insertAt !== -1 ? insertAt : lifecycleStagesFields.length;
+                        
+                                                lifecycleStagesInsert(targetInsertIndex, { customId: newIndex, key: '', value: '' });
+                                                lifecycleStagesInputValuesRef.current.splice(targetInsertIndex, 0, { customId: newIndex, key: '', value: '' });
+                                                setLifecycleStagesInputValues((prev) => {
+                                                    const newArr = [...prev];
+                                                    newArr.splice(targetInsertIndex, 0, { customId: newIndex, key: '', value: '' });
+                                                    return newArr;
+                                                });
+                            
+                                                lifecycleStagesCountAppend({ key: '', value: '' });
+                                            }
+                            
+                                            setTimeout(() => {
+                                                if (activeElement) {
+                                                    activeElement.focus();
+                                                }
+                                            }, 0);
+                                        }}
+                                        disabled={lifecycleStagesCountFields.length === 20}
+                                        sx={{
+                                            width: 36,
+                                            height: 36,
+                                            padding: 0,
+                                            borderRadius: '8px',
+                                            minWidth: 0,
+                                            '&:hover': {
+                                                backgroundColor: 'rgba(0, 0, 0, 0.05)'
+                                            }
+                                        }}
+                                    >
+                                        <AddBoxIcon />
+                                    </IconButton>
+                                </Box>
+                            
+                                {
+                                    lifecycleStagesCountFields.map((field, index) => (
+                                        <Box key={field.id} display="flex" flexDirection="column" gap={1}>
+                            
+                                            <Box display="flex" alignItems="center">
+                                
+                                                <Tooltip title="Valid values include RECONCILE_SERVICE, PRE_SCALE_UP, POST_SCALE_UP, TEST_TRAFFIC_SHIFT, POST_TEST_TRAFFIC_SHIFT, PRODUCTION_TRAFFIC_SHIFT, and POST_PRODUCTION_TRAFFIC_SHIFT." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                                                    <Box display="flex" alignItems="center" flexGrow={1} width="100%">
+                                                        <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px', color: grey[500] }}>
+                                                            lifecycle_stages[{index}]
+                                                        </Box>
+                                                        <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                                    </Box>
+                                                </Tooltip>
+                                
+                                                <IconButton
+                                                    color="error"
+                                                    onClick={() => {
+                                                        const activeElement = document.activeElement as HTMLElement | null;
+                                    
+                                                        if (lifecycleStagesCountFields.length >= 2) {
+                                                            const currentValues = getValues('lifecycle_stages');
+                                                            const targetLifecycleStagesIndexes = lifecycleStagesFields.map((f, i) => ({ ...f, i })).filter((f) => Number(f.customId) === index).map((f) => f.i);
+                                        
+                                                            let updatedValues = [...currentValues];
+                                                            for (let i = targetLifecycleStagesIndexes.length - 1; i >= 0; i--) { updatedValues.splice(targetLifecycleStagesIndexes[i], 1) }
+                                                            updatedValues = shiftKeys(index, updatedValues);
+                                        
+                                                            lifecycleStagesInputValuesRef.current = updatedValues;
+                                                            setLifecycleStagesInputValues([...updatedValues]);
+                                                            for (let i = lifecycleStagesFields.length - 1; i >= 0; i--) { lifecycleStagesRemove(i); }
+                                                            updatedValues.forEach((item) => { lifecycleStagesAppend(item); });
+                                        
+                                                            lifecycleStagesCountRemove(index);
+                                                        }
+                                                        setTimeout(() => {
+                                                            if (activeElement) {
+                                                                activeElement.focus();
+                                                            }
+                                                        }, 0);
+                                                    }}
+                                                    disabled={lifecycleStagesCountFields.length === 1 || (index === 0 && lifecycleStagesCountFields.length >= 2)}
+                                                    sx={{
+                                                        whiteSpace: 'nowrap',
+                                                        height: 'fit-content'
+                                                    }}
+                                                    >
+                                                        <DeleteIcon />
+                                                </IconButton>
+                                            </Box>
+                                            
+                                            {
+                                                lifecycleStagesFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).sort((a, b) => a.originalIndex - b.originalIndex).map((innerField, innerIndex) => (
+                                                    <Box key={innerField.id} display="flex" alignItems="flex-start" gap={2}>
+                                                        <ControlledTextField
+                                                            name={`lifecycle_stages.${innerField.originalIndex}.key`}
+                                                            // label={'required'}
+                                                            label={'optional'}
+                                                            control={control}
+                                                            onKeyDown={(e) => {
+                                                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                                                    e.preventDefault();
+                                                                    (e.target as HTMLInputElement).blur();
+                                                                }
+                                                            }}
+                                                            helperText={innerIndex === lifecycleStagesFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).length - 1 ? `This argument specifies the deployment lifecycle stages during which the hook must be invoked. (Up to ${30 - lifecycleStagesFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).length} can be added)` : undefined}
+                                                            idPrefix={formId.toString()}
+                                                            sx={{
+                                                                '& .MuiFormHelperText-root': {
+                                                                    marginTop: '10px',
+                                                                    fontSize: '0.65rem'
+                                                                }
+                                                            }}
+                                                        />
+                                                        <Button
+                                                            variant="outlined"
+                                                            color="error"
+                                                            onClick={() => {
+                                                                const activeElement = document.activeElement as HTMLElement | null;
+                                                
+                                                                const filteredWithOriginalIdx = lifecycleStagesFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).sort((a, b) => a.originalIndex - b.originalIndex);
+                                                                const target = filteredWithOriginalIdx[innerIndex];
+                                                    
+                                                                if (target && filteredWithOriginalIdx.length >= 2) {
+                                                                    lifecycleStagesRemove(target.originalIndex);
+                                                                    lifecycleStagesInputValuesRef.current.splice(target.originalIndex, 1);
+                                                                    setLifecycleStagesInputValues((prev) => {
+                                                                        const newArr = [...prev];
+                                                                        newArr.splice(target.originalIndex, 1);
+                                                                        return newArr;
+                                                                    });
+                                                                }
+                                                                setTimeout(() => {
+                                                                    if (activeElement) {
+                                                                        activeElement.focus();
+                                                                    }
+                                                                }, 0);
+                                                            }}
+                                                            disabled={lifecycleStagesFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).length === 1 || (innerIndex === 0 && lifecycleStagesFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).length >= 2)}
+                                                            sx={{
+                                                                marginTop: '10px',
+                                                                whiteSpace: 'nowrap',
+                                                                height: 'fit-content',
+                                                                textTransform: 'none'
+                                                            }}
+                                                            >
+                                                                Remove
+                                                        </Button>
+                                                    </Box>
+                                                ))
+                                            }
+                                            
+                                            <Button
+                                                onClick={() => {
+                                                    const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                                    const filteredWithOriginalIdx = lifecycleStagesFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).sort((a, b) => a.originalIndex - b.originalIndex);
+                                            
+                                                    if (filteredWithOriginalIdx.length < 30) {
+                                                        const targetOriginalIdx = filteredWithOriginalIdx.length > 0 ?
+                                                            filteredWithOriginalIdx[filteredWithOriginalIdx.length - 1].originalIndex + 1
+                                                            :
+                                                            lifecycleStagesFields.findIndex((f) => Number(f.customId) > index) !== -1 ?
+                                                                lifecycleStagesFields.findIndex((field) => Number(field.customId) > index)
+                                                                :
+                                                                lifecycleStagesFields.length;
+                                                    
+                                                        lifecycleStagesInsert(targetOriginalIdx, { customId: index, key: '', value: '' });
+                                                        
+                                                        lifecycleStagesInputValuesRef.current.splice(targetOriginalIdx, 0, { customId: index, key: '', value: '' });
+                                                                
+                                                        setLifecycleStagesInputValues((prev) => {
+                                                            const newArr = [...prev];
+                                                            newArr.splice(targetOriginalIdx, 0, { customId: index, key: '', value: '' });
+                                                            return newArr;
+                                                        });
+                                                    }
+                                                    setTimeout(() => {
+                                                        if (activeElement) {
+                                                            activeElement.focus();
+                                                        }
+                                                    }, 0);
+                                                }}
+                                                disabled={lifecycleStagesFieldsWithOriginalIdx.filter((f) => Number(f.customId) === index).sort((a, b) => a.originalIndex - b.originalIndex).length === 30}
+                                                sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: index === lifecycleStagesCountFields.length - 1 ? '20px' : '0px' }}
+                                            >
+                                                Add
+                                            </Button>
+                                        </Box>
+                                    ))
+                                }
+                            </>
+                        )
+                        :
+                        <><Box></Box></>
+                    }
+
+                    <Tooltip title="The role grants the service permission to invoke the associated Lambda function." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                lifecycle_hook_role_arn
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    {
+                        lifecycleHookRoleArnFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`lifecycle_hook_role_arn.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        lifecycleHookRoleArnInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = lifecycleHookRoleArnInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `lifecycle_hook_role_arn.${index}.key`, value: value || '', setter: setLifecycleHookRoleArnInputValues, ref: lifecycleHookRoleArnInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === lifecycleHookRoleArnLastIndex ? `This argument specifies the ARN of the IAM role required for the operation. a maximum of 30 items is allowed. (up to ${30 - lifecycleHookRoleArnInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (lifecycleHookRoleArnFields.length >= 2) {
+                                            lifecycleHookRoleArnRemove(index);
+                                                
+                                            lifecycleHookRoleArnInputValuesRef.current.splice(index, 1);
+                                                
+                                            setLifecycleHookRoleArnInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={lifecycleHookRoleArnFields.length === 1 || (index === 0 && lifecycleHookRoleArnFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (lifecycleHookRoleArnFields.length < 30) {
+                                lifecycleHookRoleArnAppend({ key: '', value: '' });
+                                
+                                lifecycleHookRoleArnInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setLifecycleHookRoleArnInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={lifecycleHookRoleArnFields.length === 30}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
+
+                    <Tooltip title="Valid values are CODE_DEPLOY, ECS, and EXTERNAL, with ECS as the default." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                deployment_controller_type
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    <ControlledTextField
+                        name='deployment_controller_type'
+                        // label='required'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="This argument specifies the type of deployment controller used by the service."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                // marginBottom: '20px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="This parameter is not applicable when the DAEMON scheduling strategy is used." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                deployment_maximum_percent
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    <ControlledTextField
+                        name='deployment_maximum_percent'
+                        // label='required'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Specifies the upper limit, expressed as a percentage of the service’s desiredCount, for the number of tasks that may run during a deployment."
+                        idPrefix={formId.toString()}
+                        type="number"
+                        htmlInputProps={{ 
+                            min: 0, 
+                            max: 200,
+                            onWheel: (e) => e.currentTarget.blur(),
+                            onKeyDown: (e) => {
+                                if (['-', 'e', '+'].includes(e.key)) {
+                                    e.preventDefault();
+                                }
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }
+                        }}
+                        rules={{
+                            min: {
+                                value: 0,
+                                message: 'The minimum value is 0.',
+                            },
+                            max: {
+                                value: 200,
+                                message: 'The maximum value is 200 percent (%).'
+                            }
+                        }}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                // marginBottom: '20px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="This threshold ensures that the service maintains a minimum level of healthy capacity while new tasks are started and old tasks are replaced." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                deployment_minimum_healthy_percent
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    <ControlledTextField
+                        name='deployment_minimum_healthy_percent'
+                        // label='required'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Specifies the lower limit, expressed as a percentage of the service’s desiredCount, for the number of tasks that must remain running and healthy during a deployment."
+                        idPrefix={formId.toString()}
+                        type="number"
+                        htmlInputProps={{ 
+                            min: 0, 
+                            max: 100,
+                            onWheel: (e) => e.currentTarget.blur(),
+                            onKeyDown: (e) => {
+                                if (['-', 'e', '+'].includes(e.key)) {
+                                    e.preventDefault();
+                                }
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }
+                        }}
+                        rules={{
+                            min: {
+                                value: 0,
+                                message: 'The minimum value is 0.',
+                            },
+                            max: {
+                                value: 100,
+                                message: 'The maximum value is 100 percent (%).'
+                            }
+                        }}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                // marginBottom: '20px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
 
 
+
+                    
+                </AccordionDetails>
+            </Accordion>
+
+
+
+
+
+
+
+
+
+
+
+            <Accordion expanded={troubleshootingAccoIsOpen} onChange={() => setTroubleshootingAccoIsOpen((prev) => !prev)}>
+                                                        
+                <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
+                    <Box sx={{ width: '100%', textAlign: 'center' }}>
+                        <Typography sx={{ fontWeight: 'bold' }}>Troubleshooting Settings</Typography>
+                    </Box>
+                </AccordionSummary>
+
+                <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+
+                    <Tooltip title="This optional parameter allows commands to be executed inside running containers for troubleshooting." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                enable_execute_command
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    <ControlledTextField
+                        name='enable_execute_command'
+                        // label='required'
+                        label='optional'
+                        control={control}
+                        helperText="Specifies whether Amazon ECS Exec should be enabled for tasks within the service."
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                // marginBottom: '20px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
 
 
 
@@ -1476,23 +2570,49 @@ wait_for_steady_state
 
 
 
+            <Accordion expanded={advancedAccoIsOpen} onChange={() => setAdvancedAccoIsOpen((prev) => !prev)}>
+                                                
+                <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
+                    <Box sx={{ width: '100%', textAlign: 'center' }}>
+                        <Typography sx={{ fontWeight: 'bold' }}>Advanced Settings</Typography>
+                    </Box>
+                </AccordionSummary>
+
+                <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+
+                    <Tooltip title="This parameter is optional and controls the automatic application of ECS-generated metadata tags." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                enable_ecs_managed_tags
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    <ControlledTextField
+                        name='enable_ecs_managed_tags'
+                        // label='required'
+                        label='optional'
+                        control={control}
+                        helperText="Specifies whether Amazon ECS managed tags should be enabled for tasks within the service."
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                // marginBottom: '20px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
 
 
 
 
-
-
-
-
-            
-
-            
-
-            
-
-            
-
-            
+                    
+                </AccordionDetails>
+            </Accordion>            
 
             <div style={{ display: 'flex', gap: 25, marginTop: 16, justifyContent: 'center' }}>
                 <Button type="submit" variant="outlined" aria-label="save form" sx={{ textTransform: 'none', minWidth: 80 }}>Save</Button>

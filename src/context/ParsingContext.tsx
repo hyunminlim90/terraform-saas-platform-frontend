@@ -121,6 +121,33 @@ export const ParsingProvider = ({ children }: ParsingProviderProps) => {
             }
 
             return result;
+        } else if (mode === 'customIdArrayList') {
+            const grouped: Record<number, { customId?: number; key: string; value: string }[]> = {};
+
+            for (const param of params) {
+                if (param.customId === undefined) { continue };
+                const id = param.customId;
+                if (!grouped[id]) { grouped[id] = [] };
+                grouped[id].push(param);
+            }
+
+            const maxIndex = Math.max(...Object.keys(grouped).map(Number), 0);
+            const result: any[] = [];
+
+            for (let i = 0; i <= maxIndex; i++) {
+                if (!grouped[i]) {
+                    result.push([]);
+                    continue;
+                }
+
+                const list: any[] = [];
+                grouped[i].forEach(({ key, value }) => {
+                    if (key) list.push(key); // 빈 문자열을 유지하려면, if 조건을 제거할 것.
+                });
+                result.push(list);
+            }
+
+            return result;
         } else {
             return params.map(({ key, value }) => `${key}{{__:__}}${value}`);
         }
