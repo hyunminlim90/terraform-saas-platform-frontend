@@ -64,6 +64,7 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
     const [serviceAccoIsOpen, setServiceAccoIsOpen] = React.useState<boolean>(false);
     const [advancedAccoIsOpen, setAdvancedAccoIsOpen] = React.useState<boolean>(false);
     const [troubleshootingAccoIsOpen, setTroubleshootingAccoIsOpen] = React.useState<boolean>(false);
+    const [loadBalancerAccoIsOpen, setLoadBalancerAccoIsOpen] = React.useState<boolean>(false);
     
 
     const serializeFormData = (formData: any, mode: string) => {
@@ -102,6 +103,11 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
             lifecycle_stages: isDuplicateMode || lifecycleStagesSwitchValues ?
                 serializeKeyValueParams(formData?.lifecycle_stages, 'customIdArrayList') : [],
             lifecycle_hook_role_arn: filterKeepEmpty(serializeKeyParams(formData?.lifecycle_hook_role_arn)),
+            lb_container_name: filterKeepEmpty(serializeKeyParams(formData?.lb_container_name)),
+            lb_container_port: filterKeepEmpty(serializeKeyParams(formData?.lb_container_port)),
+            elb_name: filterKeepEmpty(serializeKeyParams(formData?.elb_name)),
+            lb_target_group_arn: filterKeepEmpty(serializeKeyParams(formData?.lb_target_group_arn)),
+            alternate_target_group_arn: filterKeepEmpty(serializeKeyParams(formData?.alternate_target_group_arn)),
             
                 
 
@@ -149,6 +155,11 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
             lifecycle_stages: parseKeyValueParams(formData?.lifecycle_stages, 'customIdArrayObjects'),
             lifecycle_stages_for_trigger: formData?.lifecycle_stages.some((value: any) => isMeaningfulValue(value)),
             lifecycle_hook_role_arn: parseKeyValueParams(formData?.lifecycle_hook_role_arn),
+            lb_container_name: parseKeyValueParams(formData?.lb_container_name),
+            lb_container_port: parseKeyValueParams(formData?.lb_container_port),
+            elb_name: parseKeyValueParams(formData?.elb_name),
+            lb_target_group_arn: parseKeyValueParams(formData?.lb_target_group_arn),
+            alternate_target_group_arn: parseKeyValueParams(formData?.alternate_target_group_arn),
             
             
             
@@ -448,7 +459,70 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
     const lifecycleHookRoleArnInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.lifecycle_hook_role_arn || [{ key: '', value: '' }]);
     const [lifecycleHookRoleArnInputValues, setLifecycleHookRoleArnInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.lifecycle_hook_role_arn || [{ key: '', value: '' }]);
 
+    const { 
+        fields: lbContainerNameFields,
+        append: lbContainerNameAppend,
+        remove: lbContainerNameRemove
+    } = useFieldArray({
+        control,
+        name: 'lb_container_name'
+    });
+        
+    const lbContainerNameLastIndex      = lbContainerNameFields.length - 1;
+    const lbContainerNameInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.lb_container_name || [{ key: '', value: '' }]);
+    const [lbContainerNameInputValues, setLbContainerNameInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.lb_container_name || [{ key: '', value: '' }]);
 
+    const { 
+        fields: lbContainerPortFields,
+        append: lbContainerPortAppend,
+        remove: lbContainerPortRemove
+    } = useFieldArray({
+        control,
+        name: 'lb_container_port'
+    });
+        
+    const lbContainerPortLastIndex      = lbContainerPortFields.length - 1;
+    const lbContainerPortInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.lb_container_port || [{ key: '', value: '' }]);
+    const [lbContainerPortInputValues, setLbContainerPortInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.lb_container_port || [{ key: '', value: '' }]);
+
+    const { 
+        fields: elbNameFields,
+        append: elbNameAppend,
+        remove: elbNameRemove
+    } = useFieldArray({
+        control,
+        name: 'elb_name'
+    });
+        
+    const elbNameLastIndex      = elbNameFields.length - 1;
+    const elbNameInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.elb_name || [{ key: '', value: '' }]);
+    const [elbNameInputValues, setElbNameInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.elb_name || [{ key: '', value: '' }]);
+
+    const { 
+        fields: lbTargetGroupArnFields,
+        append: lbTargetGroupArnAppend,
+        remove: lbTargetGroupArnRemove
+    } = useFieldArray({
+        control,
+        name: 'lb_target_group_arn'
+    });
+        
+    const lbTargetGroupArnLastIndex      = lbTargetGroupArnFields.length - 1;
+    const lbTargetGroupArnInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.lb_target_group_arn || [{ key: '', value: '' }]);
+    const [lbTargetGroupArnInputValues, setLbTargetGroupArnInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.lb_target_group_arn || [{ key: '', value: '' }]);
+
+    const { 
+        fields: alternateTargetGroupArnFields,
+        append: alternateTargetGroupArnAppend,
+        remove: alternateTargetGroupArnRemove
+    } = useFieldArray({
+        control,
+        name: 'alternate_target_group_arn'
+    });
+        
+    const alternateTargetGroupArnLastIndex      = alternateTargetGroupArnFields.length - 1;
+    const alternateTargetGroupArnInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.alternate_target_group_arn || [{ key: '', value: '' }]);
+    const [alternateTargetGroupArnInputValues, setAlternateTargetGroupArnInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.alternate_target_group_arn || [{ key: '', value: '' }]);
 
 
 
@@ -610,16 +684,6 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
 
 
 
-force_delete
-force_new_deployment
-health_check_grace_period_seconds
-iam_role
-launch_type
-lb_container_name
-lb_container_port
-elb_name
-lb_target_group_arn
-alternate_target_group_arn
 production_listener_rule
 lb_advanced_role_arn
 test_listener_rule
@@ -961,6 +1025,37 @@ wait_for_steady_state
                         }}
                     />
 
+                    <Tooltip title="This role is required only if your service uses a load balancer and your task definition does not use the awsvpc network mode; otherwise, the ECS service-linked role is used by default." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                iam_role
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    <ControlledTextField
+                        name='iam_role'
+                        // label='required'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Specify the ARN of the IAM role that allows Amazon ECS to make calls to your load balancer on your behalf."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                // marginBottom: '20px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
 
 
 
@@ -1297,7 +1392,37 @@ wait_for_steady_state
                         Add
                     </Button>
 
-
+                    <Tooltip title="The default is EC2, and this parameter conflicts with capacity_provider_strategy." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                launch_type
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    <ControlledTextField
+                        name='launch_type'
+                        // label='required'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Specify the launch type on which to run your service, with valid values of EC2, FARGATE, or EXTERNAL."
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                // marginBottom: '20px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
 
 
 
@@ -2498,6 +2623,615 @@ wait_for_steady_state
                         }}
                     />
 
+                    <Tooltip title="This can update tasks with a newer Docker image using the same tag, roll Fargate tasks to a newer platform version, or apply placement strategy and constraint updates immediately." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                force_new_deployment
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    <ControlledTextField
+                        name='force_new_deployment'
+                        // label='required'
+                        label='optional'
+                        control={control}
+                        helperText="Enable this option to force a new task deployment of the service."
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                // marginBottom: '20px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+                    <Tooltip title="This setting is only valid for services that are configured to use load balancers, with a maximum value of 2,147,483,647 seconds (~68 years)." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                health_check_grace_period_seconds
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    <ControlledTextField
+                        name='health_check_grace_period_seconds'
+                        // label='required'
+                        label='optional'
+                        control={control}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                e.preventDefault();
+                                (e.target as HTMLInputElement).blur();
+                            }
+                        }}
+                        helperText="Specify the number of seconds to ignore failing load balancer health checks on newly instantiated tasks to prevent premature shutdown."
+                        idPrefix={formId.toString()}
+                        type="number"
+                        htmlInputProps={{ 
+                            min: 0, 
+                            max: 2147483647,
+                            onWheel: (e) => e.currentTarget.blur(),
+                            onKeyDown: (e) => {
+                                if (['-', 'e', '+'].includes(e.key)) {
+                                    e.preventDefault();
+                                }
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }
+                        }}
+                        rules={{
+                            min: {
+                                value: 0,
+                                message: 'The minimum value is 0.',
+                            },
+                            max: {
+                                value: 2147483647,
+                                message: 'The maximum value is 2147483647 seconds (68 years).'
+                            }
+                        }}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                // marginBottom: '20px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+
+
+
+
+                    
+                </AccordionDetails>
+            </Accordion>
+
+
+
+
+
+
+
+            <Accordion expanded={loadBalancerAccoIsOpen} onChange={() => setLoadBalancerAccoIsOpen((prev) => !prev)}>
+                                                        
+                <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
+                    <Box sx={{ width: '100%', textAlign: 'center' }}>
+                        <Typography sx={{ fontWeight: 'bold' }}>Load Balancer Settings</Typography>
+                    </Box>
+                </AccordionSummary>
+
+                <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+
+                    <Tooltip title="The name must match the container name as defined in the container definition." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                lb_container_name
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    {
+                        lbContainerNameFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`lb_container_name.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        lbContainerNameInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = lbContainerNameInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `lb_container_name.${index}.key`, value: value || '', setter: setLbContainerNameInputValues, ref: lbContainerNameInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === lbContainerNameLastIndex ? `Specify the name of the container to associate with the load balancer. a maximum of 20 items is allowed. (up to ${20 - lbContainerNameInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (lbContainerNameFields.length >= 2) {
+                                            lbContainerNameRemove(index);
+                                                
+                                            lbContainerNameInputValuesRef.current.splice(index, 1);
+                                                
+                                            setLbContainerNameInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={lbContainerNameFields.length === 1 || (index === 0 && lbContainerNameFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (lbContainerNameFields.length < 20) {
+                                lbContainerNameAppend({ key: '', value: '' });
+                                
+                                lbContainerNameInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setLbContainerNameInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={lbContainerNameFields.length === 20}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
+
+                    <Tooltip title="This port must correspond to the port defined in the container definition." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                lb_container_port
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    {
+                        lbContainerPortFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`lb_container_port.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        lbContainerPortInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = lbContainerPortInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `lb_container_port.${index}.key`, value: value || '', setter: setLbContainerPortInputValues, ref: lbContainerPortInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === lbContainerPortLastIndex ? `Specify the port on the container to associate with the load balancer. a maximum of 20 items is allowed. (up to ${20 - lbContainerPortInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (lbContainerPortFields.length >= 2) {
+                                            lbContainerPortRemove(index);
+                                                
+                                            lbContainerPortInputValuesRef.current.splice(index, 1);
+                                                
+                                            setLbContainerPortInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={lbContainerPortFields.length === 1 || (index === 0 && lbContainerPortFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (lbContainerPortFields.length < 20) {
+                                lbContainerPortAppend({ key: '', value: '' });
+                                
+                                lbContainerPortInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setLbContainerPortInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={lbContainerPortFields.length === 20}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
+
+                    <Tooltip title="This parameter is required only when using an ELB Classic." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                elb_name
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    {
+                        elbNameFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`elb_name.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        elbNameInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = elbNameInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `elb_name.${index}.key`, value: value || '', setter: setElbNameInputValues, ref: elbNameInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === elbNameLastIndex ? `Specify the name of the ELB (Classic) to associate with the service. a maximum of 20 items is allowed. (up to ${20 - elbNameInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (elbNameFields.length >= 2) {
+                                            elbNameRemove(index);
+                                                
+                                            elbNameInputValuesRef.current.splice(index, 1);
+                                                
+                                            setElbNameInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={elbNameFields.length === 1 || (index === 0 && elbNameFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (elbNameFields.length < 20) {
+                                elbNameAppend({ key: '', value: '' });
+                                
+                                elbNameInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setElbNameInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={elbNameFields.length === 20}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
+
+                    <Tooltip title="This parameter is required only when using an ALB or NLB." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                lb_target_group_arn
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    {
+                        lbTargetGroupArnFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`lb_target_group_arn.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        lbTargetGroupArnInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = lbTargetGroupArnInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `lb_target_group_arn.${index}.key`, value: value || '', setter: setLbTargetGroupArnInputValues, ref: lbTargetGroupArnInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === lbTargetGroupArnLastIndex ? `Specify the ARN of the Load Balancer target group to associate with the service. a maximum of 20 items is allowed. (up to ${20 - lbTargetGroupArnInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (lbTargetGroupArnFields.length >= 2) {
+                                            lbTargetGroupArnRemove(index);
+                                                
+                                            lbTargetGroupArnInputValuesRef.current.splice(index, 1);
+                                                
+                                            setLbTargetGroupArnInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={lbTargetGroupArnFields.length === 1 || (index === 0 && lbTargetGroupArnFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (lbTargetGroupArnFields.length < 20) {
+                                lbTargetGroupArnAppend({ key: '', value: '' });
+                                
+                                lbTargetGroupArnInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setLbTargetGroupArnInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={lbTargetGroupArnFields.length === 20}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
+
+                    <Tooltip title="This is required when performing Blue/Green deployments." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                alternate_target_group_arn
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    {
+                        alternateTargetGroupArnFields.map((field, index) => (
+                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                <ControlledTextField
+                                    name={`alternate_target_group_arn.${index}.key`}
+                                    label='optional'
+                                    control={control}
+                                    onChange={(e) => {
+                                        alternateTargetGroupArnInputValuesRef.current[index].key = e.target.value;
+                                    }}
+                                    onBlur={() => {
+                                        const value = alternateTargetGroupArnInputValuesRef.current[index].key;
+                                    
+                                        handleFieldCommit([
+                                            { index, name: `alternate_target_group_arn.${index}.key`, value: value || '', setter: setAlternateTargetGroupArnInputValues, ref: alternateTargetGroupArnInputValuesRef }
+                                        ], setValue)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                            e.preventDefault();
+                                            (e.target as HTMLInputElement).blur();
+                                        }
+                                    }}
+                                    helperText={index === alternateTargetGroupArnLastIndex ? `Specify the ARN of the alternate target group to use for the service. a maximum of 20 items is allowed. (up to ${20 - alternateTargetGroupArnInputValuesRef.current.length} more items can be added)` : undefined}
+                                    idPrefix={formId.toString()}
+                                    sx={{
+                                        '& .MuiFormHelperText-root': {
+                                            marginTop: '10px',
+                                            fontSize: '0.65rem'
+                                        }
+                                    }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => {
+                                        const activeElement = document.activeElement as HTMLElement | null;
+                                            
+                                        if (alternateTargetGroupArnFields.length >= 2) {
+                                            alternateTargetGroupArnRemove(index);
+                                                
+                                            alternateTargetGroupArnInputValuesRef.current.splice(index, 1);
+                                                
+                                            setAlternateTargetGroupArnInputValues((prev) => {
+                                                const newArr = [...prev];
+                                                newArr.splice(index, 1);
+                                                return newArr;
+                                            });
+                                        }
+                                        setTimeout(() => {
+                                            if (activeElement) {
+                                                activeElement.focus();
+                                            }
+                                        }, 0);
+                                    }}
+                                    disabled={alternateTargetGroupArnFields.length === 1 || (index === 0 && alternateTargetGroupArnFields.length >= 2)}
+                                    sx={{
+                                        marginTop: '10px',
+                                        whiteSpace: 'nowrap',
+                                        height: 'fit-content',
+                                        textTransform: 'none'
+                                    }}
+                                    >
+                                        Remove
+                                </Button>
+                            </Box>  
+                        ))
+                    }
+                            
+                    <Button 
+                        onClick={() => {
+                            const activeElement = document.activeElement as HTMLElement | null;
+                            if (alternateTargetGroupArnFields.length < 20) {
+                                alternateTargetGroupArnAppend({ key: '', value: '' });
+                                
+                                alternateTargetGroupArnInputValuesRef.current.push({ key: '', value: '' });
+                                    
+                                setAlternateTargetGroupArnInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                            }
+                            setTimeout(() => {
+                                if (activeElement) {
+                                    activeElement.focus();
+                                }
+                            }, 0);
+                        }}
+                        disabled={alternateTargetGroupArnFields.length === 20}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                    >
+                        Add
+                    </Button>
+
+
 
 
                     
@@ -2550,6 +3284,35 @@ wait_for_steady_state
                             }
                         }}
                     />
+
+                    <Tooltip title="This setting is only required when the service uses the REPLICA scheduling strategy." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                        <Box display="flex" alignItems="center">
+                            <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                force_delete
+                            </Box>
+                            <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                        </Box>
+                    </Tooltip>
+                        
+                    <ControlledTextField
+                        name='force_delete'
+                        // label='required'
+                        label='optional'
+                        control={control}
+                        helperText="Enable this option to delete a service even if it has not been scaled down to zero tasks."
+                        type='switch'
+                        idPrefix={formId.toString()}
+                        sx={{
+                            '& .MuiFormHelperText-root': {
+                                marginTop: '10px',
+                                marginBottom: '10px',
+                                // marginBottom: '20px',
+                                fontSize: '0.65rem'
+                            }
+                        }}
+                    />
+
+
 
 
 
