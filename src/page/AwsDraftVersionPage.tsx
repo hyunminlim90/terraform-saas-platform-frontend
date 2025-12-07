@@ -491,6 +491,8 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                             :
                                                                             tab === 'awsEcsTaskDefinition' ? item.taskId
                                                                             :
+                                                                            tab === 'awsEcsService' ? item.ecsServiceId
+                                                                            :
                                                                             ''
                                                                         })`
                                                                     }
@@ -501,6 +503,7 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                             <ArrowRight fontSize="medium" style={{ paddingTop: '2px' }} />
                                                                     }
                                                             </div>
+                                                            
                                                             {
                                                                 openPayloadStates[idx] && (
                                                                     <div style={{ padding: '3px 0px 0px 25px' }}>
@@ -535,6 +538,11 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                                     tab === 'awsEcsTaskDefinition' ? [
                                                                                         'task_id',
                                                                                         'task_arn'
+                                                                                    ]
+                                                                                    :
+                                                                                    tab === 'awsEcsService' ? [
+                                                                                        'ecs_service_id',
+                                                                                        'ecs_service_arn'
                                                                                     ]
                                                                                     :
                                                                                     []

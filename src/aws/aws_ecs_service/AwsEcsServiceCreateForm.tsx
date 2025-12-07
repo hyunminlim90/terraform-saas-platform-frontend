@@ -1401,6 +1401,9 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                         :
                         <Box></Box>
                     }
+
+                    {/** form-end-base */}
+
                 </AccordionDetails>
             </Accordion>
 
@@ -1592,12 +1595,14 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                         sx={{
                             '& .MuiFormHelperText-root': {
                                 marginTop: '10px',
-                                marginBottom: '10px',
-                                // marginBottom: '20px',
+                                // marginBottom: '10px',
+                                marginBottom: '20px',
                                 fontSize: '0.65rem'
                             }
                         }}
                     />
+
+                    {/** form-end-service */}
 
                 </AccordionDetails>
             </Accordion>
@@ -3950,7 +3955,7 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                             }, 0);
                         }}
                         disabled={vpcLatticeTargetGroupArnFields.length === 15}
-                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '20px' }}
                     >
                         Add
                     </Button>
@@ -7121,8 +7126,8 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                         sx={{
                             '& .MuiFormHelperText-root': {
                                 marginTop: '10px',
-                                marginBottom: '10px',
-                                // marginBottom: '20px',
+                                // marginBottom: '10px',
+                                marginBottom: '20px',
                                 fontSize: '0.65rem'
                             }
                         }}
@@ -7938,10 +7943,12 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                             }, 0);
                         }}
                         disabled={testListenerRuleFields.length === 20}
-                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '20px' }}
                     >
                         Add
                     </Button>
+
+                    {/** form-end-loadbalancer */}
                     
                 </AccordionDetails>
             </Accordion>
@@ -8003,12 +8010,14 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                         sx={{
                             '& .MuiFormHelperText-root': {
                                 marginTop: '10px',
-                                marginBottom: '10px',
-                                // marginBottom: '20px',
+                                // marginBottom: '10px',
+                                marginBottom: '20px',
                                 fontSize: '0.65rem'
                             }
                         }}
                     />
+
+                    {/** form-end-troubleshooting */}
                     
                 </AccordionDetails>
             </Accordion>
@@ -8043,12 +8052,14 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                         sx={{
                             '& .MuiFormHelperText-root': {
                                 marginTop: '10px',
-                                marginBottom: '10px',
-                                // marginBottom: '20px',
+                                // marginBottom: '10px',
+                                marginBottom: '20px',
                                 fontSize: '0.65rem'
                             }
                         }}
                     />
+
+                    {/** form-end-advanced */}
                     
                 </AccordionDetails>
             </Accordion>            

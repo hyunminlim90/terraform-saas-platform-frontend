@@ -103,7 +103,8 @@ const AwsResourceDeletePage: React.FC = () => {
     const tabIdMap: Record<string, string> = {
         awsLbListenerRule: 'id',
         awsInstance: 'instance_id',
-        awsEcsTaskDefinition: 'task_id'
+        awsEcsTaskDefinition: 'task_id',
+        awsEcsService: 'ecs_service_id'
     };
 
     const deleteResourceItem = (item: Record<string, any>) => {
@@ -304,11 +305,19 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                 </>
                                                             )
                                                             :
-                                                            tab === 'awsEcsTaskDefinition' && (
+                                                            tab === 'awsEcsTaskDefinition' ? (
                                                                 <>
                                                                     <td>{String(filteredResourceItems.findIndex(i => i.task_id === item.task_id) + 1).padStart(3, '0')}</td>
                                                                     <td>{item.tags?.Name || ''}</td>
                                                                     <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td>
+                                                                </>
+                                                            )
+                                                            :
+                                                            tab === 'awsEcsService' && (
+                                                                <>
+                                                                    <td>{String(filteredResourceItems.findIndex(i => i.ecs_service_id === item.ecs_service_id) + 1).padStart(3, '0')}</td>
+                                                                    <td>{item.tags?.Name || ''}</td>
+                                                                    <td>cluster: {item.ecs_cluster || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;service name: {item.ecs_service_name || ''}</td>
                                                                 </>
                                                             )
                                                         }
@@ -414,10 +423,17 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                         </>
                                                                     )
                                                                     :
-                                                                    tab === 'awsEcsTaskDefinition' && (
+                                                                    tab === 'awsEcsTaskDefinition' ? (
                                                                         <>
                                                                             <td>{item.tags?.Name || ''}</td>
                                                                             <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td>
+                                                                        </>
+                                                                    )
+                                                                    :
+                                                                    tab === 'awsEcsService' && (
+                                                                        <>
+                                                                            <td>{item.tags?.Name || ''}</td>
+                                                                            <td>cluster: {item.ecs_cluster || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;service name: {item.ecs_service_name || ''}</td>
                                                                         </>
                                                                     )
                                                                 }
