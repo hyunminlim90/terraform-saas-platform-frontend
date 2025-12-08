@@ -40,6 +40,16 @@ export const ParsingProvider = ({ children }: ParsingProviderProps) => {
                     }))
                     :
                     [{ customId: index, key: '', value: '' }];
+            } else if (mode === 'customIdArrayList') {
+                const entries = param ?? [];
+                return entries.length > 0 ? 
+                    entries.map((key: any) => ({
+                        customId: index,
+                        key,
+                        value: ''
+                    }))
+                    :
+                    [{ customId: index, key: '', value: '' }];
             } else {
                 const [key = '', value = ''] = String(param).split('{{__:__}}');
                 return { key, value };

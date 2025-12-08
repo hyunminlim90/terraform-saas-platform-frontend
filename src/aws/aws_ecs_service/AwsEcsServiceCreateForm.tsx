@@ -182,7 +182,7 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
             hook_details_for_trigger: formData?.hook_details.some((value: any) => isMeaningfulValue(value)),
             hook_target_arn: parseKeyValueParams(formData?.hook_target_arn),
             lifecycle_stages_count: parseKeyValueParams(formData?.lifecycle_stages, 'count'), // UI 랜더링 용으로 실제로는 없는 파라미터.
-            lifecycle_stages: parseKeyValueParams(formData?.lifecycle_stages, 'customIdArrayObjects'),
+            lifecycle_stages: parseKeyValueParams(formData?.lifecycle_stages, 'customIdArrayList'),
             lifecycle_stages_for_trigger: formData?.lifecycle_stages.some((value: any) => isMeaningfulValue(value)),
             lifecycle_hook_role_arn: parseKeyValueParams(formData?.lifecycle_hook_role_arn),
             lb_container_name: parseKeyValueParams(formData?.lb_container_name),
@@ -1089,6 +1089,9 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
             [
                 /** Validation Checklist for Required Fields Using Falsy Value Checks */
 
+                { field: formData.ecs_service_name, name: 'ecs_service_name', type: 'manual', message: 'value is required.', accoSetter: setServiceAccoIsOpen },
+                { field: formData.task_definition, name: 'task_definition', type: 'manual', message: 'value is required.', accoSetter: setServiceAccoIsOpen },
+                { field: formData.ecs_cluster, name: 'ecs_cluster', type: 'manual', message: 'value is required.', accoSetter: setBaseAccoIsOpen },
                 
             ],
             setError, clearErrors, setFocus
@@ -1517,8 +1520,8 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                         
                     <ControlledTextField
                         name='ecs_service_name'
-                        // label='required'
-                        label='optional'
+                        label='required'
+                        // label='optional'
                         control={control}
                         onKeyDown={(e) => {
                             if (e.key === 'Enter' || e.key === 'Escape') {
