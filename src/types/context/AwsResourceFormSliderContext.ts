@@ -20,4 +20,7 @@ export interface AwsResourceFormSliderContextType {
 
     draftConfigItems: Record<string, any>[];
     setDraftConfigItems: React.Dispatch<React.SetStateAction<Record<string, any>[]>>;
+
+    isPopupOpen: boolean,
+    setIsPopupOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }

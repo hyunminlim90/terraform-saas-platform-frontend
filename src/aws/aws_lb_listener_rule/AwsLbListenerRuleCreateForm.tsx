@@ -69,11 +69,11 @@ const AwsLbListenerRuleCreateForm = React.memo(({ formId, onDelete, defaultValue
         const filterParams = (arr: string[]) =>
             (arr ?? []).filter((item) => item !== '' && item !== '{{__:__}}' && !/^:/.test(item));
 
-        const hasAuthenticateCognito = formData.type.some((item: any) => item.key === 'authenticate-cognito');
-        const hasAuthenticateOidc = formData.type.some((item: any) => item.key === 'authenticate-oidc');
-        const hasFixedResponse = formData.type.some((item: any) => item.key === 'fixed-response');
-        const hasForward = formData.type.some((item: any) => item.key === 'forward');
-        const hasRedirect = formData.type.some((item: any) => item.key === 'redirect');
+        const hasAuthenticateCognito = (formData.type ?? []).some((item: any) => item.key === 'authenticate-cognito');
+        const hasAuthenticateOidc = (formData.type ?? []).some((item: any) => item.key === 'authenticate-oidc');
+        const hasFixedResponse = (formData.type ?? []).some((item: any) => item.key === 'fixed-response');
+        const hasForward = (formData.type ?? []).some((item: any) => item.key === 'forward');
+        const hasRedirect = (formData.type ?? []).some((item: any) => item.key === 'redirect');
 
         const accountId = selectedAccount.split(',')[0];
         const regionCode = selectedRegion.split(' ')[0];

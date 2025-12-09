@@ -13,7 +13,8 @@ export const ParsingContext = React.createContext<ParsingContextType>({
 export const ParsingProvider = ({ children }: ParsingProviderProps) => {
 
     const parseKeyValueParams = (params: any[] = [], mode: string = ''): { customId?: number; key: string; value: string }[] => {
-        return params.flatMap((param, index) => {
+        const arrayParams = Array.isArray(params) ? params : [];
+        return arrayParams.flatMap((param, index) => {
 
             if (mode === 'keyToValues') {
                 return String(param).split('{{__&__}}').map((item) => ({
@@ -73,7 +74,7 @@ export const ParsingProvider = ({ children }: ParsingProviderProps) => {
             }
 
             const result: string[] = [];
-            const maxIndex = Math.max(...Object.keys(grouped).map(Number), 0);
+            const maxIndex = Math.max(...Object.keys(grouped ?? {}).map(Number), 0);
 
             for (let i = 0; i <= maxIndex; i++) {
                 result.push(grouped[i]?.join('{{__&__}}') || '');
@@ -90,7 +91,7 @@ export const ParsingProvider = ({ children }: ParsingProviderProps) => {
                 grouped[id].push(param);
             }
 
-            const maxIndex = Math.max(...Object.keys(grouped).map(Number), 0);
+            const maxIndex = Math.max(...Object.keys(grouped ?? {}).map(Number), 0);
             const result: string[] = [];
 
             for (let i = 0; i <= maxIndex; i++) {
@@ -114,7 +115,7 @@ export const ParsingProvider = ({ children }: ParsingProviderProps) => {
                 grouped[id].push(param);
             }
 
-            const maxIndex = Math.max(...Object.keys(grouped).map(Number), 0);
+            const maxIndex = Math.max(...Object.keys(grouped ?? {}).map(Number), 0);
             const result: object[] = [];
 
             for (let i = 0; i <= maxIndex; i++) {
@@ -141,7 +142,7 @@ export const ParsingProvider = ({ children }: ParsingProviderProps) => {
                 grouped[id].push(param);
             }
 
-            const maxIndex = Math.max(...Object.keys(grouped).map(Number), 0);
+            const maxIndex = Math.max(...Object.keys(grouped ?? {}).map(Number), 0);
             const result: any[] = [];
 
             for (let i = 0; i <= maxIndex; i++) {

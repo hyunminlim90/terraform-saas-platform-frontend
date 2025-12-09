@@ -6,6 +6,7 @@ import '../css/sidebar.css';
 import { AwsHandleContext } from '../context/AwsHandleContext';
 import { GlobalContext } from '../context/GlobalContext';
 import { JsonContext } from '../context/JsonContext';
+import { AwsResourceFormSliderContext } from '../context/AwsResourceFormSliderContext';
 
 const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMode?: React.Dispatch<React.SetStateAction<"table" | "card">>; }> = ({ page, onAddForm, setViewUpdateMode }) => {
 
@@ -40,6 +41,10 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMod
 
         handlePageRefresh
     } = React.useContext(AwsHandleContext);
+
+    const {
+        setIsPopupOpen
+    } = React.useContext(AwsResourceFormSliderContext);
 
     // console.log("Sidebar 렌더링됨");
     return (
@@ -186,6 +191,7 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMod
                                                         onClick={() => {
                                                             setViewUpdateMode?.('card');
                                                             handleLoadResource();
+                                                            setIsPopupOpen(true);
                                                         }}
                                                     >
                                                         Load Resource as Cards

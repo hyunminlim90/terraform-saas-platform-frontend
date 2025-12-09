@@ -30,7 +30,7 @@ export const FormattingProvider = ({ children }: FormattingProviderProps) => {
 
         for (const key in result) {
 
-            if (key === 'tags' && Object.keys(result[key]).length === 0) {
+            if (key === 'tags' && Object.keys(result[key] ?? {}).length === 0) {
                 result[key] = {'': ''};
             }
             

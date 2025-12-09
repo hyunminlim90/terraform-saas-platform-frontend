@@ -300,7 +300,7 @@ const AwsDraftVersionPage: React.FC = () => {
                                 </div>
                                 <div className='aws-draft-version-page-search right'>
                                     <p  className='aws-draft-version-page-search-resource-count-p'>
-                                        (Total: {Object.keys(draftVersion).length || 0})
+                                        (Total: {Object.keys(draftVersion ?? {}).length || 0})
                                     </p>
                                     <button
                                         className="aws-resource-update-page-save-button"

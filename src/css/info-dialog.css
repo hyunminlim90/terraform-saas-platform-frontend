@@ -1,0 +1,67 @@
+/* Overlay */
+.dialog-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.3);
+    z-index: 1000;
+  }
+  
+  /* Content */
+  .dialog-content {
+    position: fixed;
+    top: 25%; /* 화면 중앙보다 조금 위 */
+    left: 50%;
+    transform: translate(-50%, -25%);
+    width: 450px;
+    background: #fff;
+    border-radius: 16px;
+    padding: 28px 40px 28px 40px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+    z-index: 1001;
+    font-family: Verdana, sans-serif; /* 글꼴 고정 */
+    font-size: 14px; /* 글씨 크기 고정 */
+    line-height: 1.5;
+    transition: all 0.2s ease;
+  }
+  
+  /* Close button (X) */
+  .dialog-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(0, 0, 0, 0.05);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    transition: transform 0.2s, box-shadow 0.2s;
+    color: #333;
+  }
+  
+  .dialog-close:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+  
+  /* Title */
+  .dialog-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 30px;
+    text-align: center;
+    color: #333;
+  }
+  
+  /* Description */
+  .dialog-desc {
+    font-size: 13px;
+    color: #555;
+    margin-bottom: 40px;
+  }
+  
