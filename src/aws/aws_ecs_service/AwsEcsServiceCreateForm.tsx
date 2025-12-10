@@ -1226,6 +1226,10 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                             <li>hook_details</li>
                             <li>hook_target_arn</li>
                             <li>lifecycle_stages</li>
+                            <li>lifecycle_hook_role_arn</li>
+                            <li>force_new_deployment</li>
+                            <li>sigint_rollback</li>
+                            <li>triggers</li>
                         </ul>
 
                         <h3 style={{ fontSize: "14px", color: "#333", fontFamily: "Verdana", marginBottom: "8px" }}>
@@ -1236,6 +1240,13 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                             <li>production_listener_rule</li>
                             <li>lb_advanced_role_arn</li>
                             <li>test_listener_rule</li>
+                        </ul>
+
+                        <h3 style={{ fontSize: "14px", color: "#333", fontFamily: "Verdana", marginBottom: "8px" }}>
+                            Troubleshooting Settings
+                        </h3>
+                        <ul style={{ paddingLeft: "20px", marginBottom: "30px", fontSize: "14px", color: "#444", fontFamily: "Verdana" }}>
+                            <li>force_delete</li>
                         </ul>
                         
                         <p style={{ fontSize: "13px", color: "#555", fontFamily: "Verdana", marginTop:"40px", marginBottom: "20px" }}>

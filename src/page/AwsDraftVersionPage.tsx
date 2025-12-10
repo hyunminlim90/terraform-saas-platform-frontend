@@ -247,6 +247,17 @@ const AwsDraftVersionPage: React.FC = () => {
             Object.entries(obj).filter(([key]) => !keysToOmit.includes(key))
     ) as Partial<T>;
     
+    /** Output the JSON payload */
+
+    React.useEffect(() => {
+        draftVersionJson?.map((item, idx) => {
+            const result = omitKeys(convertTopLevelKeysToSnakeCase(item), []);
+            console.log("JSON payload: ", result);
+    
+            return result;
+        });
+    }, [draftVersionJson]);
+
     // console.log("AwsDraftVersionPage 렌더링됨");
     return (
         <div className="aws-draft-version-page-container">

@@ -122,6 +122,7 @@ export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSlide
                 :
                 tab === 'awsEcsService' && {
                     ecs_service_id: createOnlyValue,
+                    iam_role: ''
                 }
             )
         };
