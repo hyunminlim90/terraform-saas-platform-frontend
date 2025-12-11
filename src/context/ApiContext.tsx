@@ -320,7 +320,8 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                         'region_code': regionCode,
                         'auth_user_index': authUserIndex,
                         'draft_version': items,
-                        'unique_id': emitterUniqueIdRef.current
+                        'unique_id': emitterUniqueIdRef.current,
+                        'operation': cmd
                     }),
                     credentials: 'include'
                 })
