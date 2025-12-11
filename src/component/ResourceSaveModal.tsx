@@ -69,8 +69,8 @@ const ResourceSaveModal: React.FC<{ resource: { [key: string]: any[] } }> = Reac
     
         filtered = filtered.replace(invalidChars, '');
 
-        if (filtered.length > 40) {
-            toast.error('The name must be 40 characters or fewer.', toastOptions.message);
+        if (filtered.length > 44) {
+            toast.error('The name must be 44 characters or fewer.', toastOptions.message);
             return;
         }
     
