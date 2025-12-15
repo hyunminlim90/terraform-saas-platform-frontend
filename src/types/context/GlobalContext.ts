@@ -21,6 +21,9 @@ export type GlobalContextType = {
 
     isSidebarOpen: boolean;
     setIsSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
+
+    stickySideAccoOpen: boolean;
+    setStickySideAccoOpen: React.Dispatch<React.SetStateAction<boolean>>;
     
     createFormKeys: number[];
     setCreateFormKeys: React.Dispatch<React.SetStateAction<number[]>>;

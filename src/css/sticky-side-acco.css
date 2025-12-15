@@ -1,0 +1,131 @@
+.sticky-side-menu {
+    position: fixed;
+    top: 300px;
+
+    right: 8px;
+  
+    width: 120px;
+    height: fit-content;
+  
+    padding: 12px 30px 12px 12px;
+    border-radius: 12px;
+  
+    background: rgba(245, 247, 250, 0.65);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    border: 1px solid rgba(0, 120, 200, 0.12);
+  
+    box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.06),
+        0 0 0 1px rgba(0, 120, 200, 0.04);
+
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    transition: transform 0.25s ease, opacity 0.25s ease; 
+
+    z-index: 1300;
+}
+.sticky-side-menu.closed {
+    transform: translateX(100%);
+    opacity: 0;
+    pointer-events: none;
+}
+.sticky-side-menu.open {
+    transform: translateX(0);
+    opacity: 1;
+}
+.sticky-side-menu button {
+    all: unset;
+    cursor: pointer;
+
+    padding: 10px 12px;
+    border-radius: 8px;
+
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+
+    color: rgba(0, 0, 0, 0.45);
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+.sticky-side-menu button:hover {
+    background: rgba(0, 120, 200, 0.08);
+    box-shadow: inset 0 0 4px rgba(0, 120, 200, 0.25);
+
+    color: rgba(0, 0, 0, 0.7);
+}
+.sticky-side-menu button.active {
+    background: rgba(0, 120, 200, 0.12);
+    box-shadow: inset 0 0 6px rgba(0, 120, 200, 0.35);
+
+    color: rgba(0, 0, 0, 0.7);
+}
+
+.sticky-side-edge-handle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.9);
+    
+    all: unset;
+    cursor: pointer;
+  
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+  
+    width: 10px;
+    height: 120px;
+  
+    background: rgba(0, 120, 200, 0.25);
+    border-radius: 8px 0 0 8px;
+
+    box-shadow:
+    -2px 0 6px rgba(0, 120, 200, 0.25),
+    inset 1px 0 0 rgba(255, 255, 255, 0.3);
+  
+    z-index: 1301;
+}
+.sticky-side-edge-handle.inside {
+    all: unset;
+    position: absolute;
+
+    right: 0px;
+    top: 0px; 
+
+    color: rgba(0, 0, 0, 0.3);
+
+    width: 20px;
+    height: 59px;
+    border-radius: 8px;
+    text-align: center;
+
+    cursor: pointer;
+}
+.sticky-side-edge-handle.inside:hover {
+    background: none;
+    box-shadow: none; 
+    color: rgba(0, 0, 0, 0.5);
+}
+.sticky-side-edge-handle.outside {
+    right: 10px;
+    border-radius: 8px 0 0 8px;
+}
+.sticky-side-edge-handle:hover {
+    background: rgba(0, 120, 200, 0.45);
+}
+
+@media (max-width: 768px) {
+    .sticky-side-menu {
+        display: none;    
+    }
+}

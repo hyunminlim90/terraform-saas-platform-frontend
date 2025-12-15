@@ -80,6 +80,9 @@ export const GlobalContext = React.createContext<GlobalContextType>({
     isSidebarOpen: true,
     setIsSidebarOpen: () => {},
 
+    stickySideAccoOpen: true,
+    setStickySideAccoOpen: () => {},
+
     createFormKeys: [],
     setCreateFormKeys: () => {},
 
@@ -130,9 +133,11 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
     const [selectedRegion, setSelectedRegion]   = React.useState<string>('');
     const [tab, setTab]                         = React.useState<string>('');
 
-    const [showSaveModal, setShowSaveModal]       = React.useState(false);
+    const [showSaveModal, setShowSaveModal] = React.useState(false);
     
-    const [isSidebarOpen, setIsSidebarOpen]       = React.useState(true);
+    const [isSidebarOpen, setIsSidebarOpen]           = React.useState(true);
+    const [stickySideAccoOpen, setStickySideAccoOpen] = React.useState(true);
+
     const [createFormKeys, setCreateFormKeys]     = React.useState<number[]>([]);
     const [currentFormIndex, setCurrentFormIndex] = React.useState<number>(0);
 
@@ -546,6 +551,9 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
 
             isSidebarOpen,
             setIsSidebarOpen,
+
+            stickySideAccoOpen,
+            setStickySideAccoOpen,
 
             createFormKeys,
             setCreateFormKeys,

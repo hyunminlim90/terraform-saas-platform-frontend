@@ -14,6 +14,7 @@ import { useLocation } from 'react-router-dom';
 import { AwsCreateFormProps } from '../../types/AwsCreateForm'
 
 import '../../css/nav.css';
+import '../../css/sticky-side-acco.css';
 
 import { GlobalContext } from '../../context/GlobalContext';
 import { ToastContext } from '../../context/ToastContext';
@@ -34,7 +35,10 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
         setCreateFormDataMap,
 
         selectedAccount,
-        selectedRegion
+        selectedRegion,
+
+        stickySideAccoOpen,
+        setStickySideAccoOpen
     } = React.useContext(GlobalContext);
 
     const { 
@@ -68,10 +72,21 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
     const [deploymentAccoIsOpen, setDeploymentAccoIsOpen]           = React.useState<boolean>(false);
     const [computeAccoIsOpen, setComputeAccoIsOpen]                 = React.useState<boolean>(false);
     const [serviceAccoIsOpen, setServiceAccoIsOpen]                 = React.useState<boolean>(false);
-    const [advancedAccoIsOpen, setAdvancedAccoIsOpen]               = React.useState<boolean>(false);
     const [troubleshootingAccoIsOpen, setTroubleshootingAccoIsOpen] = React.useState<boolean>(false);
     const [loadBalancerAccoIsOpen, setLoadBalancerAccoIsOpen]       = React.useState<boolean>(false);
     const [networkAccoIsOpen, setNetworkAccoIsOpen]                 = React.useState<boolean>(false);
+    const [advancedAccoIsOpen, setAdvancedAccoIsOpen]               = React.useState<boolean>(false);
+
+    {/** Accordion Dom Ref */}
+
+    const baseAccoRef            = React.useRef<HTMLDivElement>(null);
+    const deploymentAccoRef      = React.useRef<HTMLDivElement>(null);
+    const computeAccoRef         = React.useRef<HTMLDivElement>(null);
+    const serviceAccoRef         = React.useRef<HTMLDivElement>(null);
+    const troubleshootingAccoRef = React.useRef<HTMLDivElement>(null);
+    const loadBalancerAccoRef    = React.useRef<HTMLDivElement>(null);
+    const networkAccoRef         = React.useRef<HTMLDivElement>(null);
+    const advancedAccoRef        = React.useRef<HTMLDivElement>(null);
 
     const serializeFormData = (formData: any, mode: string) => {
         const isDuplicateMode = mode === 'duplicate';
@@ -1191,9 +1206,153 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
         });
     };
 
+    const scrollTo = (ref: React.RefObject<HTMLDivElement | null>) => {
+        ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
     return (
-        
+
         <>
+
+            {/* sticky side menu */}
+
+            <aside className={`sticky-side-menu ${stickySideAccoOpen ? "open" : "closed"}`}>
+
+                {
+                    stickySideAccoOpen && (
+
+                        <button
+                            className="sticky-side-edge-handle inside"
+                            onClick={() => setStickySideAccoOpen(false)}
+                            aria-label="Close side menu"
+                        >
+                            ❯
+                        </button>
+                    )
+                }
+
+                {
+                    stickySideAccoOpen && (
+
+                        /** Sticky Side Menu Button */
+
+                        <>
+                            <button
+                                onClick={() => {  
+                                    setBaseAccoIsOpen(true);
+                                    scrollTo(baseAccoRef);
+                                }}
+                            >
+                                Default
+                            </button>
+                            <button
+                                onClick={() => {  
+                                    setDeploymentAccoIsOpen(true);
+                                    scrollTo(deploymentAccoRef);
+                                }}
+                            >
+                                Deployment
+                            </button>
+                            <button
+                                onClick={() => {  
+                                    setComputeAccoIsOpen(true);
+                                    scrollTo(computeAccoRef);
+                                }}
+                            >
+                                Compute
+                            </button>
+                            <button
+                                onClick={() => {  
+                                    setServiceAccoIsOpen(true);
+                                    scrollTo(serviceAccoRef);
+                                }}
+                            >
+                                Service
+                            </button>
+                            <button
+                                onClick={() => {  
+                                    setTroubleshootingAccoIsOpen(true);
+                                    scrollTo(troubleshootingAccoRef);
+                                }}
+                            >
+                                Troubleshooting
+                            </button>
+                            <button
+                                onClick={() => {  
+                                    setLoadBalancerAccoIsOpen(true);
+                                    scrollTo(loadBalancerAccoRef);
+                                }}
+                            >
+                                Load Balancer
+                            </button>
+                            <button
+                                onClick={() => {  
+                                    setNetworkAccoIsOpen(true);
+                                    scrollTo(networkAccoRef);
+                                }}
+                            >
+                                Network
+                            </button>
+                            <button 
+                                onClick={() => {
+                                    setAdvancedAccoIsOpen(true);
+                                    scrollTo(advancedAccoRef);
+                                }}
+                            >
+                                Advanced
+                            </button>
+                            <button 
+                                onClick={() => {
+
+                                    /** Sticky Side Menu Expand ALL Button */
+
+                                    setBaseAccoIsOpen(true);
+                                    setDeploymentAccoIsOpen(true);
+                                    setComputeAccoIsOpen(true);
+                                    setServiceAccoIsOpen(true);
+                                    setTroubleshootingAccoIsOpen(true);
+                                    setLoadBalancerAccoIsOpen(true);
+                                    setNetworkAccoIsOpen(true);
+                                    setAdvancedAccoIsOpen(true);
+                                }}
+                            >
+                                Expand ALL
+                            </button>
+                            <button 
+                                onClick={() => {
+
+                                    /** Sticky Side Menu Collapse ALL Button */
+
+                                    setBaseAccoIsOpen(false);
+                                    setDeploymentAccoIsOpen(false);
+                                    setComputeAccoIsOpen(false);
+                                    setServiceAccoIsOpen(false);
+                                    setTroubleshootingAccoIsOpen(false);
+                                    setLoadBalancerAccoIsOpen(false);
+                                    setNetworkAccoIsOpen(false);
+                                    setAdvancedAccoIsOpen(false);
+                                }}
+                            >
+                                Collapse ALL
+                            </button>
+                        </>
+                    )
+                }
+            </aside>
+
+            {
+            
+                !stickySideAccoOpen && (
+
+                    <button
+                        className="sticky-side-edge-handle outside"
+                        onClick={() => setStickySideAccoOpen(true)}
+                        aria-label="Open side menu"
+                    >
+                        ❮
+                    </button>
+                )
+            }
         
             {/** Document the arguments that cannot be retrieved in the guidance */}
 
@@ -1260,7 +1419,7 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
 
                 {/** Declaration section - Accordion */}
 
-                <Accordion expanded={baseAccoIsOpen} onChange={() => setBaseAccoIsOpen((prev) => !prev)}>
+                <Accordion expanded={baseAccoIsOpen} onChange={() => setBaseAccoIsOpen((prev) => !prev)} ref={baseAccoRef}>
 
                     <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
                         <Box sx={{ width: '100%', textAlign: 'center' }}>
@@ -1486,7 +1645,7 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                     </AccordionDetails>
                 </Accordion>
 
-                <Accordion expanded={serviceAccoIsOpen} onChange={() => setServiceAccoIsOpen((prev) => !prev)}>
+                <Accordion expanded={serviceAccoIsOpen} onChange={() => setServiceAccoIsOpen((prev) => !prev)} ref={serviceAccoRef}>
                                                     
                     <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
                         <Box sx={{ width: '100%', textAlign: 'center' }}>
@@ -1686,7 +1845,7 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                     </AccordionDetails>
                 </Accordion>
 
-                <Accordion expanded={networkAccoIsOpen} onChange={() => setNetworkAccoIsOpen((prev) => !prev)}>
+                <Accordion expanded={networkAccoIsOpen} onChange={() => setNetworkAccoIsOpen((prev) => !prev)} ref={networkAccoRef}>
                                                             
                     <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
                         <Box sx={{ width: '100%', textAlign: 'center' }}>
@@ -4044,7 +4203,7 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                     </AccordionDetails>
                 </Accordion>
 
-                <Accordion expanded={computeAccoIsOpen} onChange={() => setComputeAccoIsOpen((prev) => !prev)}>
+                <Accordion expanded={computeAccoIsOpen} onChange={() => setComputeAccoIsOpen((prev) => !prev)} ref={computeAccoRef}>
                                                     
                     <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
                         <Box sx={{ width: '100%', textAlign: 'center' }}>
@@ -5755,7 +5914,7 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                     </AccordionDetails>
                 </Accordion>
 
-                <Accordion expanded={deploymentAccoIsOpen} onChange={() => setDeploymentAccoIsOpen((prev) => !prev)}>
+                <Accordion expanded={deploymentAccoIsOpen} onChange={() => setDeploymentAccoIsOpen((prev) => !prev)} ref={deploymentAccoRef}>
                                                     
                     <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
                         <Box sx={{ width: '100%', textAlign: 'center' }}>
@@ -7217,7 +7376,7 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                     </AccordionDetails>
                 </Accordion>
 
-                <Accordion expanded={loadBalancerAccoIsOpen} onChange={() => setLoadBalancerAccoIsOpen((prev) => !prev)}>
+                <Accordion expanded={loadBalancerAccoIsOpen} onChange={() => setLoadBalancerAccoIsOpen((prev) => !prev)} ref={loadBalancerAccoRef}>
                                                             
                     <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
                         <Box sx={{ width: '100%', textAlign: 'center' }}>
@@ -8032,7 +8191,7 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                     </AccordionDetails>
                 </Accordion>
 
-                <Accordion expanded={troubleshootingAccoIsOpen} onChange={() => setTroubleshootingAccoIsOpen((prev) => !prev)}>
+                <Accordion expanded={troubleshootingAccoIsOpen} onChange={() => setTroubleshootingAccoIsOpen((prev) => !prev)} ref={troubleshootingAccoRef}>
                                                             
                     <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
                         <Box sx={{ width: '100%', textAlign: 'center' }}>
@@ -8101,7 +8260,7 @@ const AwsEcsServiceCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                     </AccordionDetails>
                 </Accordion>
 
-                <Accordion expanded={advancedAccoIsOpen} onChange={() => setAdvancedAccoIsOpen((prev) => !prev)}>
+                <Accordion expanded={advancedAccoIsOpen} onChange={() => setAdvancedAccoIsOpen((prev) => !prev)} ref={advancedAccoRef}>
                                                     
                     <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
                         <Box sx={{ width: '100%', textAlign: 'center' }}>
