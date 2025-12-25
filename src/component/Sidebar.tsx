@@ -161,6 +161,7 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMod
                                             <option value="awsInstance">Elastic Compute Cloud</option>
                                             <option value="awsEcsTaskDefinition">ECS Task Definition</option>
                                             <option value="awsEcsService">ECS Service</option>
+                                            <option value="awsEcsCluster">Ecs Cluster</option>
                                             <option value="awsLbListenerRule">ELb Listener Rule</option>
                                     </select>
                                 </div>

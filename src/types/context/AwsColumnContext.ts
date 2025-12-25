@@ -7,4 +7,5 @@ export interface AwsColumnContextType {
     awsInstanceColumns: string[];
     awsEcsTaskDefinitionColumns: string[];
     awsEcsServiceColumns: string[];
+    awsEcsClusterColumns: string[];
 }

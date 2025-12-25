@@ -641,6 +641,8 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
             []
     }
 
+    /** form-end-usefieldarray */
+
     const { 
         fields: tagsFields,
         append: tagsAppend,

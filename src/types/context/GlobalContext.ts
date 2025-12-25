@@ -51,6 +51,11 @@ export type GlobalContextType = {
     awsCloudEcsServiceCsrfToken: string;
     setAwsCloudEcsServiceCsrfToken: React.Dispatch<React.SetStateAction<string>>;
 
+    awsCloudEcsClusterCsrfToken: string;
+    setAwsCloudEcsClusterCsrfToken: React.Dispatch<React.SetStateAction<string>>;
+
+    /** CSRF 토큰 공유 타입 */
+
     startTokenExpirationTimer: (expiresIn: number) => void;
 
     csrfTokenFetchApi: (fetchDomain: string, fetchUrl: string) => Promise<void>;

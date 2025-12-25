@@ -13,6 +13,7 @@ import AwsLbListenerRuleCreateForm from '../aws/aws_lb_listener_rule/AwsLbListen
 import AwsInstanceCreateForm from '../aws/aws_instance/AwsInstanceCreateForm';
 import AwsEcsTaskDefinitionCreateForm from '../aws/aws_ecs_task_definition/AwsEcsTaskDefinitionCreateForm';
 import AwsEcsServiceCreateForm from '../aws/aws_ecs_service/AwsEcsServiceCreateForm';
+import AwsEcsClusterCreateForm from '../aws/aws_ecs_cluster/AwsEcsClusterCreateForm';
 
 const AwsResourceFormSlider: React.FC = () => {
 
@@ -110,8 +111,24 @@ const AwsResourceFormSlider: React.FC = () => {
                                 />
                             )
                             :
-                            tab === 'awsEcsService' && (
+                            tab === 'awsEcsService' ? (
                                 <AwsEcsServiceCreateForm
+                                    formId={key}
+                                    onDelete={() => handleDelete(key)}
+                                    defaultValues={formDefaultValuesMap?.[key]}
+                                    registerGetValues={(getFormValues) => {
+                                        if (getFormValuesRef.current) {
+                                            getFormValuesRef.current[key] = getFormValues;
+                                        } else {
+                                            console.error('There is no input value for the resource creation form.');
+                                        }
+                                    }}
+                                    onRendered={handleFormRendered}
+                                />
+                            )
+                            :
+                            tab === 'awsEcsCluster' && (
+                                <AwsEcsClusterCreateForm
                                     formId={key}
                                     onDelete={() => handleDelete(key)}
                                     defaultValues={formDefaultValuesMap?.[key]}

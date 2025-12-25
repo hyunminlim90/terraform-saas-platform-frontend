@@ -38,6 +38,8 @@ export const GlobalContext = React.createContext<GlobalContextType>({
     setAwsCloudEcsTaskDefinitionCsrfToken: () => {},
     awsCloudEcsServiceCsrfToken: '',
     setAwsCloudEcsServiceCsrfToken: () => {},
+    awsCloudEcsClusterCsrfToken: '',
+    setAwsCloudEcsClusterCsrfToken: () => {},
 
     startTokenExpirationTimer: (expiresIn: number) => {},
 
@@ -123,6 +125,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
     const [awsCloudInstanceCsrfToken, setAwsCloudInstanceCsrfToken]                   = React.useState<string>('');
     const [awsCloudEcsTaskDefinitionCsrfToken, setAwsCloudEcsTaskDefinitionCsrfToken] = React.useState<string>('');
     const [awsCloudEcsServiceCsrfToken, setAwsCloudEcsServiceCsrfToken]               = React.useState<string>('');
+    const [awsCloudEcsClusterCsrfToken, setAwsCloudEcsClusterCsrfToken]               = React.useState<string>('');
 
     const [resource, setResource]                         = React.useState<Record<string, any> | null>(null);
     const [resourcesToDelete, setResourcesToDelete]       = React.useState<Record<string, any>[] | null>(null);
@@ -173,6 +176,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                 'java-ecs-service.opentofu.click:8443',
                 '/api/v1/auth/csrf-token'
             );
+            csrfTokenFetchApi (
+                'java-ecs-cluster.opentofu.click:9443',
+                '/api/v1/auth/csrf-token'
+            );
         } 
     }, [location]);
 
@@ -200,6 +207,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             'java-ecs-service.opentofu.click:8443',
             '/api/v1/auth/csrf-token'
         );
+        csrfTokenFetchApi (
+            'java-ecs-cluster.opentofu.click:9443',
+            '/api/v1/auth/csrf-token'
+        );
         loginStatusFetchApi();
     }, []);
 
@@ -213,6 +224,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             setAwsCloudInstanceCsrfToken('');
             setAwsCloudEcsTaskDefinitionCsrfToken('');
             setAwsCloudEcsServiceCsrfToken('');
+            setAwsCloudEcsClusterCsrfToken('');
         }
     }, [isLoggedInRef]); 
 
@@ -288,6 +300,12 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                     fetchDomain: 'java-ecs-service.opentofu.click:8443',
                     fetchUrl: 'aws_ecs_service',
                     csrf: awsCloudEcsServiceCsrfToken
+                };
+            case 'awsEcsCluster':
+                return {
+                    fetchDomain: 'java-ecs-cluster.opentofu.click:9443',
+                    fetchUrl: 'aws_ecs_cluster',
+                    csrf: awsCloudEcsClusterCsrfToken
                 };
             
             default:
@@ -461,6 +479,9 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                         case 'java-ecs-service.opentofu.click:8443':
                             setAwsCloudEcsServiceCsrfToken(csrfToken);
                             return;
+                        case 'java-ecs-cluster.opentofu.click:9443':
+                            setAwsCloudEcsClusterCsrfToken(csrfToken);
+                            return;
 
                         default:
                             return;
@@ -500,6 +521,8 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             authPassword,
             authSetPassword,
 
+            /** Context Value */
+
             awsCloudStsCsrfToken,
             setAwsCloudStsCsrfToken,
             awsCloudLbListenerRuleCsrfToken,
@@ -510,6 +533,8 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             setAwsCloudEcsTaskDefinitionCsrfToken,
             awsCloudEcsServiceCsrfToken,
             setAwsCloudEcsServiceCsrfToken,
+            awsCloudEcsClusterCsrfToken,
+            setAwsCloudEcsClusterCsrfToken,
 
             startTokenExpirationTimer,
 

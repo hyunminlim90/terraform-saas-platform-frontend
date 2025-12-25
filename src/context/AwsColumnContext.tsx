@@ -6,7 +6,8 @@ export const AwsColumnContext = React.createContext<AwsColumnContextType>({
     awsLbListenerRuleColumns: [],
     awsInstanceColumns: [],
     awsEcsTaskDefinitionColumns: [],
-    awsEcsServiceColumns: []
+    awsEcsServiceColumns: [],
+    awsEcsClusterColumns: []
 });
 
 export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
@@ -289,13 +290,33 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
         'tags'
     ];
 
+    const awsEcsClusterColumns = [
+        'name',
+        'execute_kms_key_id',
+        'logging',
+        'cloud_watch_encryption_enabled',
+        'cloud_watch_log_group_name',
+        's3_bucket_name',
+        's3_bucket_encryption_enabled',
+        's3_key_prefix',
+        'fargate_ephemeral_storage_kms_key_id',
+        'storage_kms_key_id',
+        'ecs_cluster_name',
+        'region',
+        'namespace',
+        'setting_name',
+        'setting_value',
+        'tags'
+    ];
+
     // console.log("AwsColumnContext 렌더링됨");
     return (
         <AwsColumnContext.Provider value={{
             awsLbListenerRuleColumns,
             awsInstanceColumns,
             awsEcsTaskDefinitionColumns,
-            awsEcsServiceColumns
+            awsEcsServiceColumns,
+            awsEcsClusterColumns
         }}> 
             {children} 
         </AwsColumnContext.Provider>

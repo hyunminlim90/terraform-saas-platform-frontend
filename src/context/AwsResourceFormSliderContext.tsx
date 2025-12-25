@@ -120,9 +120,13 @@ export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSlide
                     task_id: createOnlyValue,
                 }
                 :
-                tab === 'awsEcsService' && {
+                tab === 'awsEcsService' ? {
                     ecs_service_id: createOnlyValue,
                     iam_role: ''
+                }
+                :
+                tab === 'awsEcsCluster' && {
+                    ecs_cluster_id: createOnlyValue,
                 }
             )
         };

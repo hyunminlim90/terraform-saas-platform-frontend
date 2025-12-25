@@ -139,6 +139,9 @@ export const AwsInlineEditingProvider = ({ children }: AwsInlineEditingProviderP
         'vpc_lattice_role_arn',
         'vpc_lattice_target_group_arn',
 
+        'setting_name',
+        'setting_value',
+
         /** 공통부 */
         'tags'
     ];
