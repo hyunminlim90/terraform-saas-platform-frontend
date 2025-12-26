@@ -1,7 +1,10 @@
 import React from 'react';
 import RefreshIcon from '@mui/icons-material/Refresh';
+import Select from 'react-select';
 
 import '../css/sidebar.css';
+
+import { ServiceOption } from '../types/Sidebar';
 
 import { AwsHandleContext } from '../context/AwsHandleContext';
 import { GlobalContext } from '../context/GlobalContext';
@@ -23,6 +26,7 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMod
         setSelectedRegion,
 
         tab,
+        setTab,
 
         regions
     } = React.useContext(GlobalContext);
@@ -45,6 +49,18 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMod
     const {
         setIsPopupOpen
     } = React.useContext(AwsResourceFormSliderContext);
+
+    {/* 서비스 선택 */}
+
+    const serviceOptions: ServiceOption[] = [
+
+        { value: 'awsInstance', label: 'aws_instance' },
+        { value: 'awsEcsTaskDefinition', label: 'aws_ecs_task_definition' },
+        { value: 'awsEcsService', label: 'aws_ecs_service' },
+        { value: 'awsEcsCluster', label: 'aws_ecs_cluster' },
+        { value: 'awsLbListenerRule', label: 'aws_lb_listener_rule' },
+
+    ];
 
     // console.log("Sidebar 렌더링됨");
     return (
@@ -146,24 +162,70 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMod
                                 }
                             </select>
                         </div>
-
-                        {/* 서비스 선택 */}
+                        
+                        {/** Select Service */}
                         {
                             selectedAccount !== '----select----' && selectedRegion !== '' && (
+
                                 <div className="sidebar-component-service-dropdown-group">
                                     <label htmlFor='sidebar-component-service-dropdown-select-id' style={{ fontSize: '14px', color: '#333', fontWeight: '500' }}>Select Service</label>
-                                    <select 
-                                        id='sidebar-component-service-dropdown-select-id'
-                                        value={tab}
-                                        onChange={handleChangeTab}
-                                    >
-                                            <option value="">----select----</option>
-                                            <option value="awsInstance">Elastic Compute Cloud</option>
-                                            <option value="awsEcsTaskDefinition">ECS Task Definition</option>
-                                            <option value="awsEcsService">ECS Service</option>
-                                            <option value="awsEcsCluster">Ecs Cluster</option>
-                                            <option value="awsLbListenerRule">ELb Listener Rule</option>
-                                    </select>
+                                    <Select<ServiceOption>
+                                        inputId='sidebar-component-service-dropdown-select-id'
+                                        options={serviceOptions}
+                                        value={serviceOptions.find(opt => opt.value === tab) ?? null}
+                                        onChange={(option) => setTab(option?.value ?? '')}
+                                        placeholder='----select----'
+                                        isSearchable
+                                        styles={{
+                                            control: (provided) => ({
+                                                ...provided,
+                                                fontSize: '14px',
+                                                fontWeight: 'normal',
+                                                fontFamily: 'Arial, Helvetica, sans-serif',
+                                                backgroundColor: 'white',
+                                                border: '1px solid #ccc',
+                                                boxShadow: 'none',
+                                                minHeight: '32px',
+                                            }),
+                                        
+                                            valueContainer: (provided) => ({
+                                                ...provided,
+                                                padding: '0 8px',
+                                            }),
+                                        
+                                            singleValue: (provided) => ({
+                                                ...provided,
+                                                fontSize: '14px',
+                                                fontWeight: 'normal',
+                                                fontFamily: 'Arial, Helvetica, sans-serif',
+                                                color: '#222',
+                                                opacity: 1
+                                            }),
+                                        
+                                            option: (provided, state) => ({
+                                                ...provided,
+                                                fontSize: '14px',
+                                                fontWeight: 'normal',
+                                                fontFamily: 'Arial, Helvetica, sans-serif',
+                                                color: '#222',
+                                                opacity: 1,
+                                                backgroundColor: state.isSelected
+                                                    ? '#cce5ff'
+                                                    : state.isFocused
+                                                    ? '#f0f0f0'
+                                                    : 'white',
+                                            }),
+                                        
+                                            placeholder: (provided, state) => ({
+                                                ...provided,
+                                                fontSize: '14px',
+                                                fontWeight: 'normal',
+                                                fontFamily: 'Arial, Helvetica, sans-serif',
+                                                color: state.isDisabled ? 'rgb(204, 204, 204)' : '#222',
+                                                opacity: 1
+                                            }),
+                                          }}
+                                    />
                                 </div>
                             )
                         }
