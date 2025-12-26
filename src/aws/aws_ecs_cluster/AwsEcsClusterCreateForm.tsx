@@ -73,7 +73,6 @@ const AwsEcsClusterCreateForm = React.memo(({ formId, onDelete, defaultValues, r
     const [ecsExecAccoIsOpen, setEcsExecAccoIsOpen] = React.useState<boolean>(false);
     const [loggingAccoIsOpen, setLoggingAccoIsOpen] = React.useState<boolean>(false);
     const [securityAccoIsOpen, setSecurityAccoIsOpen] = React.useState<boolean>(false);
-    const [storageAccoIsOpen, setStorageAccoIsOpen] = React.useState<boolean>(false);
     const [advancedAccoIsOpen, setAdvancedAccoIsOpen] = React.useState<boolean>(false);
 
     {/** Accordion Dom Ref */}
@@ -83,7 +82,6 @@ const AwsEcsClusterCreateForm = React.memo(({ formId, onDelete, defaultValues, r
     const ecsExecAccoRef = React.useRef<HTMLDivElement>(null);
     const loggingAccoRef = React.useRef<HTMLDivElement>(null);
     const securityAccoRef = React.useRef<HTMLDivElement>(null);
-    const storageAccoRef = React.useRef<HTMLDivElement>(null);
     const advancedAccoRef = React.useRef<HTMLDivElement>(null);
 
     const serializeFormData = (formData: any, mode: string) => {
@@ -112,7 +110,9 @@ const AwsEcsClusterCreateForm = React.memo(({ formId, onDelete, defaultValues, r
 
             /** Transform useFieldArray data and conditionally export values (default or actual values) */
 
-            
+            setting_name: filterKeepEmpty(serializeKeyParams(formData?.setting_name)),
+            setting_value: filterKeepEmpty(serializeKeyParams(formData?.setting_value)),
+
 
             tags: isDuplicateMode || tagsSwitchValues ?
                 serializeArrayToParams(formData?.tags) : {}
@@ -150,7 +150,10 @@ const AwsEcsClusterCreateForm = React.memo(({ formId, onDelete, defaultValues, r
 
             /** Transform into {...}[] format, validate whether the parameter for switchValues is empty, and assign an appropriate value to switchValues. */
 
-            
+            setting_name: parseKeyValueParams(formData?.setting_name),
+            setting_value: parseKeyValueParams(formData?.setting_value),
+
+
 
             /** Convert to boolean value (due to a library issue) */
 
@@ -205,8 +208,53 @@ const AwsEcsClusterCreateForm = React.memo(({ formId, onDelete, defaultValues, r
 
     /** Declaration section - useFieldArray, LastIndex, useRef, useState, SwitchValues, ConditionalFields */
 
+    const { 
+        fields: settingNameFields,
+        append: settingNameAppend,
+        remove: settingNameRemove
+    } = useFieldArray({
+        control,
+        name: 'setting_name'
+    });
+        
+    const settingNameLastIndex      = settingNameFields.length - 1;
+    const settingNameInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.setting_name || [{ key: '', value: '' }]);
+    const [settingNameInputValues, setSettingNameInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.setting_name || [{ key: '', value: '' }]);
 
+    // const settingNameConditionalFields = (formData: any) => {
+    //     return settingNameSwitchValues ? 
+    //         [
+    //             ...formData.setting_name.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
+    //                 field: '', name: `setting_name.${index}.key`, type: 'manual', message: 'value is required.', accoSetter: setMonitoringAccoIsOpen
+    //             }))
+    //         ]
+    //         :
+    //         []
+    // }
 
+    const { 
+        fields: settingValueFields,
+        append: settingValueAppend,
+        remove: settingValueRemove
+    } = useFieldArray({
+        control,
+        name: 'setting_value'
+    });
+        
+    const settingValueLastIndex      = settingValueFields.length - 1;
+    const settingValueInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.setting_value || [{ key: '', value: '' }]);
+    const [settingValueInputValues, setSettingValueInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.setting_value || [{ key: '', value: '' }]);
+
+    // const settingValueConditionalFields = (formData: any) => {
+    //     return settingValueSwitchValues ? 
+    //         [
+    //             ...formData.setting_value.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
+    //                 field: '', name: `setting_value.${index}.key`, type: 'manual', message: 'value is required.', accoSetter: setMonitoringAccoIsOpen
+    //             }))
+    //         ]
+    //         :
+    //         []
+    // }
     
     /** form-end-usefieldarray */
 
@@ -268,7 +316,10 @@ const AwsEcsClusterCreateForm = React.memo(({ formId, onDelete, defaultValues, r
             [
                 /** Validation Checklist for Conditionally Required Fields Using Falsy Checks */
 
-                
+                // ...settingNameConditionalFields(formData),
+                // ...settingValueConditionalFields(formData),
+
+
 
                 /** Declaration of conditional validation fields for interdependent parameters: ConditionalFields (Configuration) */
 
@@ -415,14 +466,6 @@ const AwsEcsClusterCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                             </button>
                             <button
                                 onClick={() => {  
-                                    setStorageAccoIsOpen(true);
-                                    scrollTo(storageAccoRef);
-                                }}
-                            >
-                                Storage
-                            </button>
-                            <button
-                                onClick={() => {  
                                     setAdvancedAccoIsOpen(true);
                                     scrollTo(advancedAccoRef);
                                 }}
@@ -442,7 +485,6 @@ const AwsEcsClusterCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                                     setEcsExecAccoIsOpen(true);
                                     setLoggingAccoIsOpen(true);
                                     setSecurityAccoIsOpen(true);
-                                    setStorageAccoIsOpen(true);
                                     setAdvancedAccoIsOpen(true);
 
                                 }}
@@ -459,7 +501,6 @@ const AwsEcsClusterCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                                     setEcsExecAccoIsOpen(false);
                                     setLoggingAccoIsOpen(false);
                                     setSecurityAccoIsOpen(false);
-                                    setStorageAccoIsOpen(false);
                                     setAdvancedAccoIsOpen(false);
 
                                 }}
@@ -503,7 +544,7 @@ const AwsEcsClusterCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                             {{__아코디언명__}} Settings
                         </h3>
                         <ul style={{ paddingLeft: "20px", marginBottom: "30px", fontSize: "14px", color: "#444", fontFamily: "Verdana" }}>
-                            <li>{{__스네이크케이스_파라미터명__}}</li>
+                            <li>execute_kms_key_id</li>
                         </ul>
                         
                         <p style={{ fontSize: "13px", color: "#555", fontFamily: "Verdana", marginTop:"40px", marginBottom: "20px" }}>
@@ -526,6 +567,38 @@ const AwsEcsClusterCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                     </AccordionSummary>
 
                     <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+
+                        <Tooltip title="The name may contain up to 255 characters and can include letters, numbers, hyphens, and underscores." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    ecs_cluster_name
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
+                            
+                        <ControlledTextField
+                            name='ecs_cluster_name'
+                            // label='required'
+                            label='optional'
+                            control={control}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }}
+                            helperText="This parameter specifies the name of the cluster."
+                            idPrefix={formId.toString()}
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    marginBottom: '10px',
+                                    // marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
 
                         <Tooltip title="Defaults to the Region set in the provider configuration." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                             <Box display="flex" alignItems="center">
@@ -730,6 +803,206 @@ const AwsEcsClusterCreateForm = React.memo(({ formId, onDelete, defaultValues, r
 
                     <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
 
+                        <Tooltip title="The only valid value currently is containerInsights, which controls monitoring and observability features." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    setting_name
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
+                            
+                        {
+                            settingNameFields.map((field, index) => (
+                                <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                    <ControlledTextField
+                                        name={`setting_name.${index}.key`}
+                                        label='optional'
+                                        control={control}
+                                        onChange={(e) => {
+                                            settingNameInputValuesRef.current[index].key = e.target.value;
+                                        }}
+                                        onBlur={() => {
+                                            const value = settingNameInputValuesRef.current[index].key;
+                                        
+                                            handleFieldCommit([
+                                                { index, name: `setting_name.${index}.key`, value: value || '', setter: setSettingNameInputValues, ref: settingNameInputValuesRef }
+                                            ], setValue)
+                                        }}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                                e.preventDefault();
+                                                (e.target as HTMLInputElement).blur();
+                                            }
+                                        }}
+                                        helperText={index === settingNameLastIndex ? `This parameter specifies the name of the setting to manage. a maximum of 15 items is allowed. (up to ${15 - settingNameInputValuesRef.current.length} more items can be added)` : undefined}
+                                        idPrefix={formId.toString()}
+                                        sx={{
+                                            '& .MuiFormHelperText-root': {
+                                                marginTop: '10px',
+                                                fontSize: '0.65rem'
+                                            }
+                                        }}
+                                    />
+                                    <Button
+                                        variant="outlined"
+                                        color="error"
+                                        onClick={() => {
+                                            const activeElement = document.activeElement as HTMLElement | null;
+                                                
+                                            if (settingNameFields.length >= 2) {
+                                                settingNameRemove(index);
+                                                    
+                                                settingNameInputValuesRef.current.splice(index, 1);
+                                                    
+                                                setSettingNameInputValues((prev) => {
+                                                    const newArr = [...prev];
+                                                    newArr.splice(index, 1);
+                                                    return newArr;
+                                                });
+                                            }
+                                            setTimeout(() => {
+                                                if (activeElement) {
+                                                    activeElement.focus();
+                                                }
+                                            }, 0);
+                                        }}
+                                        disabled={settingNameFields.length === 1 || (index === 0 && settingNameFields.length >= 2)}
+                                        sx={{
+                                            marginTop: '10px',
+                                            whiteSpace: 'nowrap',
+                                            height: 'fit-content',
+                                            textTransform: 'none'
+                                        }}
+                                        >
+                                            Remove
+                                    </Button>
+                                </Box>  
+                            ))
+                        }
+                                
+                        <Button 
+                            onClick={() => {
+                                const activeElement = document.activeElement as HTMLElement | null;
+                                if (settingNameFields.length < 15) {
+                                    settingNameAppend({ key: '', value: '' });
+                                    
+                                    settingNameInputValuesRef.current.push({ key: '', value: '' });
+                                        
+                                    setSettingNameInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                                }
+                                setTimeout(() => {
+                                    if (activeElement) {
+                                        activeElement.focus();
+                                    }
+                                }, 0);
+                            }}
+                            disabled={settingNameFields.length === 15}
+                            sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                        >
+                            Add
+                        </Button>
+
+                        <Tooltip title="Valid values include enhanced, enabled, and disabled." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    setting_value
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
+                            
+                        {
+                            settingValueFields.map((field, index) => (
+                                <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                    <ControlledTextField
+                                        name={`setting_value.${index}.key`}
+                                        label='optional'
+                                        control={control}
+                                        onChange={(e) => {
+                                            settingValueInputValuesRef.current[index].key = e.target.value;
+                                        }}
+                                        onBlur={() => {
+                                            const value = settingValueInputValuesRef.current[index].key;
+                                        
+                                            handleFieldCommit([
+                                                { index, name: `setting_value.${index}.key`, value: value || '', setter: setSettingValueInputValues, ref: settingValueInputValuesRef }
+                                            ], setValue)
+                                        }}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                                e.preventDefault();
+                                                (e.target as HTMLInputElement).blur();
+                                            }
+                                        }}
+                                        helperText={index === settingValueLastIndex ? `This parameter specifies the value to assign to the setting. a maximum of 15 items is allowed. (up to ${15 - settingValueInputValuesRef.current.length} more items can be added)` : undefined}
+                                        idPrefix={formId.toString()}
+                                        sx={{
+                                            '& .MuiFormHelperText-root': {
+                                                marginTop: '10px',
+                                                fontSize: '0.65rem'
+                                            }
+                                        }}
+                                    />
+                                    <Button
+                                        variant="outlined"
+                                        color="error"
+                                        onClick={() => {
+                                            const activeElement = document.activeElement as HTMLElement | null;
+                                                
+                                            if (settingValueFields.length >= 2) {
+                                                settingValueRemove(index);
+                                                    
+                                                settingValueInputValuesRef.current.splice(index, 1);
+                                                    
+                                                setSettingValueInputValues((prev) => {
+                                                    const newArr = [...prev];
+                                                    newArr.splice(index, 1);
+                                                    return newArr;
+                                                });
+                                            }
+                                            setTimeout(() => {
+                                                if (activeElement) {
+                                                    activeElement.focus();
+                                                }
+                                            }, 0);
+                                        }}
+                                        disabled={settingValueFields.length === 1 || (index === 0 && settingValueFields.length >= 2)}
+                                        sx={{
+                                            marginTop: '10px',
+                                            whiteSpace: 'nowrap',
+                                            height: 'fit-content',
+                                            textTransform: 'none'
+                                        }}
+                                        >
+                                            Remove
+                                    </Button>
+                                </Box>  
+                            ))
+                        }
+                                
+                        <Button 
+                            onClick={() => {
+                                const activeElement = document.activeElement as HTMLElement | null;
+                                if (settingValueFields.length < 15) {
+                                    settingValueAppend({ key: '', value: '' });
+                                    
+                                    settingValueInputValuesRef.current.push({ key: '', value: '' });
+                                        
+                                    setSettingValueInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                                }
+                                setTimeout(() => {
+                                    if (activeElement) {
+                                        activeElement.focus();
+                                    }
+                                }, 0);
+                            }}
+                            disabled={settingValueFields.length === 15}
+                            sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                        >
+                            Add
+                        </Button>
+
 
 
 
@@ -749,7 +1022,37 @@ const AwsEcsClusterCreateForm = React.memo(({ formId, onDelete, defaultValues, r
 
                     <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
 
-
+                        <Tooltip title="Valid values include NONE, DEFAULT, and OVERRIDE, which determine whether logging is disabled, uses the default configuration, or applies a custom log configuration." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    logging
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
+                            
+                        <ControlledTextField
+                            name='logging'
+                            // label='required'
+                            label='optional'
+                            control={control}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }}
+                            helperText="This parameter defines the log setting used to control how logs are redirected for the results of the execute command."
+                            idPrefix={formId.toString()}
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    marginBottom: '10px',
+                                    // marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
 
 
 
@@ -767,6 +1070,102 @@ const AwsEcsClusterCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                     </AccordionSummary>
 
                     <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+
+                        <Tooltip title="If not provided, logs will be sent according to the default logging configuration, if applicable." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    cloud_watch_log_group_name
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
+                            
+                        <ControlledTextField
+                            name='cloud_watch_log_group_name'
+                            // label='required'
+                            label='optional'
+                            control={control}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }}
+                            helperText="This parameter specifies the name of the CloudWatch Log Group to which logs are sent."
+                            idPrefix={formId.toString()}
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    marginBottom: '10px',
+                                    // marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
+
+                        <Tooltip title="If this parameter is not specified, logs will be handled according to the default logging configuration, if applicable." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    s3_bucket_name
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
+                            
+                        <ControlledTextField
+                            name='s3_bucket_name'
+                            // label='required'
+                            label='optional'
+                            control={control}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }}
+                            helperText="This parameter specifies the name of the Amazon S3 bucket to which logs are delivered."
+                            idPrefix={formId.toString()}
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    marginBottom: '10px',
+                                    // marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
+
+                        <Tooltip title="It can be used to organize logs by defining a logical directory structure within the bucket." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    s3_key_prefix
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
+                            
+                        <ControlledTextField
+                            name='s3_key_prefix'
+                            // label='required'
+                            label='optional'
+                            control={control}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }}
+                            helperText="This parameter specifies an optional prefix (folder path) within the Amazon S3 bucket where logs are stored."
+                            idPrefix={formId.toString()}
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    marginBottom: '10px',
+                                    // marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
 
 
 
@@ -787,30 +1186,161 @@ const AwsEcsClusterCreateForm = React.memo(({ formId, onDelete, defaultValues, r
 
                     <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
 
+                        <Tooltip title="It provides an additional layer of security by ensuring that sensitive communication is protected using customer-managed encryption keys." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    execute_kms_key_id
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
+                            
+                        <ControlledTextField
+                            name='execute_kms_key_id'
+                            // label='required'
+                            label='optional'
+                            control={control}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }}
+                            helperText="This parameter specifies the AWS Key Management Service (KMS) key ID used to encrypt data in transit between the local client and the container."
+                            idPrefix={formId.toString()}
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    marginBottom: '10px',
+                                    // marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
+
+                        <Tooltip title="If this parameter is not specified, encryption will be disabled by default." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    cloud_watch_encryption_enabled
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
+                            
+                        <ControlledTextField
+                            name='cloud_watch_encryption_enabled'
+                            // label='required'
+                            label='optional'
+                            control={control}
+                            helperText="This parameter determines whether encryption is enabled for CloudWatch Logs."
+                            type='switch'
+                            idPrefix={formId.toString()}
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    marginBottom: '10px',
+                                    // marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
+
+                        <Tooltip title="If this parameter is not specified, encryption will be disabled by default." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    s3_bucket_encryption_enabled
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
+                            
+                        <ControlledTextField
+                            name='s3_bucket_encryption_enabled'
+                            // label='required'
+                            label='optional'
+                            control={control}
+                            helperText="This parameter determines whether encryption is enabled for logs delivered to Amazon S3."
+                            type='switch'
+                            idPrefix={formId.toString()}
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    marginBottom: '10px',
+                                    // marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
+
+                        <Tooltip title="It enables customer-managed encryption for temporary storage associated with Fargate tasks." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    fargate_ephemeral_storage_kms_key_id
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
+                            
+                        <ControlledTextField
+                            name='fargate_ephemeral_storage_kms_key_id'
+                            // label='required'
+                            label='optional'
+                            control={control}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }}
+                            helperText="This parameter specifies the AWS Key Management Service (KMS) key ARN used to encrypt Fargate ephemeral storage."
+                            idPrefix={formId.toString()}
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    marginBottom: '10px',
+                                    // marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
+
+                        <Tooltip title="It allows the use of a customer-managed encryption key to enhance data protection at rest." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    storage_kms_key_id
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
+                            
+                        <ControlledTextField
+                            name='storage_kms_key_id'
+                            // label='required'
+                            label='optional'
+                            control={control}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }}
+                            helperText="This parameter specifies the AWS Key Management Service (KMS) key ARN used to encrypt managed storage."
+                            idPrefix={formId.toString()}
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    marginBottom: '10px',
+                                    // marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
+
 
 
 
 
                         {/* form-end-security */}
-                        
-                    </AccordionDetails>
-                </Accordion>
-
-                <Accordion expanded={storageAccoIsOpen} onChange={() => setStorageAccoIsOpen((prev) => !prev)} ref={storageAccoRef}>
-                                                    
-                    <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
-                        <Box sx={{ width: '100%', textAlign: 'center' }}>
-                            <Typography sx={{ fontWeight: 'bold' }}>Storage Settings</Typography>
-                        </Box>
-                    </AccordionSummary>
-
-                    <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
-
-
-
-
-
-                        {/* form-end-storage */}
                         
                     </AccordionDetails>
                 </Accordion>
@@ -825,7 +1355,37 @@ const AwsEcsClusterCreateForm = React.memo(({ formId, onDelete, defaultValues, r
 
                     <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
 
-
+                        <Tooltip title="It enables service discovery through AWS Cloud Map as a default mechanism in the absence of an explicit Service Connect setup." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    namespace
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
+                            
+                        <ControlledTextField
+                            name='namespace'
+                            // label='required'
+                            label='optional'
+                            control={control}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }}
+                            helperText="This parameter specifies the ARN of the AWS Service Discovery HTTP namespace used when creating a service without a Service Connect configuration."
+                            idPrefix={formId.toString()}
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    marginBottom: '10px',
+                                    // marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
 
 
 
@@ -845,31 +1405,21 @@ const AwsEcsClusterCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                 파라미터목록
 
 
-                execute_kms_key_id      executeKmsKeyId     string
-                logging     logging     string
-                cloud_watch_encryption_enabled      cloudWatchEncryptionEnabled     boolean
-                cloud_watch_log_group_name      cloudWatchLogGroupName      string
-                s3_bucket_name      s3BucketName        string
-                s3_bucket_encryption_enabled        s3BucketEncryptionEnabled       boolean
-                s3_key_prefix       s3KeyPrefix     string
-                fargate_ephemeral_storage_kms_key_id        fargateEphemeralStorageKmsKeyId     string
-                storage_kms_key_id      storageKmsKeyId     string
-                ecs_cluster_name        ecsClusterName      string
-                region      region      string
-                namespace       namespace     string  
-                setting_name        settingName     string[]
-                setting_value       settingValue        string[]
+
+
+
+
+
+
+
+                             
+
+
+
+                               
 
 
                 
-                
-                
-                
-                
-                
-                
-
-
 
                 */}
 
