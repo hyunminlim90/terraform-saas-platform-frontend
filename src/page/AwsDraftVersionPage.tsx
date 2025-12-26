@@ -504,6 +504,8 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                             :
                                                                             tab === 'awsEcsService' ? item.ecsServiceId
                                                                             :
+                                                                            tab === 'awsEcsCluster' ? item.ecsClusterId
+                                                                            :
                                                                             ''
                                                                         })`
                                                                     }
@@ -554,6 +556,11 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                                     tab === 'awsEcsService' ? [
                                                                                         'ecs_service_id',
                                                                                         'ecs_service_arn'
+                                                                                    ]
+                                                                                    :
+                                                                                    tab === 'awsEcsCluster' ? [
+                                                                                        'ecs_cluster_id',
+                                                                                        'ecs_cluster_arn'
                                                                                     ]
                                                                                     :
                                                                                     []

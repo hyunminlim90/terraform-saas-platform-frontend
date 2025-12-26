@@ -104,7 +104,8 @@ const AwsResourceDeletePage: React.FC = () => {
         awsLbListenerRule: 'id',
         awsInstance: 'instance_id',
         awsEcsTaskDefinition: 'task_id',
-        awsEcsService: 'ecs_service_id'
+        awsEcsService: 'ecs_service_id',
+        awsEcsCluster: 'ecs_cluster_id'
     };
 
     const deleteResourceItem = (item: Record<string, any>) => {
@@ -313,11 +314,20 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                 </>
                                                             )
                                                             :
-                                                            tab === 'awsEcsService' && (
+                                                            tab === 'awsEcsService' ? (
                                                                 <>
                                                                     <td>{String(filteredResourceItems.findIndex(i => i.ecs_service_id === item.ecs_service_id) + 1).padStart(3, '0')}</td>
                                                                     <td>{item.tags?.Name || ''}</td>
                                                                     <td>cluster: {item.ecs_cluster || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;service name: {item.ecs_service_name || ''}</td>
+                                                                </>
+                                                            )
+                                                            :
+                                                            tab === 'awsEcsCluster' && (
+                                                                <>
+                                                                    <td>{String(filteredResourceItems.findIndex(i => i.ecs_cluster_id === item.ecs_cluster_id) + 1).padStart(3, '0')}</td>
+                                                                    <td>{item.tags?.Name || ''}</td>
+                                                                    <td>cluster name: {item.ecs_cluster_name || ''}</td>
+                                                                    {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                 </>
                                                             )
                                                         }
@@ -430,10 +440,18 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                         </>
                                                                     )
                                                                     :
-                                                                    tab === 'awsEcsService' && (
+                                                                    tab === 'awsEcsService' ? (
                                                                         <>
                                                                             <td>{item.tags?.Name || ''}</td>
                                                                             <td>cluster: {item.ecs_cluster || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;service name: {item.ecs_service_name || ''}</td>
+                                                                        </>
+                                                                    )
+                                                                    :
+                                                                    tab === 'awsEcsCluster' && (
+                                                                        <>
+                                                                            <td>{item.tags?.Name || ''}</td>
+                                                                            <td>cluster name: {item.ecs_cluster_name || ''}</td>
+                                                                            {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                         </>
                                                                     )
                                                                 }
