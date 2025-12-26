@@ -630,17 +630,6 @@ const AwsEcsClusterCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                             }}
                         />
 
-
-
-
-
-
-
-
-
-
-
-
                         <Tooltip title="Specify a map of tags to assign to the resource." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                             <Box display="flex" alignItems="center">
                                 <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
@@ -998,14 +987,10 @@ const AwsEcsClusterCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                                 }, 0);
                             }}
                             disabled={settingValueFields.length === 15}
-                            sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                            sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '20px' }}
                         >
                             Add
                         </Button>
-
-
-
-
 
                         {/* form-end-monitoring */}
                         
@@ -1047,14 +1032,12 @@ const AwsEcsClusterCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                             sx={{
                                 '& .MuiFormHelperText-root': {
                                     marginTop: '10px',
-                                    marginBottom: '10px',
-                                    // marginBottom: '20px',
+                                    // marginBottom: '10px',
+                                    marginBottom: '20px',
                                     fontSize: '0.65rem'
                                 }
                             }}
                         />
-
-
 
                         {/* form-end-ecsExec */}
                         
@@ -1160,16 +1143,12 @@ const AwsEcsClusterCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                             sx={{
                                 '& .MuiFormHelperText-root': {
                                     marginTop: '10px',
-                                    marginBottom: '10px',
-                                    // marginBottom: '20px',
+                                    // marginBottom: '10px',
+                                    marginBottom: '20px',
                                     fontSize: '0.65rem'
                                 }
                             }}
                         />
-
-
-
-
 
                         {/* form-end-logging */}
                         
@@ -1329,16 +1308,12 @@ const AwsEcsClusterCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                             sx={{
                                 '& .MuiFormHelperText-root': {
                                     marginTop: '10px',
-                                    marginBottom: '10px',
-                                    // marginBottom: '20px',
+                                    // marginBottom: '10px',
+                                    marginBottom: '20px',
                                     fontSize: '0.65rem'
                                 }
                             }}
                         />
-
-
-
-
 
                         {/* form-end-security */}
                         
@@ -1380,52 +1355,17 @@ const AwsEcsClusterCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                             sx={{
                                 '& .MuiFormHelperText-root': {
                                     marginTop: '10px',
-                                    marginBottom: '10px',
-                                    // marginBottom: '20px',
+                                    // marginBottom: '10px',
+                                    marginBottom: '20px',
                                     fontSize: '0.65rem'
                                 }
                             }}
                         />
 
-
-
                         {/* form-end-advanced */}
                         
                     </AccordionDetails>
                 </Accordion>
-
-
-
-
-
-                
-
-                {/* 
-
-                파라미터목록
-
-
-
-
-
-
-
-
-
-                             
-
-
-
-                               
-
-
-                
-
-                */}
-
-
-
-
 
                 <div style={{ display: 'flex', gap: 25, marginTop: 16, justifyContent: 'center' }}>
                     <Button type="submit" variant="outlined" aria-label="save form" sx={{ textTransform: 'none', minWidth: 80 }}>Save</Button>
