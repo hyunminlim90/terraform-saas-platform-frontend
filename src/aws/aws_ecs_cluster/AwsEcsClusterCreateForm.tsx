@@ -69,13 +69,22 @@ const AwsEcsClusterCreateForm = React.memo(({ formId, onDelete, defaultValues, r
 
     {/** Accordion IsOpen */}
     const [baseAccoIsOpen, setBaseAccoIsOpen]         = React.useState<boolean>(false);
-
-
+    const [monitoringAccoIsOpen, setMonitoringAccoIsOpen] = React.useState<boolean>(false);
+    const [ecsExecAccoIsOpen, setEcsExecAccoIsOpen] = React.useState<boolean>(false);
+    const [loggingAccoIsOpen, setLoggingAccoIsOpen] = React.useState<boolean>(false);
+    const [securityAccoIsOpen, setSecurityAccoIsOpen] = React.useState<boolean>(false);
+    const [storageAccoIsOpen, setStorageAccoIsOpen] = React.useState<boolean>(false);
+    const [advancedAccoIsOpen, setAdvancedAccoIsOpen] = React.useState<boolean>(false);
 
     {/** Accordion Dom Ref */}
 
     const baseAccoRef     = React.useRef<HTMLDivElement>(null);
-
+    const monitoringAccoRef = React.useRef<HTMLDivElement>(null);
+    const ecsExecAccoRef = React.useRef<HTMLDivElement>(null);
+    const loggingAccoRef = React.useRef<HTMLDivElement>(null);
+    const securityAccoRef = React.useRef<HTMLDivElement>(null);
+    const storageAccoRef = React.useRef<HTMLDivElement>(null);
+    const advancedAccoRef = React.useRef<HTMLDivElement>(null);
 
     const serializeFormData = (formData: any, mode: string) => {
         const isDuplicateMode = mode === 'duplicate';
@@ -372,6 +381,56 @@ const AwsEcsClusterCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                             >
                                 Default
                             </button>
+                            <button
+                                onClick={() => {  
+                                    setMonitoringAccoIsOpen(true);
+                                    scrollTo(monitoringAccoRef);
+                                }}
+                            >
+                                Monitoring
+                            </button>
+                            <button
+                                onClick={() => {  
+                                    setEcsExecAccoIsOpen(true);
+                                    scrollTo(ecsExecAccoRef);
+                                }}
+                            >
+                                ECS Exec
+                            </button>
+                            <button
+                                onClick={() => {  
+                                    setLoggingAccoIsOpen(true);
+                                    scrollTo(loggingAccoRef);
+                                }}
+                            >
+                                Logging
+                            </button>
+                            <button
+                                onClick={() => {  
+                                    setSecurityAccoIsOpen(true);
+                                    scrollTo(securityAccoRef);
+                                }}
+                            >
+                                Security
+                            </button>
+                            <button
+                                onClick={() => {  
+                                    setStorageAccoIsOpen(true);
+                                    scrollTo(storageAccoRef);
+                                }}
+                            >
+                                Storage
+                            </button>
+                            <button
+                                onClick={() => {  
+                                    setAdvancedAccoIsOpen(true);
+                                    scrollTo(advancedAccoRef);
+                                }}
+                            >
+                                Advanced
+                            </button>
+
+
 
                             <button 
                                 onClick={() => {
@@ -379,6 +438,12 @@ const AwsEcsClusterCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                                     /** Sticky Side Menu Expand ALL Button */
 
                                     setBaseAccoIsOpen(true);
+                                    setMonitoringAccoIsOpen(true);
+                                    setEcsExecAccoIsOpen(true);
+                                    setLoggingAccoIsOpen(true);
+                                    setSecurityAccoIsOpen(true);
+                                    setStorageAccoIsOpen(true);
+                                    setAdvancedAccoIsOpen(true);
 
                                 }}
                             >
@@ -390,6 +455,12 @@ const AwsEcsClusterCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                                     /** Sticky Side Menu Collapse ALL Button */
 
                                     setBaseAccoIsOpen(false);
+                                    setMonitoringAccoIsOpen(false);
+                                    setEcsExecAccoIsOpen(false);
+                                    setLoggingAccoIsOpen(false);
+                                    setSecurityAccoIsOpen(false);
+                                    setStorageAccoIsOpen(false);
+                                    setAdvancedAccoIsOpen(false);
 
                                 }}
                             >
@@ -649,12 +720,158 @@ const AwsEcsClusterCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                     </AccordionDetails>
                 </Accordion>
 
+                <Accordion expanded={monitoringAccoIsOpen} onChange={() => setMonitoringAccoIsOpen((prev) => !prev)} ref={monitoringAccoRef}>
+                                                    
+                    <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
+                        <Box sx={{ width: '100%', textAlign: 'center' }}>
+                            <Typography sx={{ fontWeight: 'bold' }}>Monitoring Settings</Typography>
+                        </Box>
+                    </AccordionSummary>
+
+                    <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
 
 
 
 
 
+                        {/* form-end-monitoring */}
+                        
+                    </AccordionDetails>
+                </Accordion>
 
+                <Accordion expanded={ecsExecAccoIsOpen} onChange={() => setEcsExecAccoIsOpen((prev) => !prev)} ref={ecsExecAccoRef}>
+                                                    
+                    <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
+                        <Box sx={{ width: '100%', textAlign: 'center' }}>
+                            <Typography sx={{ fontWeight: 'bold' }}>ECS Exec Settings</Typography>
+                        </Box>
+                    </AccordionSummary>
+
+                    <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+
+
+
+
+
+                        {/* form-end-ecsExec */}
+                        
+                    </AccordionDetails>
+                </Accordion>
+
+                <Accordion expanded={loggingAccoIsOpen} onChange={() => setLoggingAccoIsOpen((prev) => !prev)} ref={loggingAccoRef}>
+                                                    
+                    <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
+                        <Box sx={{ width: '100%', textAlign: 'center' }}>
+                            <Typography sx={{ fontWeight: 'bold' }}>Logging Settings</Typography>
+                        </Box>
+                    </AccordionSummary>
+
+                    <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+
+
+
+
+
+                        {/* form-end-logging */}
+                        
+                    </AccordionDetails>
+                </Accordion>
+
+                <Accordion expanded={securityAccoIsOpen} onChange={() => setSecurityAccoIsOpen((prev) => !prev)} ref={securityAccoRef}>
+                                                    
+                    <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
+                        <Box sx={{ width: '100%', textAlign: 'center' }}>
+                            <Typography sx={{ fontWeight: 'bold' }}>Security Settings</Typography>
+                        </Box>
+                    </AccordionSummary>
+
+                    <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+
+
+
+
+
+                        {/* form-end-security */}
+                        
+                    </AccordionDetails>
+                </Accordion>
+
+                <Accordion expanded={storageAccoIsOpen} onChange={() => setStorageAccoIsOpen((prev) => !prev)} ref={storageAccoRef}>
+                                                    
+                    <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
+                        <Box sx={{ width: '100%', textAlign: 'center' }}>
+                            <Typography sx={{ fontWeight: 'bold' }}>Storage Settings</Typography>
+                        </Box>
+                    </AccordionSummary>
+
+                    <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+
+
+
+
+
+                        {/* form-end-storage */}
+                        
+                    </AccordionDetails>
+                </Accordion>
+
+                <Accordion expanded={advancedAccoIsOpen} onChange={() => setAdvancedAccoIsOpen((prev) => !prev)} ref={advancedAccoRef}>
+                                                    
+                    <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
+                        <Box sx={{ width: '100%', textAlign: 'center' }}>
+                            <Typography sx={{ fontWeight: 'bold' }}>Advanced Settings</Typography>
+                        </Box>
+                    </AccordionSummary>
+
+                    <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+
+
+
+
+
+                        {/* form-end-advanced */}
+                        
+                    </AccordionDetails>
+                </Accordion>
+
+
+
+
+
+                
+
+                {/* 
+
+                파라미터목록
+
+
+                execute_kms_key_id      executeKmsKeyId     string
+                logging     logging     string
+                cloud_watch_encryption_enabled      cloudWatchEncryptionEnabled     boolean
+                cloud_watch_log_group_name      cloudWatchLogGroupName      string
+                s3_bucket_name      s3BucketName        string
+                s3_bucket_encryption_enabled        s3BucketEncryptionEnabled       boolean
+                s3_key_prefix       s3KeyPrefix     string
+                fargate_ephemeral_storage_kms_key_id        fargateEphemeralStorageKmsKeyId     string
+                storage_kms_key_id      storageKmsKeyId     string
+                ecs_cluster_name        ecsClusterName      string
+                region      region      string
+                namespace       namespace     string  
+                setting_name        settingName     string[]
+                setting_value       settingValue        string[]
+
+
+                
+                
+                
+                
+                
+                
+                
+
+
+
+                */}
 
 
 
