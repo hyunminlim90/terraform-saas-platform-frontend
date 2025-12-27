@@ -47,7 +47,7 @@ const AwsDraftVersionPage: React.FC = () => {
     } = React.useContext(JsonContext);
 
     const {
-        convertTopLevelKeysToSnakeCase
+        // convertTopLevelKeysToSnakeCase
     } = React.useContext(FormattingContext);
 
     const {
@@ -251,7 +251,7 @@ const AwsDraftVersionPage: React.FC = () => {
 
     React.useEffect(() => {
         draftVersionJson?.map((item, idx) => {
-            const result = omitKeys(convertTopLevelKeysToSnakeCase(item), []);
+            const result = omitKeys(item, []);
             console.log("JSON payload: ", result);
     
             return result;
@@ -368,7 +368,7 @@ const AwsDraftVersionPage: React.FC = () => {
                                                             data-tooltip-content="Click here to reconfigure settings"
                                                             style={{ cursor: 'pointer' }}
                                                             onClick={() => { 
-                                                                setDraftConfigItems(items.map(convertTopLevelKeysToSnakeCase));
+                                                                setDraftConfigItems(items);
                                                                 navigate("/aws/resource/update"); 
                                                             }}
                                                         >
@@ -522,7 +522,7 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                     <div style={{ padding: '3px 0px 0px 25px' }}>
 
                                                                         <JSONTree
-                                                                            data={omitKeys(convertTopLevelKeysToSnakeCase(item), [
+                                                                            data={omitKeys(item, [
                                                                                 'pk',
                                                                                 'tenant_id',
                                                                                 'resource_save_name',

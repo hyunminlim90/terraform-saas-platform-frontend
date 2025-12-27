@@ -50,7 +50,7 @@ const DuplicateDraftToTargetModal: React.FC = () => {
     } = React.useContext(AwsHandleContext);
 
     const {
-        convertTopLevelKeysToSnakeCase
+        // convertTopLevelKeysToSnakeCase
     } = React.useContext(FormattingContext);
 
     const [selectedDuplicateAccount, setSelectedDuplicateAccount]             = React.useState<string>('----select----');
@@ -96,8 +96,7 @@ const DuplicateDraftToTargetModal: React.FC = () => {
             .filter((item): item is [string, any[]] => {
                 return typeof item[0] === 'string' && selectedDuplicateDraftVersions.map((item) => item.value).includes(item[0]);
             })
-            .map(([_, arr]) => Array.isArray(arr) ? arr : [])
-            .map((innerList) => innerList.map((obj) => convertTopLevelKeysToSnakeCase(obj)));
+            .map(([_, arr]) => Array.isArray(arr) ? arr : []);
       
         if (authUserIndexRef.current !== null) {
             await duplicateDraftFetchApi(

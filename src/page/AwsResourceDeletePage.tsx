@@ -23,7 +23,7 @@ import Sidebar from '../component/Sidebar';
 const AwsResourceDeletePage: React.FC = () => {
 
     const {
-        convertTopLevelKeysToCamelCase
+        // convertTopLevelKeysToCamelCase
     } = React.useContext(FormattingContext);
     
     const {
@@ -480,7 +480,7 @@ const AwsResourceDeletePage: React.FC = () => {
                                                     toast.error("No resources are available for deletion. Please try again.", toastOptions.message);
                                                     return;
                                                 }
-                                                const clonedItems = cloneDeep(resourcesToDelete).map((obj) => convertTopLevelKeysToCamelCase(obj));
+                                                const clonedItems = cloneDeep(resourcesToDelete);
                                                 handleTofuCmd(clonedItems, 'plan-destroy', 'Plan');
                                             }}
                                         >
@@ -492,7 +492,7 @@ const AwsResourceDeletePage: React.FC = () => {
                                                     toast.error("No resources are available for deletion. Please try again.", toastOptions.message);
                                                     return;
                                                 }
-                                                const clonedItems = cloneDeep(resourcesToDelete).map((obj) => convertTopLevelKeysToCamelCase(obj));
+                                                const clonedItems = cloneDeep(resourcesToDelete);
                                                 handleTofuCmd(clonedItems, 'destroy', 'Destroy');
                                             }}
                                         >
