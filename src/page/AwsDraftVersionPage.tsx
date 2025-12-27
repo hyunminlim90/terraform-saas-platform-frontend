@@ -376,7 +376,7 @@ const AwsDraftVersionPage: React.FC = () => {
                                                         </td>
                                                         <td>
                                                             {
-                                                                new Date(items[0]?.createdAt).toLocaleString(undefined, {
+                                                                new Date(items[0]?.created_at).toLocaleString(undefined, {
                                                                     year: 'numeric',
                                                                     month: 'numeric',
                                                                     day: 'numeric',
@@ -498,13 +498,13 @@ const AwsDraftVersionPage: React.FC = () => {
 
                                                                             tab === 'awsLbListenerRule' ? item.id
                                                                             :
-                                                                            tab === 'awsInstance' ? item.instanceId
+                                                                            tab === 'awsInstance' ? item.instance_id
                                                                             :
-                                                                            tab === 'awsEcsTaskDefinition' ? item.taskId
+                                                                            tab === 'awsEcsTaskDefinition' ? item.task_id
                                                                             :
-                                                                            tab === 'awsEcsService' ? item.ecsServiceId
+                                                                            tab === 'awsEcsService' ? item.ecs_service_id
                                                                             :
-                                                                            tab === 'awsEcsCluster' ? item.ecsClusterId
+                                                                            tab === 'awsEcsCluster' ? item.ecs_cluster_id
                                                                             :
                                                                             ''
                                                                         })`

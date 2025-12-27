@@ -117,7 +117,7 @@ const ResourceSaveModal: React.FC<{ resource: { [key: string]: any[] } }> = Reac
                 resource
             );
         }
-
+        
         setResourceSaveName('');
         setIsLoading(false);
     };

@@ -399,7 +399,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 if (response1.ok) {
                     const data = await response1.json()
                     const groupedByResourceSaveName = data.result.reduce((acc: any, item:any) => {
-                        const key = item.resourceSaveName;
+                        const key = item.resource_save_name;
                     
                         if (!acc[key]) {
                             acc[key] = [];
@@ -411,7 +411,6 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
 
                     setDraftVersion(groupedByResourceSaveName);
                     toast.success(`data has been successfully loaded.`, toastOptions.message);
-
                 } else {
                     const data = await response1.json()
                     console.log(data)
