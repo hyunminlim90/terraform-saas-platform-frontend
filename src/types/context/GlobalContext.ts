@@ -39,6 +39,11 @@ export type GlobalContextType = {
     awsCloudStsCsrfToken: string;
     setAwsCloudStsCsrfToken: React.Dispatch<React.SetStateAction<string>>;
 
+    awsCloudVpcCsrfToken: string;
+    setAwsCloudVpcCsrfToken: React.Dispatch<React.SetStateAction<string>>;
+
+
+
     awsCloudLbListenerRuleCsrfToken: string;
     setAwsCloudLbListenerRuleCsrfToken: React.Dispatch<React.SetStateAction<string>>;
 

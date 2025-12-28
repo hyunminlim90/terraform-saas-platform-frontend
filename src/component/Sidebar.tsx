@@ -54,6 +54,8 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMod
 
     const serviceOptions: ServiceOption[] = [
 
+        { value: 'awsVpc', label: 'aws_vpc' },
+        
         { value: 'awsInstance', label: 'aws_instance' },
         { value: 'awsEcsTaskDefinition', label: 'aws_ecs_task_definition' },
         { value: 'awsEcsService', label: 'aws_ecs_service' },

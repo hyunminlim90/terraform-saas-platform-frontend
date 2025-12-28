@@ -30,6 +30,9 @@ export const GlobalContext = React.createContext<GlobalContextType>({
 
     awsCloudStsCsrfToken: '',
     setAwsCloudStsCsrfToken: () => {},
+    awsCloudVpcCsrfToken: '',
+    setAwsCloudVpcCsrfToken: () => {},
+
     awsCloudLbListenerRuleCsrfToken: '',
     setAwsCloudLbListenerRuleCsrfToken: () => {},
     awsCloudInstanceCsrfToken: '',
@@ -120,7 +123,9 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
 
     /** CSRF 토큰 저장 */
 
-    const [awsCloudStsCsrfToken, setAwsCloudStsCsrfToken]                             = React.useState<string>('');
+    const [awsCloudStsCsrfToken, setAwsCloudStsCsrfToken] = React.useState<string>('');
+    const [awsCloudVpcCsrfToken, setAwsCloudVpcCsrfToken] = React.useState<string>('');
+
     const [awsCloudLbListenerRuleCsrfToken, setAwsCloudLbListenerRuleCsrfToken]       = React.useState<string>('');
     const [awsCloudInstanceCsrfToken, setAwsCloudInstanceCsrfToken]                   = React.useState<string>('');
     const [awsCloudEcsTaskDefinitionCsrfToken, setAwsCloudEcsTaskDefinitionCsrfToken] = React.useState<string>('');
@@ -161,23 +166,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                 '/api/v1/auth/csrf-token'
             );
             csrfTokenFetchApi (
-                'java-lb-listener-rule.opentofu.click:5443',
-                '/api/v1/auth/csrf-token'
-            );
-            csrfTokenFetchApi (
-                'java-instance.opentofu.click:6443',
-                '/api/v1/auth/csrf-token'
-            );
-            csrfTokenFetchApi (
-                'java-ecs-task-definition.opentofu.click:7443',
-                '/api/v1/auth/csrf-token'
-            );
-            csrfTokenFetchApi (
-                'java-ecs-service.opentofu.click:8443',
-                '/api/v1/auth/csrf-token'
-            );
-            csrfTokenFetchApi (
-                'java-ecs-cluster.opentofu.click:9443',
+                'java-vpc.opentofu.click:6000',
                 '/api/v1/auth/csrf-token'
             );
         } 
@@ -192,25 +181,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             '/api/v1/auth/csrf-token'
         );
         csrfTokenFetchApi (
-            'java-lb-listener-rule.opentofu.click:5443',
+            'java-vpc.opentofu.click:6000',
             '/api/v1/auth/csrf-token'
         );
-        csrfTokenFetchApi (
-            'java-instance.opentofu.click:6443',
-            '/api/v1/auth/csrf-token'
-        );
-        csrfTokenFetchApi (
-            'java-ecs-task-definition.opentofu.click:7443',
-            '/api/v1/auth/csrf-token'
-        );
-        csrfTokenFetchApi (
-            'java-ecs-service.opentofu.click:8443',
-            '/api/v1/auth/csrf-token'
-        );
-        csrfTokenFetchApi (
-            'java-ecs-cluster.opentofu.click:9443',
-            '/api/v1/auth/csrf-token'
-        );
+
         loginStatusFetchApi();
     }, []);
 
@@ -220,11 +194,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             /** 로그아웃 시 CSRF 토큰 초기화 */
 
             setAwsCloudStsCsrfToken('');
-            setAwsCloudLbListenerRuleCsrfToken('');
-            setAwsCloudInstanceCsrfToken('');
-            setAwsCloudEcsTaskDefinitionCsrfToken('');
-            setAwsCloudEcsServiceCsrfToken('');
-            setAwsCloudEcsClusterCsrfToken('');
+            setAwsCloudVpcCsrfToken('');
         }
     }, [isLoggedInRef]); 
 
@@ -277,35 +247,11 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
 
             /** api 호출 메타 정보 맵핑 */
 
-            case 'awsLbListenerRule':
+            case 'awsVpc':
                 return {
-                    fetchDomain: 'java-lb-listener-rule.opentofu.click:5443',
-                    fetchUrl: 'aws_lb_listener_rule',
-                    csrf: awsCloudLbListenerRuleCsrfToken
-                };
-            case 'awsInstance':
-                return {
-                    fetchDomain: 'java-instance.opentofu.click:6443',
-                    fetchUrl: 'aws_instance',
-                    csrf: awsCloudInstanceCsrfToken
-                };
-            case 'awsEcsTaskDefinition':
-                return {
-                    fetchDomain: 'java-ecs-task-definition.opentofu.click:7443',
-                    fetchUrl: 'aws_ecs_task_definition',
-                    csrf: awsCloudEcsTaskDefinitionCsrfToken
-                };
-            case 'awsEcsService':
-                return {
-                    fetchDomain: 'java-ecs-service.opentofu.click:8443',
-                    fetchUrl: 'aws_ecs_service',
-                    csrf: awsCloudEcsServiceCsrfToken
-                };
-            case 'awsEcsCluster':
-                return {
-                    fetchDomain: 'java-ecs-cluster.opentofu.click:9443',
-                    fetchUrl: 'aws_ecs_cluster',
-                    csrf: awsCloudEcsClusterCsrfToken
+                    fetchDomain: 'java-vpc.opentofu.click:6000',
+                    fetchUrl: 'aws_vpc',
+                    csrf: awsCloudVpcCsrfToken
                 };
             
             default:
@@ -467,20 +413,8 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                         case 'java-sts.opentofu.click:2443':
                             setAwsCloudStsCsrfToken(csrfToken);
                             return;
-                        case 'java-lb-listener-rule.opentofu.click:5443':
-                            setAwsCloudLbListenerRuleCsrfToken(csrfToken);
-                            return;
-                        case 'java-instance.opentofu.click:6443':
-                            setAwsCloudInstanceCsrfToken(csrfToken);
-                            return;
-                        case 'java-ecs-task-definition.opentofu.click:7443':
-                            setAwsCloudEcsTaskDefinitionCsrfToken(csrfToken);
-                            return;
-                        case 'java-ecs-service.opentofu.click:8443':
-                            setAwsCloudEcsServiceCsrfToken(csrfToken);
-                            return;
-                        case 'java-ecs-cluster.opentofu.click:9443':
-                            setAwsCloudEcsClusterCsrfToken(csrfToken);
+                        case 'java-vpc.opentofu.click:6000':
+                            setAwsCloudVpcCsrfToken(csrfToken);
                             return;
 
                         default:
@@ -525,6 +459,11 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
 
             awsCloudStsCsrfToken,
             setAwsCloudStsCsrfToken,
+            awsCloudVpcCsrfToken,
+            setAwsCloudVpcCsrfToken,
+
+
+
             awsCloudLbListenerRuleCsrfToken,
             setAwsCloudLbListenerRuleCsrfToken,
             awsCloudInstanceCsrfToken,

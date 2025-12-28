@@ -935,26 +935,11 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                             'java-sts.opentofu.click:2443',
                             '/api/v1/auth/csrf-token'
                         );
-                        csrfTokenFetchApi(
-                            'java-lb-listener-rule.opentofu.click:5443',
-                            '/api/v1/auth/csrf-token'
-                        );
                         csrfTokenFetchApi (
-                            'java-instance.opentofu.click:6443',
+                            'java-vpc.opentofu.click:6000',
                             '/api/v1/auth/csrf-token'
                         );
-                        csrfTokenFetchApi (
-                            'java-ecs-task-definition.opentofu.click:7443',
-                            '/api/v1/auth/csrf-token'
-                        );
-                        csrfTokenFetchApi (
-                            'java-ecs-service.opentofu.click:8443',
-                            '/api/v1/auth/csrf-token'
-                        );
-                        csrfTokenFetchApi (
-                            'java-ecs-cluster.opentofu.click:9443',
-                            '/api/v1/auth/csrf-token'
-                        );
+                        
                     }
                 } else {
                     const data = await response1.json();
