@@ -496,15 +496,7 @@ const AwsDraftVersionPage: React.FC = () => {
 
                                                                             /** The section where the ID parameter changes depending on the selected tab */
 
-                                                                            tab === 'awsLbListenerRule' ? item.id
-                                                                            :
-                                                                            tab === 'awsInstance' ? item.instance_id
-                                                                            :
-                                                                            tab === 'awsEcsTaskDefinition' ? item.task_id
-                                                                            :
-                                                                            tab === 'awsEcsService' ? item.ecs_service_id
-                                                                            :
-                                                                            tab === 'awsEcsCluster' ? item.ecs_cluster_id
+                                                                            tab === 'awsVpc' ? item.vpc_id
                                                                             :
                                                                             ''
                                                                         })`
@@ -537,30 +529,8 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                                 /** Parameters that do not need to be exposed to the user */
                                                                                 
                                                                                 ...(
-                                                                                    tab === 'awsLbListenerRule' ? [
-                                                                                        'rule_arn',
-                                                                                        'listener_port',
-                                                                                        'listener_protocol'
-                                                                                    ]
-                                                                                    :
-                                                                                    tab === 'awsInstance' ? [
-                                                                                        'instance_arn',
-                                                                                        'instance_id'
-                                                                                    ]
-                                                                                    :
-                                                                                    tab === 'awsEcsTaskDefinition' ? [
-                                                                                        'task_id',
-                                                                                        'task_arn'
-                                                                                    ]
-                                                                                    :
-                                                                                    tab === 'awsEcsService' ? [
-                                                                                        'ecs_service_id',
-                                                                                        'ecs_service_arn'
-                                                                                    ]
-                                                                                    :
-                                                                                    tab === 'awsEcsCluster' ? [
-                                                                                        'ecs_cluster_id',
-                                                                                        'ecs_cluster_arn'
+                                                                                    tab === 'awsVpc' ? [
+                                                                                        'vpc_id'
                                                                                     ]
                                                                                     :
                                                                                     []

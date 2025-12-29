@@ -44,7 +44,7 @@ const AwsResourceStatePage: React.FC = () => {
     } = React.useContext(SearchContext);
 
     const { 
-        awsLbListenerRuleColumns
+        
     } = React.useContext(AwsColumnContext);
     
     const { 
@@ -210,7 +210,7 @@ const AwsResourceStatePage: React.FC = () => {
                             />
                         </div>
 
-                        {
+                        {/* {
                             tab === 'awsLbListenerRule' && (
                                 <table className="aws-resource-state-page-table">
                                     <thead>
@@ -309,7 +309,7 @@ const AwsResourceStatePage: React.FC = () => {
                                     </tbody>
                                 </table>
                             )
-                        }
+                        } */}
 
                         {/* 🔽 페이지네이션 UI */}
                         {

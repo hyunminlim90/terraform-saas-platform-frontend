@@ -26,7 +26,7 @@ import { AwsResourceFormSliderContext } from '../../context/AwsResourceFormSlide
 import { ControlledTextField } from '../../component/FormFields'
 import InfoDialog from '../../component/InfoDialog';
 
-const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultValues, registerGetValues, onRendered }: AwsCreateFormProps ) => {
+const AwsVpcCreateForm = React.memo(({ formId, onDelete, defaultValues, registerGetValues, onRendered }: AwsCreateFormProps ) => {
 
     const location = useLocation();
 
@@ -69,17 +69,17 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
 
     {/** Accordion IsOpen */}
     const [baseAccoIsOpen, setBaseAccoIsOpen]         = React.useState<boolean>(false);
-
-
-
+    const [networkAccoIsOpen, setNetworkAccoIsOpen] = React.useState<boolean>(false);
+    const [ipamAccoIsOpen, setIPAMAccoIsOpen] = React.useState<boolean>(false);
+    const [advancedAccoIsOpen, setAdvancedAccoIsOpen] = React.useState<boolean>(false);
 
     {/** Accordion Dom Ref */}
 
     const baseAccoRef     = React.useRef<HTMLDivElement>(null);
+    const networkAccoRef = React.useRef<HTMLDivElement>(null);
+    const ipamAccoRef = React.useRef<HTMLDivElement>(null);
+    const advancedAccoRef = React.useRef<HTMLDivElement>(null);
     
-
-
-
     const serializeFormData = (formData: any, mode: string) => {
         const isDuplicateMode = mode === 'duplicate';
 
@@ -102,7 +102,7 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
 
             /** Resource ID must be changed */
 
-            ...(location.pathname === '/aws/resource/create' && {task_id: `create-only-${uuidv4().replace(/-/g, "").substring(0, 17)}`}), 
+            ...(location.pathname === '/aws/resource/create' && {vpc_id: `create-only-${uuidv4().replace(/-/g, "").substring(0, 17)}`}), 
 
             /** Transform useFieldArray data and conditionally export values (default or actual values) */
 
@@ -162,7 +162,14 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
 
             /** Accepted types include: string, boolean, list, and object */
 
-            
+            assign_generated_ipv6_cidr_block: false,
+            cidr_block: '',
+            ipv4_ipam_pool_id: '',
+            ipv4_netmask_length: '',
+            ipv6_cidr_block: '',
+            ipv6_ipam_pool_id: '',
+            ipv6_netmask_length: '',
+            region: '',
 
             tags: {'': ''}
         };
@@ -364,6 +371,30 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                             >
                                 Default
                             </button>
+                            <button
+                                onClick={() => {  
+                                    setNetworkAccoIsOpen(true);
+                                    scrollTo(networkAccoRef);
+                                }}
+                            >
+                                Network
+                            </button>
+                            <button
+                                onClick={() => {  
+                                    setIPAMAccoIsOpen(true);
+                                    scrollTo(ipamAccoRef);
+                                }}
+                            >
+                                IPAM
+                            </button>
+                            <button
+                                onClick={() => {  
+                                    setAdvancedAccoIsOpen(true);
+                                    scrollTo(advancedAccoRef);
+                                }}
+                            >
+                                Advanced
+                            </button>
                             
 
 
@@ -374,6 +405,9 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                                     /** Sticky Side Menu Expand ALL Button */
 
                                     setBaseAccoIsOpen(true);
+                                    setNetworkAccoIsOpen(true);
+                                    setIPAMAccoIsOpen(true);
+                                    setAdvancedAccoIsOpen(true);
                                     
                                 }}
                             >
@@ -385,6 +419,9 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                                     /** Sticky Side Menu Collapse ALL Button */
 
                                     setBaseAccoIsOpen(false);
+                                    setNetworkAccoIsOpen(false);
+                                    setIPAMAccoIsOpen(false);
+                                    setAdvancedAccoIsOpen(false);
                                     
                                 }}
                             >
@@ -411,11 +448,11 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
 
             {/** Document the arguments that cannot be retrieved in the guidance */}
 
-            {/* {
+            {
                 isPopupOpen && 
 
                     <InfoDialog
-                        title="Notice: ECS Task Definition"
+                        title="Notice: VPC"
                         description={
                             <>
                                 The following arguments are not supported by the Describe API.<br />
@@ -424,18 +461,27 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                         }
                     >
                         <h3 style={{ fontSize: "14px", color: "#333", fontFamily: "Verdana", marginBottom: "8px" }}>
-                            {{___아코디언명___}} Settings
+                            Network Settings
                         </h3>
                         <ul style={{ paddingLeft: "20px", marginBottom: "30px", fontSize: "14px", color: "#444", fontFamily: "Verdana" }}>
-                            <li>{{___파라미터명___}}</li>
+                            <li>assign_generated_ipv6_cidr_block</li>
+                            <li>ipv6_netmask_length</li>
                         </ul>
-                        
+
+                        <h3 style={{ fontSize: "14px", color: "#333", fontFamily: "Verdana", marginBottom: "8px" }}>
+                            IPAM Settings
+                        </h3>
+                        <ul style={{ paddingLeft: "20px", marginBottom: "30px", fontSize: "14px", color: "#444", fontFamily: "Verdana" }}>
+                            <li>ipv4_ipam_pool_id</li>
+                            <li>ipv4_netmask_length</li>
+                        </ul>
+
                         <p style={{ fontSize: "13px", color: "#555", fontFamily: "Verdana", marginTop:"40px", marginBottom: "20px" }}>
                             Ensure that unintended issues do not occur ✅
                         </p>
 
                     </InfoDialog>
-            } */}
+            }
 
             <form onSubmit={handleSubmit(handleFormSubmit, handleFormInvalid)} className="aws-resource-create-page-accordion-wrapper">
 
@@ -450,6 +496,38 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                     </AccordionSummary>
 
                     <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+
+                        <Tooltip title="The CIDR block can be explicitly defined or derived from an IPAM pool using ipv4_netmask_length." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    cidr_block
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
+                            
+                        <ControlledTextField
+                            name='cidr_block'
+                            // label='required'
+                            label='optional'
+                            control={control}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }}
+                            helperText="Specifies the IPv4 CIDR block for the VPC."
+                            idPrefix={formId.toString()}
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    marginBottom: '10px',
+                                    // marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
 
                         <Tooltip title="Defaults to the Region set in the provider configuration." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                             <Box display="flex" alignItems="center">
@@ -633,11 +711,297 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                     </AccordionDetails>
                 </Accordion>
 
+                <Accordion expanded={networkAccoIsOpen} onChange={() => setNetworkAccoIsOpen((prev) => !prev)} ref={networkAccoRef}>
+                                                    
+                    <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
+                        <Box sx={{ width: '100%', textAlign: 'center' }}>
+                            <Typography sx={{ fontWeight: 'bold' }}>Network Settings</Typography>
+                        </Box>
+                    </AccordionSummary>
+
+                    <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+
+                        <Tooltip title="The IP address range and CIDR block size cannot be customized, the default value is false, and this option conflicts with ipv6_ipam_pool_id." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    assign_generated_ipv6_cidr_block
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
+                            
+                        <ControlledTextField
+                            name='assign_generated_ipv6_cidr_block'
+                            // label='required'
+                            label='optional'
+                            control={control}
+                            helperText="Requests an Amazon-provided IPv6 CIDR block with a fixed /56 prefix length for the VPC."
+                            type='switch'
+                            idPrefix={formId.toString()}
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    marginBottom: '10px',
+                                    // marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
+
+                        <Tooltip title="The CIDR block may be explicitly defined or derived from an IPAM pool using ipv6_netmask_length." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    ipv6_cidr_block
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
+                            
+                        <ControlledTextField
+                            name='ipv6_cidr_block'
+                            // label='required'
+                            label='optional'
+                            control={control}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }}
+                            helperText="Specifies the IPv6 CIDR block to be assigned to the VPC."
+                            idPrefix={formId.toString()}
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    marginBottom: '10px',
+                                    // marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
+
+                        <Tooltip title="This parameter can be omitted if the IPAM pool has an allocation_default_netmask_length set, with valid values ranging from 44 to 60 in increments of 4." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    ipv6_netmask_length
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
+                            
+                        <ControlledTextField
+                            name='ipv6_netmask_length'
+                            // label='required'
+                            label='optional'
+                            control={control}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }}
+                            helperText="Specifies the netmask length to request from the IPAM pool and conflicts with ipv6_cidr_block."
+                            idPrefix={formId.toString()}
+                            type="number"
+                            htmlInputProps={{ 
+                                min: 0, 
+                                max: 60,
+                                onWheel: (e) => e.currentTarget.blur(),
+                                onKeyDown: (e) => {
+                                    if (['-', 'e', '+'].includes(e.key)) {
+                                        e.preventDefault();
+                                    }
+                                    if (e.key === 'Enter' || e.key === 'Escape') {
+                                        e.preventDefault();
+                                        (e.target as HTMLInputElement).blur();
+                                    }
+                                }
+                            }}
+                            rules={{
+                                min: {
+                                    value: 0,
+                                    message: 'The minimum value is 0.',
+                                },
+                                max: {
+                                    value: 60,
+                                    message: 'The maximum value is 60 bits.'
+                                }
+                            }}
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    // marginBottom: '10px',
+                                    marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
+
+                        {/* form-end-network */}
+                        
+                    </AccordionDetails>
+                </Accordion>
+
+                <Accordion expanded={ipamAccoIsOpen} onChange={() => setIPAMAccoIsOpen((prev) => !prev)} ref={ipamAccoRef}>
+                                                    
+                    <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
+                        <Box sx={{ width: '100%', textAlign: 'center' }}>
+                            <Typography sx={{ fontWeight: 'bold' }}>IPAM Settings</Typography>
+                        </Box>
+                    </AccordionSummary>
+
+                    <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+
+                        <Tooltip title="IPAM automates IP address management workflows, including assignment, tracking, troubleshooting, and auditing, and enables monitoring of IP address usage across AWS Regions and accounts within an organization." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    ipv4_ipam_pool_id
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
+                            
+                        <ControlledTextField
+                            name='ipv4_ipam_pool_id'
+                            // label='required'
+                            label='optional'
+                            control={control}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }}
+                            helperText="Specifies the ID of the IPv4 IPAM pool from which the VPC CIDR block will be allocated."
+                            idPrefix={formId.toString()}
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    marginBottom: '10px',
+                                    // marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
+
+                        <Tooltip title="This parameter requires an ipv4_ipam_pool_id to be specified." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    ipv4_netmask_length
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
+                            
+                        <ControlledTextField
+                            name='ipv4_netmask_length'
+                            // label='required'
+                            label='optional'
+                            control={control}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }}
+                            helperText="Specifies the netmask length of the IPv4 CIDR block to be allocated to the VPC."
+                            idPrefix={formId.toString()}
+                            type="number"
+                            htmlInputProps={{ 
+                                min: 0, 
+                                max: 28,
+                                onWheel: (e) => e.currentTarget.blur(),
+                                onKeyDown: (e) => {
+                                    if (['-', 'e', '+'].includes(e.key)) {
+                                        e.preventDefault();
+                                    }
+                                    if (e.key === 'Enter' || e.key === 'Escape') {
+                                        e.preventDefault();
+                                        (e.target as HTMLInputElement).blur();
+                                    }
+                                }
+                            }}
+                            rules={{
+                                min: {
+                                    value: 0,
+                                    message: 'The minimum value is 0.',
+                                },
+                                max: {
+                                    value: 28,
+                                    message: 'The maximum value is 28 CIDR Prefix Length.'
+                                }
+                            }}
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    marginBottom: '10px',
+                                    // marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
+
+                        <Tooltip title="This parameter cannot be used together with assign_generated_ipv6_cidr_block." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    ipv6_ipam_pool_id
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
+                            
+                        <ControlledTextField
+                            name='ipv6_ipam_pool_id'
+                            // label='required'
+                            label='optional'
+                            control={control}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }}
+                            helperText="Specifies the IPAM pool ID to be used for allocating an IPv6 CIDR block for the VPC."
+                            idPrefix={formId.toString()}
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    // marginBottom: '10px',
+                                    marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
+
+                        {/* form-end-ipam */}
+                        
+                    </AccordionDetails>
+                </Accordion>
+
+                {/* <Accordion expanded={advancedAccoIsOpen} onChange={() => setAdvancedAccoIsOpen((prev) => !prev)} ref={advancedAccoRef}>
+                                                    
+                    <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
+                        <Box sx={{ width: '100%', textAlign: 'center' }}>
+                            <Typography sx={{ fontWeight: 'bold' }}>Advanced Settings</Typography>
+                        </Box>
+                    </AccordionSummary>
+
+                    <AccordionDetails sx={{ display: 'grid', gap: '20px' }}> */}
+
+
+
+
+
+                        {/* form-end-advanced */}
+                        
+                    {/* </AccordionDetails>
+                </Accordion> */}
+
                 {/*
                  
                     파라미터 스펙
-
                     
+
 
                     아코디언 목록
 
@@ -654,4 +1018,4 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
     return prevProps.formId === nextProps.formId;
 });
 
-export default AwsEcsTaskDefinitionCreateForm;
+export default AwsVpcCreateForm;

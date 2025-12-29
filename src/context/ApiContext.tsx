@@ -936,7 +936,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                             '/api/v1/auth/csrf-token'
                         );
                         csrfTokenFetchApi (
-                            'java-vpc.opentofu.click:6000',
+                            'java-vpc.opentofu.click:1024',
                             '/api/v1/auth/csrf-token'
                         );
                         

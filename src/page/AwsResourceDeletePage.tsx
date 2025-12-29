@@ -101,11 +101,7 @@ const AwsResourceDeletePage: React.FC = () => {
     /** Declaration using module_id based on the selected tab */
 
     const tabIdMap: Record<string, string> = {
-        awsLbListenerRule: 'id',
-        awsInstance: 'instance_id',
-        awsEcsTaskDefinition: 'task_id',
-        awsEcsService: 'ecs_service_id',
-        awsEcsCluster: 'ecs_cluster_id'
+        awsVpc: 'vpc_id'
     };
 
     const deleteResourceItem = (item: Record<string, any>) => {
@@ -290,46 +286,15 @@ const AwsResourceDeletePage: React.FC = () => {
                                                         {/** 삭제 대상 리소스 목록 랜더링부 */}
 
                                                         {
-                                                            tab === 'awsLbListenerRule' ? (
+                                                            tab === 'awsVpc' && (
                                                                 <>
-                                                                    <td>{String(filteredResourceItems.findIndex(i => i.id === item.id) + 1).padStart(3, '0')}</td>
+                                                                    <td>{String(filteredResourceItems.findIndex(i => i.vpc_id === item.vpc_id) + 1).padStart(3, '0')}</td>
                                                                     <td>{item.tags?.Name || ''}</td>
-                                                                    <td>로드밸런서: {item.listener_arn?.split("/")[2] || ''} 리스너: {item.listener_arn?.split("/").pop() || ''} 규칙: {item.id || ''}</td>
-                                                                </>
-                                                            )
-                                                            :
-                                                            tab === 'awsInstance' ? (
-                                                                <>
-                                                                    <td>{String(filteredResourceItems.findIndex(i => i.instance_id === item.instance_id) + 1).padStart(3, '0')}</td>
-                                                                    <td>{item.tags?.Name || ''}</td>
-                                                                    <td>id: {item.instance_id || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ip: {item.private_ip || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;type: {item.instance_type || ''}</td>
-                                                                </>
-                                                            )
-                                                            :
-                                                            tab === 'awsEcsTaskDefinition' ? (
-                                                                <>
-                                                                    <td>{String(filteredResourceItems.findIndex(i => i.task_id === item.task_id) + 1).padStart(3, '0')}</td>
-                                                                    <td>{item.tags?.Name || ''}</td>
-                                                                    <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td>
-                                                                </>
-                                                            )
-                                                            :
-                                                            tab === 'awsEcsService' ? (
-                                                                <>
-                                                                    <td>{String(filteredResourceItems.findIndex(i => i.ecs_service_id === item.ecs_service_id) + 1).padStart(3, '0')}</td>
-                                                                    <td>{item.tags?.Name || ''}</td>
-                                                                    <td>cluster: {item.ecs_cluster || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;service name: {item.ecs_service_name || ''}</td>
-                                                                </>
-                                                            )
-                                                            :
-                                                            tab === 'awsEcsCluster' && (
-                                                                <>
-                                                                    <td>{String(filteredResourceItems.findIndex(i => i.ecs_cluster_id === item.ecs_cluster_id) + 1).padStart(3, '0')}</td>
-                                                                    <td>{item.tags?.Name || ''}</td>
-                                                                    <td>cluster name: {item.ecs_cluster_name || ''}</td>
+                                                                    <td>ID: {item.vpc_id || ''}</td>
                                                                     {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                 </>
                                                             )
+
                                                         }
                                                         
                                                         <td>
@@ -419,38 +384,10 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                 {/** 삭제 예정 리소스 목록 랜더링부 */}
 
                                                                 {
-                                                                    tab === 'awsLbListenerRule' ? (
+                                                                    tab === 'awsVpc' && (
                                                                         <>
                                                                             <td>{item.tags?.Name || ''}</td>
-                                                                            <td>로드밸런서: {item.listener_arn?.split("/")[2] || ''} 리스너: {item.listener_arn?.split("/").pop() || ''} 규칙: {item.id || ''}</td>
-                                                                        </>
-                                                                    )
-                                                                    :
-                                                                    tab === 'awsInstance' ? (
-                                                                        <>
-                                                                            <td>{item.tags?.Name || ''}</td>
-                                                                            <td>id: {item.instance_id || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ip: {item.private_ip || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;type: {item.instance_type || ''}</td>
-                                                                        </>
-                                                                    )
-                                                                    :
-                                                                    tab === 'awsEcsTaskDefinition' ? (
-                                                                        <>
-                                                                            <td>{item.tags?.Name || ''}</td>
-                                                                            <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td>
-                                                                        </>
-                                                                    )
-                                                                    :
-                                                                    tab === 'awsEcsService' ? (
-                                                                        <>
-                                                                            <td>{item.tags?.Name || ''}</td>
-                                                                            <td>cluster: {item.ecs_cluster || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;service name: {item.ecs_service_name || ''}</td>
-                                                                        </>
-                                                                    )
-                                                                    :
-                                                                    tab === 'awsEcsCluster' && (
-                                                                        <>
-                                                                            <td>{item.tags?.Name || ''}</td>
-                                                                            <td>cluster name: {item.ecs_cluster_name || ''}</td>
+                                                                            <td>ID: {item.vpc_id || ''}</td>
                                                                             {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                         </>
                                                                     )

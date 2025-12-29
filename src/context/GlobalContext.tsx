@@ -166,7 +166,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                 '/api/v1/auth/csrf-token'
             );
             csrfTokenFetchApi (
-                'java-vpc.opentofu.click:6000',
+                'java-vpc.opentofu.click:1024',
                 '/api/v1/auth/csrf-token'
             );
         } 
@@ -181,7 +181,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             '/api/v1/auth/csrf-token'
         );
         csrfTokenFetchApi (
-            'java-vpc.opentofu.click:6000',
+            'java-vpc.opentofu.click:1024',
             '/api/v1/auth/csrf-token'
         );
 
@@ -249,7 +249,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
 
             case 'awsVpc':
                 return {
-                    fetchDomain: 'java-vpc.opentofu.click:6000',
+                    fetchDomain: 'java-vpc.opentofu.click:1024',
                     fetchUrl: 'aws_vpc',
                     csrf: awsCloudVpcCsrfToken
                 };
@@ -413,7 +413,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                         case 'java-sts.opentofu.click:2443':
                             setAwsCloudStsCsrfToken(csrfToken);
                             return;
-                        case 'java-vpc.opentofu.click:6000':
+                        case 'java-vpc.opentofu.click:1024':
                             setAwsCloudVpcCsrfToken(csrfToken);
                             return;
 
