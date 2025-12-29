@@ -9,11 +9,9 @@ import { AwsResourceFormSliderContext } from '../context/AwsResourceFormSliderCo
 
 /** CreateForm 컴포넌트 임포트 */
 
-import AwsLbListenerRuleCreateForm from '../aws/aws_lb_listener_rule/AwsLbListenerRuleCreateForm';
-import AwsInstanceCreateForm from '../aws/aws_instance/AwsInstanceCreateForm';
-import AwsEcsTaskDefinitionCreateForm from '../aws/aws_ecs_task_definition/AwsEcsTaskDefinitionCreateForm';
-import AwsEcsServiceCreateForm from '../aws/aws_ecs_service/AwsEcsServiceCreateForm';
-import AwsEcsClusterCreateForm from '../aws/aws_ecs_cluster/AwsEcsClusterCreateForm';
+import AwsVpcCreateForm from '../aws/aws_vpc/AwsVpcCreateForm';
+
+
 
 const AwsResourceFormSlider: React.FC = () => {
 
@@ -63,72 +61,8 @@ const AwsResourceFormSlider: React.FC = () => {
 
                             /** CreateForm 컴포넌트 삼항 연산자 추가 */
 
-                            tab === 'awsLbListenerRule' ? (
-                                <AwsLbListenerRuleCreateForm
-                                    formId={key}
-                                    onDelete={() => handleDelete(key)}
-                                    defaultValues={formDefaultValuesMap?.[key]}
-                                    registerGetValues={(getFormValues) => {
-                                        if (getFormValuesRef.current) {
-                                            getFormValuesRef.current[key] = getFormValues;
-                                        } else {
-                                            console.error('There is no input value for the resource creation form.');
-                                        }
-                                    }}
-                                    onRendered={handleFormRendered}
-                                />
-                            )
-                            :
-                            tab === 'awsInstance' ? (
-                                <AwsInstanceCreateForm
-                                    formId={key}
-                                    onDelete={() => handleDelete(key)}
-                                    defaultValues={formDefaultValuesMap?.[key]}
-                                    registerGetValues={(getFormValues) => {
-                                        if (getFormValuesRef.current) {
-                                            getFormValuesRef.current[key] = getFormValues;
-                                        } else {
-                                            console.error('There is no input value for the resource creation form.');
-                                        }
-                                    }}
-                                    onRendered={handleFormRendered}
-                                />
-                            )
-                            :
-                            tab === 'awsEcsTaskDefinition' ? (
-                                <AwsEcsTaskDefinitionCreateForm
-                                    formId={key}
-                                    onDelete={() => handleDelete(key)}
-                                    defaultValues={formDefaultValuesMap?.[key]}
-                                    registerGetValues={(getFormValues) => {
-                                        if (getFormValuesRef.current) {
-                                            getFormValuesRef.current[key] = getFormValues;
-                                        } else {
-                                            console.error('There is no input value for the resource creation form.');
-                                        }
-                                    }}
-                                    onRendered={handleFormRendered}
-                                />
-                            )
-                            :
-                            tab === 'awsEcsService' ? (
-                                <AwsEcsServiceCreateForm
-                                    formId={key}
-                                    onDelete={() => handleDelete(key)}
-                                    defaultValues={formDefaultValuesMap?.[key]}
-                                    registerGetValues={(getFormValues) => {
-                                        if (getFormValuesRef.current) {
-                                            getFormValuesRef.current[key] = getFormValues;
-                                        } else {
-                                            console.error('There is no input value for the resource creation form.');
-                                        }
-                                    }}
-                                    onRendered={handleFormRendered}
-                                />
-                            )
-                            :
-                            tab === 'awsEcsCluster' && (
-                                <AwsEcsClusterCreateForm
+                            tab === 'awsVpc' && (
+                                <AwsVpcCreateForm
                                     formId={key}
                                     onDelete={() => handleDelete(key)}
                                     defaultValues={formDefaultValuesMap?.[key]}

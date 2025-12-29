@@ -97,37 +97,11 @@ export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSlide
             /** Initialize module_id and creation-related parameters when duplicating a slide in createForm. */
 
             ...(
-                tab === 'awsInstance' ? { 
-                    instance_id: createOnlyValue,
-                    
-                    private_ip: '',
-                    ipv6_addresses: Array(ipv6_addresses.length).fill(''),
-                    network_interface_id: Array(network_interface_id.length).fill(''),
-                    secondary_private_ips: Array(secondary_private_ips.length).fill(''),
 
-                    root_iops: root_volume_type === 'gp2' ? '' : root_iops,
-                    root_throughput: root_volume_type === 'gp2' ? '' : root_throughput,
+                tab === 'awsVpc' && {
+                    vpc_id: createOnlyValue,
+                }
 
-                    ebs_iops: ebs_volume_type.map((type: string, idx: number) => {
-                        return type === 'gp2' ? '' : (ebs_iops[idx] ?? '')
-                    }),
-                    ebs_throughput: ebs_volume_type.map((type: string, idx: number) => {
-                        return type === 'gp2' ? '' : (ebs_throughput[idx] ?? '')
-                    })
-                }
-                :
-                tab === 'awsEcsTaskDefinition' ? {
-                    task_id: createOnlyValue,
-                }
-                :
-                tab === 'awsEcsService' ? {
-                    ecs_service_id: createOnlyValue,
-                    iam_role: ''
-                }
-                :
-                tab === 'awsEcsCluster' && {
-                    ecs_cluster_id: createOnlyValue,
-                }
             )
         };
         

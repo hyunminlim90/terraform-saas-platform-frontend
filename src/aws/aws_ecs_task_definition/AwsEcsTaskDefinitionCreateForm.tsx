@@ -1132,6 +1132,9 @@ const AwsEcsTaskDefinitionCreateForm = React.memo(({ formId, onDelete, defaultVa
                             :
                             <Box></Box>
                         }
+
+                        {/* form-end-default */}
+
                     </AccordionDetails>
                 </Accordion>
 

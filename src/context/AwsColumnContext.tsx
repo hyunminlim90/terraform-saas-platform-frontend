@@ -3,11 +3,7 @@ import React from 'react';
 import { AwsColumnProviderProps, AwsColumnContextType } from '../types/context/AwsColumnContext'
 
 export const AwsColumnContext = React.createContext<AwsColumnContextType>({
-    awsLbListenerRuleColumns: [],
-    awsInstanceColumns: [],
-    awsEcsTaskDefinitionColumns: [],
-    awsEcsServiceColumns: [],
-    awsEcsClusterColumns: []
+    awsVpcColumns: []
 });
 
 export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
@@ -309,14 +305,23 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
         'tags'
     ];
 
+    const awsVpcColumns = [
+        'name',
+        'assign_generated_ipv6_cidr_block',
+        'cidr_block',
+        'ipv4_ipam_pool_id',
+        'ipv4_netmask_length',
+        'ipv6_cidr_block',
+        'ipv6_ipam_pool_id',
+        'ipv6_netmask_length',
+        'region',
+        'tags'
+    ];
+
     // console.log("AwsColumnContext 렌더링됨");
     return (
         <AwsColumnContext.Provider value={{
-            awsLbListenerRuleColumns,
-            awsInstanceColumns,
-            awsEcsTaskDefinitionColumns,
-            awsEcsServiceColumns,
-            awsEcsClusterColumns
+            awsVpcColumns
         }}> 
             {children} 
         </AwsColumnContext.Provider>
