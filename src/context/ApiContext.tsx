@@ -578,7 +578,8 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 ]);
                 if (response1.ok) {
                     const data = await response1.json();
-                    console.log('data: ', data)
+                    console.log('data: ', data.result)
+                    console.log('tab: ', tab)
                     setResource({ [tab]: data.result });
                     toast.success(`data has been successfully loaded.`, toastOptions.message);
                 } else {

@@ -226,7 +226,17 @@ const AwsVpcCreateForm = React.memo(({ formId, onDelete, defaultValues, register
 
     /** Declaration of conditional validation fields for interdependent parameters: ConditionalFields (Logic) */
 
+    const cidrBlockIpv4IpamPoolIdConditionalFields = (formData: any) => {
 
+        if (formData.cidr_block.trim() === '' && formData.ipv4_ipam_pool_id.trim() === '') {
+            return [
+                { field: '', name: 'cidr_block', type: 'manual', message: 'One of cidr_block, ipv4_ipam_pool_id must be specified.', accoSetter: setBaseAccoIsOpen },
+                { field: '', name: 'ipv4_ipam_pool_id', type: 'manual', message: 'One of cidr_block, ipv4_ipam_pool_id must be specified.', accoSetter: setIPAMAccoIsOpen }
+            ]
+        }
+        return [];
+    }
+    
     React.useEffect(() => {
         if (registerGetValues) {
             registerGetValues(() => {
@@ -261,7 +271,7 @@ const AwsVpcCreateForm = React.memo(({ formId, onDelete, defaultValues, register
                 
 
                 /** Declaration of conditional validation fields for interdependent parameters: ConditionalFields (Configuration) */
-
+                ...cidrBlockIpv4IpamPoolIdConditionalFields(formData),
 
                 ...tagsConditionalFields(formData)
             ],
