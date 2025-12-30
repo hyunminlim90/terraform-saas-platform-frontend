@@ -448,6 +448,14 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
         resource: Record<string, any> | null
     ) => {
         try {
+
+            console.log("matchedToken: ", matchedToken)
+            console.log("regionCode: ", regionCode)
+            console.log("authUserIndex: ", authUserIndex)
+            console.log("tab: ", tab)
+            console.log("resourceSaveName: ", resourceSaveName)
+            console.log("resource: ", resource)
+
             await saveResourceTask1 (
                 matchedToken,
                 regionCode,
