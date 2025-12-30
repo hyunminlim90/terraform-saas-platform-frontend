@@ -209,7 +209,7 @@ const Nav: React.FC = () => {
             if (response.ok) {
                 return response.json()
                 .then((data) => {
-                    toast.success('다음에 또 만나요!', toastOptions.message);
+                    toast.success('You have been logged out. Thank you for using our service!', toastOptions.message);
                     navigate("/login"); 
                 })
             } else if (response.status === 401) {

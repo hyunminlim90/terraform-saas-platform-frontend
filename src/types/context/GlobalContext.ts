@@ -103,15 +103,15 @@ export type GlobalContextType = {
 };
 
 export interface Token {
-    accountId: string;
+    account_id: string;
     alias: string;
-    authEmailId: string;
-    awsAccessKey: string;
-    awsSecretAccessKey: string;
-    awsSessionToken: string;
-    createdAt: string;
-    roleName: string;
-    updatedAt: string;
+    auth_email_id: string;
+    aws_access_key: string;
+    aws_secret_access_key: string;
+    aws_session_token: string;
+    created_at: string;
+    role_name: string;
+    updated_at: string;
 }
 
 export type ApiConfig = {

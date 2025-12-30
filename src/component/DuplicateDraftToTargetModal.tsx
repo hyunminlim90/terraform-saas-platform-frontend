@@ -84,7 +84,7 @@ const DuplicateDraftToTargetModal: React.FC = () => {
             return;
         }
 
-        const matchedToken = tokens.find((token) => { return token.accountId === selectedDuplicateAccount } );
+        const matchedToken = tokens.find((token) => { return token.account_id === selectedDuplicateAccount } );
     
         if (!matchedToken) {
             toast.error("No authentication token was found for the selected account. Please try again.", toastOptions.message);

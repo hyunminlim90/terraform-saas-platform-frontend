@@ -48,7 +48,7 @@ export const TofuExecutorProvider = ({ children }: TofuExecutorProviderProps) =>
             return;
         }
     
-        const matchedToken = tokens.find((token) => { return token.accountId === selectedAccount } );
+        const matchedToken = tokens.find((token) => { return token.account_id === selectedAccount } );
     
         if (!matchedToken) {
             toast.error("No credential tokens are available for the selected account. Please try again.", toastOptions.message);

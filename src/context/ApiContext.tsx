@@ -228,6 +228,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 ]);
                 if (response1.ok) {
                     const data = response1.json()
+                    console.log('data: ', data)
                     toast.success(`[${tab}]   ›   ${resourceSaveName} version deleted successfully.`, toastOptions.message);
                 } else {
                     const data = response1.json()
@@ -301,6 +302,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
 
                 if (response1.ok) {
                     const data = await response1.json();
+                    console.log('data: ', data)
                     emitterUniqueIdRef.current = data.result;                    
                     if (emitterUniqueIdRef.current) {
                         connectStream(config.fetchDomain, emitterUniqueIdRef.current);
@@ -328,6 +330,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
 
                 if (response2.ok) {
                     const data = await response2.json();
+                    console.log('data: ', data)
                 } else {
                     const data = await response2.json();
                     console.log(data);
@@ -398,6 +401,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 ]);
                 if (response1.ok) {
                     const data = await response1.json()
+                    console.log('data: ', data)
                     const groupedByResourceSaveName = data.result.reduce((acc: any, item:any) => {
                         const key = item.resource_save_name;
                     
@@ -491,6 +495,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 ]);
                 if (response1.ok) {
                     const data = await response1.json()
+                    console.log('data: ', data)
                     setShowSaveModal(false);
                     toast.success(`Data has been successfully saved.`, toastOptions.message);
                 } else {
@@ -565,6 +570,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 ]);
                 if (response1.ok) {
                     const data = await response1.json();
+                    console.log('data: ', data)
                     setResource({ [tab]: data.result });
                     toast.success(`data has been successfully loaded.`, toastOptions.message);
                 } else {
@@ -701,15 +707,15 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                         'X-XSRF-TOKEN': awsCloudStsCsrfToken
                     },
                     body: JSON.stringify({
-                        "account_id": token.accountId,
+                        "account_id": token.account_id,
                         "alias": token.alias,
-                        "role_name": token.roleName,
-                        "auth_email_id": token.authEmailId,
-                        "aws_access_key": token.awsAccessKey,
-                        "aws_secret_accessKey": token.awsSecretAccessKey,
-                        "aws_session_token": token.awsSessionToken,
-                        "created_at": token.createdAt,
-                        "updated_at": token.updatedAt
+                        "role_name": token.role_name,
+                        "auth_email_id": token.auth_email_id,
+                        "aws_access_key": token.aws_access_key,
+                        "aws_secret_accessKey": token.aws_secret_access_key,
+                        "aws_session_token": token.aws_session_token,
+                        "created_at": token.created_at,
+                        "updated_at": token.updated_at
                     }),
                     credentials: 'include'
                 });
@@ -917,6 +923,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 ]);
                 if (response1.ok) {
                     const data = await response1.json();
+                    console.log('data: ', data)
                     if (data.isLoggedIn) {
                         authUserIndexRef.current = data.userIndex;
                         authSetEmail(data.email);
@@ -943,6 +950,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     }
                 } else {
                     const data = await response1.json();
+                    console.log('data: ', data)
                     if (!data.isEmail) {
                         toast.error(`이메일이 존재하지 않습니다. 다시 시도해 주세요.`, toastOptions.message);
                     } else if (!data.isPassword) {
@@ -1008,10 +1016,12 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 if (response1.ok) {
                     setEmailCodeTimerActive(true)
                     const data = await response1.json();
+                    console.log('data: ', data)
                     setEmailVerificationCode(data.validationCode);
                     toast.success(`인증 메일을 ${email} 주소로 전송했습니다!`, toastOptions.message);
                 } else if (response1.status === 500) {
                     const data = await response1.json();
+                    console.log('data: ', data)
                     toast.error("다시 시도해주세요. 이메일 형식이 올바르지 않습니다.", toastOptions.message);
                 } else {
                     toast.error("다시 시도해주세요. 인증 코드를 재전송 해주세요.", toastOptions.message);
@@ -1078,6 +1088,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 ]);
                 if (response1.ok) {
                     const data = await response1.json();
+                    console.log('data: ', data)
                     if (data.isRegistered) {
                         toast.success(`🎉 ${email.split('@')[0]} 님, 회원가입이 완료되었습니다!`, toastOptions.message);
                         navigate('/login');
@@ -1085,6 +1096,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     }
                 } else {
                     const data = await response1.json();
+                    console.log('data: ', data)
                     if (data.isEmail) {
                         toast.error(`회원가입에 실패했습니다. 다시 시도해 주세요.`, toastOptions.message);
                     }

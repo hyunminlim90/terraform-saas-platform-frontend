@@ -130,13 +130,13 @@ const StsTokenListPage: React.FC = () => {
                                 {tokens.map((token, index) => (
                                     <tr key={index}>
                                         <td>{String(index + 1).padStart(3, '0')}</td>
-                                        <td>{token.accountId.split(",")[0]}</td>
+                                        <td>{token.account_id.split(",")[0]}</td>
                                         <td>{token.alias}</td>
-                                        <td>{token.roleName}</td>
+                                        <td>{token.role_name}</td>
 
                                         <td>
                                             {
-                                                new Date(token.createdAt).toLocaleString(undefined, {
+                                                new Date(token.created_at).toLocaleString(undefined, {
                                                     year: 'numeric',
                                                     month: 'numeric',
                                                     day: 'numeric',
@@ -148,7 +148,7 @@ const StsTokenListPage: React.FC = () => {
                                         </td>
                                         <td>
                                             {
-                                                new Date(token.updatedAt).toLocaleString(undefined, {
+                                                new Date(token.updated_at).toLocaleString(undefined, {
                                                     year: 'numeric',
                                                     month: 'numeric',
                                                     day: 'numeric',
@@ -161,7 +161,7 @@ const StsTokenListPage: React.FC = () => {
                                         <td>
                                             <button 
                                                 className="sts-token-list-delete-btn"
-                                                onClick={() => {handleTokenDelete(token.accountId);}}
+                                                onClick={() => {handleTokenDelete(token.account_id);}}
                                             >
                                                 Delete
                                             </button>

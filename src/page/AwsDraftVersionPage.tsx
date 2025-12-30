@@ -156,7 +156,7 @@ const AwsDraftVersionPage: React.FC = () => {
             return;
         }
 
-        const matchedToken = tokens.find((token) => { return token.accountId === selectedAccount } );
+        const matchedToken = tokens.find((token) => { return token.account_id === selectedAccount } );
     
         if (!matchedToken) {
             toast.error("선택된 계정에 대한 자격 증명 토큰이 없습니다. 다시 시도해 주세요.", toastOptions.message);
