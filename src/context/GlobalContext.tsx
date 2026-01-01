@@ -33,16 +33,7 @@ export const GlobalContext = React.createContext<GlobalContextType>({
     awsCloudVpcCsrfToken: '',
     setAwsCloudVpcCsrfToken: () => {},
 
-    awsCloudLbListenerRuleCsrfToken: '',
-    setAwsCloudLbListenerRuleCsrfToken: () => {},
-    awsCloudInstanceCsrfToken: '',
-    setAwsCloudInstanceCsrfToken: () => {},
-    awsCloudEcsTaskDefinitionCsrfToken: '',
-    setAwsCloudEcsTaskDefinitionCsrfToken: () => {},
-    awsCloudEcsServiceCsrfToken: '',
-    setAwsCloudEcsServiceCsrfToken: () => {},
-    awsCloudEcsClusterCsrfToken: '',
-    setAwsCloudEcsClusterCsrfToken: () => {},
+    
 
     startTokenExpirationTimer: (expiresIn: number) => {},
 
@@ -125,12 +116,6 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
 
     const [awsCloudStsCsrfToken, setAwsCloudStsCsrfToken] = React.useState<string>('');
     const [awsCloudVpcCsrfToken, setAwsCloudVpcCsrfToken] = React.useState<string>('');
-
-    const [awsCloudLbListenerRuleCsrfToken, setAwsCloudLbListenerRuleCsrfToken]       = React.useState<string>('');
-    const [awsCloudInstanceCsrfToken, setAwsCloudInstanceCsrfToken]                   = React.useState<string>('');
-    const [awsCloudEcsTaskDefinitionCsrfToken, setAwsCloudEcsTaskDefinitionCsrfToken] = React.useState<string>('');
-    const [awsCloudEcsServiceCsrfToken, setAwsCloudEcsServiceCsrfToken]               = React.useState<string>('');
-    const [awsCloudEcsClusterCsrfToken, setAwsCloudEcsClusterCsrfToken]               = React.useState<string>('');
 
     const [resource, setResource]                         = React.useState<Record<string, any> | null>(null);
     const [resourcesToDelete, setResourcesToDelete]       = React.useState<Record<string, any>[] | null>(null);
@@ -463,17 +448,6 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             setAwsCloudVpcCsrfToken,
 
 
-
-            awsCloudLbListenerRuleCsrfToken,
-            setAwsCloudLbListenerRuleCsrfToken,
-            awsCloudInstanceCsrfToken,
-            setAwsCloudInstanceCsrfToken,
-            awsCloudEcsTaskDefinitionCsrfToken,
-            setAwsCloudEcsTaskDefinitionCsrfToken,
-            awsCloudEcsServiceCsrfToken,
-            setAwsCloudEcsServiceCsrfToken,
-            awsCloudEcsClusterCsrfToken,
-            setAwsCloudEcsClusterCsrfToken,
 
             startTokenExpirationTimer,
 

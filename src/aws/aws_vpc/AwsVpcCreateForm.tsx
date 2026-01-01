@@ -164,9 +164,14 @@ const AwsVpcCreateForm = React.memo(({ formId, onDelete, defaultValues, register
 
             assign_generated_ipv6_cidr_block: false,
             cidr_block: '',
+            enable_dns_hostnames: false,
+            enable_dns_support: false,
+            enable_network_address_usage_metrics: false,
+            instance_tenancy: '',
             ipv4_ipam_pool_id: '',
             ipv4_netmask_length: '',
             ipv6_cidr_block: '',
+            ipv6_cidr_block_network_border_group: '',
             ipv6_ipam_pool_id: '',
             ipv6_netmask_length: '',
             region: '',
@@ -462,7 +467,7 @@ const AwsVpcCreateForm = React.memo(({ formId, onDelete, defaultValues, register
                 isPopupOpen && 
 
                     <InfoDialog
-                        title="Notice: VPC"
+                        title="Notice: Virtual Private Cloud"
                         description={
                             <>
                                 The following arguments are not supported by the Describe API.<br />
@@ -484,6 +489,16 @@ const AwsVpcCreateForm = React.memo(({ formId, onDelete, defaultValues, register
                         <ul style={{ paddingLeft: "20px", marginBottom: "30px", fontSize: "14px", color: "#444", fontFamily: "Verdana" }}>
                             <li>ipv4_ipam_pool_id</li>
                             <li>ipv4_netmask_length</li>
+                            <li>ipv6_ipam_pool_id</li>
+                        </ul>
+
+                        <h3 style={{ fontSize: "14px", color: "#333", fontFamily: "Verdana", marginBottom: "8px" }}>
+                            Advanced Settings
+                        </h3>
+                        <ul style={{ paddingLeft: "20px", marginBottom: "30px", fontSize: "14px", color: "#444", fontFamily: "Verdana" }}>
+                            <li>enable_dns_hostnames (Planned)</li>
+                            <li>enable_dns_support (Planned)</li>
+                            <li>enable_network_address_usage_metrics</li>
                         </ul>
 
                         <p style={{ fontSize: "13px", color: "#555", fontFamily: "Verdana", marginTop:"40px", marginBottom: "20px" }}>
@@ -988,7 +1003,7 @@ const AwsVpcCreateForm = React.memo(({ formId, onDelete, defaultValues, register
                     </AccordionDetails>
                 </Accordion>
 
-                {/* <Accordion expanded={advancedAccoIsOpen} onChange={() => setAdvancedAccoIsOpen((prev) => !prev)} ref={advancedAccoRef}>
+                <Accordion expanded={advancedAccoIsOpen} onChange={() => setAdvancedAccoIsOpen((prev) => !prev)} ref={advancedAccoRef}>
                                                     
                     <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
                         <Box sx={{ width: '100%', textAlign: 'center' }}>
@@ -996,16 +1011,157 @@ const AwsVpcCreateForm = React.memo(({ formId, onDelete, defaultValues, register
                         </Box>
                     </AccordionSummary>
 
-                    <AccordionDetails sx={{ display: 'grid', gap: '20px' }}> */}
+                    <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
 
+                        <Tooltip title="If not specified, this setting defaults to false." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    enable_dns_hostnames
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
+                            
+                        <ControlledTextField
+                            name='enable_dns_hostnames'
+                            // label='required'
+                            label='optional'
+                            control={control}
+                            helperText="Enable or disable DNS hostnames for the VPC."
+                            type='switch'
+                            idPrefix={formId.toString()}
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    marginBottom: '10px',
+                                    // marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
 
+                        <Tooltip title="If not specified, this setting defaults to true." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    enable_dns_support
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
+                            
+                        <ControlledTextField
+                            name='enable_dns_support'
+                            // label='required'
+                            label='optional'
+                            control={control}
+                            helperText="Enable or disable DNS resolution support for the VPC."
+                            type='switch'
+                            idPrefix={formId.toString()}
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    marginBottom: '10px',
+                                    // marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
 
+                        <Tooltip title="If not specified, this setting defaults to false." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    enable_network_address_usage_metrics
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
+                            
+                        <ControlledTextField
+                            name='enable_network_address_usage_metrics'
+                            // label='required'
+                            label='optional'
+                            control={control}
+                            helperText="Enable or disable Network Address Usage metrics for the VPC."
+                            type='switch'
+                            idPrefix={formId.toString()}
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    marginBottom: '10px',
+                                    // marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
 
+                        <Tooltip title="The default is default, which uses the instance-level tenancy, while dedicated enforces dedicated hardware and incurs additional hourly charges per region and per instance." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    instance_tenancy
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
+                            
+                        <ControlledTextField
+                            name='instance_tenancy'
+                            // label='required'
+                            label='optional'
+                            control={control}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }}
+                            helperText="Specifies the tenancy option for EC2 instances launched within the VPC."
+                            idPrefix={formId.toString()}
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    marginBottom: '10px',
+                                    // marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
+
+                        <Tooltip title="By default, it is set to the VPC’s region, but it can be changed to restrict advertisement of public addresses to specific Network Border Groups, such as Local Zones." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    ipv6_cidr_block_network_border_group
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
+                            
+                        <ControlledTextField
+                            name='ipv6_cidr_block_network_border_group'
+                            // label='required'
+                            label='optional'
+                            control={control}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }}
+                            helperText="Specifies the Network Border Group for an IPv6 CIDR block assigned to the VPC."
+                            idPrefix={formId.toString()}
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    // marginBottom: '10px',
+                                    marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
 
                         {/* form-end-advanced */}
                         
-                    {/* </AccordionDetails>
-                </Accordion> */}
+                    </AccordionDetails>
+                </Accordion>
 
                 {/*
                  

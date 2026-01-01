@@ -102,6 +102,7 @@ const AwsResourceDeletePage: React.FC = () => {
 
     const tabIdMap: Record<string, string> = {
         awsVpc: 'vpc_id'
+        
     };
 
     const deleteResourceItem = (item: Record<string, any>) => {
