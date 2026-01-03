@@ -126,7 +126,7 @@ const ResourceSaveModal: React.FC<{ resource: { [key: string]: any[] } }> = Reac
     return (
         <div className="resource-save-modal-overlay">
             <div className="resource-save-modal-save-name-wrapper">
-                <p className="resource-save-modal-save-name-message">저장할 이름을 입력하세요</p>
+                <p className="resource-save-modal-save-name-message">Please enter a name to save</p>
                 <input
                     type="text"
                     className="resource-save-modal-save-name-input"
