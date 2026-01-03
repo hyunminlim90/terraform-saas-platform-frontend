@@ -82,7 +82,7 @@ const ResourceSaveModal: React.FC<{ resource: { [key: string]: any[] } }> = Reac
         setIsLoading(true);
 
         if (!resourceSaveName.trim()) {
-            toast.error("저장할 이름을 입력해주세요.", toastOptions.message);
+            toast.error("Please enter a name to save.", toastOptions.message);
             return;
         }
 
