@@ -3,7 +3,8 @@ import React from 'react';
 import { AwsColumnProviderProps, AwsColumnContextType } from '../types/context/AwsColumnContext'
 
 export const AwsColumnContext = React.createContext<AwsColumnContextType>({
-    awsVpcColumns: []
+    awsVpcColumns: [],
+    awsSubnetColumns: []
 });
 
 export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
@@ -26,12 +27,35 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
         'tags'
     ];
 
+    const awsSubnetColumns = [
+        'name',
 
+        'vpc_id',
+        'assign_ipv6_address_on_creation',
+        'availability_zone',
+        'availability_zone_id',
+        'cidr_block',
+        'customer_owned_ipv4_pool',
+        'enable_dns64',
+        'enable_lni_at_device_index',
+        'enable_resource_name_dns_a_record_on_launch',
+        'enable_resource_name_dns_aaaa_record_on_launch',
+        'ipv6_cidr_block',
+        'ipv6_native',
+        'map_customer_owned_ip_on_launch',
+        'map_public_ip_on_launch',
+        'outpost_arn',
+        'private_dns_hostname_type_on_launch',
+        'region',
+        
+        'tags'
+    ];
 
     // console.log("AwsColumnContext 렌더링됨");
     return (
         <AwsColumnContext.Provider value={{
-            awsVpcColumns
+            awsVpcColumns,
+            awsSubnetColumns
         }}> 
             {children} 
         </AwsColumnContext.Provider>

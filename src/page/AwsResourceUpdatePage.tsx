@@ -22,6 +22,7 @@ import AwsResourceFormHeaderRight from '../component/AwsResourceFormHeaderRight'
 /** 업데이트 테이블 컴포넌트 임포트 경로 */
 
 import AwsVpcUpdateTable from '../aws/aws_vpc/AwsVpcUpdateTable';
+import AwsSubnetUpdateTable from '../aws/aws_subnet/AwsSubnetUpdateTable';
 
 
 
@@ -257,7 +258,7 @@ const AwsResourceUpdatePage: React.FC = () => {
                             {/* 서비스 파라미터 랜더링 */}
                             {
 
-                                tab === 'awsVpc' && (
+                                tab === 'awsVpc' ? (
                                     <>
                                         {
                                             viewUpdateMode === 'table' && (
@@ -278,6 +279,62 @@ const AwsResourceUpdatePage: React.FC = () => {
 
                                                 resource[tab]?.length === 0 ?
 
+                                                    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginTop: '40px', color: '#666' }}>
+                                                        <strong>No data available...</strong>
+                                                    </div>
+                                                    :
+                                                    (
+                                                        <div style={{ position: !isFormRenderComplete ? 'relative' : 'unset' }}>
+                                                            <AwsResourceFormSlider />
+                                                            {
+                                                                !isFormRenderComplete && (
+                                                                    <div 
+                                                                        style={{
+                                                                            position: 'absolute', 
+                                                                            top: 0, left: 0, right: 0, bottom: 0,
+                                                                            display: 'flex', 
+                                                                            justifyContent: 'center', 
+                                                                            alignItems: 'flex-start',
+                                                                            paddingTop: 30,
+                                                                            backgroundColor: 'rgba(255,255,255,0.7)',
+                                                                            color: '#666', 
+                                                                            fontWeight: 'bold',
+                                                                            fontSize: 16,
+                                                                            zIndex: 100
+                                                                        }}
+                                                                    >
+                                                                        <strong>Wait...</strong>
+                                                                    </div>
+                                                                )
+                                                            }
+                                                        </div>
+                                                    )
+                                            )
+                                        }
+                                    </>
+                                )
+                                :
+                                tab === 'awsSubnet' && (
+                                    <>
+                                        {
+                                            viewUpdateMode === 'table' && (
+                                                <>
+                                                    <table className="aws-resource-update-page-table">
+    
+                                                        {/** 업데이트 테이블 컴포넌트 교체 */}
+    
+                                                        <AwsSubnetUpdateTable/>
+                                                    </table>
+                                                    <Tooltip id="th-edit-tooltip" delayShow={0} />
+                                                    <Tooltip id="td-edit-tooltip" delayShow={0} />
+                                                </>
+                                            )
+                                        }
+                                        {
+                                            viewUpdateMode === 'card' && (
+    
+                                                resource[tab]?.length === 0 ?
+    
                                                     <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginTop: '40px', color: '#666' }}>
                                                         <strong>No data available...</strong>
                                                     </div>

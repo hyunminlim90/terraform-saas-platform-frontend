@@ -42,6 +42,9 @@ export type GlobalContextType = {
     awsCloudVpcCsrfToken: string;
     setAwsCloudVpcCsrfToken: React.Dispatch<React.SetStateAction<string>>;
 
+    awsCloudSubnetCsrfToken: string;
+    setAwsCloudSubnetCsrfToken: React.Dispatch<React.SetStateAction<string>>;
+
     
 
     /** CSRF 토큰 공유 타입 */

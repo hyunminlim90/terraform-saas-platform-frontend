@@ -498,6 +498,8 @@ const AwsDraftVersionPage: React.FC = () => {
 
                                                                             tab === 'awsVpc' ? item.vpc_id
                                                                             :
+                                                                            tab === 'awsSubnet' ? item.subnet_id
+                                                                            :
                                                                             ''
                                                                         })`
                                                                     }
@@ -531,6 +533,10 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                                 ...(
                                                                                     tab === 'awsVpc' ? [
                                                                                         'vpc_id'
+                                                                                    ]
+                                                                                    :
+                                                                                    tab === 'awsSubnet' ? [
+                                                                                        'subnet_id',
                                                                                     ]
                                                                                     :
                                                                                     []

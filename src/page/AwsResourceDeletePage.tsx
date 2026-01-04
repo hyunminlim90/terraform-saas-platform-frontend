@@ -101,7 +101,8 @@ const AwsResourceDeletePage: React.FC = () => {
     /** Declaration using module_id based on the selected tab */
 
     const tabIdMap: Record<string, string> = {
-        awsVpc: 'vpc_id'
+        awsVpc: 'vpc_id',
+        awsSubnet: 'subnet_id'
         
     };
 
@@ -287,7 +288,7 @@ const AwsResourceDeletePage: React.FC = () => {
                                                         {/** 삭제 대상 리소스 목록 랜더링부 */}
 
                                                         {
-                                                            tab === 'awsVpc' && (
+                                                            tab === 'awsVpc' ? (
                                                                 <>
                                                                     <td>{String(filteredResourceItems.findIndex(i => i.vpc_id === item.vpc_id) + 1).padStart(3, '0')}</td>
                                                                     <td>{item.tags?.Name || ''}</td>
@@ -295,7 +296,15 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                     {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                 </>
                                                             )
-
+                                                            :
+                                                            tab === 'awsSubnet' && (
+                                                                <>
+                                                                    <td>{String(filteredResourceItems.findIndex(i => i.subnet_id === item.subnet_id) + 1).padStart(3, '0')}</td>
+                                                                    <td>{item.tags?.Name || ''}</td>
+                                                                    <td>ID: {item.subnet_id || ''}</td>
+                                                                    {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
+                                                                </>
+                                                            )
                                                         }
                                                         
                                                         <td>
@@ -385,10 +394,18 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                 {/** 삭제 예정 리소스 목록 랜더링부 */}
 
                                                                 {
-                                                                    tab === 'awsVpc' && (
+                                                                    tab === 'awsVpc' ? (
                                                                         <>
                                                                             <td>{item.tags?.Name || ''}</td>
                                                                             <td>ID: {item.vpc_id || ''}</td>
+                                                                            {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
+                                                                        </>
+                                                                    )
+                                                                    :
+                                                                    tab === 'awsSubnet' && (
+                                                                        <>
+                                                                            <td>{item.tags?.Name || ''}</td>
+                                                                            <td>ID: {item.subnet_id || ''}</td>
                                                                             {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                         </>
                                                                     )

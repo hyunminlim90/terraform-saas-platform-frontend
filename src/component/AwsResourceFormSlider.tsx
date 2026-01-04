@@ -10,6 +10,7 @@ import { AwsResourceFormSliderContext } from '../context/AwsResourceFormSliderCo
 /** CreateForm 컴포넌트 임포트 */
 
 import AwsVpcCreateForm from '../aws/aws_vpc/AwsVpcCreateForm';
+import AwsSubnetCreateForm from '../aws/aws_subnet/AwsSubnetCreateForm';
 
 
 
@@ -61,8 +62,24 @@ const AwsResourceFormSlider: React.FC = () => {
 
                             /** CreateForm 컴포넌트 삼항 연산자 추가 */
 
-                            tab === 'awsVpc' && (
+                            tab === 'awsVpc' ? (
                                 <AwsVpcCreateForm
+                                    formId={key}
+                                    onDelete={() => handleDelete(key)}
+                                    defaultValues={formDefaultValuesMap?.[key]}
+                                    registerGetValues={(getFormValues) => {
+                                        if (getFormValuesRef.current) {
+                                            getFormValuesRef.current[key] = getFormValues;
+                                        } else {
+                                            console.error('There is no input value for the resource creation form.');
+                                        }
+                                    }}
+                                    onRendered={handleFormRendered}
+                                />
+                            )
+                            :
+                            tab === 'awsSubnet' && (
+                                <AwsSubnetCreateForm
                                     formId={key}
                                     onDelete={() => handleDelete(key)}
                                     defaultValues={formDefaultValuesMap?.[key]}

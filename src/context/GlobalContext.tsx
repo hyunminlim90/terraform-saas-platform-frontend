@@ -32,6 +32,8 @@ export const GlobalContext = React.createContext<GlobalContextType>({
     setAwsCloudStsCsrfToken: () => {},
     awsCloudVpcCsrfToken: '',
     setAwsCloudVpcCsrfToken: () => {},
+    awsCloudSubnetCsrfToken: '',
+    setAwsCloudSubnetCsrfToken: () => {},
 
     
 
@@ -116,6 +118,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
 
     const [awsCloudStsCsrfToken, setAwsCloudStsCsrfToken] = React.useState<string>('');
     const [awsCloudVpcCsrfToken, setAwsCloudVpcCsrfToken] = React.useState<string>('');
+    const [awsCloudSubnetCsrfToken, setAwsCloudSubnetCsrfToken] = React.useState<string>('');
 
     const [resource, setResource]                         = React.useState<Record<string, any> | null>(null);
     const [resourcesToDelete, setResourcesToDelete]       = React.useState<Record<string, any>[] | null>(null);
@@ -154,6 +157,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                 'java-vpc.opentofu.click:1024',
                 '/api/v1/auth/csrf-token'
             );
+            csrfTokenFetchApi (
+                'java-subnet.opentofu.click:1025',
+                '/api/v1/auth/csrf-token'
+            );
         } 
     }, [location]);
 
@@ -169,6 +176,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             'java-vpc.opentofu.click:1024',
             '/api/v1/auth/csrf-token'
         );
+        csrfTokenFetchApi (
+            'java-subnet.opentofu.click:1025',
+            '/api/v1/auth/csrf-token'
+        );
 
         loginStatusFetchApi();
     }, []);
@@ -180,6 +191,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
 
             setAwsCloudStsCsrfToken('');
             setAwsCloudVpcCsrfToken('');
+            setAwsCloudSubnetCsrfToken('');
         }
     }, [isLoggedInRef]); 
 
@@ -237,6 +249,12 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                     fetchDomain: 'java-vpc.opentofu.click:1024',
                     fetchUrl: 'aws_vpc',
                     csrf: awsCloudVpcCsrfToken
+                };
+            case 'awsSubnet':
+                return {
+                    fetchDomain: 'java-subnet.opentofu.click:1025',
+                    fetchUrl: 'aws_subnet',
+                    csrf: awsCloudSubnetCsrfToken
                 };
             
             default:
@@ -401,6 +419,9 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                         case 'java-vpc.opentofu.click:1024':
                             setAwsCloudVpcCsrfToken(csrfToken);
                             return;
+                        case 'java-subnet.opentofu.click:1025':
+                            setAwsCloudSubnetCsrfToken(csrfToken);
+                            return;
 
                         default:
                             return;
@@ -446,8 +467,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             setAwsCloudStsCsrfToken,
             awsCloudVpcCsrfToken,
             setAwsCloudVpcCsrfToken,
+            awsCloudSubnetCsrfToken,
+            setAwsCloudSubnetCsrfToken,
 
-
+            
 
             startTokenExpirationTimer,
 

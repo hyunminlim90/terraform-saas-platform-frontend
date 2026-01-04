@@ -4,4 +4,5 @@ export interface AwsColumnProviderProps {
 
 export interface AwsColumnContextType {
     awsVpcColumns: string[];
+    awsSubnetColumns: string[];
 }

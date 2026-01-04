@@ -98,10 +98,13 @@ export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSlide
 
             ...(
 
-                tab === 'awsVpc' && {
+                tab === 'awsVpc' ? {
                     vpc_id: createOnlyValue,
                 }
-
+                :
+                tab === 'awsSubnet' && {
+                    subnet_id: createOnlyValue,
+                }
             )
         };
         
