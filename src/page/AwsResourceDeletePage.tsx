@@ -1,7 +1,7 @@
 import React from 'react';
 import { toast } from 'react-toastify';
 import { AnimatePresence } from 'framer-motion';
-import { cloneDeep } from 'lodash';
+import { cloneDeep, snakeCase } from 'lodash';
 
 import '../css/aws-resource-delete-page.css';
 import '../css/nav.css';
@@ -105,6 +105,13 @@ const AwsResourceDeletePage: React.FC = () => {
         awsSubnet: 'subnet_id'
         
     };
+
+    /** Tab list for which the id parameter is a Terraform-only identifier */
+
+    const terraformOnlyIds: string[] = [
+        ''
+
+    ];
 
     const deleteResourceItem = (item: Record<string, any>) => {
         if (!tab || !item) { return; }
@@ -274,11 +281,21 @@ const AwsResourceDeletePage: React.FC = () => {
                                     {
                                         paginate(filteredResourceItems, currentPage, itemsPerPage).length === 0 ?
                                             (
-                                                <tr>
-                                                     <td colSpan={5} style={{ textAlign: 'center', padding: '10px' }}>
-                                                        <strong>No data available.</strong>
-                                                    </td>
-                                                </tr>
+                                                terraformOnlyIds.includes(tab) ? (
+                                                    <tr>
+                                                        <td colSpan={4} style={{ textAlign: 'center', padding: '10px' }}>
+                                                            <strong>🚫 {snakeCase(tab)} resources support creation only.</strong>
+                                                        </td>
+                                                    </tr>
+                                                )
+                                                :
+                                                (
+                                                    <tr>
+                                                        <td colSpan={4} style={{ textAlign: 'center', padding: '10px' }}>
+                                                            <strong>No data available.</strong>
+                                                        </td>
+                                                    </tr>
+                                                )
                                             )
                                             :
                                             (
@@ -379,11 +396,21 @@ const AwsResourceDeletePage: React.FC = () => {
                                             {
                                                 !resourcesToDelete || resourcesToDelete.length === 0 ?
                                                     (
-                                                        <tr>
-                                                            <td colSpan={4} style={{ textAlign: 'center', padding: '10px' }}>
-                                                                <strong>No data available.</strong>
-                                                            </td>
-                                                        </tr>
+                                                        terraformOnlyIds.includes(tab) ? (
+                                                            <tr>
+                                                                <td colSpan={4} style={{ textAlign: 'center', padding: '10px' }}>
+                                                                    <strong>🚫 {snakeCase(tab)} resources support creation only.</strong>
+                                                                </td>
+                                                            </tr>
+                                                        )
+                                                        :
+                                                        (
+                                                            <tr>
+                                                                <td colSpan={4} style={{ textAlign: 'center', padding: '10px' }}>
+                                                                    <strong>No data available.</strong>
+                                                                </td>
+                                                            </tr>
+                                                        )
                                                     )
                                                     :
                                                     (
