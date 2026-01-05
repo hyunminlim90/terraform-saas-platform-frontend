@@ -68,6 +68,7 @@ const AwsSubnetCreateForm = React.memo(({ formId, onDelete, defaultValues, regis
     } = React.useContext(AwsResourceFormSliderContext);
 
     {/** Accordion IsOpen */}
+    
     const [baseAccoIsOpen, setBaseAccoIsOpen]         = React.useState<boolean>(false);
     const [networkAccoIsOpen, setNetworkAccoIsOpen] = React.useState<boolean>(false);
     const [dnsAccoIsOpen, setDNSAccoIsOpen] = React.useState<boolean>(false);
