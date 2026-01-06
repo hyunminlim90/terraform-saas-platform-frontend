@@ -470,19 +470,31 @@ const AwsRouteCreateForm = React.memo(({ formId, onDelete, defaultValues, regist
 
             {/** Document the arguments that cannot be retrieved in the guidance */}
 
-            {
+            {/* {
                 isPopupOpen && 
 
                     <InfoDialog
                         title="Notice: Route"
                         description={
                             <>
-                                🚫 Modification of Route resources is not supported.
+                                The following arguments are not supported by the Describe API.<br />
+                                They must be entered manually when retrieving existing resources.
                             </>
                         }
                     >
+                        <h3 style={{ fontSize: "14px", color: "#333", fontFamily: "Verdana", marginBottom: "8px" }}>
+                            {{___아코디언명___}} Settings
+                        </h3>
+                        <ul style={{ paddingLeft: "20px", marginBottom: "30px", fontSize: "14px", color: "#444", fontFamily: "Verdana" }}>
+                            <li>{{___파라미터명___}}</li>
+                        </ul>
+                        
+                        <p style={{ fontSize: "13px", color: "#555", fontFamily: "Verdana", marginTop:"40px", marginBottom: "20px" }}>
+                            Ensure that unintended issues do not occur ✅
+                        </p>
+
                     </InfoDialog>
-            }
+            } */}
 
             {/** ✨ id 파라미터가 테라폼 독점 식별 값이 아닌 경우 <form>..</form> 태그만 사용한다. */}
             {
