@@ -11,6 +11,7 @@ import { AwsResourceFormSliderContext } from '../context/AwsResourceFormSliderCo
 
 import AwsVpcCreateForm from '../aws/aws_vpc/AwsVpcCreateForm';
 import AwsSubnetCreateForm from '../aws/aws_subnet/AwsSubnetCreateForm';
+import AwsRouteCreateForm from '../aws/aws_route/AwsRouteCreateForm';
 
 
 
@@ -78,8 +79,24 @@ const AwsResourceFormSlider: React.FC = () => {
                                 />
                             )
                             :
-                            tab === 'awsSubnet' && (
+                            tab === 'awsSubnet' ? (
                                 <AwsSubnetCreateForm
+                                    formId={key}
+                                    onDelete={() => handleDelete(key)}
+                                    defaultValues={formDefaultValuesMap?.[key]}
+                                    registerGetValues={(getFormValues) => {
+                                        if (getFormValuesRef.current) {
+                                            getFormValuesRef.current[key] = getFormValues;
+                                        } else {
+                                            console.error('There is no input value for the resource creation form.');
+                                        }
+                                    }}
+                                    onRendered={handleFormRendered}
+                                />
+                            )
+                            :
+                            tab === 'awsRoute' && (
+                                <AwsRouteCreateForm
                                     formId={key}
                                     onDelete={() => handleDelete(key)}
                                     defaultValues={formDefaultValuesMap?.[key]}

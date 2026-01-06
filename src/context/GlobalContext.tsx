@@ -34,6 +34,8 @@ export const GlobalContext = React.createContext<GlobalContextType>({
     setAwsCloudVpcCsrfToken: () => {},
     awsCloudSubnetCsrfToken: '',
     setAwsCloudSubnetCsrfToken: () => {},
+    awsCloudRouteCsrfToken: '',
+    setAwsCloudRouteCsrfToken: () => {},
 
     
 
@@ -119,6 +121,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
     const [awsCloudStsCsrfToken, setAwsCloudStsCsrfToken] = React.useState<string>('');
     const [awsCloudVpcCsrfToken, setAwsCloudVpcCsrfToken] = React.useState<string>('');
     const [awsCloudSubnetCsrfToken, setAwsCloudSubnetCsrfToken] = React.useState<string>('');
+    const [awsCloudRouteCsrfToken, setAwsCloudRouteCsrfToken] = React.useState<string>('');
 
     const [resource, setResource]                         = React.useState<Record<string, any> | null>(null);
     const [resourcesToDelete, setResourcesToDelete]       = React.useState<Record<string, any>[] | null>(null);
@@ -161,6 +164,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                 'java-subnet.opentofu.click:1025',
                 '/api/v1/auth/csrf-token'
             );
+            csrfTokenFetchApi (
+                'java-route.opentofu.click:1026',
+                '/api/v1/auth/csrf-token'
+            );
         } 
     }, [location]);
 
@@ -180,6 +187,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             'java-subnet.opentofu.click:1025',
             '/api/v1/auth/csrf-token'
         );
+        csrfTokenFetchApi (
+            'java-route.opentofu.click:1026',
+            '/api/v1/auth/csrf-token'
+        );
 
         loginStatusFetchApi();
     }, []);
@@ -192,6 +203,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             setAwsCloudStsCsrfToken('');
             setAwsCloudVpcCsrfToken('');
             setAwsCloudSubnetCsrfToken('');
+            setAwsCloudRouteCsrfToken('');
         }
     }, [isLoggedInRef]); 
 
@@ -255,6 +267,12 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                     fetchDomain: 'java-subnet.opentofu.click:1025',
                     fetchUrl: 'aws_subnet',
                     csrf: awsCloudSubnetCsrfToken
+                };
+            case 'awsRoute':
+                return {
+                    fetchDomain: 'java-route.opentofu.click:1026',
+                    fetchUrl: 'aws_route',
+                    csrf: awsCloudRouteCsrfToken
                 };
             
             default:
@@ -422,6 +440,9 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                         case 'java-subnet.opentofu.click:1025':
                             setAwsCloudSubnetCsrfToken(csrfToken);
                             return;
+                        case 'java-route.opentofu.click:1026':
+                            setAwsCloudRouteCsrfToken(csrfToken);
+                            return;
 
                         default:
                             return;
@@ -469,6 +490,8 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             setAwsCloudVpcCsrfToken,
             awsCloudSubnetCsrfToken,
             setAwsCloudSubnetCsrfToken,
+            awsCloudRouteCsrfToken,
+            setAwsCloudRouteCsrfToken,
 
             
 

@@ -23,4 +23,6 @@ export interface AwsResourceFormSliderContextType {
 
     isPopupOpen: boolean,
     setIsPopupOpen: React.Dispatch<React.SetStateAction<boolean>>;
+
+    terraformOnlyIds: string[];
 }

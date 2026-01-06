@@ -4,7 +4,8 @@ import { AwsColumnProviderProps, AwsColumnContextType } from '../types/context/A
 
 export const AwsColumnContext = React.createContext<AwsColumnContextType>({
     awsVpcColumns: [],
-    awsSubnetColumns: []
+    awsSubnetColumns: [],
+    awsRouteColumns: []
 });
 
 export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
@@ -51,11 +52,32 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
         'tags'
     ];
 
+    const awsRouteColumns = [
+        'name',
+
+        'carrier_gateway_id',
+        'core_network_arn',
+        'destination_cidr_block',
+        'destination_ipv6_cidr_block',
+        'destination_prefix_list_id',
+        'egress_only_gateway_id',
+        'gateway_id',
+        'local_gateway_id',
+        'nat_gateway_id',
+        'network_interface_id',
+        'region',
+        'route_table_id',
+        'transit_gateway_id',
+        'vpc_endpoint_id',
+        'vpc_peering_connection_id',
+    ];
+
     // console.log("AwsColumnContext 렌더링됨");
     return (
         <AwsColumnContext.Provider value={{
             awsVpcColumns,
-            awsSubnetColumns
+            awsSubnetColumns,
+            awsRouteColumns
         }}> 
             {children} 
         </AwsColumnContext.Provider>

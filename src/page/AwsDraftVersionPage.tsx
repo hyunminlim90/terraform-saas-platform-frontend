@@ -500,6 +500,8 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                             :
                                                                             tab === 'awsSubnet' ? item.subnet_id
                                                                             :
+                                                                            tab === 'awsRoute' ? item.route_id
+                                                                            :
                                                                             ''
                                                                         })`
                                                                     }
@@ -537,6 +539,10 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                                     :
                                                                                     tab === 'awsSubnet' ? [
                                                                                         'subnet_id',
+                                                                                    ]
+                                                                                    :
+                                                                                    tab === 'awsRoute' ? [
+                                                                                        'route_id',
                                                                                     ]
                                                                                     :
                                                                                     []

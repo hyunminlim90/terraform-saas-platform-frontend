@@ -28,6 +28,8 @@ export const AwsResourceFormSliderContext = React.createContext<AwsResourceFormS
 
     isPopupOpen: false,
     setIsPopupOpen: () => {},
+
+    terraformOnlyIds: []
 });
 
 export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSliderProviderProps) => {
@@ -102,8 +104,12 @@ export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSlide
                     vpc_id: createOnlyValue,
                 }
                 :
-                tab === 'awsSubnet' && {
+                tab === 'awsSubnet' ? {
                     subnet_id: createOnlyValue,
+                }
+                :
+                tab === 'awsRoute' && {
+                    route_id: createOnlyValue,
                 }
             )
         };
@@ -129,6 +135,13 @@ export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSlide
         setRenderedFormIds((prev) => new Set(prev).add(formId));
     };
 
+    /** Tab list for which the id parameter is a Terraform-only identifier */
+
+    const terraformOnlyIds: string[] = [
+        'awsRoute'
+
+    ];
+
     // console.log("AwsResourceFormSliderContext 렌더링됨");
     return (
         <AwsResourceFormSliderContext.Provider value={{
@@ -151,7 +164,9 @@ export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSlide
             setDraftConfigItems,
 
             isPopupOpen,
-            setIsPopupOpen
+            setIsPopupOpen,
+
+            terraformOnlyIds
         }}> 
             {children} 
         </AwsResourceFormSliderContext.Provider>

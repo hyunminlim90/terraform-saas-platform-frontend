@@ -16,6 +16,7 @@ import { AwsPaginationContext } from '../context/AwsPaginationContext';
 import { GlobalContext } from '../context/GlobalContext';
 import { ToastContext } from '../context/ToastContext';
 import { FormattingContext } from '../context/FormattingContext';
+import { AwsResourceFormSliderContext } from '../context/AwsResourceFormSliderContext';
 
 import LogViewer from '../component/LogViewer';
 import Sidebar from '../component/Sidebar';
@@ -83,6 +84,10 @@ const AwsResourceDeletePage: React.FC = () => {
         handleCloseLogViewer
     } = React.useContext(EmitterContext);
 
+    const {
+        terraformOnlyIds
+    } = React.useContext(AwsResourceFormSliderContext);
+
     React.useEffect(() => {
         loadStsTokensFetchApi(
             'java-sts.opentofu.click:2443',
@@ -102,16 +107,10 @@ const AwsResourceDeletePage: React.FC = () => {
 
     const tabIdMap: Record<string, string> = {
         awsVpc: 'vpc_id',
-        awsSubnet: 'subnet_id'
+        awsSubnet: 'subnet_id',
+        awsRoute: 'route_id'
         
     };
-
-    /** Tab list for which the id parameter is a Terraform-only identifier */
-
-    const terraformOnlyIds: string[] = [
-        ''
-
-    ];
 
     const deleteResourceItem = (item: Record<string, any>) => {
         if (!tab || !item) { return; }
@@ -314,11 +313,20 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                 </>
                                                             )
                                                             :
-                                                            tab === 'awsSubnet' && (
+                                                            tab === 'awsSubnet' ? (
                                                                 <>
                                                                     <td>{String(filteredResourceItems.findIndex(i => i.subnet_id === item.subnet_id) + 1).padStart(3, '0')}</td>
                                                                     <td>{item.tags?.Name || ''}</td>
                                                                     <td>ID: {item.subnet_id || ''}</td>
+                                                                    {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
+                                                                </>
+                                                            )
+                                                            :
+                                                            tab === 'awsRoute' && (
+                                                                <>
+                                                                    <td>{String(filteredResourceItems.findIndex(i => i.route_id === item.route_id) + 1).padStart(3, '0')}</td>
+                                                                    <td>{item.tags?.Name || ''}</td>
+                                                                    <td>ID: {item.route_id || ''}</td>
                                                                     {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                 </>
                                                             )
@@ -429,10 +437,18 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                         </>
                                                                     )
                                                                     :
-                                                                    tab === 'awsSubnet' && (
+                                                                    tab === 'awsSubnet' ? (
                                                                         <>
                                                                             <td>{item.tags?.Name || ''}</td>
                                                                             <td>ID: {item.subnet_id || ''}</td>
+                                                                            {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
+                                                                        </>
+                                                                    )
+                                                                    :
+                                                                    tab === 'awsRoute' && (
+                                                                        <>
+                                                                            <td>{item.tags?.Name || ''}</td>
+                                                                            <td>ID: {item.route_id || ''}</td>
                                                                             {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                         </>
                                                                     )
