@@ -5,7 +5,8 @@ import { AwsColumnProviderProps, AwsColumnContextType } from '../types/context/A
 export const AwsColumnContext = React.createContext<AwsColumnContextType>({
     awsVpcColumns: [],
     awsSubnetColumns: [],
-    awsRouteColumns: []
+    awsRouteColumns: [],
+    awsNatGatewayColumns: []
 });
 
 export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
@@ -72,12 +73,28 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
         'vpc_peering_connection_id',
     ];
 
+    const awsNatGatewayColumns = [
+        'name',
+
+        'allocation_id',
+        'connectivity_type',
+        'private_ip',
+        'region',
+        'secondary_allocation_ids',
+        'secondary_private_ip_address_count',
+        'secondary_private_ip_addresses',
+        'subnet_id',
+        
+        'tags'
+    ];
+
     // console.log("AwsColumnContext 렌더링됨");
     return (
         <AwsColumnContext.Provider value={{
             awsVpcColumns,
             awsSubnetColumns,
-            awsRouteColumns
+            awsRouteColumns,
+            awsNatGatewayColumns
         }}> 
             {children} 
         </AwsColumnContext.Provider>

@@ -142,6 +142,9 @@ export const AwsInlineEditingProvider = ({ children }: AwsInlineEditingProviderP
         'setting_name',
         'setting_value',
 
+        'secondary_allocation_ids',
+        'secondary_private_ip_addresses',
+
         /** 공통부 */
         'tags'
     ];

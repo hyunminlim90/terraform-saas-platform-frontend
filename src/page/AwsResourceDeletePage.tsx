@@ -108,7 +108,8 @@ const AwsResourceDeletePage: React.FC = () => {
     const tabIdMap: Record<string, string> = {
         awsVpc: 'vpc_id',
         awsSubnet: 'subnet_id',
-        awsRoute: 'route_id'
+        awsRoute: 'route_id',
+        awsNatGateway: 'nat_gateway_id'
         
     };
 
@@ -322,11 +323,20 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                 </>
                                                             )
                                                             :
-                                                            tab === 'awsRoute' && (
+                                                            tab === 'awsRoute' ? (
                                                                 <>
                                                                     <td>{String(filteredResourceItems.findIndex(i => i.route_id === item.route_id) + 1).padStart(3, '0')}</td>
                                                                     <td>{item.tags?.Name || ''}</td>
                                                                     <td>ID: {item.route_id || ''}</td>
+                                                                    {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
+                                                                </>
+                                                            )
+                                                            :
+                                                            tab === 'awsNatGateway' && (
+                                                                <>
+                                                                    <td>{String(filteredResourceItems.findIndex(i => i.nat_gateway_id === item.nat_gateway_id) + 1).padStart(3, '0')}</td>
+                                                                    <td>{item.tags?.Name || ''}</td>
+                                                                    <td>ID: {item.nat_gateway_id || ''}</td>
                                                                     {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                 </>
                                                             )
@@ -445,10 +455,18 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                         </>
                                                                     )
                                                                     :
-                                                                    tab === 'awsRoute' && (
+                                                                    tab === 'awsRoute' ? (
                                                                         <>
                                                                             <td>{item.tags?.Name || ''}</td>
                                                                             <td>ID: {item.route_id || ''}</td>
+                                                                            {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
+                                                                        </>
+                                                                    )
+                                                                    :
+                                                                    tab === 'awsNatGateway' && (
+                                                                        <>
+                                                                            <td>{item.tags?.Name || ''}</td>
+                                                                            <td>ID: {item.nat_gateway_id || ''}</td>
                                                                             {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                         </>
                                                                     )

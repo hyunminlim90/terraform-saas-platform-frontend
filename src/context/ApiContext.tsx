@@ -963,6 +963,10 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                             'java-route.opentofu.click:1026',
                             '/api/v1/auth/csrf-token'
                         );
+                        csrfTokenFetchApi (
+                            'java-nat-gateway.opentofu.click:1027',
+                            '/api/v1/auth/csrf-token'
+                        );
                         
                     }
                 } else {

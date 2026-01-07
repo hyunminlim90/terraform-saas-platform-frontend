@@ -6,4 +6,5 @@ export interface AwsColumnContextType {
     awsVpcColumns: string[];
     awsSubnetColumns: string[];
     awsRouteColumns: string[];
+    awsNatGatewayColumns: string[];
 }

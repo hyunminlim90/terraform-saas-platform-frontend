@@ -48,6 +48,9 @@ export type GlobalContextType = {
     awsCloudRouteCsrfToken: string;
     setAwsCloudRouteCsrfToken: React.Dispatch<React.SetStateAction<string>>;
 
+    awsCloudNatGatewayCsrfToken: string;
+    setAwsCloudNatGatewayCsrfToken: React.Dispatch<React.SetStateAction<string>>;
+
     
 
     startTokenExpirationTimer: (expiresIn: number) => void;
