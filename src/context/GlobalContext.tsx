@@ -38,6 +38,8 @@ export const GlobalContext = React.createContext<GlobalContextType>({
     setAwsCloudRouteCsrfToken: () => {},
     awsCloudNatGatewayCsrfToken: '',
     setAwsCloudNatGatewayCsrfToken: () => {},
+    awsCloudEc2TransitGatewayCsrfToken: '',
+    setAwsCloudEc2TransitGatewayCsrfToken: () => {},
 
     
 
@@ -125,6 +127,9 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
     const [awsCloudSubnetCsrfToken, setAwsCloudSubnetCsrfToken] = React.useState<string>('');
     const [awsCloudRouteCsrfToken, setAwsCloudRouteCsrfToken] = React.useState<string>('');
     const [awsCloudNatGatewayCsrfToken, setAwsCloudNatGatewayCsrfToken] = React.useState<string>('');
+    const [awsCloudEc2TransitGatewayCsrfToken, setAwsCloudEc2TransitGatewayCsrfToken] = React.useState<string>('');
+
+
 
     const [resource, setResource]                         = React.useState<Record<string, any> | null>(null);
     const [resourcesToDelete, setResourcesToDelete]       = React.useState<Record<string, any>[] | null>(null);
@@ -175,6 +180,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                 'java-nat-gateway.opentofu.click:1027',
                 '/api/v1/auth/csrf-token'
             );
+            csrfTokenFetchApi (
+                'java-ec2-transit-gateway.opentofu.click:1028',
+                '/api/v1/auth/csrf-token'
+            );
         } 
     }, [location]);
 
@@ -202,6 +211,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             'java-nat-gateway.opentofu.click:1027',
             '/api/v1/auth/csrf-token'
         );
+        csrfTokenFetchApi (
+            'java-ec2-transit-gateway.opentofu.click:1028',
+            '/api/v1/auth/csrf-token'
+        );
 
         loginStatusFetchApi();
     }, []);
@@ -216,6 +229,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             setAwsCloudSubnetCsrfToken('');
             setAwsCloudRouteCsrfToken('');
             setAwsCloudNatGatewayCsrfToken('');
+            setAwsCloudEc2TransitGatewayCsrfToken('');
         }
     }, [isLoggedInRef]); 
 
@@ -291,6 +305,12 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                     fetchDomain: 'java-nat-gateway.opentofu.click:1027',
                     fetchUrl: 'aws_nat_gateway',
                     csrf: awsCloudNatGatewayCsrfToken
+                };
+            case 'awsEc2TransitGateway':
+                return {
+                    fetchDomain: 'java-ec2-transit-gateway.opentofu.click:1028',
+                    fetchUrl: 'aws_ec2_transit_gateway',
+                    csrf: awsCloudEc2TransitGatewayCsrfToken
                 };
             
             default:
@@ -464,6 +484,9 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                         case 'java-nat-gateway.opentofu.click:1027':
                             setAwsCloudNatGatewayCsrfToken(csrfToken);
                             return;
+                        case 'java-ec2-transit-gateway.opentofu.click:1028':
+                            setAwsCloudEc2TransitGatewayCsrfToken(csrfToken);
+                            return;
 
                         default:
                             return;
@@ -515,6 +538,8 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             setAwsCloudRouteCsrfToken,
             awsCloudNatGatewayCsrfToken,
             setAwsCloudNatGatewayCsrfToken,
+            awsCloudEc2TransitGatewayCsrfToken,
+            setAwsCloudEc2TransitGatewayCsrfToken,
 
             
 

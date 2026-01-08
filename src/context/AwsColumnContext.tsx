@@ -6,7 +6,8 @@ export const AwsColumnContext = React.createContext<AwsColumnContextType>({
     awsVpcColumns: [],
     awsSubnetColumns: [],
     awsRouteColumns: [],
-    awsNatGatewayColumns: []
+    awsNatGatewayColumns: [],
+    awsEc2TransitGatewayColumns: []
 });
 
 export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
@@ -88,13 +89,32 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
         'tags'
     ];
 
+    const awsEc2TransitGatewayColumns = [
+        'name',
+
+        'amazon_side_asn',
+        'auto_accept_shared_attachments',
+        'default_route_table_association',
+        'default_route_table_propagation',
+        'description',
+        'dns_support',
+        'multicast_support',
+        'region',
+        'security_group_referencing_support',
+        'transit_gateway_cidr_blocks',
+        'vpn_ecmp_support',
+        
+        'tags'
+    ];
+
     // console.log("AwsColumnContext 렌더링됨");
     return (
         <AwsColumnContext.Provider value={{
             awsVpcColumns,
             awsSubnetColumns,
             awsRouteColumns,
-            awsNatGatewayColumns
+            awsNatGatewayColumns,
+            awsEc2TransitGatewayColumns
         }}> 
             {children} 
         </AwsColumnContext.Provider>

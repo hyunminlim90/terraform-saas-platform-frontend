@@ -967,6 +967,10 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                             'java-nat-gateway.opentofu.click:1027',
                             '/api/v1/auth/csrf-token'
                         );
+                        csrfTokenFetchApi (
+                            'java-ec2-transit-gateway.opentofu.click:1028',
+                            '/api/v1/auth/csrf-token'
+                        );
                         
                     }
                 } else {

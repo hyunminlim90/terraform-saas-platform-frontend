@@ -13,6 +13,7 @@ import AwsVpcCreateForm from '../aws/aws_vpc/AwsVpcCreateForm';
 import AwsSubnetCreateForm from '../aws/aws_subnet/AwsSubnetCreateForm';
 import AwsRouteCreateForm from '../aws/aws_route/AwsRouteCreateForm';
 import AwsNatGatewayCreateForm from '../aws/aws_nat_gateway/AwsNatGatewayCreateForm';
+import AwsEc2TransitGatewayCreateForm from '../aws/aws_ec2_transit_gateway/AwsEc2TransitGatewayCreateForm';
 
 
 
@@ -112,8 +113,24 @@ const AwsResourceFormSlider: React.FC = () => {
                                 />
                             )
                             :
-                            tab === 'awsNatGateway' && (
+                            tab === 'awsNatGateway' ? (
                                 <AwsNatGatewayCreateForm
+                                    formId={key}
+                                    onDelete={() => handleDelete(key)}
+                                    defaultValues={formDefaultValuesMap?.[key]}
+                                    registerGetValues={(getFormValues) => {
+                                        if (getFormValuesRef.current) {
+                                            getFormValuesRef.current[key] = getFormValues;
+                                        } else {
+                                            console.error('There is no input value for the resource creation form.');
+                                        }
+                                    }}
+                                    onRendered={handleFormRendered}
+                                />
+                            )
+                            :
+                            tab === 'awsEc2TransitGateway' && (
+                                <AwsEc2TransitGatewayCreateForm
                                     formId={key}
                                     onDelete={() => handleDelete(key)}
                                     defaultValues={formDefaultValuesMap?.[key]}

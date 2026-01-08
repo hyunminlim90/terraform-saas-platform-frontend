@@ -112,8 +112,12 @@ export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSlide
                     route_id: createOnlyValue,
                 }
                 :
-                tab === 'awsNatGateway' && {
+                tab === 'awsNatGateway' ? {
                     nat_gateway_id: createOnlyValue,
+                }
+                :
+                tab === 'awsEc2TransitGateway' && {
+                    ec2_transit_gateway_id: createOnlyValue,
                 }
             )
         };

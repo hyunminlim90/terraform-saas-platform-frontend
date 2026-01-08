@@ -504,6 +504,8 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                             :
                                                                             tab === 'awsNatGateway' ? item.nat_gateway_id
                                                                             :
+                                                                            tab === 'awsEc2TransitGateway' ? item.ec2_transit_gateway_id
+                                                                            :
                                                                             ''
                                                                         })`
                                                                     }
@@ -549,6 +551,10 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                                     :
                                                                                     tab === 'awsNatGateway' ? [
                                                                                         'nat_gateway_id',
+                                                                                    ]
+                                                                                    :
+                                                                                    tab === 'awsEc2TransitGateway' ? [
+                                                                                        'ec2_transit_gateway_id',
                                                                                     ]
                                                                                     :
                                                                                     []
