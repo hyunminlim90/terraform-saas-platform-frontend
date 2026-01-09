@@ -506,6 +506,8 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                             :
                                                                             tab === 'awsEc2TransitGateway' ? item.ec2_transit_gateway_id
                                                                             :
+                                                                            tab === 'awsEc2TransitGatewayVpcAttachment' ? item.ec2_transit_gateway_vpc_attachment_id
+                                                                            :
                                                                             ''
                                                                         })`
                                                                     }
@@ -555,6 +557,10 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                                     :
                                                                                     tab === 'awsEc2TransitGateway' ? [
                                                                                         'ec2_transit_gateway_id',
+                                                                                    ]
+                                                                                    :
+                                                                                    tab === 'awsEc2TransitGatewayVpcAttachment' ? [
+                                                                                        'ec2_transit_gateway_vpc_attachment_id',
                                                                                     ]
                                                                                     :
                                                                                     []

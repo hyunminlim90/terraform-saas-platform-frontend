@@ -54,6 +54,9 @@ export type GlobalContextType = {
     awsCloudEc2TransitGatewayCsrfToken: string;
     setAwsCloudEc2TransitGatewayCsrfToken: React.Dispatch<React.SetStateAction<string>>;
 
+    awsCloudEc2TransitGatewayVpcAttachmentCsrfToken: string;
+    setAwsCloudEc2TransitGatewayVpcAttachmentCsrfToken: React.Dispatch<React.SetStateAction<string>>;
+
     
 
     startTokenExpirationTimer: (expiresIn: number) => void;

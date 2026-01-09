@@ -110,7 +110,8 @@ const AwsResourceDeletePage: React.FC = () => {
         awsSubnet: 'subnet_id',
         awsRoute: 'route_id',
         awsNatGateway: 'nat_gateway_id',
-        awsEc2TransitGateway: 'ec2_transit_gateway_id'
+        awsEc2TransitGateway: 'ec2_transit_gateway_id',
+        awsEc2TransitGatewayVpcAttachment: 'ec2_transit_gateway_vpc_attachment_id'
         
     };
 
@@ -342,11 +343,20 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                 </>
                                                             )
                                                             :
-                                                            tab === 'awsEc2TransitGateway' && (
+                                                            tab === 'awsEc2TransitGateway' ? (
                                                                 <>
                                                                     <td>{String(filteredResourceItems.findIndex(i => i.ec2_transit_gateway_id === item.ec2_transit_gateway_id) + 1).padStart(3, '0')}</td>
                                                                     <td>{item.tags?.Name || ''}</td>
                                                                     <td>ID: {item.ec2_transit_gateway_id || ''}</td>
+                                                                    {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
+                                                                </>
+                                                            )
+                                                            :
+                                                            tab === 'awsEc2TransitGatewayVpcAttachment' && (
+                                                                <>
+                                                                    <td>{String(filteredResourceItems.findIndex(i => i.ec2_transit_gateway_vpc_attachment_id === item.ec2_transit_gateway_vpc_attachment_id) + 1).padStart(3, '0')}</td>
+                                                                    <td>{item.tags?.Name || ''}</td>
+                                                                    <td>ID: {item.ec2_transit_gateway_vpc_attachment_id || ''}</td>
                                                                     {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                 </>
                                                             )
@@ -481,10 +491,18 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                         </>
                                                                     )
                                                                     :
-                                                                    tab === 'awsEc2TransitGateway' && (
+                                                                    tab === 'awsEc2TransitGateway' ? (
                                                                         <>
                                                                             <td>{item.tags?.Name || ''}</td>
                                                                             <td>ID: {item.ec2_transit_gateway_id || ''}</td>
+                                                                            {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
+                                                                        </>
+                                                                    )
+                                                                    :
+                                                                    tab === 'awsEc2TransitGatewayVpcAttachment' && (
+                                                                        <>
+                                                                            <td>{item.tags?.Name || ''}</td>
+                                                                            <td>ID: {item.ec2_transit_gateway_vpc_attachment_id || ''}</td>
                                                                             {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                         </>
                                                                     )
