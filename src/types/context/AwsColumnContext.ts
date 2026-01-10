@@ -9,4 +9,5 @@ export interface AwsColumnContextType {
     awsNatGatewayColumns: string[];
     awsEc2TransitGatewayColumns: string[];
     awsEc2TransitGatewayVpcAttachmentColumns: string[];
+    awsVpnConnectionColumns: string[];
 }

@@ -975,6 +975,10 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                             'java-ec2-transit-gateway-vpc-attachment.opentofu.click:1029',
                             '/api/v1/auth/csrf-token'
                         );
+                        csrfTokenFetchApi (
+                            'java-vpn-connection.opentofu.click:1030',
+                            '/api/v1/auth/csrf-token'
+                        );
                         
                     }
                 } else {

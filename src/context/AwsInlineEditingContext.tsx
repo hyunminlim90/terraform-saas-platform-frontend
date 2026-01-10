@@ -145,6 +145,21 @@ export const AwsInlineEditingProvider = ({ children }: AwsInlineEditingProviderP
         'secondary_allocation_ids',
         'secondary_private_ip_addresses',
 
+        'tunnel1_ike_versions',
+        'tunnel1_phase1_dh_group_numbers',
+        'tunnel1_phase1_encryption_algorithms',
+        'tunnel1_phase1_integrity_algorithms',
+        'tunnel2_phase1_encryption_algorithms',
+        'tunnel2_phase1_integrity_algorithms',
+        'tunnel2_phase2_encryption_algorithms',
+        'tunnel2_phase2_integrity_algorithms',
+        'tunnel1_phase2_dh_group_numbers',
+        'tunnel1_phase2_encryption_algorithms',
+        'tunnel1_phase2_integrity_algorithms',
+        'tunnel2_ike_versions',
+        'tunnel2_phase1_dh_group_numbers',
+        'tunnel2_phase2_dh_group_numbers',
+
         /** 공통부 */
         'tags'
     ];

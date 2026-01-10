@@ -8,7 +8,8 @@ export const AwsColumnContext = React.createContext<AwsColumnContextType>({
     awsRouteColumns: [],
     awsNatGatewayColumns: [],
     awsEc2TransitGatewayColumns: [],
-    awsEc2TransitGatewayVpcAttachmentColumns: []
+    awsEc2TransitGatewayVpcAttachmentColumns: [],
+    awsVpnConnectionColumns: []
 });
 
 export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
@@ -125,6 +126,73 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
         'tags'
     ];
 
+    const awsVpnConnectionColumns = [
+        'name',
+        
+        'customer_gateway_id',
+        'enable_acceleration',
+        'local_ipv4_network_cidr',
+        'local_ipv6_network_cidr',
+        'outside_ip_address_type',
+        'preshared_key_storage',
+        'region',
+        'remote_ipv4_network_cidr',
+        'remote_ipv6_network_cidr',
+        'static_routes_only',
+        'transit_gateway_id',
+        'transport_transit_gateway_attachment_id',
+        'tunnel1_dpd_timeout_action',
+        'tunnel1_dpd_timeout_seconds',
+        'tunnel1_enable_tunnel_lifecycle_control',
+        'tunnel1_ike_versions',
+        'tunnel1_inside_cidr',
+        'tunnel1_inside_ipv6_cidr',
+        'tunnel1_phase1_dh_group_numbers',
+        'tunnel1_phase1_encryption_algorithms',
+        'tunnel1_phase1_integrity_algorithms',
+        'tunnel1_phase1_lifetime_seconds',
+        'tunnel1_phase2_dh_group_numbers',
+        'tunnel1_phase2_encryption_algorithms',
+        'tunnel1_phase2_integrity_algorithms',
+        'tunnel1_phase2_lifetime_seconds',
+        'tunnel1_preshared_key',
+        'tunnel1_rekey_fuzz_percentage',
+        'tunnel1_rekey_margin_time_seconds',
+        'tunnel1_replay_window_size',
+        'tunnel1_startup_action',
+        'tunnel2_dpd_timeout_action',
+        'tunnel2_dpd_timeout_seconds',
+        'tunnel2_enable_tunnel_lifecycle_control',
+        'tunnel2_ike_versions',
+        'tunnel2_inside_cidr',
+        'tunnel2_inside_ipv6_cidr',
+        'tunnel2_phase1_dh_group_numbers',
+        'tunnel2_phase1_encryption_algorithms',
+        'tunnel2_phase1_integrity_algorithms',
+        'tunnel2_phase1_lifetime_seconds',
+        'tunnel2_phase2_dh_group_numbers',
+        'tunnel2_phase2_encryption_algorithms',
+        'tunnel2_phase2_integrity_algorithms',
+        'tunnel2_phase2_lifetime_seconds',
+        'tunnel2_preshared_key',
+        'tunnel2_rekey_fuzz_percentage',
+        'tunnel2_rekey_margin_time_seconds',
+        'tunnel2_replay_window_size',
+        'tunnel2_startup_action',
+        'tunnel_bandwidth',
+        'tunnel_inside_ip_version',
+        'type',
+        'vpn_gateway_id',
+        'tunnel1_log_enabled',
+        'tunnel1_log_group_arn',
+        'tunnel1_log_output_format',
+        'tunnel2_log_enabled',
+        'tunnel2_log_group_arn',
+        'tunnel2_log_output_format',
+
+        'tags'
+    ];
+
     // console.log("AwsColumnContext 렌더링됨");
     return (
         <AwsColumnContext.Provider value={{
@@ -133,7 +201,8 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
             awsRouteColumns,
             awsNatGatewayColumns,
             awsEc2TransitGatewayColumns,
-            awsEc2TransitGatewayVpcAttachmentColumns
+            awsEc2TransitGatewayVpcAttachmentColumns,
+            awsVpnConnectionColumns
         }}> 
             {children} 
         </AwsColumnContext.Provider>
