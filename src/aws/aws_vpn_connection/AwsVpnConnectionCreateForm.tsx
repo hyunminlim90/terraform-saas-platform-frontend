@@ -122,7 +122,9 @@ const AwsVpnConnectionCreateForm = React.memo(({ formId, onDelete, defaultValues
 
             /** Transform useFieldArray data and conditionally export values (default or actual values) */
 
-            
+            tunnel1_ike_versions: filterParams(serializeKeyParams(formData?.tunnel1_ike_versions)),
+            tunnel1_phase1_encryption_algorithms: filterParams(serializeKeyParams(formData?.tunnel1_phase1_encryption_algorithms)),
+
 
 
             tags: isDuplicateMode || tagsSwitchValues ?
@@ -161,7 +163,10 @@ const AwsVpnConnectionCreateForm = React.memo(({ formId, onDelete, defaultValues
 
             /** Transform into {...}[] format, validate whether the parameter for switchValues is empty, and assign an appropriate value to switchValues. */
 
-            
+            tunnel1_ike_versions: parseKeyValueParams(formData?.tunnel1_ike_versions),
+            tunnel1_phase1_encryption_algorithms: parseKeyValueParams(formData?.tunnel1_phase1_encryption_algorithms),
+
+
 
             /** Convert to boolean value (due to a library issue) */
 
@@ -262,7 +267,53 @@ const AwsVpnConnectionCreateForm = React.memo(({ formId, onDelete, defaultValues
 
     /** Declaration section - useFieldArray, LastIndex, useRef, useState, SwitchValues, ConditionalFields */
 
-    
+    const { 
+        fields: tunnel1IkeVersionsFields,
+        append: tunnel1IkeVersionsAppend,
+        remove: tunnel1IkeVersionsRemove
+    } = useFieldArray({
+        control,
+        name: 'tunnel1_ike_versions'
+    });
+        
+    const tunnel1IkeVersionsLastIndex      = tunnel1IkeVersionsFields.length - 1;
+    const tunnel1IkeVersionsInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.tunnel1_ike_versions || [{ key: '', value: '' }]);
+    const [tunnel1IkeVersionsInputValues, setTunnel1IkeVersionsInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.tunnel1_ike_versions || [{ key: '', value: '' }]);
+
+    // const tunnel1IkeVersionsConditionalFields = (formData: any) => {
+    //     return tunnel1IkeVersionsSwitchValues ? 
+    //         [
+    //             ...formData.tunnel1_ike_versions.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
+    //                 field: '', name: `tunnel1_ike_versions.${index}.key`, type: 'manual', message: 'value is required.', accoSetter: setIKEAccoIsOpen
+    //             }))
+    //         ]
+    //         :
+    //         []
+    // }
+
+    const { 
+        fields: tunnel1Phase1EncryptionAlgorithmsFields,
+        append: tunnel1Phase1EncryptionAlgorithmsAppend,
+        remove: tunnel1Phase1EncryptionAlgorithmsRemove
+    } = useFieldArray({
+        control,
+        name: 'tunnel1_phase1_encryption_algorithms'
+    });
+        
+    const tunnel1Phase1EncryptionAlgorithmsLastIndex      = tunnel1Phase1EncryptionAlgorithmsFields.length - 1;
+    const tunnel1Phase1EncryptionAlgorithmsInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.tunnel1_phase1_encryption_algorithms || [{ key: '', value: '' }]);
+    const [tunnel1Phase1EncryptionAlgorithmsInputValues, setTunnel1Phase1EncryptionAlgorithmsInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.tunnel1_phase1_encryption_algorithms || [{ key: '', value: '' }]);
+
+    // const tunnel1Phase1EncryptionAlgorithmsConditionalFields = (formData: any) => {
+    //     return tunnel1Phase1EncryptionAlgorithmsSwitchValues ? 
+    //         [
+    //             ...formData.tunnel1_phase1_encryption_algorithms.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
+    //                 field: '', name: `tunnel1_phase1_encryption_algorithms.${index}.key`, type: 'manual', message: 'value is required.', accoSetter: setIKEAccoIsOpen
+    //             }))
+    //         ]
+    //         :
+    //         []
+    // }
 
 
     /** form-end-usefieldarray */
@@ -326,7 +377,10 @@ const AwsVpnConnectionCreateForm = React.memo(({ formId, onDelete, defaultValues
             [
                 /** Validation Checklist for Conditionally Required Fields Using Falsy Checks */
 
-                
+                // ...tunnel1IkeVersionsConditionalFields(formData),
+                // ...tunnel1Phase1EncryptionAlgorithmsConditionalFields(formData),
+
+
 
                 /** Declaration of conditional validation fields for interdependent parameters: ConditionalFields (Configuration) */
 
@@ -1541,6 +1595,208 @@ const AwsVpnConnectionCreateForm = React.memo(({ formId, onDelete, defaultValues
                                             }}
                                         />
 
+                                        <Tooltip title="This parameter is optional and defaults to false." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                                            <Box display="flex" alignItems="center">
+                                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                                    tunnel1_enable_tunnel_lifecycle_control
+                                                </Box>
+                                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                            </Box>
+                                        </Tooltip>
+                                            
+                                        <ControlledTextField
+                                            name='tunnel1_enable_tunnel_lifecycle_control'
+                                            // label='required'
+                                            label='optional'
+                                            control={control}
+                                            helperText="Turn on or off the tunnel endpoint lifecycle control feature for the first VPN tunnel."
+                                            type='switch'
+                                            idPrefix={formId.toString()}
+                                            sx={{
+                                                '& .MuiFormHelperText-root': {
+                                                    marginTop: '10px',
+                                                    marginBottom: '10px',
+                                                    // marginBottom: '20px',
+                                                    fontSize: '0.65rem'
+                                                }
+                                            }}
+                                        />
+
+                                        <Tooltip title="This parameter is optional and defaults to false." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                                            <Box display="flex" alignItems="center">
+                                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                                    tunnel2_enable_tunnel_lifecycle_control
+                                                </Box>
+                                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                            </Box>
+                                        </Tooltip>
+                                            
+                                        <ControlledTextField
+                                            name='tunnel2_enable_tunnel_lifecycle_control'
+                                            // label='required'
+                                            label='optional'
+                                            control={control}
+                                            helperText="Enable or disable the tunnel endpoint lifecycle control feature for the second VPN tunnel."
+                                            type='switch'
+                                            idPrefix={formId.toString()}
+                                            sx={{
+                                                '& .MuiFormHelperText-root': {
+                                                    marginTop: '10px',
+                                                    marginBottom: '10px',
+                                                    // marginBottom: '20px',
+                                                    fontSize: '0.65rem'
+                                                }
+                                            }}
+                                        />
+
+                                        <Tooltip title="This parameter is optional, defaults to 30, and must be 30 seconds or higher." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                                            <Box display="flex" alignItems="center">
+                                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                                    tunnel1_dpd_timeout_seconds
+                                                </Box>
+                                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                            </Box>
+                                        </Tooltip>
+                                            
+                                        <ControlledTextField
+                                            name='tunnel1_dpd_timeout_seconds'
+                                            // label='required'
+                                            label='optional'
+                                            control={control}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                                    e.preventDefault();
+                                                    (e.target as HTMLInputElement).blur();
+                                                }
+                                            }}
+                                            helperText="Specify the number of seconds after which a DPD timeout occurs for the first VPN tunnel."
+                                            idPrefix={formId.toString()}
+                                            type="number"
+                                            htmlInputProps={{ 
+                                                min: 0, 
+                                                max: 999999,
+                                                onWheel: (e) => e.currentTarget.blur(),
+                                                onKeyDown: (e) => {
+                                                    if (['-', 'e', '+'].includes(e.key)) {
+                                                        e.preventDefault();
+                                                    }
+                                                    if (e.key === 'Enter' || e.key === 'Escape') {
+                                                        e.preventDefault();
+                                                        (e.target as HTMLInputElement).blur();
+                                                    }
+                                                }
+                                            }}
+                                            rules={{
+                                                min: {
+                                                    value: 0,
+                                                    message: 'The minimum value is 0.',
+                                                },
+                                                max: {
+                                                    value: 999999,
+                                                    message: 'The maximum value is 999999 seconds.'
+                                                }
+                                            }}
+                                            sx={{
+                                                '& .MuiFormHelperText-root': {
+                                                    marginTop: '10px',
+                                                    marginBottom: '10px',
+                                                    // marginBottom: '20px',
+                                                    fontSize: '0.65rem'
+                                                }
+                                            }}
+                                        />
+
+                                        <Tooltip title="This parameter is optional and defaults to 30." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                                            <Box display="flex" alignItems="center">
+                                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                                    tunnel2_dpd_timeout_seconds
+                                                </Box>
+                                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                            </Box>
+                                        </Tooltip>
+                                            
+                                        <ControlledTextField
+                                            name='tunnel2_dpd_timeout_seconds'
+                                            // label='required'
+                                            label='optional'
+                                            control={control}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                                    e.preventDefault();
+                                                    (e.target as HTMLInputElement).blur();
+                                                }
+                                            }}
+                                            helperText="Specify the number of seconds after which a DPD timeout occurs for the second VPN tunnel."
+                                            idPrefix={formId.toString()}
+                                            type="number"
+                                            htmlInputProps={{ 
+                                                min: 0, 
+                                                max: 999999,
+                                                onWheel: (e) => e.currentTarget.blur(),
+                                                onKeyDown: (e) => {
+                                                    if (['-', 'e', '+'].includes(e.key)) {
+                                                        e.preventDefault();
+                                                    }
+                                                    if (e.key === 'Enter' || e.key === 'Escape') {
+                                                        e.preventDefault();
+                                                        (e.target as HTMLInputElement).blur();
+                                                    }
+                                                }
+                                            }}
+                                            rules={{
+                                                min: {
+                                                    value: 0,
+                                                    message: 'The minimum value is 0.',
+                                                },
+                                                max: {
+                                                    value: 999999,
+                                                    message: 'The maximum value is 999999 seconds.'
+                                                }
+                                            }}
+                                            sx={{
+                                                '& .MuiFormHelperText-root': {
+                                                    marginTop: '10px',
+                                                    marginBottom: '10px',
+                                                    // marginBottom: '20px',
+                                                    fontSize: '0.65rem'
+                                                }
+                                            }}
+                                        />
+
+                                        <Tooltip title="Standard supports up to 1.25 Gbps per tunnel, while large supports up to 5 Gbps; this parameter is not supported when vpn_gateway_id is specified or enable_acceleration is true." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                                            <Box display="flex" alignItems="center">
+                                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                                    tunnel_bandwidth
+                                                </Box>
+                                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                            </Box>
+                                        </Tooltip>
+                                            
+                                        <ControlledTextField
+                                            name='tunnel_bandwidth'
+                                            // label='required'
+                                            label='optional'
+                                            control={control}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                                    e.preventDefault();
+                                                    (e.target as HTMLInputElement).blur();
+                                                }
+                                            }}
+                                            helperText="Specify the desired bandwidth for the VPN tunnel, either standard or large."
+                                            idPrefix={formId.toString()}
+                                            sx={{
+                                                '& .MuiFormHelperText-root': {
+                                                    marginTop: '10px',
+                                                    marginBottom: '10px',
+                                                    // marginBottom: '20px',
+                                                    fontSize: '0.65rem'
+                                                }
+                                            }}
+                                        />
+
+                                        
+
 
 
 
@@ -1656,6 +1912,550 @@ const AwsVpnConnectionCreateForm = React.memo(({ formId, onDelete, defaultValues
                                             }}
                                         />
 
+                                        <Tooltip title="This parameter is optional, defaults to 28800 seconds, and must be between 900 and 28800 seconds." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                                            <Box display="flex" alignItems="center">
+                                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                                    tunnel1_phase1_lifetime_seconds
+                                                </Box>
+                                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                            </Box>
+                                        </Tooltip>
+                                            
+                                        <ControlledTextField
+                                            name='tunnel1_phase1_lifetime_seconds'
+                                            // label='required'
+                                            label='optional'
+                                            control={control}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                                    e.preventDefault();
+                                                    (e.target as HTMLInputElement).blur();
+                                                }
+                                            }}
+                                            helperText="Specify the lifetime, in seconds, for phase 1 of the IKE negotiation for the first VPN tunnel."
+                                            idPrefix={formId.toString()}
+                                            type="number"
+                                            htmlInputProps={{ 
+                                                min: 0, 
+                                                max: 28800,
+                                                onWheel: (e) => e.currentTarget.blur(),
+                                                onKeyDown: (e) => {
+                                                    if (['-', 'e', '+'].includes(e.key)) {
+                                                        e.preventDefault();
+                                                    }
+                                                    if (e.key === 'Enter' || e.key === 'Escape') {
+                                                        e.preventDefault();
+                                                        (e.target as HTMLInputElement).blur();
+                                                    }
+                                                }
+                                            }}
+                                            rules={{
+                                                min: {
+                                                    value: 0,
+                                                    message: 'The minimum value is 0.',
+                                                },
+                                                max: {
+                                                    value: 28800,
+                                                    message: 'The maximum value is 28800 seconds.'
+                                                }
+                                            }}
+                                            sx={{
+                                                '& .MuiFormHelperText-root': {
+                                                    marginTop: '10px',
+                                                    marginBottom: '10px',
+                                                    // marginBottom: '20px',
+                                                    fontSize: '0.65rem'
+                                                }
+                                            }}
+                                        />
+
+                                        <Tooltip title="This parameter is optional, defaults to 3600 seconds, and must be between 900 and 3600 seconds." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                                            <Box display="flex" alignItems="center">
+                                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                                    tunnel1_phase2_lifetime_seconds
+                                                </Box>
+                                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                            </Box>
+                                        </Tooltip>
+                                            
+                                        <ControlledTextField
+                                            name='tunnel1_phase2_lifetime_seconds'
+                                            // label='required'
+                                            label='optional'
+                                            control={control}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                                    e.preventDefault();
+                                                    (e.target as HTMLInputElement).blur();
+                                                }
+                                            }}
+                                            helperText="Specify the lifetime, in seconds, for phase 2 of the IKE negotiation for the first VPN tunnel."
+                                            idPrefix={formId.toString()}
+                                            type="number"
+                                            htmlInputProps={{ 
+                                                min: 0, 
+                                                max: 3600,
+                                                onWheel: (e) => e.currentTarget.blur(),
+                                                onKeyDown: (e) => {
+                                                    if (['-', 'e', '+'].includes(e.key)) {
+                                                        e.preventDefault();
+                                                    }
+                                                    if (e.key === 'Enter' || e.key === 'Escape') {
+                                                        e.preventDefault();
+                                                        (e.target as HTMLInputElement).blur();
+                                                    }
+                                                }
+                                            }}
+                                            rules={{
+                                                min: {
+                                                    value: 0,
+                                                    message: 'The minimum value is 0.',
+                                                },
+                                                max: {
+                                                    value: 3600,
+                                                    message: 'The maximum value is 3600 seconds.'
+                                                }
+                                            }}
+                                            sx={{
+                                                '& .MuiFormHelperText-root': {
+                                                    marginTop: '10px',
+                                                    marginBottom: '10px',
+                                                    // marginBottom: '20px',
+                                                    fontSize: '0.65rem'
+                                                }
+                                            }}
+                                        />
+
+                                        <Tooltip title="This parameter is optional, defaults to 1024, and must be between 64 and 2048." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                                            <Box display="flex" alignItems="center">
+                                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                                    tunnel1_replay_window_size
+                                                </Box>
+                                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                            </Box>
+                                        </Tooltip>
+                                            
+                                        <ControlledTextField
+                                            name='tunnel1_replay_window_size'
+                                            // label='required'
+                                            label='optional'
+                                            control={control}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                                    e.preventDefault();
+                                                    (e.target as HTMLInputElement).blur();
+                                                }
+                                            }}
+                                            helperText="Specify the number of packets in the IKE replay window for the first VPN tunnel."
+                                            idPrefix={formId.toString()}
+                                            type="number"
+                                            htmlInputProps={{ 
+                                                min: 0, 
+                                                max: 2048,
+                                                onWheel: (e) => e.currentTarget.blur(),
+                                                onKeyDown: (e) => {
+                                                    if (['-', 'e', '+'].includes(e.key)) {
+                                                        e.preventDefault();
+                                                    }
+                                                    if (e.key === 'Enter' || e.key === 'Escape') {
+                                                        e.preventDefault();
+                                                        (e.target as HTMLInputElement).blur();
+                                                    }
+                                                }
+                                            }}
+                                            rules={{
+                                                min: {
+                                                    value: 0,
+                                                    message: 'The minimum value is 0.',
+                                                },
+                                                max: {
+                                                    value: 2048,
+                                                    message: 'The maximum value is 2048 packets.'
+                                                }
+                                            }}
+                                            sx={{
+                                                '& .MuiFormHelperText-root': {
+                                                    marginTop: '10px',
+                                                    marginBottom: '10px',
+                                                    // marginBottom: '20px',
+                                                    fontSize: '0.65rem'
+                                                }
+                                            }}
+                                        />
+
+                                        <Tooltip title="This parameter is optional, defaults to 28800 seconds, and must be between 900 and 28800 seconds." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                                            <Box display="flex" alignItems="center">
+                                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                                    tunnel2_phase1_lifetime_seconds
+                                                </Box>
+                                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                            </Box>
+                                        </Tooltip>
+                                            
+                                        <ControlledTextField
+                                            name='tunnel2_phase1_lifetime_seconds'
+                                            // label='required'
+                                            label='optional'
+                                            control={control}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                                    e.preventDefault();
+                                                    (e.target as HTMLInputElement).blur();
+                                                }
+                                            }}
+                                            helperText="Specify the lifetime, in seconds, for phase 1 of the IKE negotiation for the second VPN tunnel."
+                                            idPrefix={formId.toString()}
+                                            type="number"
+                                            htmlInputProps={{ 
+                                                min: 0, 
+                                                max: 28800,
+                                                onWheel: (e) => e.currentTarget.blur(),
+                                                onKeyDown: (e) => {
+                                                    if (['-', 'e', '+'].includes(e.key)) {
+                                                        e.preventDefault();
+                                                    }
+                                                    if (e.key === 'Enter' || e.key === 'Escape') {
+                                                        e.preventDefault();
+                                                        (e.target as HTMLInputElement).blur();
+                                                    }
+                                                }
+                                            }}
+                                            rules={{
+                                                min: {
+                                                    value: 0,
+                                                    message: 'The minimum value is 0.',
+                                                },
+                                                max: {
+                                                    value: 28800,
+                                                    message: 'The maximum value is 28800 seconds.'
+                                                }
+                                            }}
+                                            sx={{
+                                                '& .MuiFormHelperText-root': {
+                                                    marginTop: '10px',
+                                                    marginBottom: '10px',
+                                                    // marginBottom: '20px',
+                                                    fontSize: '0.65rem'
+                                                }
+                                            }}
+                                        />
+
+                                        <Tooltip title="This parameter is optional, defaults to 3600 seconds, and must be between 900 and 3600 seconds." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                                            <Box display="flex" alignItems="center">
+                                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                                    tunnel2_phase2_lifetime_seconds
+                                                </Box>
+                                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                            </Box>
+                                        </Tooltip>
+                                            
+                                        <ControlledTextField
+                                            name='tunnel2_phase2_lifetime_seconds'
+                                            // label='required'
+                                            label='optional'
+                                            control={control}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                                    e.preventDefault();
+                                                    (e.target as HTMLInputElement).blur();
+                                                }
+                                            }}
+                                            helperText="Specify the lifetime, in seconds, for phase 2 of the IKE negotiation for the second VPN tunnel."
+                                            idPrefix={formId.toString()}
+                                            type="number"
+                                            htmlInputProps={{ 
+                                                min: 0, 
+                                                max: 3600,
+                                                onWheel: (e) => e.currentTarget.blur(),
+                                                onKeyDown: (e) => {
+                                                    if (['-', 'e', '+'].includes(e.key)) {
+                                                        e.preventDefault();
+                                                    }
+                                                    if (e.key === 'Enter' || e.key === 'Escape') {
+                                                        e.preventDefault();
+                                                        (e.target as HTMLInputElement).blur();
+                                                    }
+                                                }
+                                            }}
+                                            rules={{
+                                                min: {
+                                                    value: 0,
+                                                    message: 'The minimum value is 0.',
+                                                },
+                                                max: {
+                                                    value: 3600,
+                                                    message: 'The maximum value is 3600 seconds.'
+                                                }
+                                            }}
+                                            sx={{
+                                                '& .MuiFormHelperText-root': {
+                                                    marginTop: '10px',
+                                                    marginBottom: '10px',
+                                                    // marginBottom: '20px',
+                                                    fontSize: '0.65rem'
+                                                }
+                                            }}
+                                        />
+
+                                        <Tooltip title="This parameter is optional, defaults to 1024, and must be between 64 and 2048." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                                            <Box display="flex" alignItems="center">
+                                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                                    tunnel2_replay_window_size
+                                                </Box>
+                                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                            </Box>
+                                        </Tooltip>
+                                            
+                                        <ControlledTextField
+                                            name='tunnel2_replay_window_size'
+                                            // label='required'
+                                            label='optional'
+                                            control={control}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                                    e.preventDefault();
+                                                    (e.target as HTMLInputElement).blur();
+                                                }
+                                            }}
+                                            helperText="Specify the number of packets in the IKE replay window for the second VPN tunnel."
+                                            idPrefix={formId.toString()}
+                                            type="number"
+                                            htmlInputProps={{ 
+                                                min: 0, 
+                                                max: 2048,
+                                                onWheel: (e) => e.currentTarget.blur(),
+                                                onKeyDown: (e) => {
+                                                    if (['-', 'e', '+'].includes(e.key)) {
+                                                        e.preventDefault();
+                                                    }
+                                                    if (e.key === 'Enter' || e.key === 'Escape') {
+                                                        e.preventDefault();
+                                                        (e.target as HTMLInputElement).blur();
+                                                    }
+                                                }
+                                            }}
+                                            rules={{
+                                                min: {
+                                                    value: 0,
+                                                    message: 'The minimum value is 0.',
+                                                },
+                                                max: {
+                                                    value: 2048,
+                                                    message: 'The maximum value is 2048 packets.'
+                                                }
+                                            }}
+                                            sx={{
+                                                '& .MuiFormHelperText-root': {
+                                                    marginTop: '10px',
+                                                    marginBottom: '10px',
+                                                    // marginBottom: '20px',
+                                                    fontSize: '0.65rem'
+                                                }
+                                            }}
+                                        />
+
+                                        <Tooltip title="This parameter is optional, and valid values are ikev1 or ikev2." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                                            <Box display="flex" alignItems="center">
+                                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                                    tunnel1_ike_versions
+                                                </Box>
+                                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                            </Box>
+                                        </Tooltip>
+                                            
+                                        {
+                                            tunnel1IkeVersionsFields.map((field, index) => (
+                                                <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                                    <ControlledTextField
+                                                        name={`tunnel1_ike_versions.${index}.key`}
+                                                        label='optional'
+                                                        control={control}
+                                                        onChange={(e) => {
+                                                            tunnel1IkeVersionsInputValuesRef.current[index].key = e.target.value;
+                                                        }}
+                                                        onBlur={() => {
+                                                            const value = tunnel1IkeVersionsInputValuesRef.current[index].key;
+                                                        
+                                                            handleFieldCommit([
+                                                                { index, name: `tunnel1_ike_versions.${index}.key`, value: value || '', setter: setTunnel1IkeVersionsInputValues, ref: tunnel1IkeVersionsInputValuesRef }
+                                                            ], setValue)
+                                                        }}
+                                                        onKeyDown={(e) => {
+                                                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                                                e.preventDefault();
+                                                                (e.target as HTMLInputElement).blur();
+                                                            }
+                                                        }}
+                                                        helperText={index === tunnel1IkeVersionsLastIndex ? `Specify the IKE versions that are permitted for the first VPN tunnel. a maximum of 15 items is allowed. (up to ${15 - tunnel1IkeVersionsInputValuesRef.current.length} more items can be added)` : undefined}
+                                                        idPrefix={formId.toString()}
+                                                        sx={{
+                                                            '& .MuiFormHelperText-root': {
+                                                                marginTop: '10px',
+                                                                fontSize: '0.65rem'
+                                                            }
+                                                        }}
+                                                    />
+                                                    <Button
+                                                        variant="outlined"
+                                                        color="error"
+                                                        onClick={() => {
+                                                            const activeElement = document.activeElement as HTMLElement | null;
+                                                                
+                                                            if (tunnel1IkeVersionsFields.length >= 2) {
+                                                                tunnel1IkeVersionsRemove(index);
+                                                                    
+                                                                tunnel1IkeVersionsInputValuesRef.current.splice(index, 1);
+                                                                    
+                                                                setTunnel1IkeVersionsInputValues((prev) => {
+                                                                    const newArr = [...prev];
+                                                                    newArr.splice(index, 1);
+                                                                    return newArr;
+                                                                });
+                                                            }
+                                                            setTimeout(() => {
+                                                                if (activeElement) {
+                                                                    activeElement.focus();
+                                                                }
+                                                            }, 0);
+                                                        }}
+                                                        disabled={tunnel1IkeVersionsFields.length === 1 || (index === 0 && tunnel1IkeVersionsFields.length >= 2)}
+                                                        sx={{
+                                                            marginTop: '10px',
+                                                            whiteSpace: 'nowrap',
+                                                            height: 'fit-content',
+                                                            textTransform: 'none'
+                                                        }}
+                                                        >
+                                                            Remove
+                                                    </Button>
+                                                </Box>  
+                                            ))
+                                        }
+                                                
+                                        <Button 
+                                            onClick={() => {
+                                                const activeElement = document.activeElement as HTMLElement | null;
+                                                if (tunnel1IkeVersionsFields.length < 15) {
+                                                    tunnel1IkeVersionsAppend({ key: '', value: '' });
+                                                    
+                                                    tunnel1IkeVersionsInputValuesRef.current.push({ key: '', value: '' });
+                                                        
+                                                    setTunnel1IkeVersionsInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                                                }
+                                                setTimeout(() => {
+                                                    if (activeElement) {
+                                                        activeElement.focus();
+                                                    }
+                                                }, 0);
+                                            }}
+                                            disabled={tunnel1IkeVersionsFields.length === 15}
+                                            sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                                        >
+                                            Add
+                                        </Button>
+
+                                        <Tooltip title="This parameter is optional, and valid values are AES128, AES256, AES128-GCM-16, or AES256-GCM-16." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                                            <Box display="flex" alignItems="center">
+                                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                                    tunnel1_phase1_encryption_algorithms
+                                                </Box>
+                                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                            </Box>
+                                        </Tooltip>
+                                            
+                                        {
+                                            tunnel1Phase1EncryptionAlgorithmsFields.map((field, index) => (
+                                                <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                                    <ControlledTextField
+                                                        name={`tunnel1_phase1_encryption_algorithms.${index}.key`}
+                                                        label='optional'
+                                                        control={control}
+                                                        onChange={(e) => {
+                                                            tunnel1Phase1EncryptionAlgorithmsInputValuesRef.current[index].key = e.target.value;
+                                                        }}
+                                                        onBlur={() => {
+                                                            const value = tunnel1Phase1EncryptionAlgorithmsInputValuesRef.current[index].key;
+                                                        
+                                                            handleFieldCommit([
+                                                                { index, name: `tunnel1_phase1_encryption_algorithms.${index}.key`, value: value || '', setter: setTunnel1Phase1EncryptionAlgorithmsInputValues, ref: tunnel1Phase1EncryptionAlgorithmsInputValuesRef }
+                                                            ], setValue)
+                                                        }}
+                                                        onKeyDown={(e) => {
+                                                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                                                e.preventDefault();
+                                                                (e.target as HTMLInputElement).blur();
+                                                            }
+                                                        }}
+                                                        helperText={index === tunnel1Phase1EncryptionAlgorithmsLastIndex ? `Specify the encryption algorithms that are permitted for phase 1 IKE negotiations for the first VPN tunnel. a maximum of 15 items is allowed. (up to ${15 - tunnel1Phase1EncryptionAlgorithmsInputValuesRef.current.length} more items can be added)` : undefined}
+                                                        idPrefix={formId.toString()}
+                                                        sx={{
+                                                            '& .MuiFormHelperText-root': {
+                                                                marginTop: '10px',
+                                                                fontSize: '0.65rem'
+                                                            }
+                                                        }}
+                                                    />
+                                                    <Button
+                                                        variant="outlined"
+                                                        color="error"
+                                                        onClick={() => {
+                                                            const activeElement = document.activeElement as HTMLElement | null;
+                                                                
+                                                            if (tunnel1Phase1EncryptionAlgorithmsFields.length >= 2) {
+                                                                tunnel1Phase1EncryptionAlgorithmsRemove(index);
+                                                                    
+                                                                tunnel1Phase1EncryptionAlgorithmsInputValuesRef.current.splice(index, 1);
+                                                                    
+                                                                setTunnel1Phase1EncryptionAlgorithmsInputValues((prev) => {
+                                                                    const newArr = [...prev];
+                                                                    newArr.splice(index, 1);
+                                                                    return newArr;
+                                                                });
+                                                            }
+                                                            setTimeout(() => {
+                                                                if (activeElement) {
+                                                                    activeElement.focus();
+                                                                }
+                                                            }, 0);
+                                                        }}
+                                                        disabled={tunnel1Phase1EncryptionAlgorithmsFields.length === 1 || (index === 0 && tunnel1Phase1EncryptionAlgorithmsFields.length >= 2)}
+                                                        sx={{
+                                                            marginTop: '10px',
+                                                            whiteSpace: 'nowrap',
+                                                            height: 'fit-content',
+                                                            textTransform: 'none'
+                                                        }}
+                                                        >
+                                                            Remove
+                                                    </Button>
+                                                </Box>  
+                                            ))
+                                        }
+                                                
+                                        <Button 
+                                            onClick={() => {
+                                                const activeElement = document.activeElement as HTMLElement | null;
+                                                if (tunnel1Phase1EncryptionAlgorithmsFields.length < 15) {
+                                                    tunnel1Phase1EncryptionAlgorithmsAppend({ key: '', value: '' });
+                                                    
+                                                    tunnel1Phase1EncryptionAlgorithmsInputValuesRef.current.push({ key: '', value: '' });
+                                                        
+                                                    setTunnel1Phase1EncryptionAlgorithmsInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                                                }
+                                                setTimeout(() => {
+                                                    if (activeElement) {
+                                                        activeElement.focus();
+                                                    }
+                                                }, 0);
+                                            }}
+                                            disabled={tunnel1Phase1EncryptionAlgorithmsFields.length === 15}
+                                            sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                                        >
+                                            Add
+                                        </Button>
+
+                                        
+
 
 
 
@@ -1674,6 +2474,234 @@ const AwsVpnConnectionCreateForm = React.memo(({ formId, onDelete, defaultValues
                                     </AccordionSummary>
 
                                     <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+
+                                        <Tooltip title="This parameter is optional, defaults to 100, and must be between 0 and 100." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                                            <Box display="flex" alignItems="center">
+                                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                                    tunnel1_rekey_fuzz_percentage
+                                                </Box>
+                                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                            </Box>
+                                        </Tooltip>
+                                            
+                                        <ControlledTextField
+                                            name='tunnel1_rekey_fuzz_percentage'
+                                            // label='required'
+                                            label='optional'
+                                            control={control}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                                    e.preventDefault();
+                                                    (e.target as HTMLInputElement).blur();
+                                                }
+                                            }}
+                                            helperText="Specify the percentage of the rekey window during which the rekey time for the first VPN tunnel is randomly selected."
+                                            idPrefix={formId.toString()}
+                                            type="number"
+                                            htmlInputProps={{ 
+                                                min: 0, 
+                                                max: 100,
+                                                onWheel: (e) => e.currentTarget.blur(),
+                                                onKeyDown: (e) => {
+                                                    if (['-', 'e', '+'].includes(e.key)) {
+                                                        e.preventDefault();
+                                                    }
+                                                    if (e.key === 'Enter' || e.key === 'Escape') {
+                                                        e.preventDefault();
+                                                        (e.target as HTMLInputElement).blur();
+                                                    }
+                                                }
+                                            }}
+                                            rules={{
+                                                min: {
+                                                    value: 0,
+                                                    message: 'The minimum value is 0.',
+                                                },
+                                                max: {
+                                                    value: 100,
+                                                    message: 'The maximum value is 100 percent (%).'
+                                                }
+                                            }}
+                                            sx={{
+                                                '& .MuiFormHelperText-root': {
+                                                    marginTop: '10px',
+                                                    marginBottom: '10px',
+                                                    // marginBottom: '20px',
+                                                    fontSize: '0.65rem'
+                                                }
+                                            }}
+                                        />
+
+                                        <Tooltip title="The exact rekey time is randomly selected based on the value of tunnel1_rekey_fuzz_percentage; this parameter is optional, defaults to 540 seconds, and must be between 60 and half of tunnel1_phase2_lifetime_seconds." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                                            <Box display="flex" alignItems="center">
+                                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                                    tunnel1_rekey_margin_time_seconds
+                                                </Box>
+                                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                            </Box>
+                                        </Tooltip>
+                                            
+                                        <ControlledTextField
+                                            name='tunnel1_rekey_margin_time_seconds'
+                                            // label='required'
+                                            label='optional'
+                                            control={control}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                                    e.preventDefault();
+                                                    (e.target as HTMLInputElement).blur();
+                                                }
+                                            }}
+                                            helperText="Specify the margin time, in seconds, before the phase 2 lifetime expires during which the AWS side of the first VPN connection performs an IKE rekey."
+                                            idPrefix={formId.toString()}
+                                            type="number"
+                                            htmlInputProps={{ 
+                                                min: 0, 
+                                                max: 3333,
+                                                onWheel: (e) => e.currentTarget.blur(),
+                                                onKeyDown: (e) => {
+                                                    if (['-', 'e', '+'].includes(e.key)) {
+                                                        e.preventDefault();
+                                                    }
+                                                    if (e.key === 'Enter' || e.key === 'Escape') {
+                                                        e.preventDefault();
+                                                        (e.target as HTMLInputElement).blur();
+                                                    }
+                                                }
+                                            }}
+                                            rules={{
+                                                min: {
+                                                    value: 0,
+                                                    message: 'The minimum value is 0.',
+                                                },
+                                                max: {
+                                                    value: 3333,
+                                                    message: 'The maximum value is 3333 seconds.'
+                                                }
+                                            }}
+                                            sx={{
+                                                '& .MuiFormHelperText-root': {
+                                                    marginTop: '10px',
+                                                    marginBottom: '10px',
+                                                    // marginBottom: '20px',
+                                                    fontSize: '0.65rem'
+                                                }
+                                            }}
+                                        />
+
+                                        <Tooltip title="This parameter is optional, defaults to 100, and must be between 0 and 100." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                                            <Box display="flex" alignItems="center">
+                                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                                    tunnel2_rekey_fuzz_percentage
+                                                </Box>
+                                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                            </Box>
+                                        </Tooltip>
+                                            
+                                        <ControlledTextField
+                                            name='tunnel2_rekey_fuzz_percentage'
+                                            // label='required'
+                                            label='optional'
+                                            control={control}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                                    e.preventDefault();
+                                                    (e.target as HTMLInputElement).blur();
+                                                }
+                                            }}
+                                            helperText="Specify the percentage of the rekey window during which the rekey time for the second VPN tunnel is randomly selected."
+                                            idPrefix={formId.toString()}
+                                            type="number"
+                                            htmlInputProps={{ 
+                                                min: 0, 
+                                                max: 100,
+                                                onWheel: (e) => e.currentTarget.blur(),
+                                                onKeyDown: (e) => {
+                                                    if (['-', 'e', '+'].includes(e.key)) {
+                                                        e.preventDefault();
+                                                    }
+                                                    if (e.key === 'Enter' || e.key === 'Escape') {
+                                                        e.preventDefault();
+                                                        (e.target as HTMLInputElement).blur();
+                                                    }
+                                                }
+                                            }}
+                                            rules={{
+                                                min: {
+                                                    value: 0,
+                                                    message: 'The minimum value is 0.',
+                                                },
+                                                max: {
+                                                    value: 100,
+                                                    message: 'The maximum value is 100 percent (%).'
+                                                }
+                                            }}
+                                            sx={{
+                                                '& .MuiFormHelperText-root': {
+                                                    marginTop: '10px',
+                                                    marginBottom: '10px',
+                                                    // marginBottom: '20px',
+                                                    fontSize: '0.65rem'
+                                                }
+                                            }}
+                                        />
+
+                                        <Tooltip title="The exact rekey time is randomly selected based on tunnel2_rekey_fuzz_percentage; this parameter is optional, defaults to 540 seconds, and must be between 60 and half of tunnel2_phase2_lifetime_seconds." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                                            <Box display="flex" alignItems="center">
+                                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                                    tunnel2_rekey_margin_time_seconds
+                                                </Box>
+                                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                            </Box>
+                                        </Tooltip>
+                                            
+                                        <ControlledTextField
+                                            name='tunnel2_rekey_margin_time_seconds'
+                                            // label='required'
+                                            label='optional'
+                                            control={control}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                                    e.preventDefault();
+                                                    (e.target as HTMLInputElement).blur();
+                                                }
+                                            }}
+                                            helperText="Specify the margin time, in seconds, before the phase 2 lifetime expires during which the AWS side of the second VPN connection performs an IKE rekey."
+                                            idPrefix={formId.toString()}
+                                            type="number"
+                                            htmlInputProps={{ 
+                                                min: 0, 
+                                                max: 3333,
+                                                onWheel: (e) => e.currentTarget.blur(),
+                                                onKeyDown: (e) => {
+                                                    if (['-', 'e', '+'].includes(e.key)) {
+                                                        e.preventDefault();
+                                                    }
+                                                    if (e.key === 'Enter' || e.key === 'Escape') {
+                                                        e.preventDefault();
+                                                        (e.target as HTMLInputElement).blur();
+                                                    }
+                                                }
+                                            }}
+                                            rules={{
+                                                min: {
+                                                    value: 0,
+                                                    message: 'The minimum value is 0.',
+                                                },
+                                                max: {
+                                                    value: 3333,
+                                                    message: 'The maximum value is 3333 seconds.'
+                                                }
+                                            }}
+                                            sx={{
+                                                '& .MuiFormHelperText-root': {
+                                                    marginTop: '10px',
+                                                    marginBottom: '10px',
+                                                    // marginBottom: '20px',
+                                                    fontSize: '0.65rem'
+                                                }
+                                            }}
+                                        />
 
 
 
@@ -1811,6 +2839,60 @@ const AwsVpnConnectionCreateForm = React.memo(({ formId, onDelete, defaultValues
                                                 }
                                             }}
                                             helperText="This parameter specifies the format in which VPN logs are generated."
+                                            idPrefix={formId.toString()}
+                                            sx={{
+                                                '& .MuiFormHelperText-root': {
+                                                    marginTop: '10px',
+                                                    marginBottom: '10px',
+                                                    // marginBottom: '20px',
+                                                    fontSize: '0.65rem'
+                                                }
+                                            }}
+                                        />
+
+                                        <Tooltip title="This parameter is optional and defaults to false." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                                            <Box display="flex" alignItems="center">
+                                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                                    tunnel1_log_enabled
+                                                </Box>
+                                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                            </Box>
+                                        </Tooltip>
+                                            
+                                        <ControlledTextField
+                                            name='tunnel1_log_enabled'
+                                            // label='required'
+                                            label='optional'
+                                            control={control}
+                                            helperText="Enable or disable the VPN tunnel logging feature."
+                                            type='switch'
+                                            idPrefix={formId.toString()}
+                                            sx={{
+                                                '& .MuiFormHelperText-root': {
+                                                    marginTop: '10px',
+                                                    marginBottom: '10px',
+                                                    // marginBottom: '20px',
+                                                    fontSize: '0.65rem'
+                                                }
+                                            }}
+                                        />
+
+                                        <Tooltip title="This parameter is optional and defaults to false." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                                            <Box display="flex" alignItems="center">
+                                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                                    tunnel2_log_enabled
+                                                </Box>
+                                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                            </Box>
+                                        </Tooltip>
+                                            
+                                        <ControlledTextField
+                                            name='tunnel2_log_enabled'
+                                            // label='required'
+                                            label='optional'
+                                            control={control}
+                                            helperText="Enable or disable logging for the VPN tunnel."
+                                            type='switch'
                                             idPrefix={formId.toString()}
                                             sx={{
                                                 '& .MuiFormHelperText-root': {
