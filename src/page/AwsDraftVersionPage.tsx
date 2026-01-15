@@ -510,6 +510,8 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                             :
                                                                             tab === 'awsVpnConnection' ? item.vpn_connection_id
                                                                             :
+                                                                            tab === 'awsVpcEndpoint' ? item.vpc_endpoint_id
+                                                                            :
                                                                             ''
                                                                         })`
                                                                     }
@@ -567,6 +569,10 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                                     :
                                                                                     tab === 'awsVpnConnection' ? [
                                                                                         'vpn_connection_id',
+                                                                                    ]
+                                                                                    :
+                                                                                    tab === 'awsVpcEndpoint' ? [
+                                                                                        'vpc_endpoint_id',
                                                                                     ]
                                                                                     :
                                                                                     []

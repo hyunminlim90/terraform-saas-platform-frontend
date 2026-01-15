@@ -112,7 +112,8 @@ const AwsResourceDeletePage: React.FC = () => {
         awsNatGateway: 'nat_gateway_id',
         awsEc2TransitGateway: 'ec2_transit_gateway_id',
         awsEc2TransitGatewayVpcAttachment: 'ec2_transit_gateway_vpc_attachment_id',
-        awsVpnConnection: 'vpn_connection_id'
+        awsVpnConnection: 'vpn_connection_id',
+        awsVpcEndpoint: 'vpc_endpoint_id'
         
     };
 
@@ -362,11 +363,20 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                 </>
                                                             )
                                                             :
-                                                            tab === 'awsVpnConnection' && (
+                                                            tab === 'awsVpnConnection' ? (
                                                                 <>
                                                                     <td>{String(filteredResourceItems.findIndex(i => i.vpn_connection_id === item.vpn_connection_id) + 1).padStart(3, '0')}</td>
                                                                     <td>{item.tags?.Name || ''}</td>
                                                                     <td>ID: {item.vpn_connection_id || ''}</td>
+                                                                    {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
+                                                                </>
+                                                            )
+                                                            :
+                                                            tab === 'awsVpcEndpoint' && (
+                                                                <>
+                                                                    <td>{String(filteredResourceItems.findIndex(i => i.vpc_endpoint_id === item.vpc_endpoint_id) + 1).padStart(3, '0')}</td>
+                                                                    <td>{item.tags?.Name || ''}</td>
+                                                                    <td>ID: {item.vpc_endpoint_id || ''}</td>
                                                                     {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                 </>
                                                             )
@@ -517,10 +527,18 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                         </>
                                                                     )
                                                                     :
-                                                                    tab === 'awsVpnConnection' && (
+                                                                    tab === 'awsVpnConnection' ? (
                                                                         <>
                                                                             <td>{item.tags?.Name || ''}</td>
                                                                             <td>ID: {item.vpn_connection_id || ''}</td>
+                                                                            {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
+                                                                        </>
+                                                                    )
+                                                                    :
+                                                                    tab === 'awsVpcEndpoint' && (
+                                                                        <>
+                                                                            <td>{item.tags?.Name || ''}</td>
+                                                                            <td>ID: {item.vpc_endpoint_id || ''}</td>
                                                                             {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                         </>
                                                                     )
