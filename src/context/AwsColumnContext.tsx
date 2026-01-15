@@ -9,7 +9,8 @@ export const AwsColumnContext = React.createContext<AwsColumnContextType>({
     awsNatGatewayColumns: [],
     awsEc2TransitGatewayColumns: [],
     awsEc2TransitGatewayVpcAttachmentColumns: [],
-    awsVpnConnectionColumns: []
+    awsVpnConnectionColumns: [],
+    awsVpcEndpointColumns: []
 });
 
 export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
@@ -193,6 +194,32 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
         'tags'
     ];
 
+    const awsVpcEndpointColumns = [
+        'name',
+        
+        'ip_address_type',
+        'region',
+        'resource_configuration_arn',
+        'service_name',
+        'service_network_arn',
+        'service_region',
+        'vpc_endpoint_type',
+        'vpc_id',
+        'dns_record_ip_type',
+        'policy',
+        'auto_accept',
+        'private_dns_enabled',
+        'private_dns_only_for_inbound_resolver_endpoint',
+        'route_table_ids',
+        'security_group_ids',
+        'subnet_ids',
+        'ipv4',
+        'ipv6',
+        'subnet_id',
+
+        'tags'
+    ];
+
     // console.log("AwsColumnContext 렌더링됨");
     return (
         <AwsColumnContext.Provider value={{
@@ -202,7 +229,8 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
             awsNatGatewayColumns,
             awsEc2TransitGatewayColumns,
             awsEc2TransitGatewayVpcAttachmentColumns,
-            awsVpnConnectionColumns
+            awsVpnConnectionColumns,
+            awsVpcEndpointColumns
         }}> 
             {children} 
         </AwsColumnContext.Provider>

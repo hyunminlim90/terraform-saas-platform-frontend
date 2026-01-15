@@ -160,6 +160,14 @@ export const AwsInlineEditingProvider = ({ children }: AwsInlineEditingProviderP
         'tunnel2_phase1_dh_group_numbers',
         'tunnel2_phase2_dh_group_numbers',
 
+        'policy',
+        'route_table_ids',
+        'security_group_ids',
+        'subnet_ids',
+        'ipv4',
+        'ipv6',
+        'subnet_id',
+
         /** 공통부 */
         'tags'
     ];

@@ -979,6 +979,10 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                             'java-vpn-connection.opentofu.click:1030',
                             '/api/v1/auth/csrf-token'
                         );
+                        csrfTokenFetchApi (
+                            'java-vpc-endpoint.opentofu.click:1031',
+                            '/api/v1/auth/csrf-token'
+                        );
                         
                     }
                 } else {

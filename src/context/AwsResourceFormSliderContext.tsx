@@ -124,8 +124,12 @@ export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSlide
                     ec2_transit_gateway_vpc_attachment_id: createOnlyValue,
                 }
                 :
-                tab === 'awsVpnConnection' && {
+                tab === 'awsVpnConnection' ? {
                     vpn_connection_id: createOnlyValue,
+                }
+                :
+                tab === 'awsVpcEndpoint' && {
+                    vpc_endpoint_id: createOnlyValue,
                 }
             )
         };

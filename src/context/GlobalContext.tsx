@@ -44,6 +44,8 @@ export const GlobalContext = React.createContext<GlobalContextType>({
     setAwsCloudEc2TransitGatewayVpcAttachmentCsrfToken: () => {},
     awsCloudVpnConnectionCsrfToken: '',
     setAwsCloudVpnConnectionCsrfToken: () => {},
+    awsCloudVpcEndpointCsrfToken: '',
+    setAwsCloudVpcEndpointCsrfToken: () => {},
 
     
 
@@ -134,6 +136,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
     const [awsCloudEc2TransitGatewayCsrfToken, setAwsCloudEc2TransitGatewayCsrfToken] = React.useState<string>('');
     const [awsCloudEc2TransitGatewayVpcAttachmentCsrfToken, setAwsCloudEc2TransitGatewayVpcAttachmentCsrfToken] = React.useState<string>('');
     const [awsCloudVpnConnectionCsrfToken, setAwsCloudVpnConnectionCsrfToken] = React.useState<string>('');
+    const [awsCloudVpcEndpointCsrfToken, setAwsCloudVpcEndpointCsrfToken] = React.useState<string>('');
 
 
 
@@ -198,6 +201,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                 'java-vpn-connection.opentofu.click:1030',
                 '/api/v1/auth/csrf-token'
             );
+            csrfTokenFetchApi (
+                'java-vpc-endpoint.opentofu.click:1031',
+                '/api/v1/auth/csrf-token'
+            );
         } 
     }, [location]);
 
@@ -237,6 +244,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             'java-vpn-connection.opentofu.click:1030',
             '/api/v1/auth/csrf-token'
         );
+        csrfTokenFetchApi (
+            'java-vpc-endpoint.opentofu.click:1031',
+            '/api/v1/auth/csrf-token'
+        );
 
         loginStatusFetchApi();
     }, []);
@@ -254,6 +265,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             setAwsCloudEc2TransitGatewayCsrfToken('');
             setAwsCloudEc2TransitGatewayVpcAttachmentCsrfToken('');
             setAwsCloudVpnConnectionCsrfToken('');
+            setAwsCloudVpcEndpointCsrfToken('');
         }
     }, [isLoggedInRef]); 
 
@@ -347,6 +359,12 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                     fetchDomain: 'java-vpn-connection.opentofu.click:1030',
                     fetchUrl: 'aws_vpn_connection',
                     csrf: awsCloudVpnConnectionCsrfToken
+                };
+            case 'awsVpcEndpoint':
+                return {
+                    fetchDomain: 'java-vpc-endpoint.opentofu.click:1031',
+                    fetchUrl: 'aws_vpc_endpoint',
+                    csrf: awsCloudVpcEndpointCsrfToken
                 };
             
             default:
@@ -529,6 +547,9 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                         case 'java-vpn-connection.opentofu.click:1030':
                             setAwsCloudVpnConnectionCsrfToken(csrfToken);
                             return;
+                        case 'java-vpc-endpoint.opentofu.click:1031':
+                            setAwsCloudVpcEndpointCsrfToken(csrfToken);
+                            return;
 
                         default:
                             return;
@@ -586,6 +607,8 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             setAwsCloudEc2TransitGatewayVpcAttachmentCsrfToken,
             awsCloudVpnConnectionCsrfToken,
             setAwsCloudVpnConnectionCsrfToken,
+            awsCloudVpcEndpointCsrfToken,
+            setAwsCloudVpcEndpointCsrfToken,
 
             
 
