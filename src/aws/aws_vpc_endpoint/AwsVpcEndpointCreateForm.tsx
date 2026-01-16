@@ -416,7 +416,10 @@ const AwsVpcEndpointCreateForm = React.memo(({ formId, onDelete, defaultValues, 
             [
                 /** Validation Checklist for Required Fields Using Falsy Value Checks */
 
-                
+                { field: formData.vpc_id, name: 'vpc_id', type: 'manual', message: 'value is required.', accoSetter: setBaseAccoIsOpen },
+                { field: formData.service_name, name: 'service_name', type: 'manual', message: 'value is required.', accoSetter: setServiceAccoIsOpen },
+
+
 
             ],
             setError, clearErrors, setFocus
@@ -718,8 +721,8 @@ const AwsVpcEndpointCreateForm = React.memo(({ formId, onDelete, defaultValues, 
                             
                         <ControlledTextField
                             name='vpc_id'
-                            // label='required'
-                            label='optional'
+                            label='required'
+                            // label='optional'
                             control={control}
                             onKeyDown={(e) => {
                                 if (e.key === 'Enter' || e.key === 'Escape') {
@@ -1801,8 +1804,8 @@ const AwsVpcEndpointCreateForm = React.memo(({ formId, onDelete, defaultValues, 
                             
                         <ControlledTextField
                             name='service_name'
-                            // label='required'
-                            label='optional'
+                            label='required'
+                            // label='optional'
                             control={control}
                             onKeyDown={(e) => {
                                 if (e.key === 'Enter' || e.key === 'Escape') {
