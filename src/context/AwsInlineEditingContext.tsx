@@ -168,6 +168,10 @@ export const AwsInlineEditingProvider = ({ children }: AwsInlineEditingProviderP
         'ipv6',
         'subnet_id',
 
+        'cidr_blocks',
+        'ipv6_cidr_blocks',
+        'prefix_list_ids',
+
         /** 공통부 */
         'tags'
     ];

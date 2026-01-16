@@ -10,7 +10,8 @@ export const AwsColumnContext = React.createContext<AwsColumnContextType>({
     awsEc2TransitGatewayColumns: [],
     awsEc2TransitGatewayVpcAttachmentColumns: [],
     awsVpnConnectionColumns: [],
-    awsVpcEndpointColumns: []
+    awsVpcEndpointColumns: [],
+    awsSecurityGroupRuleColumns: []
 });
 
 export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
@@ -220,6 +221,23 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
         'tags'
     ];
 
+    const awsSecurityGroupRuleColumns = [
+        'name',
+        
+        'description',
+        'protocol',
+        'region',
+        'security_group_id',
+        'source_security_group_id',
+        'type',
+        'from_port',
+        'to_port',
+        'self',
+        'cidr_blocks',
+        'ipv6_cidr_blocks',
+        'prefix_list_ids'
+    ];
+
     // console.log("AwsColumnContext 렌더링됨");
     return (
         <AwsColumnContext.Provider value={{
@@ -230,7 +248,8 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
             awsEc2TransitGatewayColumns,
             awsEc2TransitGatewayVpcAttachmentColumns,
             awsVpnConnectionColumns,
-            awsVpcEndpointColumns
+            awsVpcEndpointColumns,
+            awsSecurityGroupRuleColumns
         }}> 
             {children} 
         </AwsColumnContext.Provider>

@@ -11,4 +11,5 @@ export interface AwsColumnContextType {
     awsEc2TransitGatewayVpcAttachmentColumns: string[];
     awsVpnConnectionColumns: string[];
     awsVpcEndpointColumns: string[];
+    awsSecurityGroupRuleColumns: string[];
 }

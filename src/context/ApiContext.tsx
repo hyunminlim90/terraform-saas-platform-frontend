@@ -983,6 +983,10 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                             'java-vpc-endpoint.opentofu.click:1031',
                             '/api/v1/auth/csrf-token'
                         );
+                        csrfTokenFetchApi (
+                            'java-security-group-rule.opentofu.click:1032',
+                            '/api/v1/auth/csrf-token'
+                        );
                         
                     }
                 } else {
