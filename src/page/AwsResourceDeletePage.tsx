@@ -113,7 +113,8 @@ const AwsResourceDeletePage: React.FC = () => {
         awsEc2TransitGateway: 'ec2_transit_gateway_id',
         awsEc2TransitGatewayVpcAttachment: 'ec2_transit_gateway_vpc_attachment_id',
         awsVpnConnection: 'vpn_connection_id',
-        awsVpcEndpoint: 'vpc_endpoint_id'
+        awsVpcEndpoint: 'vpc_endpoint_id',
+        awsSecurityGroupRule: 'security_group_rule_id'
         
     };
 
@@ -372,11 +373,20 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                 </>
                                                             )
                                                             :
-                                                            tab === 'awsVpcEndpoint' && (
+                                                            tab === 'awsVpcEndpoint' ? (
                                                                 <>
                                                                     <td>{String(filteredResourceItems.findIndex(i => i.vpc_endpoint_id === item.vpc_endpoint_id) + 1).padStart(3, '0')}</td>
                                                                     <td>{item.tags?.Name || ''}</td>
                                                                     <td>ID: {item.vpc_endpoint_id || ''}</td>
+                                                                    {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
+                                                                </>
+                                                            )
+                                                            :
+                                                            tab === 'awsSecurityGroupRule' && (
+                                                                <>
+                                                                    <td>{String(filteredResourceItems.findIndex(i => i.security_group_rule_id === item.security_group_rule_id) + 1).padStart(3, '0')}</td>
+                                                                    <td>{item.tags?.Name || ''}</td>
+                                                                    <td>ID: {item.security_group_rule_id || ''}</td>
                                                                     {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                 </>
                                                             )
@@ -535,10 +545,18 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                         </>
                                                                     )
                                                                     :
-                                                                    tab === 'awsVpcEndpoint' && (
+                                                                    tab === 'awsVpcEndpoint' ? (
                                                                         <>
                                                                             <td>{item.tags?.Name || ''}</td>
                                                                             <td>ID: {item.vpc_endpoint_id || ''}</td>
+                                                                            {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
+                                                                        </>
+                                                                    )
+                                                                    :
+                                                                    tab === 'awsSecurityGroupRule' && (
+                                                                        <>
+                                                                            <td>{item.tags?.Name || ''}</td>
+                                                                            <td>ID: {item.security_group_rule_id || ''}</td>
                                                                             {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                         </>
                                                                     )

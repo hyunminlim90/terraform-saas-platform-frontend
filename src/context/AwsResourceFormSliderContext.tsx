@@ -128,8 +128,12 @@ export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSlide
                     vpn_connection_id: createOnlyValue,
                 }
                 :
-                tab === 'awsVpcEndpoint' && {
+                tab === 'awsVpcEndpoint' ? {
                     vpc_endpoint_id: createOnlyValue,
+                }
+                :
+                tab === 'awsSecurityGroupRule' && {
+                    security_group_rule_id: createOnlyValue,
                 }
             )
         };
@@ -158,7 +162,8 @@ export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSlide
     /** Tab list for which the id parameter is a Terraform-only identifier */
 
     const terraformOnlyIds: string[] = [
-        'awsRoute'
+        'awsRoute',
+        'awsSecurityGroupRule'
 
     ];
 

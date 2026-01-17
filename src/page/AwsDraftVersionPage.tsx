@@ -512,6 +512,8 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                             :
                                                                             tab === 'awsVpcEndpoint' ? item.vpc_endpoint_id
                                                                             :
+                                                                            tab === 'awsSecurityGroupRule' ? item.security_group_rule_id
+                                                                            :
                                                                             ''
                                                                         })`
                                                                     }
@@ -575,8 +577,12 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                                         'vpc_endpoint_id',
                                                                                     ]
                                                                                     :
+                                                                                    tab === 'awsSecurityGroupRule' ? [
+                                                                                        'security_group_rule_id',
+                                                                                    ]
+                                                                                    :
                                                                                     []
-                                                                                )                                                                                
+                                                                                )
                                                                             ])}
                                                                             theme={theme}
                                                                             invertTheme={false}
