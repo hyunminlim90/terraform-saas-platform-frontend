@@ -8,9 +8,16 @@ const AdCloud: React.FC = () => {
     return (
         <div className="adcloud-section-container">
             <div className="adcloud-content">
-                <h2>💸 Cloud Credits for Startups</h2>
-                <p>Receive up to $100,000 in credits from AWS, GCP, and Azure</p>
-                <button className="adcloud-button">Apply for Free</button>
+                <h2>☕ Support Our Tools</h2>
+                <p>Help us maintain free tools and improve features for everyone</p>
+                <a 
+                    href="https://ko-fi.com/opentofu" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="adcloud-button"
+                >
+                    Donation
+                </a>
             </div>
         </div>
     )

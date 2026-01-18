@@ -80,11 +80,32 @@
     border-color: #aaa;
 }
 
+.sidebar-adcloud-wrapper {
+    position: fixed;
+    bottom: 50px;
+    left: 20px;
+    z-index: 9999;
+}
+.sidebar-adcloud-button {
+    background-color: transparent;
+    color: #333;
+    border: 1px solid #ccc;
+    padding: 5px 16px;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+    text-decoration: none;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    border-radius: 8px;
+}
+.sidebar-adcloud-button:hover {
+    background-color: transparent;
+    border-color: #aaa;
+}
 
 
 
-
-  /* 반응형 스타일 */
+/* 반응형 스타일 */
 @media (max-width: 768px) { 
     .sidebar-component-sidebar-container {
         width: 100%;

@@ -310,9 +310,25 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMod
                                 </div>
                             )
                         }
+
+                        {/* 후원 하기 버튼 */}
+
+                        <div className="sidebar-adcloud-wrapper">
+                            <h3 style={{ fontSize: '14px', color: '#333', fontWeight: '500', margin: '0 0 15px 0' }}>Support OpenTofu Tools</h3>
+                            <a 
+                                href="https://ko-fi.com/opentofu" 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                className="sidebar-adcloud-button"
+                            >
+                                Donation
+                            </a>
+                        </div>
+
                     </div>
                 )
             }
+
           </React.Fragment>
     )
 }
