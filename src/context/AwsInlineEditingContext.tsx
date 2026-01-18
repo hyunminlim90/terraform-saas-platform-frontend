@@ -172,6 +172,8 @@ export const AwsInlineEditingProvider = ({ children }: AwsInlineEditingProviderP
         'ipv6_cidr_blocks',
         'prefix_list_ids',
 
+        'ip_addresses',
+
         /** 공통부 */
         'tags'
     ];

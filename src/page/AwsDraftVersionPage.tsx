@@ -514,6 +514,8 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                             :
                                                                             tab === 'awsSecurityGroupRule' ? item.security_group_rule_id
                                                                             :
+                                                                            tab === 'awsGlobalacceleratorAccelerator' ? item.globalaccelerator_accelerator_id
+                                                                            :
                                                                             ''
                                                                         })`
                                                                     }
@@ -579,6 +581,11 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                                     :
                                                                                     tab === 'awsSecurityGroupRule' ? [
                                                                                         'security_group_rule_id',
+                                                                                    ]
+                                                                                    :
+                                                                                    tab === 'awsGlobalacceleratorAccelerator' ? [
+                                                                                        'globalaccelerator_accelerator_id',
+                                                                                        'globalaccelerator_accelerator_arn',
                                                                                     ]
                                                                                     :
                                                                                     []

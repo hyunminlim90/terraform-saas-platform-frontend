@@ -66,6 +66,9 @@ export type GlobalContextType = {
     awsCloudSecurityGroupRuleCsrfToken: string;
     setAwsCloudSecurityGroupRuleCsrfToken: React.Dispatch<React.SetStateAction<string>>;
 
+    awsCloudGlobalacceleratorAcceleratorCsrfToken: string;
+    setAwsCloudGlobalacceleratorAcceleratorCsrfToken: React.Dispatch<React.SetStateAction<string>>;
+
     
 
     startTokenExpirationTimer: (expiresIn: number) => void;

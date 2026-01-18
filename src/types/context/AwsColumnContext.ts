@@ -12,4 +12,5 @@ export interface AwsColumnContextType {
     awsVpnConnectionColumns: string[];
     awsVpcEndpointColumns: string[];
     awsSecurityGroupRuleColumns: string[];
+    awsGlobalacceleratorAcceleratorColumns: string[];
 }

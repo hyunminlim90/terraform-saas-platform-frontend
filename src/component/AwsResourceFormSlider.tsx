@@ -18,6 +18,7 @@ import AwsEc2TransitGatewayVpcAttachmentCreateForm from '../aws/aws_ec2_transit_
 import AwsVpnConnectionCreateForm from '../aws/aws_vpn_connection/AwsVpnConnectionCreateForm';
 import AwsVpcEndpointCreateForm from '../aws/aws_vpc_endpoint/AwsVpcEndpointCreateForm';
 import AwsSecurityGroupRuleCreateForm from '../aws/aws_security_group_rule/AwsSecurityGroupRuleCreateForm';
+import AwsGlobalacceleratorAcceleratorCreateForm from '../aws/aws_globalaccelerator_accelerator/AwsGlobalacceleratorAcceleratorCreateForm';
 
 
 
@@ -197,8 +198,24 @@ const AwsResourceFormSlider: React.FC = () => {
                                 />
                             )
                             :
-                            tab === 'awsSecurityGroupRule' && (
+                            tab === 'awsSecurityGroupRule' ? (
                                 <AwsSecurityGroupRuleCreateForm
+                                    formId={key}
+                                    onDelete={() => handleDelete(key)}
+                                    defaultValues={formDefaultValuesMap?.[key]}
+                                    registerGetValues={(getFormValues) => {
+                                        if (getFormValuesRef.current) {
+                                            getFormValuesRef.current[key] = getFormValues;
+                                        } else {
+                                            console.error('There is no input value for the resource creation form.');
+                                        }
+                                    }}
+                                    onRendered={handleFormRendered}
+                                />
+                            )
+                            :
+                            tab === 'awsGlobalacceleratorAccelerator' && (
+                                <AwsGlobalacceleratorAcceleratorCreateForm
                                     formId={key}
                                     onDelete={() => handleDelete(key)}
                                     defaultValues={formDefaultValuesMap?.[key]}

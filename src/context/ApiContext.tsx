@@ -987,6 +987,10 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                             'java-security-group-rule.opentofu.click:1032',
                             '/api/v1/auth/csrf-token'
                         );
+                        csrfTokenFetchApi (
+                            'java-globalaccelerator-accelerator.opentofu.click:1033',
+                            '/api/v1/auth/csrf-token'
+                        );
                         
                     }
                 } else {

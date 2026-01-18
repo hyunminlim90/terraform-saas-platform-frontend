@@ -132,8 +132,12 @@ export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSlide
                     vpc_endpoint_id: createOnlyValue,
                 }
                 :
-                tab === 'awsSecurityGroupRule' && {
+                tab === 'awsSecurityGroupRule' ? {
                     security_group_rule_id: createOnlyValue,
+                }
+                :
+                tab === 'awsGlobalacceleratorAccelerator' && {
+                    globalaccelerator_accelerator_id: createOnlyValue,
                 }
             )
         };

@@ -11,7 +11,8 @@ export const AwsColumnContext = React.createContext<AwsColumnContextType>({
     awsEc2TransitGatewayVpcAttachmentColumns: [],
     awsVpnConnectionColumns: [],
     awsVpcEndpointColumns: [],
-    awsSecurityGroupRuleColumns: []
+    awsSecurityGroupRuleColumns: [],
+    awsGlobalacceleratorAcceleratorColumns: []
 });
 
 export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
@@ -238,6 +239,20 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
         'prefix_list_ids'
     ];
 
+    const awsGlobalacceleratorAcceleratorColumns = [
+        'name',
+        
+        'ip_address_type',
+        'globalaccelerator_accelerator_name',
+        'flow_logs_s3_bucket',
+        'flow_logs_s3_prefix',
+        'enabled',
+        'flow_logs_enabled',
+        'ip_addresses',
+
+        'tags'
+    ];
+
     // console.log("AwsColumnContext 렌더링됨");
     return (
         <AwsColumnContext.Provider value={{
@@ -249,7 +264,8 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
             awsEc2TransitGatewayVpcAttachmentColumns,
             awsVpnConnectionColumns,
             awsVpcEndpointColumns,
-            awsSecurityGroupRuleColumns
+            awsSecurityGroupRuleColumns,
+            awsGlobalacceleratorAcceleratorColumns
         }}> 
             {children} 
         </AwsColumnContext.Provider>
