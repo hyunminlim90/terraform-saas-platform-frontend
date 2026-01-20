@@ -1,6 +1,6 @@
 import React from 'react';
 
-import '../css/adopentofu.css';
+import '../css/adcloud.css';
 
 const AdOpenTofu: React.FC = () => {
 
@@ -8,10 +8,16 @@ const AdOpenTofu: React.FC = () => {
     return (
         <div className="adopentofu-section-container">
             <div className="adopentofu-content">
-                <h2>📘 OpenTofu 완전 입문 가이드</h2>
-                <p>Terraform 대체제, 지금 배우고 시작하세요</p>
-                <a className="adopentofu-link" href="#" target="_blank" rel="noopener noreferrer">
-                    무료 PDF 다운로드
+                <h2>🎬 OpenTofu Platform Tutorial</h2>
+                <p style={{ fontSize: "16px", paddingTop: "30px", paddingBottom: "30px" }}>For a step-by-step guide using OpenTofu, watch our YouTube tutorial</p>
+                <a 
+                    className="adcloud-button"
+                    href="https://youtube.com/@studio.opentofu?si=5C2QCZSy3bkLXC8e"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ textDecoration: "none" }}
+                >
+                    Watch Tutorial
                 </a>
             </div>
         </div>

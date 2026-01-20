@@ -9,7 +9,7 @@ const AdCloud: React.FC = () => {
         <div className="adcloud-section-container">
             <div className="adcloud-content">
                 <h2>☕ Support Our Tools</h2>
-                <p>Help us maintain free tools and improve features for everyone</p>
+                <p style={{ paddingTop: "30px", paddingBottom: "30px" }}>Help us maintain free tools and improve features for everyone</p>
                 <a 
                     href="https://ko-fi.com/opentofu" 
                     target="_blank" 

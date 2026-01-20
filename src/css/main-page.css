@@ -1,3 +1,31 @@
 .main-page-section-content {
     padding-top: 44px;
 }
+
+.main-page-scroll-indicator {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 2rem;
+    color: #0ff;
+    text-shadow: 0 0 5px #0ff, 0 0 10px #0ff, 0 0 20px #0ff;
+    animation: bounce 2s infinite;
+    pointer-events: none;
+    z-index: 1000;
+}
+
+.main-page-scroll-indicator span.up {
+    display: inline-block;
+    transform: rotate(90deg);
+}
+
+.main-page-scroll-indicator span.down {
+    display: inline-block;
+    transform: rotate(-90deg);
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(10px); }
+}
