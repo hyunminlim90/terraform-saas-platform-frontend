@@ -12,7 +12,8 @@ export const AwsColumnContext = React.createContext<AwsColumnContextType>({
     awsVpnConnectionColumns: [],
     awsVpcEndpointColumns: [],
     awsSecurityGroupRuleColumns: [],
-    awsGlobalacceleratorAcceleratorColumns: []
+    awsGlobalacceleratorAcceleratorColumns: [],
+    awsGlobalacceleratorEndpointGroupColumns: []
 });
 
 export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
@@ -34,7 +35,6 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
         'region',
         'tags'
     ];
-
     const awsSubnetColumns = [
         'name',
 
@@ -58,7 +58,6 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
         
         'tags'
     ];
-
     const awsRouteColumns = [
         'name',
 
@@ -78,7 +77,6 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
         'vpc_endpoint_id',
         'vpc_peering_connection_id',
     ];
-
     const awsNatGatewayColumns = [
         'name',
 
@@ -93,7 +91,6 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
         
         'tags'
     ];
-
     const awsEc2TransitGatewayColumns = [
         'name',
 
@@ -111,7 +108,6 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
         
         'tags'
     ];
-
     const awsEc2TransitGatewayVpcAttachmentColumns = [
         'name',
 
@@ -128,7 +124,6 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
 
         'tags'
     ];
-
     const awsVpnConnectionColumns = [
         'name',
         
@@ -195,7 +190,6 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
 
         'tags'
     ];
-
     const awsVpcEndpointColumns = [
         'name',
         
@@ -221,7 +215,6 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
 
         'tags'
     ];
-
     const awsSecurityGroupRuleColumns = [
         'name',
         
@@ -238,7 +231,6 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
         'ipv6_cidr_blocks',
         'prefix_list_ids'
     ];
-
     const awsGlobalacceleratorAcceleratorColumns = [
         'name',
         
@@ -251,6 +243,24 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
         'ip_addresses',
 
         'tags'
+    ];
+    const awsGlobalacceleratorEndpointGroupColumns = [
+        'name',
+        
+        'endpoint_group_region',
+        'health_check_protocol',
+        'listener_arn',
+        'health_check_interval_seconds',
+        'health_check_path',
+        'health_check_port',
+        'threshold_count',
+        'traffic_dial_percentage',
+        'attachment_arn',
+        'endpoint_id',
+        'weight',
+        'endpoint_port',
+        'listener_port',
+        'client_ip_preservation_enabled',
     ];
 
     // console.log("AwsColumnContext 렌더링됨");
@@ -265,7 +275,8 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
             awsVpnConnectionColumns,
             awsVpcEndpointColumns,
             awsSecurityGroupRuleColumns,
-            awsGlobalacceleratorAcceleratorColumns
+            awsGlobalacceleratorAcceleratorColumns,
+            awsGlobalacceleratorEndpointGroupColumns
         }}> 
             {children} 
         </AwsColumnContext.Provider>

@@ -174,6 +174,13 @@ export const AwsInlineEditingProvider = ({ children }: AwsInlineEditingProviderP
 
         'ip_addresses',
 
+        'attachment_arn',
+        'endpoint_id',
+        'weight',
+        'endpoint_port',
+        'listener_port',
+        'client_ip_preservation_enabled',
+
         /** 공통부 */
         'tags'
     ];

@@ -516,6 +516,8 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                             :
                                                                             tab === 'awsGlobalacceleratorAccelerator' ? item.globalaccelerator_accelerator_id
                                                                             :
+                                                                            tab === 'awsGlobalacceleratorEndpointGroup' ? item.globalaccelerator_endpoint_group_id
+                                                                            :
                                                                             ''
                                                                         })`
                                                                     }
@@ -586,6 +588,11 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                                     tab === 'awsGlobalacceleratorAccelerator' ? [
                                                                                         'globalaccelerator_accelerator_id',
                                                                                         'globalaccelerator_accelerator_arn',
+                                                                                    ]
+                                                                                    :
+                                                                                    tab === 'awsGlobalacceleratorEndpointGroup' ? [
+                                                                                        'globalaccelerator_endpoint_group_id',
+                                                                                        'globalaccelerator_endpoint_group_arn',
                                                                                     ]
                                                                                     :
                                                                                     []

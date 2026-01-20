@@ -64,6 +64,7 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMod
         { value: 'awsVpcEndpoint', label: 'aws_vpc_endpoint' },
         { value: 'awsSecurityGroupRule', label: 'aws_security_group_rule' },
         { value: 'awsGlobalacceleratorAccelerator', label: 'aws_globalaccelerator_accelerator' },
+        { value: 'awsGlobalacceleratorEndpointGroup', label: 'aws_globalaccelerator_endpoint_group' },
         
 
 
