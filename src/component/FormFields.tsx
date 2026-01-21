@@ -27,6 +27,7 @@ export const ControlledTextField = ({
     onCompositionStart,
     onCompositionEnd,
     onMouseDown,
+    children
 }: {
     name: any;
     control: any;
@@ -54,6 +55,7 @@ export const ControlledTextField = ({
     onCompositionStart?: React.CompositionEventHandler<HTMLInputElement | HTMLTextAreaElement>;
     onCompositionEnd?: React.CompositionEventHandler<HTMLInputElement | HTMLTextAreaElement>;
     onMouseDown?: React.MouseEventHandler<HTMLDivElement>;
+    children?: React.ReactNode;
 }) => {
     return (
         <Controller
@@ -142,8 +144,9 @@ export const ControlledTextField = ({
                             }}
                             onWheel={onWheel}
                             onKeyDown={onKeyDown}
-                            
-                        />
+                        >
+                            {children}
+                        </TextField>
                     )
                 }
             }}

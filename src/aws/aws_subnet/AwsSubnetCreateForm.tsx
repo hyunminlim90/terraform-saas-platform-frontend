@@ -2,6 +2,7 @@ import React from 'react';
 import { toast } from 'react-toastify';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { Accordion, AccordionSummary, AccordionDetails, Button, Tooltip, Typography, Box } from '@mui/material';
+import MenuItem from '@mui/material/MenuItem';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import IconButton from '@mui/material/IconButton';
@@ -522,6 +523,7 @@ const AwsSubnetCreateForm = React.memo(({ formId, onDelete, defaultValues, regis
                             // label='required'
                             label='optional'
                             control={control}
+                            type='select'
                             onKeyDown={(e) => {
                                 if (e.key === 'Enter' || e.key === 'Escape') {
                                     e.preventDefault();
@@ -538,7 +540,17 @@ const AwsSubnetCreateForm = React.memo(({ formId, onDelete, defaultValues, regis
                                     fontSize: '0.65rem'
                                 }
                             }}
-                        />
+                        >
+                            {[
+                                { id: 'vpc-001', name: 'VPC-Production' },
+                                { id: 'vpc-002', name: 'VPC-Staging' },
+                                { id: 'vpc-003', name: 'VPC-Dev' }
+                            ].map(vpc => (
+                                <MenuItem key={vpc.id} value={vpc.id}>
+                                  {vpc.name}
+                                </MenuItem>
+                              ))}
+                        </ControlledTextField>
 
                         <Tooltip title="This parameter is optional and determines the physical placement of the subnet within the region." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                             <Box display="flex" alignItems="center">
