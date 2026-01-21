@@ -41,6 +41,7 @@ export const ControlledTextField = ({
     slotProps?: {
         formHelperText?: any;
         htmlInput?: React.InputHTMLAttributes<HTMLInputElement>;
+        select?: any;
     };
     htmlInputProps?: React.InputHTMLAttributes<HTMLInputElement>;
     rules?: any;
@@ -58,7 +59,7 @@ export const ControlledTextField = ({
         <Controller
             name={name}
             control={control}
-            defaultValue={type === 'switch' ? false : ''}
+            defaultValue={type === 'switch' ? false : type === 'multi-select' ? [] : ''}
             rules={rules}
             shouldUnregister={shouldUnregister}
             render={({ field, fieldState }) => {
@@ -101,6 +102,7 @@ export const ControlledTextField = ({
                     return (
                         <TextField
                             {...field}
+                            select={type === 'select' || type === 'multi-select'}
                             onFocus={(e) => {
                                 onFocus?.(e);
                             }}
@@ -127,6 +129,10 @@ export const ControlledTextField = ({
                             sx={sx}
                             slotProps={{
                                 ...slotProps,
+                                select: {
+                                    multiple: type === 'multi-select',
+                                    ...slotProps?.select
+                                },
                                 htmlInput: {
                                     ...slotProps?.htmlInput,
                                     ...htmlInputProps,
