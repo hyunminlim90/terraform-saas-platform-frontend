@@ -275,7 +275,9 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMod
                                                     <button
                                                         className='sidebar-component-load-resource-button'
                                                         style={{ margin: '0px 0px 0px 0px', width: '100%' }}
-                                                        onClick={handleLoadResource}
+                                                        onClick={() => {
+                                                            handleLoadResource();
+                                                        }}
                                                     >
                                                         Load Resource
                                                     </button>

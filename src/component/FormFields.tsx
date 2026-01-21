@@ -1,8 +1,14 @@
 import { Controller } from 'react-hook-form';
 import { TextField, FormControl, FormHelperText } from '@mui/material';
+import MenuItem from '@mui/material/MenuItem';
 import { SxProps, Theme } from '@mui/material/styles';
 import Switch from '@mui/material/Switch';
 import FormControlLabel from '@mui/material/FormControlLabel';
+
+type Option = {
+    id: string;
+    name: string;
+};
 
 export const ControlledTextField = ({
     name,
@@ -27,7 +33,10 @@ export const ControlledTextField = ({
     onCompositionStart,
     onCompositionEnd,
     onMouseDown,
-    children
+    children,
+    SelectProps,
+    options,
+    defaultValue
 }: {
     name: any;
     control: any;
@@ -56,12 +65,15 @@ export const ControlledTextField = ({
     onCompositionEnd?: React.CompositionEventHandler<HTMLInputElement | HTMLTextAreaElement>;
     onMouseDown?: React.MouseEventHandler<HTMLDivElement>;
     children?: React.ReactNode;
+    SelectProps?: any;
+    options?: Option[];
+    defaultValue?: any;
 }) => {
     return (
         <Controller
             name={name}
             control={control}
-            defaultValue={type === 'switch' ? false : type === 'multi-select' ? [] : ''}
+            defaultValue={defaultValue ?? (type === 'switch' ? false : type === 'multi-select' ? [] : '')}
             rules={rules}
             shouldUnregister={shouldUnregister}
             render={({ field, fieldState }) => {
@@ -133,6 +145,18 @@ export const ControlledTextField = ({
                                 ...slotProps,
                                 select: {
                                     multiple: type === 'multi-select',
+                                    displayEmpty: true,
+                                    MenuProps: {
+                                        PaperProps: {
+                                            sx: {
+                                                '& .MuiMenuItem-root': {
+                                                    fontFamily: '"Verdana", sans-serif',
+                                                    fontSize: '12px',
+                                                    py: 1.5
+                                                }
+                                            }
+                                        }
+                                    },
                                     ...slotProps?.select
                                 },
                                 htmlInput: {
@@ -145,6 +169,11 @@ export const ControlledTextField = ({
                             onWheel={onWheel}
                             onKeyDown={onKeyDown}
                         >
+                            {options?.map((option) => (
+                                <MenuItem key={option.id} value={option.id}>
+                                    {option.name === 'init' ? option.id : `${option.name}${option.id ? ` (${option.id})` : '' }` }
+                                </MenuItem>
+                            ))}
                             {children}
                         </TextField>
                     )

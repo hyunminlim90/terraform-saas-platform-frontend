@@ -68,6 +68,9 @@ export const GlobalContext = React.createContext<GlobalContextType>({
     resource: null,
     setResource: () => {},
 
+    refreshResource: null,
+    setRefreshResource: () => {},
+
     resourcesToDelete: null,
     setResourcesToDelete: () => {},
 
@@ -150,6 +153,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
 
 
     const [resource, setResource]                         = React.useState<Record<string, any> | null>(null);
+    const [refreshResource, setRefreshResource]           = React.useState<Record<string, any> | null>(null);
     const [resourcesToDelete, setResourcesToDelete]       = React.useState<Record<string, any>[] | null>(null);
     const [createFormDataMap, setCreateFormDataMap]       = React.useState<Record<number, Record<string, any>> | null>(null);
     const [formDefaultValuesMap, setFormDefaultValuesMap] = React.useState<Record<number, any>>({});
@@ -693,6 +697,9 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
 
             resource,
             setResource,
+
+            refreshResource,
+            setRefreshResource,
 
             resourcesToDelete,
             setResourcesToDelete,

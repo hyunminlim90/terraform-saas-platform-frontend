@@ -172,7 +172,7 @@ const AwsResourceStatePage: React.FC = () => {
                         {
                             selectedAccount !== '----select----' && selectedRegion !== '' && tab !== '' && (
                                 <div style={{ marginTop: '20px' }}>
-                                    <button onClick={handleLoadResource}>
+                                    <button onClick={() => { handleLoadResource() }}>
                                         리소스 불러오기
                                     </button>
                                 </div>

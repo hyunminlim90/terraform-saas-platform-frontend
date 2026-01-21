@@ -2,12 +2,119 @@
 
 
 
+React.useEffect(() => {
+    setRefreshResource(null);
+}, [selectedAccount, selectedRegion, tab]);
+
+
+
+multi-select 
+
+- edit 페이지에서 컴포넌트 최초 랜더링 시 기존 설정 값들이 선택되어 있는지? (init 없이 id 값만 랜더링)
+- 위 테스트 진행 시 버튼을 각슬라이드에서 눌러서 None 과 최초 랜더링 값만 존재하는지 확인.
+- 서로 다른 값의 리소스를 콘솔에서 만들고 다시 랜더링 이후 할당된 값을 확인한다.
+- 리프레시 호출 이후 각 슬라이드에서 동일한 값이 유지되고 name 이 할당하는지 확인.
+- 위 테스트 진행 시 버튼을 각슬라이드에서 눌러서 전체 값들이 존재하는지 확인.
+- init 에 대해 중복 값 제거 이후 선택값 그대로 남겨져 있는지? (중복된 테스트이므로 지나 감)
+
+컨플루언스에 적용 (모든 컴포넌트에서 useEffect 적용해야 함)
+
+
+- 전체 기능 테스트 해야 함.. 
+
+
+
+<Tooltip title="It applies to GatewayLoadBalancer and Interface endpoints, and Interface-type endpoints require at least one subnet to function." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+    <Box display="flex" alignItems="center">
+        <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+            subnet_ids
+        </Box>
+        <RefreshIcon
+            style={{ cursor: 'pointer', margin: '3px 0px 0px 10px', verticalAlign: 'middle' }}
+            fontSize="small"
+            onClick={() => { handleLoadResource('awsSubnet'); }}
+            titleAccess="Refresh resources"
+        />
+    </Box>
+</Tooltip>
+
+<ControlledTextField
+    name='subnet_ids'
+    // label='required'
+    // label='optional'
+    control={control}
+    type='multi-select'
+    helperText='This parameter specifies one or more subnet IDs in which network interfaces for the VPC endpoint are created.'
+    idPrefix={formId.toString()}
+    onChange={(e) => {
+        const value = e.target.value as unknown as string[];
+        
+        let nextValue: string[];
+        
+        if (value.length > 1 && value.includes('')) {
+            nextValue = value.filter(v => v !== '');
+        } else {
+            nextValue = value;
+        }
+        
+        setValue('subnet_ids', nextValue, { shouldDirty: true });
+    }}
+    options={[
+        { id: '', name: 'None' },
+        ...(resource?.awsSubnet ?? []).map((entity: any) => (
+            { id: entity?.subnet_id || '', name: entity?.tags?.Name || 'No Name' }
+        ))
+    ]}
+    sx={{
+        '& .MuiFormHelperText-root': {
+            marginTop: '10px',
+            marginBottom: '10px',
+            // marginBottom: '20px',
+            fontSize: '0.65rem'
+        }
+    }}
+/>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+============================================
+
+
+
+
 5. [프론트] ⇢ 전체 기능 점검에서 트러블 슈팅을 목표로하면 작업 속력이 개선한다. ⭐
 
 
 listener_arn
 
 required 
+
+
+
 
 START - 실행
                 

@@ -47,6 +47,8 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
         
         setResource,
 
+        setRefreshResource,
+
         setResourcesToDelete,
 
         selectedAccount,
@@ -97,15 +99,17 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
         )  
     ];
 
-    const handleLoadResource = async () => {
+    const handleLoadResource = async (overrideTab?: string) => {
 
         setIsLoading(true);
 
-        setResourcesToDelete(null);
+        const isTabOverridden = overrideTab ? true : false
+
+        if (!isTabOverridden) { setResourcesToDelete(null); }
 
         const accountId = selectedAccount.split(',')[0];
         const regionCode = selectedRegion.split(' ')[0];
-    
+
         if (
             selectedAccount === '----select----' ||
             selectedRegion === '' ||
@@ -113,24 +117,26 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
             !accountId ||
             !regionCode
         ) {
-            toast.error("계정, 리전, 서비스 모두 선택해 주세요.", toastOptions.message);
+            toast.error("Kindly select an account, a region, and a service.", toastOptions.message);
             return;
         }
     
         const matchedToken = tokens.find((token) => { return token.account_id === selectedAccount } );
     
         if (!matchedToken) {
-            toast.error("선택된 계정에 대한 자격 증명 토큰이 없습니다. 다시 시도해 주세요.", toastOptions.message);
+            toast.error("No credential token for the selected account. Please retry.", toastOptions.message);
             return;
         }
     
-        setResource(null);
+        if (!isTabOverridden) { setResource(null); }
+    
         if (authUserIndexRef.current !== null) {
             await loadResourceFetchApi(
                 matchedToken,
                 regionCode,
                 authUserIndexRef.current,
-                tab
+                overrideTab ?? tab,
+                isTabOverridden
             );
         }
 

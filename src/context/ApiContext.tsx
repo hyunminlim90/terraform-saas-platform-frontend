@@ -18,7 +18,7 @@ export const ApiContext = React.createContext<ApiContextType>({
     loadStsTokensFetchApi: async (fetchDomain: string, fetchUrl: string, email: string) => {},
     autoClearFetchApi: async (fetchDomain: string, fetchUrl: string, tokens: Token[]) => {},
     deleteTokenFetchApi: async (fetchDomain: string, fetchUrl: string, accountId: string) => {},
-    loadResourceFetchApi: async (matchedToken: Token, regionCode: string, authUserIndex: string, tab: string) => {},
+    loadResourceFetchApi: async (matchedToken: Token, regionCode: string, authUserIndex: string, tab: string, isManualRefresh: boolean) => {},
     saveResourceFetchApi: async (matchedToken: Token, regionCode: string, authUserIndex: string, tab: string, resourceSaveName: string, resource: Record<string, any> | null) => {},
     loadDraftVersionFetchApi: async (matchedToken: Token, regionCode: string, authUserIndex: string, tab: string) => {},
     execTofuCmdFetchApi: async (matchedToken: Token, regionCode: string, authUserIndex: string, tab: string, items: any[], cmd: string) => {},
@@ -71,6 +71,8 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
         setTokens,
 
         setResource,
+
+        setRefreshResource,
 
         setTab,
 
@@ -534,14 +536,16 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
         matchedToken: Token,
         regionCode: string,
         authUserIndex: string,
-        tab: string
+        tab: string,
+        isManualRefresh: boolean
     ) => {
         try {
             await loadResourceTask1 (
                 matchedToken,
                 regionCode,
                 authUserIndex,
-                tab
+                tab,
+                isManualRefresh
             );
         } catch (error) {
             // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
@@ -554,7 +558,8 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             matchedToken: Token,
             regionCode: string,
             authUserIndex: string,
-            tab: string
+            tab: string,
+            isManualRefresh: boolean
         ) => {
             try {
                 const config = resolveResourceApiConfig(tab);
@@ -578,21 +583,28 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 ]);
                 if (response1.ok) {
                     const data = await response1.json();
-                    console.log('data: ', data.result)
-                    console.log('tab: ', tab)
-                    setResource({ [tab]: data.result });
+                    if (isManualRefresh) {
+                        setRefreshResource((prev) => ({
+                            ...prev,
+                            [tab]: data.result
+                        }));
+                    } else {
+                        setResource({ [tab]: data.result });
+                    }
                     toast.success(`data has been successfully loaded.`, toastOptions.message);
                 } else {
                     const data = await response1.json();
-                    console.log(data);
                     const message = typeof data?.result === 'string' ? data.result.split(' ').pop() : null;
                     if (message === 'python_load_resource_process_exit_value') {
                         toast.error('credentials have expired. Please complete the authentication process.', toastOptions.message);
                     } else {
                         toast.error('Failed to load data. Please try again.', toastOptions.message);
                     }
-                    setResource(null);
-                    setTab('');
+
+                    if (!isManualRefresh) {
+                        setResource(null); 
+                        setTab('');
+                    }
                 }
             } catch (error) {
                 // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);

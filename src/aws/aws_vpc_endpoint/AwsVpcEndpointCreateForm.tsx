@@ -2,6 +2,7 @@ import React from 'react';
 import { toast } from 'react-toastify';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { Accordion, AccordionSummary, AccordionDetails, Button, Tooltip, Typography, Box } from '@mui/material';
+import RefreshIcon from '@mui/icons-material/Refresh';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import IconButton from '@mui/material/IconButton';
@@ -22,6 +23,7 @@ import { ParsingContext } from '../../context/ParsingContext';
 import { FormattingContext } from '../../context/FormattingContext';
 import { FormFieldHandleContext } from '../../context/FormFieldHandleContext';
 import { AwsResourceFormSliderContext } from '../../context/AwsResourceFormSliderContext';
+import { AwsHandleContext } from '../../context/AwsHandleContext';
 
 import { ControlledTextField } from '../../component/FormFields'
 import InfoDialog from '../../component/InfoDialog';
@@ -38,7 +40,9 @@ const AwsVpcEndpointCreateForm = React.memo(({ formId, onDelete, defaultValues, 
         selectedRegion,
 
         stickySideAccoOpen,
-        setStickySideAccoOpen
+        setStickySideAccoOpen,
+
+        resource
     } = React.useContext(GlobalContext);
 
     const { 
@@ -66,6 +70,10 @@ const AwsVpcEndpointCreateForm = React.memo(({ formId, onDelete, defaultValues, 
     const {
         isPopupOpen
     } = React.useContext(AwsResourceFormSliderContext);
+
+    const {
+        handleLoadResource
+    } = React.useContext(AwsHandleContext);
 
     {/** Accordion IsOpen */}
     const [baseAccoIsOpen, setBaseAccoIsOpen]         = React.useState<boolean>(false);
@@ -110,7 +118,6 @@ const AwsVpcEndpointCreateForm = React.memo(({ formId, onDelete, defaultValues, 
 
             route_table_ids: filterParams(serializeKeyParams(formData?.route_table_ids)),
             security_group_ids: filterParams(serializeKeyParams(formData?.security_group_ids)),
-            subnet_ids: filterParams(serializeKeyParams(formData?.subnet_ids)),
             ipv4: filterKeepEmpty(serializeKeyParams(formData?.ipv4)),
             ipv6: filterKeepEmpty(serializeKeyParams(formData?.ipv6)),
             subnet_id: filterKeepEmpty(serializeKeyParams(formData?.subnet_id)),
@@ -156,7 +163,6 @@ const AwsVpcEndpointCreateForm = React.memo(({ formId, onDelete, defaultValues, 
             policy: formatJsonForTextarea(formData.policy),
             route_table_ids: parseKeyValueParams(formData?.route_table_ids),
             security_group_ids: parseKeyValueParams(formData?.security_group_ids),
-            subnet_ids: parseKeyValueParams(formData?.subnet_ids),
             ipv4: parseKeyValueParams(formData?.ipv4),
             ipv6: parseKeyValueParams(formData?.ipv6),
             subnet_id: parseKeyValueParams(formData?.subnet_id),
@@ -263,30 +269,6 @@ const AwsVpcEndpointCreateForm = React.memo(({ formId, onDelete, defaultValues, 
     //         [
     //             ...formData.security_group_ids.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
     //                 field: '', name: `security_group_ids.${index}.key`, type: 'manual', message: 'value is required.', accoSetter: setSecurityAccoIsOpen
-    //             }))
-    //         ]
-    //         :
-    //         []
-    // }
-
-    const { 
-        fields: subnetIdsFields,
-        append: subnetIdsAppend,
-        remove: subnetIdsRemove
-    } = useFieldArray({
-        control,
-        name: 'subnet_ids'
-    });
-        
-    const subnetIdsLastIndex      = subnetIdsFields.length - 1;
-    const subnetIdsInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.subnet_ids || [{ key: '', value: '' }]);
-    const [subnetIdsInputValues, setSubnetIdsInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.subnet_ids || [{ key: '', value: '' }]);
-
-    // const subnetIdsConditionalFields = (formData: any) => {
-    //     return subnetIdsSwitchValues ? 
-    //         [
-    //             ...formData.subnet_ids.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
-    //                 field: '', name: `subnet_ids.${index}.key`, type: 'manual', message: 'value is required.', accoSetter: setNetworkAccoIsOpen
     //             }))
     //         ]
     //         :
@@ -417,9 +399,7 @@ const AwsVpcEndpointCreateForm = React.memo(({ formId, onDelete, defaultValues, 
                 /** Validation Checklist for Required Fields Using Falsy Value Checks */
 
                 { field: formData.vpc_id, name: 'vpc_id', type: 'manual', message: 'value is required.', accoSetter: setBaseAccoIsOpen },
-                { field: formData.service_name, name: 'service_name', type: 'manual', message: 'value is required.', accoSetter: setServiceAccoIsOpen },
-
-
+                { field: formData.service_name, name: 'service_name', type: 'manual', message: 'value is required.', accoSetter: setServiceAccoIsOpen }
 
             ],
             setError, clearErrors, setFocus
@@ -432,7 +412,6 @@ const AwsVpcEndpointCreateForm = React.memo(({ formId, onDelete, defaultValues, 
 
                 // ...routeTableIdsConditionalFields(formData),
                 // ...securityGroupIdsConditionalFields(formData),
-                // ...subnetIdsConditionalFields(formData),
                 // ...ipv4ConditionalFields(formData),
                 // ...ipv6ConditionalFields(formData),
                 // ...subnetIdConditionalFields(formData),
@@ -1098,100 +1077,49 @@ const AwsVpcEndpointCreateForm = React.memo(({ formId, onDelete, defaultValues, 
                                 <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                     subnet_ids
                                 </Box>
-                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                <RefreshIcon
+                                    style={{ cursor: 'pointer', margin: '3px 0px 0px 10px', verticalAlign: 'middle' }}
+                                    fontSize="small"
+                                    onClick={() => { handleLoadResource('awsSubnet'); }}
+                                    titleAccess="Refresh resources"
+                                />
                             </Box>
                         </Tooltip>
-                            
-                        {
-                            subnetIdsFields.map((field, index) => (
-                                <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
-                                    <ControlledTextField
-                                        name={`subnet_ids.${index}.key`}
-                                        label='optional'
-                                        control={control}
-                                        onChange={(e) => {
-                                            subnetIdsInputValuesRef.current[index].key = e.target.value;
-                                        }}
-                                        onBlur={() => {
-                                            const value = subnetIdsInputValuesRef.current[index].key;
-                                        
-                                            handleFieldCommit([
-                                                { index, name: `subnet_ids.${index}.key`, value: value || '', setter: setSubnetIdsInputValues, ref: subnetIdsInputValuesRef }
-                                            ], setValue)
-                                        }}
-                                        onKeyDown={(e) => {
-                                            if (e.key === 'Enter' || e.key === 'Escape') {
-                                                e.preventDefault();
-                                                (e.target as HTMLInputElement).blur();
-                                            }
-                                        }}
-                                        helperText={index === subnetIdsLastIndex ? `This parameter specifies one or more subnet IDs in which network interfaces for the VPC endpoint are created. a maximum of 15 items is allowed. (up to ${15 - subnetIdsInputValuesRef.current.length} more items can be added)` : undefined}
-                                        idPrefix={formId.toString()}
-                                        sx={{
-                                            '& .MuiFormHelperText-root': {
-                                                marginTop: '10px',
-                                                fontSize: '0.65rem'
-                                            }
-                                        }}
-                                    />
-                                    <Button
-                                        variant="outlined"
-                                        color="error"
-                                        onClick={() => {
-                                            const activeElement = document.activeElement as HTMLElement | null;
-                                                
-                                            if (subnetIdsFields.length >= 2) {
-                                                subnetIdsRemove(index);
-                                                    
-                                                subnetIdsInputValuesRef.current.splice(index, 1);
-                                                    
-                                                setSubnetIdsInputValues((prev) => {
-                                                    const newArr = [...prev];
-                                                    newArr.splice(index, 1);
-                                                    return newArr;
-                                                });
-                                            }
-                                            setTimeout(() => {
-                                                if (activeElement) {
-                                                    activeElement.focus();
-                                                }
-                                            }, 0);
-                                        }}
-                                        disabled={subnetIdsFields.length === 1 || (index === 0 && subnetIdsFields.length >= 2)}
-                                        sx={{
-                                            marginTop: '10px',
-                                            whiteSpace: 'nowrap',
-                                            height: 'fit-content',
-                                            textTransform: 'none'
-                                        }}
-                                        >
-                                            Remove
-                                    </Button>
-                                </Box>  
-                            ))
-                        }
-                                
-                        <Button 
-                            onClick={() => {
-                                const activeElement = document.activeElement as HTMLElement | null;
-                                if (subnetIdsFields.length < 15) {
-                                    subnetIdsAppend({ key: '', value: '' });
-                                    
-                                    subnetIdsInputValuesRef.current.push({ key: '', value: '' });
-                                        
-                                    setSubnetIdsInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+
+                        <ControlledTextField
+                            name='subnet_ids'
+                            control={control}
+                            type='multi-select'
+                            helperText='This parameter specifies one or more subnet IDs in which network interfaces for the VPC endpoint are created.'
+                            idPrefix={formId.toString()}
+                            onChange={(e) => {
+                                const value = e.target.value as unknown as string[];
+                              
+                                let nextValue: string[];
+                              
+                                if (value.length > 1 && value.includes('')) {
+                                    nextValue = value.filter(v => v !== '');
+                                } else {
+                                    nextValue = value;
                                 }
-                                setTimeout(() => {
-                                    if (activeElement) {
-                                        activeElement.focus();
-                                    }
-                                }, 0);
+                              
+                                setValue('subnet_ids', nextValue, { shouldDirty: true });
                             }}
-                            disabled={subnetIdsFields.length === 15}
-                            sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
-                        >
-                            Add
-                        </Button>
+                            options={[
+                                { id: '', name: 'None' },
+                                ...(resource?.awsSubnet ?? []).map((entity: any) => (
+                                    { id: entity?.subnet_id || '', name: entity?.tags?.Name || 'No Name' }
+                                ))
+                            ]}
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    marginBottom: '10px',
+                                    // marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
 
                         <Tooltip title="An IPv4 address must be provided when the VPC endpoint supports IPv4." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                             <Box display="flex" alignItems="center">

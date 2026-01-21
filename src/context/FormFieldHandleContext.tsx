@@ -18,6 +18,13 @@ export const FormFieldHandleProvider = ({ children }: FormFieldHandleProviderPro
         toastOptions
     } = React.useContext(ToastContext);
 
+    const isEmptyField = (field: any) => {
+        if (Array.isArray(field)) {
+            return field.length === 0 || field.every(v => v === '');
+        }
+        return !field;
+    };
+
     const handleFieldCommit = (fieldObjects: any[], setValue: UseFormSetValue<any>) => {
         const calledSetters = new Set();
 
@@ -73,7 +80,7 @@ export const FormFieldHandleProvider = ({ children }: FormFieldHandleProviderPro
                 if (!toastShown) { toast.error('Please verify the input values again.', toastOptions.message); toastShown = true; }
             };
 
-            if (mode === 'required' && !field) { triggerFieldError(); return false; }
+            if (mode === 'required' && isEmptyField(field)) { triggerFieldError(); return false; }
             if (mode === 'conditional') { triggerFieldError(); isValid = false;  }
         }
 

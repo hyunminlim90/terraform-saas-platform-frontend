@@ -2,7 +2,7 @@ import React from 'react';
 import { toast } from 'react-toastify';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { Accordion, AccordionSummary, AccordionDetails, Button, Tooltip, Typography, Box } from '@mui/material';
-import MenuItem from '@mui/material/MenuItem';
+import RefreshIcon from '@mui/icons-material/Refresh';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import IconButton from '@mui/material/IconButton';
@@ -23,6 +23,7 @@ import { ParsingContext } from '../../context/ParsingContext';
 import { FormattingContext } from '../../context/FormattingContext';
 import { FormFieldHandleContext } from '../../context/FormFieldHandleContext';
 import { AwsResourceFormSliderContext } from '../../context/AwsResourceFormSliderContext';
+import { AwsHandleContext } from '../../context/AwsHandleContext';
 
 import { ControlledTextField } from '../../component/FormFields'
 import InfoDialog from '../../component/InfoDialog';
@@ -39,7 +40,12 @@ const AwsSubnetCreateForm = React.memo(({ formId, onDelete, defaultValues, regis
         selectedRegion,
 
         stickySideAccoOpen,
-        setStickySideAccoOpen
+        setStickySideAccoOpen,
+
+        tab,
+
+        refreshResource,
+        setRefreshResource
     } = React.useContext(GlobalContext);
 
     const { 
@@ -67,6 +73,10 @@ const AwsSubnetCreateForm = React.memo(({ formId, onDelete, defaultValues, regis
     const {
         isPopupOpen
     } = React.useContext(AwsResourceFormSliderContext);
+
+    const {
+        handleLoadResource
+    } = React.useContext(AwsHandleContext);
 
     {/** Accordion IsOpen */}
     
@@ -260,6 +270,10 @@ const AwsSubnetCreateForm = React.memo(({ formId, onDelete, defaultValues, regis
             onRendered(formId);
         }
     }, []);
+
+    React.useEffect(() => {
+        setRefreshResource(null);
+    }, [selectedAccount, selectedRegion, tab]);
 
     const handleFormSubmit = (formData: any) => {
 
@@ -514,24 +528,38 @@ const AwsSubnetCreateForm = React.memo(({ formId, onDelete, defaultValues, regis
                                 <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                     vpc_id
                                 </Box>
-                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                <RefreshIcon
+                                    style={{ cursor: 'pointer', margin: '3px 0px 0px 10px', verticalAlign: 'middle' }}
+                                    fontSize="small"
+                                    onClick={() => { handleLoadResource('awsVpc'); }}
+                                    titleAccess="Refresh resources"
+                                />
                             </Box>
                         </Tooltip>
                             
                         <ControlledTextField
                             name='vpc_id'
-                            // label='required'
-                            label='optional'
                             control={control}
                             type='select'
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter' || e.key === 'Escape') {
-                                    e.preventDefault();
-                                    (e.target as HTMLInputElement).blur();
-                                }
-                            }}
                             helperText="The ID of the VPC in which the subnet will be created."
                             idPrefix={formId.toString()}
+                            options={
+                                [
+                                    { id: '', name: 'None' },
+                                    ...(defaultValues?.vpc_id ? [{ id: defaultValues.vpc_id, name: 'init' }] : []),
+                                    ...(refreshResource?.awsVpc ?? []).map((entity: any) => (
+                                        { id: entity?.vpc_id || '', name: entity?.tags?.Name || 'No Name' }
+                                    ))
+                                ]
+                                .map((option, index, self) => {
+                                    const hasDuplicate = self.some(
+                                        (o, i) => i !== index && o.id === option.id && o.name !== 'init'
+                                    );
+                                    if (option.name === 'init' && hasDuplicate) { return null; }
+                                    return option;
+                                })
+                                .filter(Boolean)
+                            }
                             sx={{
                                 '& .MuiFormHelperText-root': {
                                     marginTop: '10px',
@@ -540,17 +568,7 @@ const AwsSubnetCreateForm = React.memo(({ formId, onDelete, defaultValues, regis
                                     fontSize: '0.65rem'
                                 }
                             }}
-                        >
-                            {[
-                                { id: 'vpc-001', name: 'VPC-Production' },
-                                { id: 'vpc-002', name: 'VPC-Staging' },
-                                { id: 'vpc-003', name: 'VPC-Dev' }
-                            ].map(vpc => (
-                                <MenuItem key={vpc.id} value={vpc.id}>
-                                  {vpc.name}
-                                </MenuItem>
-                              ))}
-                        </ControlledTextField>
+                        />
 
                         <Tooltip title="This parameter is optional and determines the physical placement of the subnet within the region." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                             <Box display="flex" alignItems="center">

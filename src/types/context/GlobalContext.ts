@@ -87,6 +87,9 @@ export type GlobalContextType = {
     resource: Record<string, any> | null;
     setResource: React.Dispatch<React.SetStateAction<Record<string, any> | null>>;
 
+    refreshResource: Record<string, any> | null;
+    setRefreshResource: React.Dispatch<React.SetStateAction<Record<string, any> | null>>;
+
     resourcesToDelete: Record<string, any>[] | null;
     setResourcesToDelete: React.Dispatch<React.SetStateAction<Record<string, any>[] | null>>;
 

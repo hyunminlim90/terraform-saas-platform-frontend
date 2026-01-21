@@ -56,7 +56,8 @@ export type ApiContextType = {
         matchedToken: Token,
         regionCode: string,
         authUserIndex: string,
-        tab: string
+        tab: string,
+        isManualRefresh: boolean
     ) => Promise<void>;
 
     saveResourceFetchApi: (

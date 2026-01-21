@@ -3,7 +3,7 @@ export interface AwsHandleProviderProps {
 }
 
 export interface AwsHandleContextType {
-    handleLoadResource: () => Promise<void>;
+    handleLoadResource: (overrideTab?: string) => Promise<void>;
     accounts: { label: string, value: string }[];
     handleColumnCopy: (rows: NodeListOf<HTMLTableRowElement>, columnIndex: number) => void;
     handleChangeTab: (e: React.ChangeEvent<HTMLSelectElement>) => void;
