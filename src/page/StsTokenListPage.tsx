@@ -172,7 +172,18 @@ const StsTokenListPage: React.FC = () => {
                         </table>
 
                         <div className="sts-token-list-validate-all-btn-container">
-                            <button onClick={handleValidateAll} className="sts-token-list-validate-all-btn">
+                            <button 
+                                onClick={handleValidateAll}
+                                style={{
+                                    backgroundColor: '#f5f5f5',
+                                    border: '1px solid #dcdcdc',
+                                    color: '#333',
+                                    padding: '6px 12px',
+                                    borderRadius: '4px',
+                                    cursor: 'pointer',
+                                    transition: 'all 0.2s ease'
+                                }}
+                            >
                                 Validate All Tokens
                             </button>
                         </div>

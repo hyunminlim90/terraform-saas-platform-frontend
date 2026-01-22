@@ -42,7 +42,10 @@ const AwsVpcEndpointCreateForm = React.memo(({ formId, onDelete, defaultValues, 
         stickySideAccoOpen,
         setStickySideAccoOpen,
 
-        resource
+        refreshResource,
+        setRefreshResource,
+
+        tab
     } = React.useContext(GlobalContext);
 
     const { 
@@ -391,6 +394,10 @@ const AwsVpcEndpointCreateForm = React.memo(({ formId, onDelete, defaultValues, 
             onRendered(formId);
         }
     }, []);
+
+    React.useEffect(() => {
+        setRefreshResource(null);
+    }, [selectedAccount, selectedRegion, tab]);
 
     const handleFormSubmit = (formData: any) => {
 
@@ -1105,12 +1112,23 @@ const AwsVpcEndpointCreateForm = React.memo(({ formId, onDelete, defaultValues, 
                               
                                 setValue('subnet_ids', nextValue, { shouldDirty: true });
                             }}
-                            options={[
-                                { id: '', name: 'None' },
-                                ...(resource?.awsSubnet ?? []).map((entity: any) => (
-                                    { id: entity?.subnet_id || '', name: entity?.tags?.Name || 'No Name' }
-                                ))
-                            ]}
+                            options={
+                                [
+                                    { id: '', name: 'None' },
+                                    ...(defaultValues?.subnet_ids ? defaultValues.subnet_ids.map((id: any) => ({ id, name: 'init' })) : []),
+                                    ...(refreshResource?.awsSubnet ?? []).map((entity: any) => (
+                                        { id: entity?.subnet_id || '', name: entity?.tags?.Name || 'No Name' }
+                                    ))
+                                ]
+                                .map((option, index, self) => {
+                                    const hasDuplicate = self.some(
+                                        (o, i) => i !== index && o.id === option.id && o.name !== 'init'
+                                    );
+                                    if (option.name === 'init' && hasDuplicate) { return null; }
+                                    return option;
+                                })
+                                .filter(Boolean)
+                            }
                             sx={{
                                 '& .MuiFormHelperText-root': {
                                     marginTop: '10px',

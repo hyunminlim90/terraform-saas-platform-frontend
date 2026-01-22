@@ -28,7 +28,9 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMod
         tab,
         setTab,
 
-        regions
+        regions,
+
+        setCreateFormDataMap
     } = React.useContext(GlobalContext);
 
     const {
@@ -261,6 +263,7 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMod
                                                         style={{ margin: '0px 0px 0px 0px', width: '100%' }}
                                                         onClick={() => {
                                                             setViewUpdateMode?.('card');
+                                                            setCreateFormDataMap(null);
                                                             handleLoadResource();
                                                             setIsPopupOpen(true);
                                                         }}

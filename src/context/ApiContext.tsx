@@ -704,9 +704,9 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             }
             const allSuccess = responses.every((res) => { return res.ok; });
             if (allSuccess) {
-                toast.success(`🎉 전체 계정 유효성 검사가 완료됐어요.`, toastOptions.message);
+                toast.success(`🎉 The validation of all accounts has been completed.`, toastOptions.message);
             } else {
-                toast.error(`🎉 전체 계정 유효성 검사가 실패했어요. 다시 시도해 주세요.`, toastOptions.message);
+                toast.error(`🎉 The validation of all accounts has failed. Please try again.`, toastOptions.message);
             }
         } catch (error) {
             // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);

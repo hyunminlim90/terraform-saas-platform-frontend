@@ -8,6 +8,7 @@ import FormControlLabel from '@mui/material/FormControlLabel';
 type Option = {
     id: string;
     name: string;
+    label?: string;
 };
 
 export const ControlledTextField = ({

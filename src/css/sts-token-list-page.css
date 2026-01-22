@@ -70,16 +70,6 @@
     height: 50px;
 }
 
-.sts-token-list-validate-all-btn {   
-    background: #d1e7dd;
-    border-color: #badbcc;
-    color: #000;
-}
-
-.sts-token-list-validate-all-btn:hover {
-    background: #c7dfd5;
-}
-
 .sts-token-list-empty-p {
     text-align: center;
 }
