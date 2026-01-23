@@ -13,7 +13,8 @@ export const AwsColumnContext = React.createContext<AwsColumnContextType>({
     awsVpcEndpointColumns: [],
     awsSecurityGroupRuleColumns: [],
     awsGlobalacceleratorAcceleratorColumns: [],
-    awsGlobalacceleratorEndpointGroupColumns: []
+    awsGlobalacceleratorEndpointGroupColumns: [],
+    awsRouteTableColumns: []
 });
 
 export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
@@ -262,6 +263,28 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
         'listener_port',
         'client_ip_preservation_enabled',
     ];
+    const awsRouteTableColumns = [
+        'name',
+        
+        'region',
+        'vpc_id',
+        'propagating_vgws',
+        'cidr_block',
+        'ipv6_cidr_block',
+        'destination_prefix_list_id',
+        'carrier_gateway_id',
+        'core_network_arn',
+        'egress_only_gateway_id',
+        'gateway_id',
+        'local_gateway_id',
+        'nat_gateway_id',
+        'network_interface_id',
+        'transit_gateway_id',
+        'vpc_endpoint_id',
+        'vpc_peering_connection_id',
+
+        'tags'
+    ];
 
     // console.log("AwsColumnContext 렌더링됨");
     return (
@@ -276,7 +299,8 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
             awsVpcEndpointColumns,
             awsSecurityGroupRuleColumns,
             awsGlobalacceleratorAcceleratorColumns,
-            awsGlobalacceleratorEndpointGroupColumns
+            awsGlobalacceleratorEndpointGroupColumns,
+            awsRouteTableColumns
         }}> 
             {children} 
         </AwsColumnContext.Provider>

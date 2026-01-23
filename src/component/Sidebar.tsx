@@ -58,6 +58,7 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMod
 
         { value: 'awsVpc', label: 'aws_vpc' },
         { value: 'awsSubnet', label: 'aws_subnet' },
+        { value: 'awsRouteTable', label: 'aws_route_table' },
         { value: 'awsRoute', label: 'aws_route' },
         { value: 'awsNatGateway', label: 'aws_nat_gateway' },
         { value: 'awsEc2TransitGateway', label: 'aws_ec2_transit_gateway' },

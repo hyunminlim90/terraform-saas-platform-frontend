@@ -20,6 +20,7 @@ import AwsVpcEndpointCreateForm from '../aws/aws_vpc_endpoint/AwsVpcEndpointCrea
 import AwsSecurityGroupRuleCreateForm from '../aws/aws_security_group_rule/AwsSecurityGroupRuleCreateForm';
 import AwsGlobalacceleratorAcceleratorCreateForm from '../aws/aws_globalaccelerator_accelerator/AwsGlobalacceleratorAcceleratorCreateForm';
 import AwsGlobalacceleratorEndpointGroupCreateForm from '../aws/aws_globalaccelerator_endpoint_group/AwsGlobalacceleratorEndpointGroupCreateForm';
+import AwsRouteTableCreateForm from '../aws/aws_route_table/AwsRouteTableCreateForm';
 
 
 
@@ -231,8 +232,24 @@ const AwsResourceFormSlider: React.FC = () => {
                                 />
                             )
                             :
-                            tab === 'awsGlobalacceleratorEndpointGroup' && (
+                            tab === 'awsGlobalacceleratorEndpointGroup' ? (
                                 <AwsGlobalacceleratorEndpointGroupCreateForm
+                                    formId={key}
+                                    onDelete={() => handleDelete(key)}
+                                    defaultValues={formDefaultValuesMap?.[key]}
+                                    registerGetValues={(getFormValues) => {
+                                        if (getFormValuesRef.current) {
+                                            getFormValuesRef.current[key] = getFormValues;
+                                        } else {
+                                            console.error('There is no input value for the resource creation form.');
+                                        }
+                                    }}
+                                    onRendered={handleFormRendered}
+                                />
+                            )
+                            :
+                            tab === 'awsRouteTable' && (
+                                <AwsRouteTableCreateForm
                                     formId={key}
                                     onDelete={() => handleDelete(key)}
                                     defaultValues={formDefaultValuesMap?.[key]}

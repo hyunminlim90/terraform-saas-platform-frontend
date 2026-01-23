@@ -1007,6 +1007,10 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                             'java-globalaccelerator-endpoint-group.opentofu.click:1034',
                             '/api/v1/auth/csrf-token'
                         );
+                        csrfTokenFetchApi (
+                            'java-route-table.opentofu.click:3000',
+                            '/api/v1/auth/csrf-token'
+                        );
                         
                     }
                 } else {

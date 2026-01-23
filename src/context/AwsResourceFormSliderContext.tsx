@@ -140,8 +140,12 @@ export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSlide
                     globalaccelerator_accelerator_id: createOnlyValue,
                 }
                 :
-                tab === 'awsGlobalacceleratorEndpointGroup' && {
+                tab === 'awsGlobalacceleratorEndpointGroup' ? {
                     globalaccelerator_endpoint_group_id: createOnlyValue,
+                }
+                :
+                tab === 'awsRouteTable' && {
+                    route_table_id: createOnlyValue,
                 }
             )
         };

@@ -33,6 +33,7 @@ import AwsVpcEndpointUpdateTable from '../aws/aws_vpc_endpoint/AwsVpcEndpointUpd
 import AwsSecurityGroupRuleUpdateTable from '../aws/aws_security_group_rule/AwsSecurityGroupRuleUpdateTable';
 import AwsGlobalacceleratorAcceleratorUpdateTable from '../aws/aws_globalaccelerator_accelerator/AwsGlobalacceleratorAcceleratorUpdateTable';
 import AwsGlobalacceleratorEndpointGroupUpdateTable from '../aws/aws_globalaccelerator_endpoint_group/AwsGlobalacceleratorEndpointGroupUpdateTable';
+import AwsRouteTableUpdateTable from '../aws/aws_route_table/AwsRouteTableUpdateTable';
 
 
 
@@ -930,7 +931,7 @@ const AwsResourceUpdatePage: React.FC = () => {
                                     </>
                                 )
                                 :
-                                tab === 'awsGlobalacceleratorEndpointGroup' && (
+                                tab === 'awsGlobalacceleratorEndpointGroup' ? (
                                     <>
                                         {
                                             viewUpdateMode === 'table' && (
@@ -940,6 +941,72 @@ const AwsResourceUpdatePage: React.FC = () => {
                                                         {/** 업데이트 테이블 컴포넌트 교체 */}
     
                                                         <AwsGlobalacceleratorEndpointGroupUpdateTable/>
+                                                    </table>
+                                                    <Tooltip id="th-edit-tooltip" delayShow={0} />
+                                                    <Tooltip id="td-edit-tooltip" delayShow={0} />
+                                                </>
+                                            )
+                                        }
+                                        {
+                                            viewUpdateMode === 'card' && (
+    
+                                                resource[tab]?.length === 0 ?
+    
+                                                        terraformOnlyIds.includes(tab) ? (
+    
+                                                            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginTop: '40px', color: '#666' }}>
+                                                                <strong>🚫 {snakeCase(tab)} resources support creation only.</strong>
+                                                            </div>
+                                                        )
+                                                        :
+                                                        (
+                                                            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginTop: '40px', color: '#666' }}>
+                                                                <strong>No data available...</strong>
+                                                            </div>
+                                                        )
+    
+                                                    :
+                                                    (
+                                                        <div style={{ position: !isFormRenderComplete ? 'relative' : 'unset' }}>
+                                                            <AwsResourceFormSlider />
+                                                            {
+                                                                !isFormRenderComplete && (
+                                                                    <div 
+                                                                        style={{
+                                                                            position: 'absolute', 
+                                                                            top: 0, left: 0, right: 0, bottom: 0,
+                                                                            display: 'flex', 
+                                                                            justifyContent: 'center', 
+                                                                            alignItems: 'flex-start',
+                                                                            paddingTop: 30,
+                                                                            backgroundColor: 'rgba(255,255,255,0.7)',
+                                                                            color: '#666', 
+                                                                            fontWeight: 'bold',
+                                                                            fontSize: 16,
+                                                                            zIndex: 100
+                                                                        }}
+                                                                    >
+                                                                        <strong>Wait...</strong>
+                                                                    </div>
+                                                                )
+                                                            }
+                                                        </div>
+                                                    )
+                                            )
+                                        }
+                                    </>
+                                )
+                                :
+                                tab === 'awsRouteTable' && (
+                                    <>
+                                        {
+                                            viewUpdateMode === 'table' && (
+                                                <>
+                                                    <table className="aws-resource-update-page-table">
+    
+                                                        {/** 업데이트 테이블 컴포넌트 교체 */}
+    
+                                                        <AwsRouteTableUpdateTable/>
                                                     </table>
                                                     <Tooltip id="th-edit-tooltip" delayShow={0} />
                                                     <Tooltip id="td-edit-tooltip" delayShow={0} />

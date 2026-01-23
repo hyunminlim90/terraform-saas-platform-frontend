@@ -14,4 +14,5 @@ export interface AwsColumnContextType {
     awsSecurityGroupRuleColumns: string[];
     awsGlobalacceleratorAcceleratorColumns: string[];
     awsGlobalacceleratorEndpointGroupColumns: string[];
+    awsRouteTableColumns: string[];
 }

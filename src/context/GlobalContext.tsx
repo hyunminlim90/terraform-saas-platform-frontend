@@ -52,6 +52,8 @@ export const GlobalContext = React.createContext<GlobalContextType>({
     setAwsCloudGlobalacceleratorAcceleratorCsrfToken: () => {},
     awsCloudGlobalacceleratorEndpointGroupCsrfToken: '',
     setAwsCloudGlobalacceleratorEndpointGroupCsrfToken: () => {},
+    awsCloudRouteTableCsrfToken: '',
+    setAwsCloudRouteTableCsrfToken: () => {},
 
     
 
@@ -149,6 +151,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
     const [awsCloudSecurityGroupRuleCsrfToken, setAwsCloudSecurityGroupRuleCsrfToken] = React.useState<string>('');
     const [awsCloudGlobalacceleratorAcceleratorCsrfToken, setAwsCloudGlobalacceleratorAcceleratorCsrfToken] = React.useState<string>('');
     const [awsCloudGlobalacceleratorEndpointGroupCsrfToken, setAwsCloudGlobalacceleratorEndpointGroupCsrfToken] = React.useState<string>('');
+    const [awsCloudRouteTableCsrfToken, setAwsCloudRouteTableCsrfToken] = React.useState<string>('');
 
 
 
@@ -230,6 +233,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                 'java-globalaccelerator-endpoint-group.opentofu.click:1034',
                 '/api/v1/auth/csrf-token'
             );
+            csrfTokenFetchApi (
+                'java-route-table.opentofu.click:3000',
+                '/api/v1/auth/csrf-token'
+            );
         } 
     }, [location]);
 
@@ -285,6 +292,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             'java-globalaccelerator-endpoint-group.opentofu.click:1034',
             '/api/v1/auth/csrf-token'
         );
+        csrfTokenFetchApi (
+            'java-route-table.opentofu.click:3000',
+            '/api/v1/auth/csrf-token'
+        );
 
         loginStatusFetchApi();
     }, []);
@@ -306,6 +317,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             setAwsCloudSecurityGroupRuleCsrfToken('');
             setAwsCloudGlobalacceleratorAcceleratorCsrfToken('');
             setAwsCloudGlobalacceleratorEndpointGroupCsrfToken('');
+            setAwsCloudRouteTableCsrfToken('');
         }
     }, [isLoggedInRef]); 
 
@@ -423,6 +435,12 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                     fetchDomain: 'java-globalaccelerator-endpoint-group.opentofu.click:1034',
                     fetchUrl: 'aws_globalaccelerator_endpoint_group',
                     csrf: awsCloudGlobalacceleratorEndpointGroupCsrfToken
+                };
+            case 'awsRouteTable':
+                return {
+                    fetchDomain: 'java-route-table.opentofu.click:3000',
+                    fetchUrl: 'aws_route_table',
+                    csrf: awsCloudRouteTableCsrfToken
                 };
             
             default:
@@ -617,7 +635,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                         case 'java-globalaccelerator-endpoint-group.opentofu.click:1034':
                             setAwsCloudGlobalacceleratorEndpointGroupCsrfToken(csrfToken);
                             return;
-
+                        case 'java-route-table.opentofu.click:3000':
+                            setAwsCloudRouteTableCsrfToken(csrfToken);
+                            return;
+                        
                         default:
                             return;
                     };
@@ -682,6 +703,8 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             setAwsCloudGlobalacceleratorAcceleratorCsrfToken,
             awsCloudGlobalacceleratorEndpointGroupCsrfToken,
             setAwsCloudGlobalacceleratorEndpointGroupCsrfToken,
+            awsCloudRouteTableCsrfToken,
+            setAwsCloudRouteTableCsrfToken,
 
             
 
