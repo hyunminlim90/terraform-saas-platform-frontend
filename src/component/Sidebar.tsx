@@ -63,6 +63,7 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMod
         { value: 'awsNatGateway', label: 'aws_nat_gateway' },
         { value: 'awsEc2TransitGateway', label: 'aws_ec2_transit_gateway' },
         { value: 'awsEc2TransitGatewayVpcAttachment', label: 'aws_ec2_transit_gateway_vpc_attachment' },
+        { value: 'awsVpcPeeringConnection', label: 'aws_vpc_peering_connection' },
         { value: 'awsVpnConnection', label: 'aws_vpn_connection' },
         { value: 'awsVpcEndpoint', label: 'aws_vpc_endpoint' },
         { value: 'awsSecurityGroupRule', label: 'aws_security_group_rule' },

@@ -54,6 +54,8 @@ export const GlobalContext = React.createContext<GlobalContextType>({
     setAwsCloudGlobalacceleratorEndpointGroupCsrfToken: () => {},
     awsCloudRouteTableCsrfToken: '',
     setAwsCloudRouteTableCsrfToken: () => {},
+    awsCloudVpcPeeringConnectionCsrfToken: '',
+    setAwsCloudVpcPeeringConnectionCsrfToken: () => {},
 
     
 
@@ -152,6 +154,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
     const [awsCloudGlobalacceleratorAcceleratorCsrfToken, setAwsCloudGlobalacceleratorAcceleratorCsrfToken] = React.useState<string>('');
     const [awsCloudGlobalacceleratorEndpointGroupCsrfToken, setAwsCloudGlobalacceleratorEndpointGroupCsrfToken] = React.useState<string>('');
     const [awsCloudRouteTableCsrfToken, setAwsCloudRouteTableCsrfToken] = React.useState<string>('');
+    const [awsCloudVpcPeeringConnectionCsrfToken, setAwsCloudVpcPeeringConnectionCsrfToken] = React.useState<string>('');
 
 
 
@@ -237,6 +240,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                 'java-route-table.opentofu.click:3000',
                 '/api/v1/auth/csrf-token'
             );
+            csrfTokenFetchApi (
+                'java-vpc-peering-connection.opentofu.click:2999',
+                '/api/v1/auth/csrf-token'
+            );
         } 
     }, [location]);
 
@@ -296,6 +303,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             'java-route-table.opentofu.click:3000',
             '/api/v1/auth/csrf-token'
         );
+        csrfTokenFetchApi (
+            'java-vpc-peering-connection.opentofu.click:2999',
+            '/api/v1/auth/csrf-token'
+        );
 
         loginStatusFetchApi();
     }, []);
@@ -318,6 +329,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             setAwsCloudGlobalacceleratorAcceleratorCsrfToken('');
             setAwsCloudGlobalacceleratorEndpointGroupCsrfToken('');
             setAwsCloudRouteTableCsrfToken('');
+            setAwsCloudVpcPeeringConnectionCsrfToken('');
         }
     }, [isLoggedInRef]); 
 
@@ -442,7 +454,13 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                     fetchUrl: 'aws_route_table',
                     csrf: awsCloudRouteTableCsrfToken
                 };
-            
+            case 'awsVpcPeeringConnection':
+                return {
+                    fetchDomain: 'java-vpc-peering-connection.opentofu.click:2999',
+                    fetchUrl: 'aws_vpc_peering_connection',
+                    csrf: awsCloudVpcPeeringConnectionCsrfToken
+                };
+
             default:
                 throw new Error(`Unsupported resource type: ${resourceType}`);
         }
@@ -638,7 +656,11 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                         case 'java-route-table.opentofu.click:3000':
                             setAwsCloudRouteTableCsrfToken(csrfToken);
                             return;
-                        
+                        case 'java-vpc-peering-connection.opentofu.click:2999':
+                            setAwsCloudVpcPeeringConnectionCsrfToken(csrfToken);
+                            return;
+
+
                         default:
                             return;
                     };
@@ -705,6 +727,8 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             setAwsCloudGlobalacceleratorEndpointGroupCsrfToken,
             awsCloudRouteTableCsrfToken,
             setAwsCloudRouteTableCsrfToken,
+            awsCloudVpcPeeringConnectionCsrfToken,
+            setAwsCloudVpcPeeringConnectionCsrfToken,
 
             
 

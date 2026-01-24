@@ -21,6 +21,7 @@ import AwsSecurityGroupRuleCreateForm from '../aws/aws_security_group_rule/AwsSe
 import AwsGlobalacceleratorAcceleratorCreateForm from '../aws/aws_globalaccelerator_accelerator/AwsGlobalacceleratorAcceleratorCreateForm';
 import AwsGlobalacceleratorEndpointGroupCreateForm from '../aws/aws_globalaccelerator_endpoint_group/AwsGlobalacceleratorEndpointGroupCreateForm';
 import AwsRouteTableCreateForm from '../aws/aws_route_table/AwsRouteTableCreateForm';
+import AwsVpcPeeringConnectionCreateForm from '../aws/aws_vpc_peering_connection/AwsVpcPeeringConnectionCreateForm';
 
 
 
@@ -248,8 +249,24 @@ const AwsResourceFormSlider: React.FC = () => {
                                 />
                             )
                             :
-                            tab === 'awsRouteTable' && (
+                            tab === 'awsRouteTable' ? (
                                 <AwsRouteTableCreateForm
+                                    formId={key}
+                                    onDelete={() => handleDelete(key)}
+                                    defaultValues={formDefaultValuesMap?.[key]}
+                                    registerGetValues={(getFormValues) => {
+                                        if (getFormValuesRef.current) {
+                                            getFormValuesRef.current[key] = getFormValues;
+                                        } else {
+                                            console.error('There is no input value for the resource creation form.');
+                                        }
+                                    }}
+                                    onRendered={handleFormRendered}
+                                />
+                            )
+                            :
+                            tab === 'awsVpcPeeringConnection' && (
+                                <AwsVpcPeeringConnectionCreateForm
                                     formId={key}
                                     onDelete={() => handleDelete(key)}
                                     defaultValues={formDefaultValuesMap?.[key]}

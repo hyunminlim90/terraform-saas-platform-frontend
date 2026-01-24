@@ -152,14 +152,14 @@ const AwsDraftVersionPage: React.FC = () => {
             !accountId ||
             !regionCode
         ) {
-            toast.error("계정, 리전, 서비스 모두 선택해 주세요.", toastOptions.message);
+            toast.error("Please select an account, a region, and a service.", toastOptions.message);
             return;
         }
 
         const matchedToken = tokens.find((token) => { return token.account_id === selectedAccount } );
     
         if (!matchedToken) {
-            toast.error("선택된 계정에 대한 자격 증명 토큰이 없습니다. 다시 시도해 주세요.", toastOptions.message);
+            toast.error("There is no credential token available for the selected account. Please try again.", toastOptions.message);
             return;
         }
 
@@ -520,6 +520,8 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                             :
                                                                             tab === 'awsRouteTable' ? item.route_table_id
                                                                             :
+                                                                            tab === 'awsVpcPeeringConnection' ? item.vpc_peering_connection_id
+                                                                            :
                                                                             ''
                                                                         })`
                                                                     }
@@ -599,6 +601,10 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                                     :
                                                                                     tab === 'awsRouteTable' ? [
                                                                                         'route_table_id',
+                                                                                    ]
+                                                                                    :
+                                                                                    tab === 'awsVpcPeeringConnection' ? [
+                                                                                        'vpc_peering_connection_id',
                                                                                     ]
                                                                                     :
                                                                                     []

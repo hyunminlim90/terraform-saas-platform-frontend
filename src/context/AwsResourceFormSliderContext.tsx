@@ -144,8 +144,12 @@ export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSlide
                     globalaccelerator_endpoint_group_id: createOnlyValue,
                 }
                 :
-                tab === 'awsRouteTable' && {
+                tab === 'awsRouteTable' ? {
                     route_table_id: createOnlyValue,
+                }
+                :
+                tab === 'awsVpcPeeringConnection' && {
+                    vpc_peering_connection_id: createOnlyValue,
                 }
             )
         };

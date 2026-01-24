@@ -75,6 +75,9 @@ export type GlobalContextType = {
     awsCloudRouteTableCsrfToken: string;
     setAwsCloudRouteTableCsrfToken: React.Dispatch<React.SetStateAction<string>>;
 
+    awsCloudVpcPeeringConnectionCsrfToken: string;
+    setAwsCloudVpcPeeringConnectionCsrfToken: React.Dispatch<React.SetStateAction<string>>;
+
     
 
     startTokenExpirationTimer: (expiresIn: number) => void;

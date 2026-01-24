@@ -14,7 +14,8 @@ export const AwsColumnContext = React.createContext<AwsColumnContextType>({
     awsSecurityGroupRuleColumns: [],
     awsGlobalacceleratorAcceleratorColumns: [],
     awsGlobalacceleratorEndpointGroupColumns: [],
-    awsRouteTableColumns: []
+    awsRouteTableColumns: [],
+    awsVpcPeeringConnectionColumns: []
 });
 
 export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
@@ -285,6 +286,20 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
 
         'tags'
     ];
+    const awsVpcPeeringConnectionColumns = [
+        'name',
+        
+        'peer_owner_id',
+        'peer_region',
+        'peer_vpc_id',
+        'region',
+        'vpc_id',
+        'auto_accept',
+        'accepter_allow_remote_vpc_dns_resolution',
+        'requester_allow_remote_vpc_dns_resolution',
+
+        'tags'
+    ];
 
     // console.log("AwsColumnContext 렌더링됨");
     return (
@@ -300,7 +315,8 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
             awsSecurityGroupRuleColumns,
             awsGlobalacceleratorAcceleratorColumns,
             awsGlobalacceleratorEndpointGroupColumns,
-            awsRouteTableColumns
+            awsRouteTableColumns,
+            awsVpcPeeringConnectionColumns
         }}> 
             {children} 
         </AwsColumnContext.Provider>

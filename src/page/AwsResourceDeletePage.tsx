@@ -117,7 +117,8 @@ const AwsResourceDeletePage: React.FC = () => {
         awsSecurityGroupRule: 'security_group_rule_id',
         awsGlobalacceleratorAccelerator: 'globalaccelerator_accelerator_id',
         awsGlobalacceleratorEndpointGroup: 'globalaccelerator_endpoint_group_id',
-        awsRouteTable: 'route_table_id'
+        awsRouteTable: 'route_table_id',
+        awsVpcPeeringConnection: 'vpc_peering_connection_id'
         
     };
 
@@ -412,11 +413,20 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                 </>
                                                             )
                                                             :
-                                                            tab === 'awsRouteTable' && (
+                                                            tab === 'awsRouteTable' ? (
                                                                 <>
                                                                     <td>{String(filteredResourceItems.findIndex(i => i.route_table_id === item.route_table_id) + 1).padStart(3, '0')}</td>
                                                                     <td>{item.tags?.Name || ''}</td>
                                                                     <td>ID: {item.route_table_id || ''}</td>
+                                                                    {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
+                                                                </>
+                                                            )
+                                                            :
+                                                            tab === 'awsVpcPeeringConnection' && (
+                                                                <>
+                                                                    <td>{String(filteredResourceItems.findIndex(i => i.vpc_peering_connection_id === item.vpc_peering_connection_id) + 1).padStart(3, '0')}</td>
+                                                                    <td>{item.tags?.Name || ''}</td>
+                                                                    <td>ID: {item.vpc_peering_connection_id || ''}</td>
                                                                     {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                 </>
                                                             )
@@ -607,10 +617,18 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                         </>
                                                                     )
                                                                     :
-                                                                    tab === 'awsRouteTable' && (
+                                                                    tab === 'awsRouteTable' ? (
                                                                         <>
                                                                             <td>{item.tags?.Name || ''}</td>
                                                                             <td>ID: {item.route_table_id || ''}</td>
+                                                                            {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
+                                                                        </>
+                                                                    )
+                                                                    :
+                                                                    tab === 'awsVpcPeeringConnection' && (
+                                                                        <>
+                                                                            <td>{item.tags?.Name || ''}</td>
+                                                                            <td>ID: {item.vpc_peering_connection_id || ''}</td>
                                                                             {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                         </>
                                                                     )

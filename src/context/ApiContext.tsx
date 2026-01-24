@@ -1011,6 +1011,10 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                             'java-route-table.opentofu.click:3000',
                             '/api/v1/auth/csrf-token'
                         );
+                        csrfTokenFetchApi (
+                            'java-vpc-peering-connection.opentofu.click:2999',
+                            '/api/v1/auth/csrf-token'
+                        );
                         
                     }
                 } else {
