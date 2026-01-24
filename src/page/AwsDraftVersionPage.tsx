@@ -518,6 +518,8 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                             :
                                                                             tab === 'awsGlobalacceleratorEndpointGroup' ? item.globalaccelerator_endpoint_group_id
                                                                             :
+                                                                            tab === 'awsRouteTable' ? item.route_table_id
+                                                                            :
                                                                             ''
                                                                         })`
                                                                     }
@@ -593,6 +595,10 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                                     tab === 'awsGlobalacceleratorEndpointGroup' ? [
                                                                                         'globalaccelerator_endpoint_group_id',
                                                                                         'globalaccelerator_endpoint_group_arn',
+                                                                                    ]
+                                                                                    :
+                                                                                    tab === 'awsRouteTable' ? [
+                                                                                        'route_table_id',
                                                                                     ]
                                                                                     :
                                                                                     []

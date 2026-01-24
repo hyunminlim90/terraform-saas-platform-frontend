@@ -637,7 +637,9 @@ const AwsRouteTableCreateForm = React.memo(({ formId, onDelete, defaultValues, r
             [
                 /** Validation Checklist for Required Fields Using Falsy Value Checks */
 
-                
+                { field: formData.vpc_id, name: 'vpc_id', type: 'manual', message: 'value is required.', accoSetter: setBaseAccoIsOpen },
+
+
 
             ],
             setError, clearErrors, setFocus
@@ -941,13 +943,6 @@ const AwsRouteTableCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                                 }
                             }}
                         />
-
-
-
-
-
-
-
 
                         <Tooltip title="Defaults to the Region set in the provider configuration." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                             <Box display="flex" alignItems="center">

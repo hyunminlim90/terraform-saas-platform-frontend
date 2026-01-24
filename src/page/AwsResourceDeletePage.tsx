@@ -116,7 +116,8 @@ const AwsResourceDeletePage: React.FC = () => {
         awsVpcEndpoint: 'vpc_endpoint_id',
         awsSecurityGroupRule: 'security_group_rule_id',
         awsGlobalacceleratorAccelerator: 'globalaccelerator_accelerator_id',
-        awsGlobalacceleratorEndpointGroup: 'globalaccelerator_endpoint_group_id'
+        awsGlobalacceleratorEndpointGroup: 'globalaccelerator_endpoint_group_id',
+        awsRouteTable: 'route_table_id'
         
     };
 
@@ -402,11 +403,20 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                 </>
                                                             )
                                                             :
-                                                            tab === 'awsGlobalacceleratorEndpointGroup' && (
+                                                            tab === 'awsGlobalacceleratorEndpointGroup' ? (
                                                                 <>
                                                                     <td>{String(filteredResourceItems.findIndex(i => i.globalaccelerator_endpoint_group_id === item.globalaccelerator_endpoint_group_id) + 1).padStart(3, '0')}</td>
                                                                     <td>{item.tags?.Name || ''}</td>
                                                                     <td>ID: {item.globalaccelerator_endpoint_group_id || ''}</td>
+                                                                    {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
+                                                                </>
+                                                            )
+                                                            :
+                                                            tab === 'awsRouteTable' && (
+                                                                <>
+                                                                    <td>{String(filteredResourceItems.findIndex(i => i.route_table_id === item.route_table_id) + 1).padStart(3, '0')}</td>
+                                                                    <td>{item.tags?.Name || ''}</td>
+                                                                    <td>ID: {item.route_table_id || ''}</td>
                                                                     {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                 </>
                                                             )
@@ -589,10 +599,18 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                         </>
                                                                     )
                                                                     :
-                                                                    tab === 'awsGlobalacceleratorEndpointGroup' && (
+                                                                    tab === 'awsGlobalacceleratorEndpointGroup' ? (
                                                                         <>
                                                                             <td>{item.tags?.Name || ''}</td>
                                                                             <td>ID: {item.globalaccelerator_endpoint_group_id || ''}</td>
+                                                                            {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
+                                                                        </>
+                                                                    )
+                                                                    :
+                                                                    tab === 'awsRouteTable' && (
+                                                                        <>
+                                                                            <td>{item.tags?.Name || ''}</td>
+                                                                            <td>ID: {item.route_table_id || ''}</td>
                                                                             {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                         </>
                                                                     )
