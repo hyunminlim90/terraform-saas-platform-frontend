@@ -22,6 +22,7 @@ import AwsGlobalacceleratorAcceleratorCreateForm from '../aws/aws_globalaccelera
 import AwsGlobalacceleratorEndpointGroupCreateForm from '../aws/aws_globalaccelerator_endpoint_group/AwsGlobalacceleratorEndpointGroupCreateForm';
 import AwsRouteTableCreateForm from '../aws/aws_route_table/AwsRouteTableCreateForm';
 import AwsVpcPeeringConnectionCreateForm from '../aws/aws_vpc_peering_connection/AwsVpcPeeringConnectionCreateForm';
+import AwsEipCreateForm from '../aws/aws_eip/AwsEipCreateForm';
 
 
 
@@ -265,8 +266,24 @@ const AwsResourceFormSlider: React.FC = () => {
                                 />
                             )
                             :
-                            tab === 'awsVpcPeeringConnection' && (
+                            tab === 'awsVpcPeeringConnection' ? (
                                 <AwsVpcPeeringConnectionCreateForm
+                                    formId={key}
+                                    onDelete={() => handleDelete(key)}
+                                    defaultValues={formDefaultValuesMap?.[key]}
+                                    registerGetValues={(getFormValues) => {
+                                        if (getFormValuesRef.current) {
+                                            getFormValuesRef.current[key] = getFormValues;
+                                        } else {
+                                            console.error('There is no input value for the resource creation form.');
+                                        }
+                                    }}
+                                    onRendered={handleFormRendered}
+                                />
+                            )
+                            :
+                            tab === 'awsEip' && (
+                                <AwsEipCreateForm
                                     formId={key}
                                     onDelete={() => handleDelete(key)}
                                     defaultValues={formDefaultValuesMap?.[key]}

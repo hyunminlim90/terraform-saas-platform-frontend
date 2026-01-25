@@ -16,4 +16,5 @@ export interface AwsColumnContextType {
     awsGlobalacceleratorEndpointGroupColumns: string[];
     awsRouteTableColumns: string[];
     awsVpcPeeringConnectionColumns: string[];
+    awsEipColumns: string[];
 }

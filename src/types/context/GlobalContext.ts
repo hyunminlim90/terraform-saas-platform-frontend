@@ -78,6 +78,9 @@ export type GlobalContextType = {
     awsCloudVpcPeeringConnectionCsrfToken: string;
     setAwsCloudVpcPeeringConnectionCsrfToken: React.Dispatch<React.SetStateAction<string>>;
 
+    awsCloudEipCsrfToken: string;
+    setAwsCloudEipCsrfToken: React.Dispatch<React.SetStateAction<string>>;
+
     
 
     startTokenExpirationTimer: (expiresIn: number) => void;

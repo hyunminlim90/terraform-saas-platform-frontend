@@ -148,8 +148,12 @@ export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSlide
                     route_table_id: createOnlyValue,
                 }
                 :
-                tab === 'awsVpcPeeringConnection' && {
+                tab === 'awsVpcPeeringConnection' ? {
                     vpc_peering_connection_id: createOnlyValue,
+                }
+                :
+                tab === 'awsEip' && {
+                    eip_id: createOnlyValue,
                 }
             )
         };

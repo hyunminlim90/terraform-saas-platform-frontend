@@ -1015,17 +1015,21 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                             'java-vpc-peering-connection.opentofu.click:2999',
                             '/api/v1/auth/csrf-token'
                         );
+                        csrfTokenFetchApi (
+                            'java-eip.opentofu.click:2998',
+                            '/api/v1/auth/csrf-token'
+                        );
                         
                     }
                 } else {
                     const data = await response1.json();
                     console.log('data: ', data)
                     if (!data.isEmail) {
-                        toast.error(`이메일이 존재하지 않습니다. 다시 시도해 주세요.`, toastOptions.message);
+                        toast.error(`The email address does not exist. Please try again.`, toastOptions.message);
                     } else if (!data.isPassword) {
-                        toast.error(`비밀번호가 일치하지 않습니다. 다시 시도해 주세요.`, toastOptions.message);
+                        toast.error(`The password does not match. Please try again.`, toastOptions.message);
                     } else if (!data.isLoggedIn) {
-                        toast.error(`로그인 시도가 실패했습니다. 다시 시도해 주세요.`, toastOptions.message);
+                        toast.error(`The login attempt failed. Please try again.`, toastOptions.message);
                     }
                 }
             } catch (error) {
@@ -1087,13 +1091,13 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     const data = await response1.json();
                     console.log('data: ', data)
                     setEmailVerificationCode(data.validationCode);
-                    toast.success(`인증 메일을 ${email} 주소로 전송했습니다!`, toastOptions.message);
+                    toast.success(`The verification email has been sent to ${email}.`, toastOptions.message);
                 } else if (response1.status === 500) {
                     const data = await response1.json();
                     console.log('data: ', data)
-                    toast.error("다시 시도해주세요. 이메일 형식이 올바르지 않습니다.", toastOptions.message);
+                    toast.error("Please try again. The email address format is invalid.", toastOptions.message);
                 } else {
-                    toast.error("다시 시도해주세요. 인증 코드를 재전송 해주세요.", toastOptions.message);
+                    toast.error("Please try again. Please resend the verification code.", toastOptions.message);
                 }
             } catch (error) {
                 setEmailCodeTimerActive(false)
@@ -1159,7 +1163,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     const data = await response1.json();
                     console.log('data: ', data)
                     if (data.isRegistered) {
-                        toast.success(`🎉 ${email.split('@')[0]} 님, 회원가입이 완료되었습니다!`, toastOptions.message);
+                        toast.success(`🎉 ${email.split('@')[0]}, your registration has been successfully completed.`, toastOptions.message);
                         navigate('/login');
                         authSetEmail(authEmail.split('@')[0]);
                     }
@@ -1167,7 +1171,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     const data = await response1.json();
                     console.log('data: ', data)
                     if (data.isEmail) {
-                        toast.error(`회원가입에 실패했습니다. 다시 시도해 주세요.`, toastOptions.message);
+                        toast.error(`Registration failed. Please try again.`, toastOptions.message);
                     }
                 }
             } catch (error) {

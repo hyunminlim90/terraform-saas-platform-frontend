@@ -118,7 +118,8 @@ const AwsResourceDeletePage: React.FC = () => {
         awsGlobalacceleratorAccelerator: 'globalaccelerator_accelerator_id',
         awsGlobalacceleratorEndpointGroup: 'globalaccelerator_endpoint_group_id',
         awsRouteTable: 'route_table_id',
-        awsVpcPeeringConnection: 'vpc_peering_connection_id'
+        awsVpcPeeringConnection: 'vpc_peering_connection_id',
+        awsEip: 'eip_id'
         
     };
 
@@ -422,11 +423,20 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                 </>
                                                             )
                                                             :
-                                                            tab === 'awsVpcPeeringConnection' && (
+                                                            tab === 'awsVpcPeeringConnection' ? (
                                                                 <>
                                                                     <td>{String(filteredResourceItems.findIndex(i => i.vpc_peering_connection_id === item.vpc_peering_connection_id) + 1).padStart(3, '0')}</td>
                                                                     <td>{item.tags?.Name || ''}</td>
                                                                     <td>ID: {item.vpc_peering_connection_id || ''}</td>
+                                                                    {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
+                                                                </>
+                                                            )
+                                                            :
+                                                            tab === 'awsEip' && (
+                                                                <>
+                                                                    <td>{String(filteredResourceItems.findIndex(i => i.eip_id === item.eip_id) + 1).padStart(3, '0')}</td>
+                                                                    <td>{item.tags?.Name || ''}</td>
+                                                                    <td>ID: {item.eip_id || ''}</td>
                                                                     {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                 </>
                                                             )
@@ -625,10 +635,18 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                         </>
                                                                     )
                                                                     :
-                                                                    tab === 'awsVpcPeeringConnection' && (
+                                                                    tab === 'awsVpcPeeringConnection' ? (
                                                                         <>
                                                                             <td>{item.tags?.Name || ''}</td>
                                                                             <td>ID: {item.vpc_peering_connection_id || ''}</td>
+                                                                            {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
+                                                                        </>
+                                                                    )
+                                                                    :
+                                                                    tab === 'awsEip' && (
+                                                                        <>
+                                                                            <td>{item.tags?.Name || ''}</td>
+                                                                            <td>ID: {item.eip_id || ''}</td>
                                                                             {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                         </>
                                                                     )

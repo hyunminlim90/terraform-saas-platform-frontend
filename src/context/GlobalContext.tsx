@@ -56,6 +56,8 @@ export const GlobalContext = React.createContext<GlobalContextType>({
     setAwsCloudRouteTableCsrfToken: () => {},
     awsCloudVpcPeeringConnectionCsrfToken: '',
     setAwsCloudVpcPeeringConnectionCsrfToken: () => {},
+    awsCloudEipCsrfToken: '',
+    setAwsCloudEipCsrfToken: () => {},
 
     
 
@@ -155,6 +157,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
     const [awsCloudGlobalacceleratorEndpointGroupCsrfToken, setAwsCloudGlobalacceleratorEndpointGroupCsrfToken] = React.useState<string>('');
     const [awsCloudRouteTableCsrfToken, setAwsCloudRouteTableCsrfToken] = React.useState<string>('');
     const [awsCloudVpcPeeringConnectionCsrfToken, setAwsCloudVpcPeeringConnectionCsrfToken] = React.useState<string>('');
+    const [awsCloudEipCsrfToken, setAwsCloudEipCsrfToken] = React.useState<string>('');
 
 
 
@@ -244,6 +247,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                 'java-vpc-peering-connection.opentofu.click:2999',
                 '/api/v1/auth/csrf-token'
             );
+            csrfTokenFetchApi (
+                'java-eip.opentofu.click:2998',
+                '/api/v1/auth/csrf-token'
+            );
         } 
     }, [location]);
 
@@ -307,6 +314,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             'java-vpc-peering-connection.opentofu.click:2999',
             '/api/v1/auth/csrf-token'
         );
+        csrfTokenFetchApi (
+            'java-eip.opentofu.click:2998',
+            '/api/v1/auth/csrf-token'
+        );
 
         loginStatusFetchApi();
     }, []);
@@ -330,6 +341,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             setAwsCloudGlobalacceleratorEndpointGroupCsrfToken('');
             setAwsCloudRouteTableCsrfToken('');
             setAwsCloudVpcPeeringConnectionCsrfToken('');
+            setAwsCloudEipCsrfToken('');
         }
     }, [isLoggedInRef]); 
 
@@ -460,6 +472,14 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                     fetchUrl: 'aws_vpc_peering_connection',
                     csrf: awsCloudVpcPeeringConnectionCsrfToken
                 };
+            case 'awsEip':
+                return {
+                    fetchDomain: 'java-eip.opentofu.click:2998',
+                    fetchUrl: 'aws_eip',
+                    csrf: awsCloudEipCsrfToken
+                };
+
+
 
             default:
                 throw new Error(`Unsupported resource type: ${resourceType}`);
@@ -659,7 +679,9 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                         case 'java-vpc-peering-connection.opentofu.click:2999':
                             setAwsCloudVpcPeeringConnectionCsrfToken(csrfToken);
                             return;
-
+                        case 'java-eip.opentofu.click:2998':
+                            setAwsCloudEipCsrfToken(csrfToken);
+                            return;
 
                         default:
                             return;
@@ -729,6 +751,8 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             setAwsCloudRouteTableCsrfToken,
             awsCloudVpcPeeringConnectionCsrfToken,
             setAwsCloudVpcPeeringConnectionCsrfToken,
+            awsCloudEipCsrfToken,
+            setAwsCloudEipCsrfToken,
 
             
 

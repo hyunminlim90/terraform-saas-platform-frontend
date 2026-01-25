@@ -522,6 +522,8 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                             :
                                                                             tab === 'awsVpcPeeringConnection' ? item.vpc_peering_connection_id
                                                                             :
+                                                                            tab === 'awsEip' ? item.eip_id
+                                                                            :
                                                                             ''
                                                                         })`
                                                                     }
@@ -605,6 +607,10 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                                     :
                                                                                     tab === 'awsVpcPeeringConnection' ? [
                                                                                         'vpc_peering_connection_id',
+                                                                                    ]
+                                                                                    :
+                                                                                    tab === 'awsEip' ? [
+                                                                                        'eip_id',
                                                                                     ]
                                                                                     :
                                                                                     []
