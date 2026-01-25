@@ -2,6 +2,7 @@ import React from 'react';
 import { toast } from 'react-toastify';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { Accordion, AccordionSummary, AccordionDetails, Button, Tooltip, Typography, Box } from '@mui/material';
+import RefreshIcon from '@mui/icons-material/Refresh';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import IconButton from '@mui/material/IconButton';
@@ -22,6 +23,7 @@ import { ParsingContext } from '../../context/ParsingContext';
 import { FormattingContext } from '../../context/FormattingContext';
 import { FormFieldHandleContext } from '../../context/FormFieldHandleContext';
 import { AwsResourceFormSliderContext } from '../../context/AwsResourceFormSliderContext';
+import { AwsHandleContext } from '../../context/AwsHandleContext';
 
 import { ControlledTextField } from '../../component/FormFields'
 import InfoDialog from '../../component/InfoDialog';
@@ -38,7 +40,9 @@ const AwsRouteCreateForm = React.memo(({ formId, onDelete, defaultValues, regist
         selectedRegion,
 
         stickySideAccoOpen,
-        setStickySideAccoOpen
+        setStickySideAccoOpen,
+
+        refreshResource
     } = React.useContext(GlobalContext);
 
     const { 
@@ -66,6 +70,10 @@ const AwsRouteCreateForm = React.memo(({ formId, onDelete, defaultValues, regist
     const {
         isPopupOpen
     } = React.useContext(AwsResourceFormSliderContext);
+
+    const {
+        handleLoadResource
+    } = React.useContext(AwsHandleContext);
 
     {/** Accordion IsOpen */}
     const [baseAccoIsOpen, setBaseAccoIsOpen]               = React.useState<boolean>(false);
@@ -520,23 +528,38 @@ const AwsRouteCreateForm = React.memo(({ formId, onDelete, defaultValues, regist
                                                 <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                                     route_table_id
                                                 </Box>
-                                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                                <RefreshIcon
+                                                    style={{ cursor: 'pointer', margin: '3px 0px 0px 10px', verticalAlign: 'middle' }}
+                                                    fontSize="small"
+                                                    onClick={() => { handleLoadResource('awsRouteTable'); }}
+                                                    titleAccess="Refresh resources"
+                                                />
                                             </Box>
                                         </Tooltip>
                                             
                                         <ControlledTextField
                                             name='route_table_id'
-                                            label='required'
-                                            // label='optional'
                                             control={control}
-                                            onKeyDown={(e) => {
-                                                if (e.key === 'Enter' || e.key === 'Escape') {
-                                                    e.preventDefault();
-                                                    (e.target as HTMLInputElement).blur();
-                                                }
-                                            }}
+                                            type='select'
                                             helperText="Specifies the identifier of the route table to which this route is associated."
                                             idPrefix={formId.toString()}
+                                            options={
+                                                [
+                                                    { id: '', name: 'None' },
+                                                    ...(defaultValues?.route_table_id ? [{ id: defaultValues.route_table_id, name: 'init' }] : []),
+                                                    ...(refreshResource?.awsRouteTable ?? []).map((entity: any) => (
+                                                        { id: entity?.route_table_id || '', name: entity?.tags?.Name || 'No Name' }
+                                                    ))
+                                                ]
+                                                .map((option, index, self) => {
+                                                    const hasDuplicate = self.some(
+                                                        (o, i) => i !== index && o.id === option.id && o.name !== 'init'
+                                                    );
+                                                    if (option.name === 'init' && hasDuplicate) { return null; }
+                                                    return option;
+                                                })
+                                                .filter(Boolean)
+                                            }
                                             sx={{
                                                 '& .MuiFormHelperText-root': {
                                                     marginTop: '10px',
@@ -837,23 +860,38 @@ const AwsRouteCreateForm = React.memo(({ formId, onDelete, defaultValues, regist
                                                 <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                                     nat_gateway_id
                                                 </Box>
-                                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                                <RefreshIcon
+                                                    style={{ cursor: 'pointer', margin: '3px 0px 0px 10px', verticalAlign: 'middle' }}
+                                                    fontSize="small"
+                                                    onClick={() => { handleLoadResource('awsNatGateway'); }}
+                                                    titleAccess="Refresh resources"
+                                                />
                                             </Box>
                                         </Tooltip>
                                             
                                         <ControlledTextField
                                             name='nat_gateway_id'
-                                            // label='required'
-                                            label='optional'
                                             control={control}
-                                            onKeyDown={(e) => {
-                                                if (e.key === 'Enter' || e.key === 'Escape') {
-                                                    e.preventDefault();
-                                                    (e.target as HTMLInputElement).blur();
-                                                }
-                                            }}
+                                            type='select'
                                             helperText="Specifies the identifier of a VPC NAT Gateway used as the route target."
                                             idPrefix={formId.toString()}
+                                            options={
+                                                [
+                                                    { id: '', name: 'None' },
+                                                    ...(defaultValues?.nat_gateway_id ? [{ id: defaultValues.nat_gateway_id, name: 'init' }] : []),
+                                                    ...(refreshResource?.awsNatGateway ?? []).map((entity: any) => (
+                                                        { id: entity?.nat_gateway_id || '', name: entity?.tags?.Name || 'No Name' }
+                                                    ))
+                                                ]
+                                                .map((option, index, self) => {
+                                                    const hasDuplicate = self.some(
+                                                        (o, i) => i !== index && o.id === option.id && o.name !== 'init'
+                                                    );
+                                                    if (option.name === 'init' && hasDuplicate) { return null; }
+                                                    return option;
+                                                })
+                                                .filter(Boolean)
+                                            }
                                             sx={{
                                                 '& .MuiFormHelperText-root': {
                                                     marginTop: '10px',
@@ -901,23 +939,38 @@ const AwsRouteCreateForm = React.memo(({ formId, onDelete, defaultValues, regist
                                                 <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                                     transit_gateway_id
                                                 </Box>
-                                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                                <RefreshIcon
+                                                    style={{ cursor: 'pointer', margin: '3px 0px 0px 10px', verticalAlign: 'middle' }}
+                                                    fontSize="small"
+                                                    onClick={() => { handleLoadResource('awsEc2TransitGateway'); }}
+                                                    titleAccess="Refresh resources"
+                                                />
                                             </Box>
                                         </Tooltip>
                                             
                                         <ControlledTextField
                                             name='transit_gateway_id'
-                                            // label='required'
-                                            label='optional'
                                             control={control}
-                                            onKeyDown={(e) => {
-                                                if (e.key === 'Enter' || e.key === 'Escape') {
-                                                    e.preventDefault();
-                                                    (e.target as HTMLInputElement).blur();
-                                                }
-                                            }}
+                                            type='select'
                                             helperText="Specifies the identifier of an EC2 Transit Gateway used as the route target."
                                             idPrefix={formId.toString()}
+                                            options={
+                                                [
+                                                    { id: '', name: 'None' },
+                                                    ...(defaultValues?.transit_gateway_id ? [{ id: defaultValues.transit_gateway_id, name: 'init' }] : []),
+                                                    ...(refreshResource?.awsEc2TransitGateway ?? []).map((entity: any) => (
+                                                        { id: entity?.ec2_transit_gateway_id || '', name: entity?.tags?.Name || 'No Name' }
+                                                    ))
+                                                ]
+                                                .map((option, index, self) => {
+                                                    const hasDuplicate = self.some(
+                                                        (o, i) => i !== index && o.id === option.id && o.name !== 'init'
+                                                    );
+                                                    if (option.name === 'init' && hasDuplicate) { return null; }
+                                                    return option;
+                                                })
+                                                .filter(Boolean)
+                                            }
                                             sx={{
                                                 '& .MuiFormHelperText-root': {
                                                     marginTop: '10px',
@@ -933,23 +986,38 @@ const AwsRouteCreateForm = React.memo(({ formId, onDelete, defaultValues, regist
                                                 <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                                     vpc_endpoint_id
                                                 </Box>
-                                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                                <RefreshIcon
+                                                    style={{ cursor: 'pointer', margin: '3px 0px 0px 10px', verticalAlign: 'middle' }}
+                                                    fontSize="small"
+                                                    onClick={() => { handleLoadResource('awsVpcEndpoint'); }}
+                                                    titleAccess="Refresh resources"
+                                                />
                                             </Box>
                                         </Tooltip>
                                             
                                         <ControlledTextField
                                             name='vpc_endpoint_id'
-                                            // label='required'
-                                            label='optional'
                                             control={control}
-                                            onKeyDown={(e) => {
-                                                if (e.key === 'Enter' || e.key === 'Escape') {
-                                                    e.preventDefault();
-                                                    (e.target as HTMLInputElement).blur();
-                                                }
-                                            }}
+                                            type='select'
                                             helperText="Specifies the identifier of a VPC Endpoint used as the route target."
                                             idPrefix={formId.toString()}
+                                            options={
+                                                [
+                                                    { id: '', name: 'None' },
+                                                    ...(defaultValues?.vpc_endpoint_id ? [{ id: defaultValues.vpc_endpoint_id, name: 'init' }] : []),
+                                                    ...(refreshResource?.awsVpcEndpoint ?? []).map((entity: any) => (
+                                                        { id: entity?.vpc_endpoint_id || '', name: entity?.tags?.Name || 'No Name' }
+                                                    ))
+                                                ]
+                                                .map((option, index, self) => {
+                                                    const hasDuplicate = self.some(
+                                                        (o, i) => i !== index && o.id === option.id && o.name !== 'init'
+                                                    );
+                                                    if (option.name === 'init' && hasDuplicate) { return null; }
+                                                    return option;
+                                                })
+                                                .filter(Boolean)
+                                            }
                                             sx={{
                                                 '& .MuiFormHelperText-root': {
                                                     marginTop: '10px',
@@ -965,23 +1033,38 @@ const AwsRouteCreateForm = React.memo(({ formId, onDelete, defaultValues, regist
                                                 <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                                     vpc_peering_connection_id
                                                 </Box>
-                                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                                <RefreshIcon
+                                                    style={{ cursor: 'pointer', margin: '3px 0px 0px 10px', verticalAlign: 'middle' }}
+                                                    fontSize="small"
+                                                    onClick={() => { handleLoadResource('awsVpcPeeringConnection'); }}
+                                                    titleAccess="Refresh resources"
+                                                />
                                             </Box>
                                         </Tooltip>
                                             
                                         <ControlledTextField
                                             name='vpc_peering_connection_id'
-                                            // label='required'
-                                            label='optional'
                                             control={control}
-                                            onKeyDown={(e) => {
-                                                if (e.key === 'Enter' || e.key === 'Escape') {
-                                                    e.preventDefault();
-                                                    (e.target as HTMLInputElement).blur();
-                                                }
-                                            }}
+                                            type='select'
                                             helperText="Specifies the identifier of a VPC peering connection used as the route target."
                                             idPrefix={formId.toString()}
+                                            options={
+                                                [
+                                                    { id: '', name: 'None' },
+                                                    ...(defaultValues?.vpc_peering_connection_id ? [{ id: defaultValues.vpc_peering_connection_id, name: 'init' }] : []),
+                                                    ...(refreshResource?.awsVpcPeeringConnection ?? []).map((entity: any) => (
+                                                        { id: entity?.vpc_peering_connection_id || '', name: entity?.tags?.Name || 'No Name' }
+                                                    ))
+                                                ]
+                                                .map((option, index, self) => {
+                                                    const hasDuplicate = self.some(
+                                                        (o, i) => i !== index && o.id === option.id && o.name !== 'init'
+                                                    );
+                                                    if (option.name === 'init' && hasDuplicate) { return null; }
+                                                    return option;
+                                                })
+                                                .filter(Boolean)
+                                            }
                                             sx={{
                                                 '& .MuiFormHelperText-root': {
                                                     marginTop: '10px',
