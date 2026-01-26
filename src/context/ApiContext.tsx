@@ -1019,6 +1019,10 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                             'java-eip.opentofu.click:2998',
                             '/api/v1/auth/csrf-token'
                         );
+                        csrfTokenFetchApi (
+                            'java-vpc-ipam-pool.opentofu.click:2997',
+                            '/api/v1/auth/csrf-token'
+                        );
                         
                     }
                 } else {

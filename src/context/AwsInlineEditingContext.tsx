@@ -196,6 +196,8 @@ export const AwsInlineEditingProvider = ({ children }: AwsInlineEditingProviderP
         'vpc_endpoint_id',
         'vpc_peering_connection_id',
 
+        'allocation_resource_tags',
+
         /** 공통부 */
         'tags'
     ];

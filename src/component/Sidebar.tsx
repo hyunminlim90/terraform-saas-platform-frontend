@@ -57,6 +57,7 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMod
     const serviceOptions: ServiceOption[] = [
 
         { value: 'awsVpc', label: 'aws_vpc' },
+        { value: 'awsVpcIpamPool', label: 'aws_vpc_ipam_pool' },
         { value: 'awsSubnet', label: 'aws_subnet' },
         { value: 'awsRouteTable', label: 'aws_route_table' },
         { value: 'awsRoute', label: 'aws_route' },

@@ -16,7 +16,8 @@ export const AwsColumnContext = React.createContext<AwsColumnContextType>({
     awsGlobalacceleratorEndpointGroupColumns: [],
     awsRouteTableColumns: [],
     awsVpcPeeringConnectionColumns: [],
-    awsEipColumns: []
+    awsEipColumns: [],
+    awsVpcIpamPoolColumns: []
 });
 
 export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
@@ -317,6 +318,27 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
 
         'tags'
     ];
+    const awsVpcIpamPoolColumns = [
+        'name',
+        
+        'address_family',
+        'aws_service',
+        'description',
+        'ipam_scope_id',
+        'locale',
+        'public_ip_source',
+        'region',
+        'source_ipam_pool_id',
+        'allocation_default_netmask_length',
+        'allocation_max_netmask_length',
+        'allocation_min_netmask_length',
+        'auto_import',
+        'cascade',
+        'publicly_advertisable',
+        'allocation_resource_tags',
+
+        'tags'
+    ];
 
     // console.log("AwsColumnContext 렌더링됨");
     return (
@@ -334,7 +356,8 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
             awsGlobalacceleratorEndpointGroupColumns,
             awsRouteTableColumns,
             awsVpcPeeringConnectionColumns,
-            awsEipColumns
+            awsEipColumns,
+            awsVpcIpamPoolColumns
         }}> 
             {children} 
         </AwsColumnContext.Provider>

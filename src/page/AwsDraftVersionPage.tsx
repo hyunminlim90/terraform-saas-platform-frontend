@@ -524,6 +524,8 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                             :
                                                                             tab === 'awsEip' ? item.eip_id
                                                                             :
+                                                                            tab === 'awsVpcIpamPool' ? item.vpc_ipam_pool_id
+                                                                            :
                                                                             ''
                                                                         })`
                                                                     }
@@ -611,6 +613,11 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                                     :
                                                                                     tab === 'awsEip' ? [
                                                                                         'eip_id',
+                                                                                    ]
+                                                                                    :
+                                                                                    tab === 'awsVpcIpamPool' ? [
+                                                                                        'vpc_ipam_pool_id',
+                                                                                        'vpc_ipam_pool_arn'
                                                                                     ]
                                                                                     :
                                                                                     []

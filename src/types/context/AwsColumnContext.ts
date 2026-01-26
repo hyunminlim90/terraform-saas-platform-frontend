@@ -17,4 +17,5 @@ export interface AwsColumnContextType {
     awsRouteTableColumns: string[];
     awsVpcPeeringConnectionColumns: string[];
     awsEipColumns: string[];
+    awsVpcIpamPoolColumns: string[];
 }
