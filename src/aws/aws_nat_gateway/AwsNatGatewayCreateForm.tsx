@@ -2,6 +2,7 @@ import React from 'react';
 import { toast } from 'react-toastify';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { Accordion, AccordionSummary, AccordionDetails, Button, Tooltip, Typography, Box } from '@mui/material';
+import RefreshIcon from '@mui/icons-material/Refresh';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import IconButton from '@mui/material/IconButton';
@@ -22,6 +23,7 @@ import { ParsingContext } from '../../context/ParsingContext';
 import { FormattingContext } from '../../context/FormattingContext';
 import { FormFieldHandleContext } from '../../context/FormFieldHandleContext';
 import { AwsResourceFormSliderContext } from '../../context/AwsResourceFormSliderContext';
+import { AwsHandleContext } from '../../context/AwsHandleContext';
 
 import { ControlledTextField } from '../../component/FormFields'
 import InfoDialog from '../../component/InfoDialog';
@@ -38,7 +40,9 @@ const AwsNatGatewayCreateForm = React.memo(({ formId, onDelete, defaultValues, r
         selectedRegion,
 
         stickySideAccoOpen,
-        setStickySideAccoOpen
+        setStickySideAccoOpen,
+
+        refreshResource
     } = React.useContext(GlobalContext);
 
     const { 
@@ -66,6 +70,10 @@ const AwsNatGatewayCreateForm = React.memo(({ formId, onDelete, defaultValues, r
     const {
         isPopupOpen
     } = React.useContext(AwsResourceFormSliderContext);
+
+    const {
+        handleLoadResource
+    } = React.useContext(AwsHandleContext);
 
     {/** Accordion IsOpen */}
     const [baseAccoIsOpen, setBaseAccoIsOpen]         = React.useState<boolean>(false);
@@ -112,7 +120,6 @@ const AwsNatGatewayCreateForm = React.memo(({ formId, onDelete, defaultValues, r
 
             /** Transform useFieldArray data and conditionally export values (default or actual values) */
 
-            secondary_allocation_ids: filterParams(serializeKeyParams(formData?.secondary_allocation_ids)),
             secondary_private_ip_addresses: filterParams(serializeKeyParams(formData?.secondary_private_ip_addresses)),
 
 
@@ -153,7 +160,6 @@ const AwsNatGatewayCreateForm = React.memo(({ formId, onDelete, defaultValues, r
 
             /** Transform into {...}[] format, validate whether the parameter for switchValues is empty, and assign an appropriate value to switchValues. */
 
-            secondary_allocation_ids: parseKeyValueParams(formData?.secondary_allocation_ids),
             secondary_private_ip_addresses: parseKeyValueParams(formData?.secondary_private_ip_addresses),
 
 
@@ -203,30 +209,6 @@ const AwsNatGatewayCreateForm = React.memo(({ formId, onDelete, defaultValues, r
     });
 
     /** Declaration section - useFieldArray, LastIndex, useRef, useState, SwitchValues, ConditionalFields */
-
-    const { 
-        fields: secondaryAllocationIdsFields,
-        append: secondaryAllocationIdsAppend,
-        remove: secondaryAllocationIdsRemove
-    } = useFieldArray({
-        control,
-        name: 'secondary_allocation_ids'
-    });
-        
-    const secondaryAllocationIdsLastIndex      = secondaryAllocationIdsFields.length - 1;
-    const secondaryAllocationIdsInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.secondary_allocation_ids || [{ key: '', value: '' }]);
-    const [secondaryAllocationIdsInputValues, setSecondaryAllocationIdsInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.secondary_allocation_ids || [{ key: '', value: '' }]);
-
-    // const secondaryAllocationIdsConditionalFields = (formData: any) => {
-    //     return secondaryAllocationIdsSwitchValues ? 
-    //         [
-    //             ...formData.secondary_allocation_ids.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
-    //                 field: '', name: `secondary_allocation_ids.${index}.key`, type: 'manual', message: 'value is required.', accoSetter: setAssignmentAccoIsOpen
-    //             }))
-    //         ]
-    //         :
-    //         []
-    // }
 
     const { 
         fields: secondaryPrivateIpAddressesFields,
@@ -314,7 +296,6 @@ const AwsNatGatewayCreateForm = React.memo(({ formId, onDelete, defaultValues, r
             [
                 /** Validation Checklist for Conditionally Required Fields Using Falsy Checks */
 
-                // ...secondaryAllocationIdsConditionalFields(formData),
                 // ...secondaryPrivateIpAddressesConditionalFields(formData),
 
 
@@ -745,23 +726,38 @@ const AwsNatGatewayCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                                 <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                     subnet_id
                                 </Box>
-                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                <RefreshIcon
+                                    style={{ cursor: 'pointer', margin: '3px 0px 0px 10px', verticalAlign: 'middle' }}
+                                    fontSize="small"
+                                    onClick={() => { handleLoadResource('awsSubnet'); }}
+                                    titleAccess="Refresh resources"
+                                />
                             </Box>
                         </Tooltip>
                             
                         <ControlledTextField
                             name='subnet_id'
-                            label='required'
-                            // label='optional'
                             control={control}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter' || e.key === 'Escape') {
-                                    e.preventDefault();
-                                    (e.target as HTMLInputElement).blur();
-                                }
-                            }}
+                            type='select'
                             helperText="subnet_id specifies the subnet in which the NAT Gateway will be placed."
                             idPrefix={formId.toString()}
+                            options={
+                                [
+                                    { id: '', name: 'None' },
+                                    ...(defaultValues?.subnet_id ? [{ id: defaultValues.subnet_id, name: 'init' }] : []),
+                                    ...(refreshResource?.awsSubnet ?? []).map((entity: any) => (
+                                        { id: entity?.subnet_id || '', name: entity?.tags?.Name || 'No Name' }
+                                    ))
+                                ]
+                                .map((option, index, self) => {
+                                    const hasDuplicate = self.some(
+                                        (o, i) => i !== index && o.id === option.id && o.name !== 'init'
+                                    );
+                                    if (option.name === 'init' && hasDuplicate) { return null; }
+                                    return option;
+                                })
+                                .filter(Boolean)
+                            }
                             sx={{
                                 '& .MuiFormHelperText-root': {
                                     marginTop: '10px',
@@ -839,23 +835,38 @@ const AwsNatGatewayCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                                 <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                     allocation_id
                                 </Box>
-                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                <RefreshIcon
+                                    style={{ cursor: 'pointer', margin: '3px 0px 0px 10px', verticalAlign: 'middle' }}
+                                    fontSize="small"
+                                    onClick={() => { handleLoadResource('awsEip'); }}
+                                    titleAccess="Refresh resources"
+                                />
                             </Box>
                         </Tooltip>
                             
                         <ControlledTextField
                             name='allocation_id'
-                            // label='required'
-                            label='optional'
                             control={control}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter' || e.key === 'Escape') {
-                                    e.preventDefault();
-                                    (e.target as HTMLInputElement).blur();
-                                }
-                            }}
+                            type='select'
                             helperText="allocation_id specifies the Elastic IP allocation to be assigned to a zonal NAT Gateway and is required when the connectivity type is set to public and the availability mode is zonal."
                             idPrefix={formId.toString()}
+                            options={
+                                [
+                                    { id: '', name: 'None' },
+                                    ...(defaultValues?.allocation_id ? [{ id: defaultValues.allocation_id, name: 'init' }] : []),
+                                    ...(refreshResource?.awsEip ?? []).map((entity: any) => (
+                                        { id: entity?.eip_id || '', name: entity?.tags?.Name || 'No Name' }
+                                    ))
+                                ]
+                                .map((option, index, self) => {
+                                    const hasDuplicate = self.some(
+                                        (o, i) => i !== index && o.id === option.id && o.name !== 'init'
+                                    );
+                                    if (option.name === 'init' && hasDuplicate) { return null; }
+                                    return option;
+                                })
+                                .filter(Boolean)
+                            }
                             sx={{
                                 '& .MuiFormHelperText-root': {
                                     marginTop: '10px',
@@ -903,100 +914,59 @@ const AwsNatGatewayCreateForm = React.memo(({ formId, onDelete, defaultValues, r
                                 <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                     secondary_allocation_ids
                                 </Box>
-                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                <RefreshIcon
+                                    style={{ cursor: 'pointer', margin: '3px 0px 0px 10px', verticalAlign: 'middle' }}
+                                    fontSize="small"
+                                    onClick={() => { handleLoadResource('awsEip'); }}
+                                    titleAccess="Refresh resources"
+                                />
                             </Box>
                         </Tooltip>
+
+                        <ControlledTextField
+                            name='secondary_allocation_ids'
+                            control={control}
+                            type='multi-select'
+                            helperText='secondary_allocation_ids specifies a list of secondary Elastic IP allocation IDs to be associated with a zonal NAT Gateway.'
+                            idPrefix={formId.toString()}
+                            onChange={(e) => {
+                                const value = e.target.value as unknown as string[];
                             
-                        {
-                            secondaryAllocationIdsFields.map((field, index) => (
-                                <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
-                                    <ControlledTextField
-                                        name={`secondary_allocation_ids.${index}.key`}
-                                        label='optional'
-                                        control={control}
-                                        onChange={(e) => {
-                                            secondaryAllocationIdsInputValuesRef.current[index].key = e.target.value;
-                                        }}
-                                        onBlur={() => {
-                                            const value = secondaryAllocationIdsInputValuesRef.current[index].key;
-                                        
-                                            handleFieldCommit([
-                                                { index, name: `secondary_allocation_ids.${index}.key`, value: value || '', setter: setSecondaryAllocationIdsInputValues, ref: secondaryAllocationIdsInputValuesRef }
-                                            ], setValue)
-                                        }}
-                                        onKeyDown={(e) => {
-                                            if (e.key === 'Enter' || e.key === 'Escape') {
-                                                e.preventDefault();
-                                                (e.target as HTMLInputElement).blur();
-                                            }
-                                        }}
-                                        helperText={index === secondaryAllocationIdsLastIndex ? `secondary_allocation_ids specifies a list of secondary Elastic IP allocation IDs to be associated with a zonal NAT Gateway. a maximum of 15 items is allowed. (up to ${15 - secondaryAllocationIdsInputValuesRef.current.length} more items can be added)` : undefined}
-                                        idPrefix={formId.toString()}
-                                        sx={{
-                                            '& .MuiFormHelperText-root': {
-                                                marginTop: '10px',
-                                                fontSize: '0.65rem'
-                                            }
-                                        }}
-                                    />
-                                    <Button
-                                        variant="outlined"
-                                        color="error"
-                                        onClick={() => {
-                                            const activeElement = document.activeElement as HTMLElement | null;
-                                                
-                                            if (secondaryAllocationIdsFields.length >= 2) {
-                                                secondaryAllocationIdsRemove(index);
-                                                    
-                                                secondaryAllocationIdsInputValuesRef.current.splice(index, 1);
-                                                    
-                                                setSecondaryAllocationIdsInputValues((prev) => {
-                                                    const newArr = [...prev];
-                                                    newArr.splice(index, 1);
-                                                    return newArr;
-                                                });
-                                            }
-                                            setTimeout(() => {
-                                                if (activeElement) {
-                                                    activeElement.focus();
-                                                }
-                                            }, 0);
-                                        }}
-                                        disabled={secondaryAllocationIdsFields.length === 1 || (index === 0 && secondaryAllocationIdsFields.length >= 2)}
-                                        sx={{
-                                            marginTop: '10px',
-                                            whiteSpace: 'nowrap',
-                                            height: 'fit-content',
-                                            textTransform: 'none'
-                                        }}
-                                        >
-                                            Remove
-                                    </Button>
-                                </Box>  
-                            ))
-                        }
-                                
-                        <Button 
-                            onClick={() => {
-                                const activeElement = document.activeElement as HTMLElement | null;
-                                if (secondaryAllocationIdsFields.length < 15) {
-                                    secondaryAllocationIdsAppend({ key: '', value: '' });
-                                    
-                                    secondaryAllocationIdsInputValuesRef.current.push({ key: '', value: '' });
-                                        
-                                    setSecondaryAllocationIdsInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                                let nextValue: string[];
+                            
+                                if (value.length > 1 && value.includes('')) {
+                                    nextValue = value.filter(v => v !== '');
+                                } else {
+                                    nextValue = value;
                                 }
-                                setTimeout(() => {
-                                    if (activeElement) {
-                                        activeElement.focus();
-                                    }
-                                }, 0);
+                                setValue('secondary_allocation_ids', nextValue, { shouldDirty: true });
                             }}
-                            disabled={secondaryAllocationIdsFields.length === 15}
-                            sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
-                        >
-                            Add
-                        </Button>
+                            options={
+                                [
+                                    { id: '', name: 'None' },
+                                    ...(defaultValues?.secondary_allocation_ids ? defaultValues.secondary_allocation_ids.map((id: any) => ({ id, name: 'init' })) : []),
+                                    ...(refreshResource?.awsEip ?? []).map((entity: any) => (
+                                        { id: entity?.eip_id || '', name: entity?.tags?.Name || 'No Name' }
+                                    ))
+                                ]
+                                .map((option, index, self) => {
+                                    const hasDuplicate = self.some(
+                                        (o, i) => i !== index && o.id === option.id && o.name !== 'init'
+                                    );
+                                    if (option.name === 'init' && hasDuplicate) { return null; }
+                                    return option;
+                                })
+                                .filter(Boolean)
+                            }
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    marginBottom: '10px',
+                                    // marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
 
                         <Tooltip title="This argument is applicable only to zonal and private NAT Gateways." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                             <Box display="flex" alignItems="center">
