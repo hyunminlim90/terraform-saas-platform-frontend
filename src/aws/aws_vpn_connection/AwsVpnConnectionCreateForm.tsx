@@ -2,6 +2,7 @@ import React from 'react';
 import { toast } from 'react-toastify';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { Accordion, AccordionSummary, AccordionDetails, Button, Tooltip, Typography, Box } from '@mui/material';
+import RefreshIcon from '@mui/icons-material/Refresh';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import IconButton from '@mui/material/IconButton';
@@ -22,6 +23,7 @@ import { ParsingContext } from '../../context/ParsingContext';
 import { FormattingContext } from '../../context/FormattingContext';
 import { FormFieldHandleContext } from '../../context/FormFieldHandleContext';
 import { AwsResourceFormSliderContext } from '../../context/AwsResourceFormSliderContext';
+import { AwsHandleContext } from '../../context/AwsHandleContext';
 
 import { ControlledTextField } from '../../component/FormFields'
 import InfoDialog from '../../component/InfoDialog';
@@ -38,7 +40,9 @@ const AwsVpnConnectionCreateForm = React.memo(({ formId, onDelete, defaultValues
         selectedRegion,
 
         stickySideAccoOpen,
-        setStickySideAccoOpen
+        setStickySideAccoOpen,
+
+        refreshResource
     } = React.useContext(GlobalContext);
 
     const { 
@@ -66,6 +70,10 @@ const AwsVpnConnectionCreateForm = React.memo(({ formId, onDelete, defaultValues
     const {
         isPopupOpen
     } = React.useContext(AwsResourceFormSliderContext);
+
+    const {
+        handleLoadResource
+    } = React.useContext(AwsHandleContext);
 
     {/** Accordion IsOpen */}
     const [baseAccoIsOpen, setBaseAccoIsOpen]         = React.useState<boolean>(false);
@@ -1218,23 +1226,38 @@ const AwsVpnConnectionCreateForm = React.memo(({ formId, onDelete, defaultValues
                                 <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                     transit_gateway_id
                                 </Box>
-                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                <RefreshIcon
+                                    style={{ cursor: 'pointer', margin: '3px 0px 0px 10px', verticalAlign: 'middle' }}
+                                    fontSize="small"
+                                    onClick={() => { handleLoadResource('awsEc2TransitGateway'); }}
+                                    titleAccess="Refresh resources"
+                                />
                             </Box>
                         </Tooltip>
                             
                         <ControlledTextField
                             name='transit_gateway_id'
-                            // label='required'
-                            label='optional'
                             control={control}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter' || e.key === 'Escape') {
-                                    e.preventDefault();
-                                    (e.target as HTMLInputElement).blur();
-                                }
-                            }}
+                            type='select'
                             helperText="Specifies the ID of the EC2 Transit Gateway to which the VPN connection is associated."
                             idPrefix={formId.toString()}
+                            options={
+                                [
+                                    { id: '', name: 'None' },
+                                    ...(defaultValues?.transit_gateway_id ? [{ id: defaultValues.transit_gateway_id, name: 'init' }] : []),
+                                    ...(refreshResource?.awsEc2TransitGateway ?? []).map((entity: any) => (
+                                        { id: entity?.ec2_transit_gateway_id || '', name: entity?.tags?.Name || 'No Name' }
+                                    ))
+                                ]
+                                .map((option, index, self) => {
+                                    const hasDuplicate = self.some(
+                                        (o, i) => i !== index && o.id === option.id && o.name !== 'init'
+                                    );
+                                    if (option.name === 'init' && hasDuplicate) { return null; }
+                                    return option;
+                                })
+                                .filter(Boolean)
+                            }
                             sx={{
                                 '& .MuiFormHelperText-root': {
                                     marginTop: '10px',
