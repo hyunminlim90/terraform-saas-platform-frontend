@@ -2,6 +2,7 @@ import React from 'react';
 import { toast } from 'react-toastify';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { Accordion, AccordionSummary, AccordionDetails, Button, Tooltip, Typography, Box } from '@mui/material';
+import RefreshIcon from '@mui/icons-material/Refresh';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import IconButton from '@mui/material/IconButton';
@@ -22,6 +23,7 @@ import { ParsingContext } from '../../context/ParsingContext';
 import { FormattingContext } from '../../context/FormattingContext';
 import { FormFieldHandleContext } from '../../context/FormFieldHandleContext';
 import { AwsResourceFormSliderContext } from '../../context/AwsResourceFormSliderContext';
+import { AwsHandleContext } from '../../context/AwsHandleContext';
 
 import { ControlledTextField } from '../../component/FormFields'
 import InfoDialog from '../../component/InfoDialog';
@@ -38,7 +40,9 @@ const AwsEc2TransitGatewayVpcAttachmentCreateForm = React.memo(({ formId, onDele
         selectedRegion,
 
         stickySideAccoOpen,
-        setStickySideAccoOpen
+        setStickySideAccoOpen,
+
+        refreshResource
     } = React.useContext(GlobalContext);
 
     const { 
@@ -66,6 +70,10 @@ const AwsEc2TransitGatewayVpcAttachmentCreateForm = React.memo(({ formId, onDele
     const {
         isPopupOpen
     } = React.useContext(AwsResourceFormSliderContext);
+
+    const {
+        handleLoadResource
+    } = React.useContext(AwsHandleContext);
 
     {/** Accordion IsOpen */}
     const [baseAccoIsOpen, setBaseAccoIsOpen]         = React.useState<boolean>(false);
@@ -114,8 +122,6 @@ const AwsEc2TransitGatewayVpcAttachmentCreateForm = React.memo(({ formId, onDele
 
             /** Transform useFieldArray data and conditionally export values (default or actual values) */
 
-            subnet_ids: filterParams(serializeKeyParams(formData?.subnet_ids)),
-
 
 
             tags: isDuplicateMode || tagsSwitchValues ?
@@ -153,8 +159,6 @@ const AwsEc2TransitGatewayVpcAttachmentCreateForm = React.memo(({ formId, onDele
             ...formData,
 
             /** Transform into {...}[] format, validate whether the parameter for switchValues is empty, and assign an appropriate value to switchValues. */
-
-            subnet_ids: parseKeyValueParams(formData?.subnet_ids),
 
 
 
@@ -207,26 +211,6 @@ const AwsEc2TransitGatewayVpcAttachmentCreateForm = React.memo(({ formId, onDele
 
     /** Declaration section - useFieldArray, LastIndex, useRef, useState, SwitchValues, ConditionalFields */
 
-    const { 
-        fields: subnetIdsFields,
-        append: subnetIdsAppend,
-        remove: subnetIdsRemove
-    } = useFieldArray({
-        control,
-        name: 'subnet_ids'
-    });
-        
-    const subnetIdsLastIndex      = subnetIdsFields.length - 1;
-    const subnetIdsInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.subnet_ids || [{ key: '', value: '' }]);
-    const [subnetIdsInputValues, setSubnetIdsInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.subnet_ids || [{ key: '', value: '' }]);
-
-    const subnetIdsConditionalFields = (formData: any) => {
-        return [
-            ...formData.subnet_ids.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
-                field: '', name: `subnet_ids.${index}.key`, type: 'manual', message: 'value is required.', accoSetter: setNetworkAccoIsOpen
-            }))
-        ]
-    }
 
 
     /** form-end-usefieldarray */
@@ -281,6 +265,7 @@ const AwsEc2TransitGatewayVpcAttachmentCreateForm = React.memo(({ formId, onDele
 
                 { field: formData.vpc_id, name: 'vpc_id', type: 'manual', message: 'value is required.', accoSetter: setNetworkAccoIsOpen },
                 { field: formData.transit_gateway_id, name: 'transit_gateway_id', type: 'manual', message: 'value is required.', accoSetter: setNetworkAccoIsOpen },
+                { field: formData.subnet_ids, name: 'subnet_ids', type: 'manual', message: 'value is required.', accoSetter: setNetworkAccoIsOpen },
 
 
 
@@ -292,8 +277,6 @@ const AwsEc2TransitGatewayVpcAttachmentCreateForm = React.memo(({ formId, onDele
         const isConditionalValid = validateFormErrors('conditional',
             [
                 /** Validation Checklist for Conditionally Required Fields Using Falsy Checks */
-
-                ...subnetIdsConditionalFields(formData),
 
 
 
@@ -806,123 +789,97 @@ const AwsEc2TransitGatewayVpcAttachmentCreateForm = React.memo(({ formId, onDele
                                 <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                     subnet_ids
                                 </Box>
-                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                <RefreshIcon
+                                    style={{ cursor: 'pointer', margin: '3px 0px 0px 10px', verticalAlign: 'middle' }}
+                                    fontSize="small"
+                                    onClick={() => { handleLoadResource('awsSubnet'); }}
+                                    titleAccess="Refresh resources"
+                                />
                             </Box>
                         </Tooltip>
+
+                        <ControlledTextField
+                            name='subnet_ids'
+                            control={control}
+                            type='multi-select'
+                            helperText='The subnet_ids parameter specifies the EC2 subnets in which the Transit Gateway VPC attachment is created.'
+                            idPrefix={formId.toString()}
+                            onChange={(e) => {
+                                const value = e.target.value as unknown as string[];
                             
-                        {
-                            subnetIdsFields.map((field, index) => (
-                                <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
-                                    <ControlledTextField
-                                        name={`subnet_ids.${index}.key`}
-                                        label='required'
-                                        control={control}
-                                        onChange={(e) => {
-                                            subnetIdsInputValuesRef.current[index].key = e.target.value;
-                                        }}
-                                        onBlur={() => {
-                                            const value = subnetIdsInputValuesRef.current[index].key;
-                                        
-                                            handleFieldCommit([
-                                                { index, name: `subnet_ids.${index}.key`, value: value || '', setter: setSubnetIdsInputValues, ref: subnetIdsInputValuesRef }
-                                            ], setValue)
-                                        }}
-                                        onKeyDown={(e) => {
-                                            if (e.key === 'Enter' || e.key === 'Escape') {
-                                                e.preventDefault();
-                                                (e.target as HTMLInputElement).blur();
-                                            }
-                                        }}
-                                        helperText={index === subnetIdsLastIndex ? `The subnet_ids parameter specifies the EC2 subnets in which the Transit Gateway VPC attachment is created. a maximum of 15 items is allowed. (up to ${15 - subnetIdsInputValuesRef.current.length} more items can be added)` : undefined}
-                                        idPrefix={formId.toString()}
-                                        sx={{
-                                            '& .MuiFormHelperText-root': {
-                                                marginTop: '10px',
-                                                fontSize: '0.65rem'
-                                            }
-                                        }}
-                                    />
-                                    <Button
-                                        variant="outlined"
-                                        color="error"
-                                        onClick={() => {
-                                            const activeElement = document.activeElement as HTMLElement | null;
-                                                
-                                            if (subnetIdsFields.length >= 2) {
-                                                subnetIdsRemove(index);
-                                                    
-                                                subnetIdsInputValuesRef.current.splice(index, 1);
-                                                    
-                                                setSubnetIdsInputValues((prev) => {
-                                                    const newArr = [...prev];
-                                                    newArr.splice(index, 1);
-                                                    return newArr;
-                                                });
-                                            }
-                                            setTimeout(() => {
-                                                if (activeElement) {
-                                                    activeElement.focus();
-                                                }
-                                            }, 0);
-                                        }}
-                                        disabled={subnetIdsFields.length === 1 || (index === 0 && subnetIdsFields.length >= 2)}
-                                        sx={{
-                                            marginTop: '10px',
-                                            whiteSpace: 'nowrap',
-                                            height: 'fit-content',
-                                            textTransform: 'none'
-                                        }}
-                                        >
-                                            Remove
-                                    </Button>
-                                </Box>  
-                            ))
-                        }
-                                
-                        <Button 
-                            onClick={() => {
-                                const activeElement = document.activeElement as HTMLElement | null;
-                                if (subnetIdsFields.length < 15) {
-                                    subnetIdsAppend({ key: '', value: '' });
-                                    
-                                    subnetIdsInputValuesRef.current.push({ key: '', value: '' });
-                                        
-                                    setSubnetIdsInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                                let nextValue: string[];
+                            
+                                if (value.length > 1 && value.includes('')) {
+                                    nextValue = value.filter(v => v !== '');
+                                } else {
+                                    nextValue = value;
                                 }
-                                setTimeout(() => {
-                                    if (activeElement) {
-                                        activeElement.focus();
-                                    }
-                                }, 0);
+                                setValue('subnet_ids', nextValue, { shouldDirty: true });
                             }}
-                            disabled={subnetIdsFields.length === 15}
-                            sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
-                        >
-                            Add
-                        </Button>
+                            options={
+                                [
+                                    { id: '', name: 'None' },
+                                    ...(defaultValues?.subnet_ids ? defaultValues.subnet_ids.map((id: any) => ({ id, name: 'init' })) : []),
+                                    ...(refreshResource?.awsSubnet ?? []).map((entity: any) => (
+                                        { id: entity?.subnet_id || '', name: entity?.tags?.Name || 'No Name' }
+                                    ))
+                                ]
+                                .map((option, index, self) => {
+                                    const hasDuplicate = self.some(
+                                        (o, i) => i !== index && o.id === option.id && o.name !== 'init'
+                                    );
+                                    if (option.name === 'init' && hasDuplicate) { return null; }
+                                    return option;
+                                })
+                                .filter(Boolean)
+                            }
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    marginBottom: '10px',
+                                    // marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
 
                         <Tooltip title="This value must reference an existing Transit Gateway and is required for creating the attachment." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                             <Box display="flex" alignItems="center">
                                 <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                     transit_gateway_id
                                 </Box>
-                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                <RefreshIcon
+                                    style={{ cursor: 'pointer', margin: '3px 0px 0px 10px', verticalAlign: 'middle' }}
+                                    fontSize="small"
+                                    onClick={() => { handleLoadResource('awsEc2TransitGateway'); }}
+                                    titleAccess="Refresh resources"
+                                />
                             </Box>
                         </Tooltip>
                             
                         <ControlledTextField
                             name='transit_gateway_id'
-                            label='required'
-                            // label='optional'
                             control={control}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter' || e.key === 'Escape') {
-                                    e.preventDefault();
-                                    (e.target as HTMLInputElement).blur();
-                                }
-                            }}
+                            type='select'
                             helperText="The transit_gateway_id parameter specifies the EC2 Transit Gateway to which the VPC attachment is connected."
                             idPrefix={formId.toString()}
+                            options={
+                                [
+                                    { id: '', name: 'None' },
+                                    ...(defaultValues?.transit_gateway_id ? [{ id: defaultValues.transit_gateway_id, name: 'init' }] : []),
+                                    ...(refreshResource?.awsEc2TransitGateway ?? []).map((entity: any) => (
+                                        { id: entity?.ec2_transit_gateway_id || '', name: entity?.tags?.Name || 'No Name' }
+                                    ))
+                                ]
+                                .map((option, index, self) => {
+                                    const hasDuplicate = self.some(
+                                        (o, i) => i !== index && o.id === option.id && o.name !== 'init'
+                                    );
+                                    if (option.name === 'init' && hasDuplicate) { return null; }
+                                    return option;
+                                })
+                                .filter(Boolean)
+                            }
                             sx={{
                                 '& .MuiFormHelperText-root': {
                                     marginTop: '10px',
@@ -938,23 +895,38 @@ const AwsEc2TransitGatewayVpcAttachmentCreateForm = React.memo(({ formId, onDele
                                 <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                     vpc_id
                                 </Box>
-                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                <RefreshIcon
+                                    style={{ cursor: 'pointer', margin: '3px 0px 0px 10px', verticalAlign: 'middle' }}
+                                    fontSize="small"
+                                    onClick={() => { handleLoadResource('awsVpc'); }}
+                                    titleAccess="Refresh resources"
+                                />
                             </Box>
                         </Tooltip>
                             
                         <ControlledTextField
                             name='vpc_id'
-                            label='required'
-                            // label='optional'
                             control={control}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter' || e.key === 'Escape') {
-                                    e.preventDefault();
-                                    (e.target as HTMLInputElement).blur();
-                                }
-                            }}
+                            type='select'
                             helperText="The vpc_id parameter specifies the EC2 VPC that is attached to the Transit Gateway."
                             idPrefix={formId.toString()}
+                            options={
+                                [
+                                    { id: '', name: 'None' },
+                                    ...(defaultValues?.vpc_id ? [{ id: defaultValues.vpc_id, name: 'init' }] : []),
+                                    ...(refreshResource?.awsVpc ?? []).map((entity: any) => (
+                                        { id: entity?.vpc_id || '', name: entity?.tags?.Name || 'No Name' }
+                                    ))
+                                ]
+                                .map((option, index, self) => {
+                                    const hasDuplicate = self.some(
+                                        (o, i) => i !== index && o.id === option.id && o.name !== 'init'
+                                    );
+                                    if (option.name === 'init' && hasDuplicate) { return null; }
+                                    return option;
+                                })
+                                .filter(Boolean)
+                            }
                             sx={{
                                 '& .MuiFormHelperText-root': {
                                     marginTop: '10px',

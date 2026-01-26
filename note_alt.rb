@@ -4,12 +4,25 @@
 
 
 
-transit_gateway_id (string) ♻︎
-vpc_id (string) ♻︎
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 ✝︎ (select) 🏷️ form-select
-
-    ✨ 의존 리소스 참조 파라미터에 활용한다.
 
     (마킹 값 치환)
 
@@ -87,7 +100,7 @@ vpc_id (string) ♻︎
 
 
 
-subnet_ids (string[]) ♻︎
+
 
 ✝︎ (multi-select) 🏷️ form-multi-select
 
