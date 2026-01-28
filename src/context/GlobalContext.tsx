@@ -60,6 +60,8 @@ export const GlobalContext = React.createContext<GlobalContextType>({
     setAwsCloudEipCsrfToken: () => {},
     awsCloudVpcIpamPoolCsrfToken: '',
     setAwsCloudVpcIpamPoolCsrfToken: () => {},
+    awsCloudSecurityGroupCsrfToken: '',
+    setAwsCloudSecurityGroupCsrfToken: () => {},
 
     
 
@@ -161,6 +163,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
     const [awsCloudVpcPeeringConnectionCsrfToken, setAwsCloudVpcPeeringConnectionCsrfToken] = React.useState<string>('');
     const [awsCloudEipCsrfToken, setAwsCloudEipCsrfToken] = React.useState<string>('');
     const [awsCloudVpcIpamPoolCsrfToken, setAwsCloudVpcIpamPoolCsrfToken] = React.useState<string>('');
+    const [awsCloudSecurityGroupCsrfToken, setAwsCloudSecurityGroupCsrfToken] = React.useState<string>('');
 
 
 
@@ -258,6 +261,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                 'java-vpc-ipam-pool.opentofu.click:2997',
                 '/api/v1/auth/csrf-token'
             );
+            csrfTokenFetchApi (
+                'java-security-group.opentofu.click:2996',
+                '/api/v1/auth/csrf-token'
+            );
         } 
     }, [location]);
 
@@ -329,6 +336,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             'java-vpc-ipam-pool.opentofu.click:2997',
             '/api/v1/auth/csrf-token'
         );
+        csrfTokenFetchApi (
+            'java-security-group.opentofu.click:2996',
+            '/api/v1/auth/csrf-token'
+        );
 
         loginStatusFetchApi();
     }, []);
@@ -354,6 +365,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             setAwsCloudVpcPeeringConnectionCsrfToken('');
             setAwsCloudEipCsrfToken('');
             setAwsCloudVpcIpamPoolCsrfToken('');
+            setAwsCloudSecurityGroupCsrfToken('');
         }
     }, [isLoggedInRef]); 
 
@@ -495,6 +507,12 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                     fetchDomain: 'java-vpc-ipam-pool.opentofu.click:2997',
                     fetchUrl: 'aws_vpc_ipam_pool',
                     csrf: awsCloudVpcIpamPoolCsrfToken
+                };
+            case 'awsSecurityGroup':
+                return {
+                    fetchDomain: 'java-security-group.opentofu.click:2996',
+                    fetchUrl: 'aws_security_group',
+                    csrf: awsCloudSecurityGroupCsrfToken
                 };
 
 
@@ -702,8 +720,11 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                         case 'java-vpc-ipam-pool.opentofu.click:2997':
                             setAwsCloudVpcIpamPoolCsrfToken(csrfToken);
                             return;
+                        case 'java-security-group.opentofu.click:2996':
+                            setAwsCloudSecurityGroupCsrfToken(csrfToken);
+                            return;
 
-
+                            
                         default:
                             return;
                     };
@@ -776,6 +797,8 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             setAwsCloudEipCsrfToken,
             awsCloudVpcIpamPoolCsrfToken,
             setAwsCloudVpcIpamPoolCsrfToken,
+            awsCloudSecurityGroupCsrfToken,
+            setAwsCloudSecurityGroupCsrfToken,
 
             
 

@@ -156,8 +156,12 @@ export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSlide
                     eip_id: createOnlyValue,
                 }
                 :
-                tab === 'awsVpcIpamPool' && {
+                tab === 'awsVpcIpamPool' ? {
                     vpc_ipam_pool_id: createOnlyValue,
+                }
+                :
+                tab === 'awsSecurityGroup' && {
+                    security_group_id: createOnlyValue,
                 }
             )
         };

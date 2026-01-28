@@ -84,6 +84,9 @@ export type GlobalContextType = {
     awsCloudVpcIpamPoolCsrfToken: string;
     setAwsCloudVpcIpamPoolCsrfToken: React.Dispatch<React.SetStateAction<string>>;
 
+    awsCloudSecurityGroupCsrfToken: string;
+    setAwsCloudSecurityGroupCsrfToken: React.Dispatch<React.SetStateAction<string>>;
+
     
 
     startTokenExpirationTimer: (expiresIn: number) => void;

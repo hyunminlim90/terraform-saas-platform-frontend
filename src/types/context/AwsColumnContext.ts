@@ -18,4 +18,5 @@ export interface AwsColumnContextType {
     awsVpcPeeringConnectionColumns: string[];
     awsEipColumns: string[];
     awsVpcIpamPoolColumns: string[];
+    awsSecurityGroupColumns: string[];
 }

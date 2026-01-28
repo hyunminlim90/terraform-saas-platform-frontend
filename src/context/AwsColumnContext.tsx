@@ -17,7 +17,8 @@ export const AwsColumnContext = React.createContext<AwsColumnContextType>({
     awsRouteTableColumns: [],
     awsVpcPeeringConnectionColumns: [],
     awsEipColumns: [],
-    awsVpcIpamPoolColumns: []
+    awsVpcIpamPoolColumns: [],
+    awsSecurityGroupColumns: []
 });
 
 export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
@@ -339,6 +340,36 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
 
         'tags'
     ];
+    const awsSecurityGroupColumns = [
+        'name',
+        
+        'description',
+        'security_group_name',
+        'name_prefix',
+        'region',
+        'vpc_id',
+        'revoke_rules_on_delete',
+        'ingress_protocol',
+        'ingress_description',
+        'egress_protocol',
+        'egress_description',
+        'ingress_from_port',
+        'ingress_to_port',
+        'egress_from_port',
+        'egress_to_port',
+        'ingress_self',
+        'egress_self',
+        'ingress_cidr_blocks',
+        'ingress_ipv6_cidr_blocks',
+        'ingress_prefix_list_ids',
+        'ingress_security_groups',
+        'egress_cidr_blocks',
+        'egress_ipv6_cidr_blocks',
+        'egress_prefix_list_ids',
+        'egress_security_groups',
+
+        'tags'
+    ];
 
     // console.log("AwsColumnContext 렌더링됨");
     return (
@@ -357,7 +388,8 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
             awsRouteTableColumns,
             awsVpcPeeringConnectionColumns,
             awsEipColumns,
-            awsVpcIpamPoolColumns
+            awsVpcIpamPoolColumns,
+            awsSecurityGroupColumns
         }}> 
             {children} 
         </AwsColumnContext.Provider>
