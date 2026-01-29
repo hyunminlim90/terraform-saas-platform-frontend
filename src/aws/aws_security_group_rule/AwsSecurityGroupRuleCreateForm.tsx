@@ -2,6 +2,7 @@ import React from 'react';
 import { toast } from 'react-toastify';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { Accordion, AccordionSummary, AccordionDetails, Button, Tooltip, Typography, Box } from '@mui/material';
+import RefreshIcon from '@mui/icons-material/Refresh';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import IconButton from '@mui/material/IconButton';
@@ -22,6 +23,7 @@ import { ParsingContext } from '../../context/ParsingContext';
 import { FormattingContext } from '../../context/FormattingContext';
 import { FormFieldHandleContext } from '../../context/FormFieldHandleContext';
 import { AwsResourceFormSliderContext } from '../../context/AwsResourceFormSliderContext';
+import { AwsHandleContext } from '../../context/AwsHandleContext';
 
 import { ControlledTextField } from '../../component/FormFields'
 import InfoDialog from '../../component/InfoDialog';
@@ -38,7 +40,9 @@ const AwsSecurityGroupRuleCreateForm = React.memo(({ formId, onDelete, defaultVa
         selectedRegion,
 
         stickySideAccoOpen,
-        setStickySideAccoOpen
+        setStickySideAccoOpen,
+
+        refreshResource
     } = React.useContext(GlobalContext);
 
     const { 
@@ -66,6 +70,10 @@ const AwsSecurityGroupRuleCreateForm = React.memo(({ formId, onDelete, defaultVa
     const {
         isPopupOpen
     } = React.useContext(AwsResourceFormSliderContext);
+
+    const {
+        handleLoadResource
+    } = React.useContext(AwsHandleContext);
 
     {/** Accordion IsOpen */}
     const [baseAccoIsOpen, setBaseAccoIsOpen]         = React.useState<boolean>(false);
@@ -836,23 +844,38 @@ const AwsSecurityGroupRuleCreateForm = React.memo(({ formId, onDelete, defaultVa
                                                 <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                                     source_security_group_id
                                                 </Box>
-                                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                                <RefreshIcon
+                                                    style={{ cursor: 'pointer', margin: '3px 0px 0px 10px', verticalAlign: 'middle' }}
+                                                    fontSize="small"
+                                                    onClick={() => { handleLoadResource('awsSecurityGroup'); }}
+                                                    titleAccess="Refresh resources"
+                                                />
                                             </Box>
                                         </Tooltip>
                                             
                                         <ControlledTextField
                                             name='source_security_group_id'
-                                            // label='required'
-                                            label='optional'
                                             control={control}
-                                            onKeyDown={(e) => {
-                                                if (e.key === 'Enter' || e.key === 'Escape') {
-                                                    e.preventDefault();
-                                                    (e.target as HTMLInputElement).blur();
-                                                }
-                                            }}
+                                            type='select'
                                             helperText="Specifies the security group ID that is allowed to send or receive traffic, depending on the rule type."
                                             idPrefix={formId.toString()}
+                                            options={
+                                                [
+                                                    { id: '', name: 'None' },
+                                                    ...(defaultValues?.source_security_group_id ? [{ id: defaultValues.source_security_group_id, name: 'init' }] : []),
+                                                    ...(refreshResource?.awsSecurityGroup ?? []).map((entity: any) => (
+                                                        { id: entity?.security_group_id || '', name: entity?.tags?.Name || 'No Name' }
+                                                    ))
+                                                ]
+                                                .map((option, index, self) => {
+                                                    const hasDuplicate = self.some(
+                                                        (o, i) => i !== index && o.id === option.id && o.name !== 'init'
+                                                    );
+                                                    if (option.name === 'init' && hasDuplicate) { return null; }
+                                                    return option;
+                                                })
+                                                .filter(Boolean)
+                                            }
                                             sx={{
                                                 '& .MuiFormHelperText-root': {
                                                     marginTop: '10px',
@@ -1203,30 +1226,45 @@ const AwsSecurityGroupRuleCreateForm = React.memo(({ formId, onDelete, defaultVa
                                         </Box>
                                     </AccordionSummary>
 
-                                    <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+                                    <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>                                        
 
                                         <Tooltip title="The specified security group determines where the rule is enforced within the network configuration." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                                             <Box display="flex" alignItems="center">
                                                 <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                                     security_group_id
                                                 </Box>
-                                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                                <RefreshIcon
+                                                    style={{ cursor: 'pointer', margin: '3px 0px 0px 10px', verticalAlign: 'middle' }}
+                                                    fontSize="small"
+                                                    onClick={() => { handleLoadResource('awsSecurityGroup'); }}
+                                                    titleAccess="Refresh resources"
+                                                />
                                             </Box>
                                         </Tooltip>
                                             
                                         <ControlledTextField
                                             name='security_group_id'
-                                            label='required'
-                                            // label='optional'
                                             control={control}
-                                            onKeyDown={(e) => {
-                                                if (e.key === 'Enter' || e.key === 'Escape') {
-                                                    e.preventDefault();
-                                                    (e.target as HTMLInputElement).blur();
-                                                }
-                                            }}
+                                            type='select'
                                             helperText="Identifies the security group to which this rule is applied."
                                             idPrefix={formId.toString()}
+                                            options={
+                                                [
+                                                    { id: '', name: 'None' },
+                                                    ...(defaultValues?.security_group_id ? [{ id: defaultValues.security_group_id, name: 'init' }] : []),
+                                                    ...(refreshResource?.awsSecurityGroup ?? []).map((entity: any) => (
+                                                        { id: entity?.security_group_id || '', name: entity?.tags?.Name || 'No Name' }
+                                                    ))
+                                                ]
+                                                .map((option, index, self) => {
+                                                    const hasDuplicate = self.some(
+                                                        (o, i) => i !== index && o.id === option.id && o.name !== 'init'
+                                                    );
+                                                    if (option.name === 'init' && hasDuplicate) { return null; }
+                                                    return option;
+                                                })
+                                                .filter(Boolean)
+                                            }
                                             sx={{
                                                 '& .MuiFormHelperText-root': {
                                                     marginTop: '10px',
