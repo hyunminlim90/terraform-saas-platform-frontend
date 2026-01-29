@@ -120,7 +120,8 @@ const AwsResourceDeletePage: React.FC = () => {
         awsRouteTable: 'route_table_id',
         awsVpcPeeringConnection: 'vpc_peering_connection_id',
         awsEip: 'eip_id',
-        awsVpcIpamPool: 'vpc_ipam_pool_id'
+        awsVpcIpamPool: 'vpc_ipam_pool_id',
+        awsSecurityGroup: 'security_group_id'
         
     };
 
@@ -442,11 +443,20 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                 </>
                                                             )
                                                             :
-                                                            tab === 'awsVpcIpamPool' && (
+                                                            tab === 'awsVpcIpamPool' ? (
                                                                 <>
                                                                     <td>{String(filteredResourceItems.findIndex(i => i.vpc_ipam_pool_id === item.vpc_ipam_pool_id) + 1).padStart(3, '0')}</td>
                                                                     <td>{item.tags?.Name || ''}</td>
                                                                     <td>ID: {item.vpc_ipam_pool_id || ''}</td>
+                                                                    {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
+                                                                </>
+                                                            )
+                                                            :
+                                                            tab === 'awsSecurityGroup' && (
+                                                                <>
+                                                                    <td>{String(filteredResourceItems.findIndex(i => i.security_group_id === item.security_group_id) + 1).padStart(3, '0')}</td>
+                                                                    <td>{item.tags?.Name || ''}</td>
+                                                                    <td>ID: {item.security_group_id || ''}</td>
                                                                     {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                 </>
                                                             )
@@ -661,10 +671,18 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                         </>
                                                                     )
                                                                     :
-                                                                    tab === 'awsVpcIpamPool' && (
+                                                                    tab === 'awsVpcIpamPool' ? (
                                                                         <>
                                                                             <td>{item.tags?.Name || ''}</td>
                                                                             <td>ID: {item.vpc_ipam_pool_id || ''}</td>
+                                                                            {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
+                                                                        </>
+                                                                    )
+                                                                    :
+                                                                    tab === 'awsSecurityGroup' && (
+                                                                        <>
+                                                                            <td>{item.tags?.Name || ''}</td>
+                                                                            <td>ID: {item.security_group_id || ''}</td>
                                                                             {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                         </>
                                                                     )

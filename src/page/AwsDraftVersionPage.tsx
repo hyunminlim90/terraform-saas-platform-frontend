@@ -526,6 +526,8 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                             :
                                                                             tab === 'awsVpcIpamPool' ? item.vpc_ipam_pool_id
                                                                             :
+                                                                            tab === 'awsSecurityGroup' ? item.security_group_id
+                                                                            :
                                                                             ''
                                                                         })`
                                                                     }
@@ -618,6 +620,11 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                                     tab === 'awsVpcIpamPool' ? [
                                                                                         'vpc_ipam_pool_id',
                                                                                         'vpc_ipam_pool_arn'
+                                                                                    ]
+                                                                                    :
+                                                                                    tab === 'awsSecurityGroup' ? [
+                                                                                        'security_group_id',
+                                                                                        'security_group_arn',
                                                                                     ]
                                                                                     :
                                                                                     []
