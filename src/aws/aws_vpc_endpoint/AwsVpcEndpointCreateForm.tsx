@@ -119,8 +119,6 @@ const AwsVpcEndpointCreateForm = React.memo(({ formId, onDelete, defaultValues, 
 
             /** Transform useFieldArray data and conditionally export values (default or actual values) */
 
-            route_table_ids: filterParams(serializeKeyParams(formData?.route_table_ids)),
-            security_group_ids: filterParams(serializeKeyParams(formData?.security_group_ids)),
             ipv4: filterKeepEmpty(serializeKeyParams(formData?.ipv4)),
             ipv6: filterKeepEmpty(serializeKeyParams(formData?.ipv6)),
             subnet_id: filterKeepEmpty(serializeKeyParams(formData?.subnet_id)),
@@ -164,8 +162,6 @@ const AwsVpcEndpointCreateForm = React.memo(({ formId, onDelete, defaultValues, 
             /** Transform into {...}[] format, validate whether the parameter for switchValues is empty, and assign an appropriate value to switchValues. */
 
             policy: formatJsonForTextarea(formData.policy),
-            route_table_ids: parseKeyValueParams(formData?.route_table_ids),
-            security_group_ids: parseKeyValueParams(formData?.security_group_ids),
             ipv4: parseKeyValueParams(formData?.ipv4),
             ipv6: parseKeyValueParams(formData?.ipv6),
             subnet_id: parseKeyValueParams(formData?.subnet_id),
@@ -229,54 +225,6 @@ const AwsVpcEndpointCreateForm = React.memo(({ formId, onDelete, defaultValues, 
     });
 
     /** Declaration section - useFieldArray, LastIndex, useRef, useState, SwitchValues, ConditionalFields */
-
-    const { 
-        fields: routeTableIdsFields,
-        append: routeTableIdsAppend,
-        remove: routeTableIdsRemove
-    } = useFieldArray({
-        control,
-        name: 'route_table_ids'
-    });
-        
-    const routeTableIdsLastIndex      = routeTableIdsFields.length - 1;
-    const routeTableIdsInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.route_table_ids || [{ key: '', value: '' }]);
-    const [routeTableIdsInputValues, setRouteTableIdsInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.route_table_ids || [{ key: '', value: '' }]);
-
-    // const routeTableIdsConditionalFields = (formData: any) => {
-    //     return routeTableIdsSwitchValues ? 
-    //         [
-    //             ...formData.route_table_ids.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
-    //                 field: '', name: `route_table_ids.${index}.key`, type: 'manual', message: 'value is required.', accoSetter: setNetworkAccoIsOpen
-    //             }))
-    //         ]
-    //         :
-    //         []
-    // }
-
-    const { 
-        fields: securityGroupIdsFields,
-        append: securityGroupIdsAppend,
-        remove: securityGroupIdsRemove
-    } = useFieldArray({
-        control,
-        name: 'security_group_ids'
-    });
-        
-    const securityGroupIdsLastIndex      = securityGroupIdsFields.length - 1;
-    const securityGroupIdsInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.security_group_ids || [{ key: '', value: '' }]);
-    const [securityGroupIdsInputValues, setSecurityGroupIdsInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.security_group_ids || [{ key: '', value: '' }]);
-
-    // const securityGroupIdsConditionalFields = (formData: any) => {
-    //     return securityGroupIdsSwitchValues ? 
-    //         [
-    //             ...formData.security_group_ids.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
-    //                 field: '', name: `security_group_ids.${index}.key`, type: 'manual', message: 'value is required.', accoSetter: setSecurityAccoIsOpen
-    //             }))
-    //         ]
-    //         :
-    //         []
-    // }
 
     const { 
         fields: ipv4Fields,
@@ -701,23 +649,38 @@ const AwsVpcEndpointCreateForm = React.memo(({ formId, onDelete, defaultValues, 
                                 <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                     vpc_id
                                 </Box>
-                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                <RefreshIcon
+                                    style={{ cursor: 'pointer', margin: '3px 0px 0px 10px', verticalAlign: 'middle' }}
+                                    fontSize="small"
+                                    onClick={() => { handleLoadResource('awsVpc'); }}
+                                    titleAccess="Refresh resources"
+                                />
                             </Box>
                         </Tooltip>
                             
                         <ControlledTextField
                             name='vpc_id'
-                            label='required'
-                            // label='optional'
                             control={control}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter' || e.key === 'Escape') {
-                                    e.preventDefault();
-                                    (e.target as HTMLInputElement).blur();
-                                }
-                            }}
+                            type='select'
                             helperText="This parameter specifies the ID of the VPC in which the endpoint is created."
                             idPrefix={formId.toString()}
+                            options={
+                                [
+                                    { id: '', name: 'None' },
+                                    ...(defaultValues?.vpc_id ? [{ id: defaultValues.vpc_id, name: 'init' }] : []),
+                                    ...(refreshResource?.awsVpc ?? []).map((entity: any) => (
+                                        { id: entity?.vpc_id || '', name: entity?.tags?.Name || 'No Name' }
+                                    ))
+                                ]
+                                .map((option, index, self) => {
+                                    const hasDuplicate = self.some(
+                                        (o, i) => i !== index && o.id === option.id && o.name !== 'init'
+                                    );
+                                    if (option.name === 'init' && hasDuplicate) { return null; }
+                                    return option;
+                                })
+                                .filter(Boolean)
+                            }
                             sx={{
                                 '& .MuiFormHelperText-root': {
                                     marginTop: '10px',
@@ -984,100 +947,59 @@ const AwsVpcEndpointCreateForm = React.memo(({ formId, onDelete, defaultValues, 
                                 <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                     route_table_ids
                                 </Box>
-                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                <RefreshIcon
+                                    style={{ cursor: 'pointer', margin: '3px 0px 0px 10px', verticalAlign: 'middle' }}
+                                    fontSize="small"
+                                    onClick={() => { handleLoadResource('awsRouteTable'); }}
+                                    titleAccess="Refresh resources"
+                                />
                             </Box>
                         </Tooltip>
+
+                        <ControlledTextField
+                            name='route_table_ids'
+                            control={control}
+                            type='multi-select'
+                            helperText='This parameter specifies one or more route table IDs associated with the VPC endpoint.'
+                            idPrefix={formId.toString()}
+                            onChange={(e) => {
+                                const value = e.target.value as unknown as string[];
                             
-                        {
-                            routeTableIdsFields.map((field, index) => (
-                                <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
-                                    <ControlledTextField
-                                        name={`route_table_ids.${index}.key`}
-                                        label='optional'
-                                        control={control}
-                                        onChange={(e) => {
-                                            routeTableIdsInputValuesRef.current[index].key = e.target.value;
-                                        }}
-                                        onBlur={() => {
-                                            const value = routeTableIdsInputValuesRef.current[index].key;
-                                        
-                                            handleFieldCommit([
-                                                { index, name: `route_table_ids.${index}.key`, value: value || '', setter: setRouteTableIdsInputValues, ref: routeTableIdsInputValuesRef }
-                                            ], setValue)
-                                        }}
-                                        onKeyDown={(e) => {
-                                            if (e.key === 'Enter' || e.key === 'Escape') {
-                                                e.preventDefault();
-                                                (e.target as HTMLInputElement).blur();
-                                            }
-                                        }}
-                                        helperText={index === routeTableIdsLastIndex ? `This parameter specifies one or more route table IDs associated with the VPC endpoint. a maximum of 999999 items is allowed. (up to ${999999 - routeTableIdsInputValuesRef.current.length} more items can be added)` : undefined}
-                                        idPrefix={formId.toString()}
-                                        sx={{
-                                            '& .MuiFormHelperText-root': {
-                                                marginTop: '10px',
-                                                fontSize: '0.65rem'
-                                            }
-                                        }}
-                                    />
-                                    <Button
-                                        variant="outlined"
-                                        color="error"
-                                        onClick={() => {
-                                            const activeElement = document.activeElement as HTMLElement | null;
-                                                
-                                            if (routeTableIdsFields.length >= 2) {
-                                                routeTableIdsRemove(index);
-                                                    
-                                                routeTableIdsInputValuesRef.current.splice(index, 1);
-                                                    
-                                                setRouteTableIdsInputValues((prev) => {
-                                                    const newArr = [...prev];
-                                                    newArr.splice(index, 1);
-                                                    return newArr;
-                                                });
-                                            }
-                                            setTimeout(() => {
-                                                if (activeElement) {
-                                                    activeElement.focus();
-                                                }
-                                            }, 0);
-                                        }}
-                                        disabled={routeTableIdsFields.length === 1 || (index === 0 && routeTableIdsFields.length >= 2)}
-                                        sx={{
-                                            marginTop: '10px',
-                                            whiteSpace: 'nowrap',
-                                            height: 'fit-content',
-                                            textTransform: 'none'
-                                        }}
-                                        >
-                                            Remove
-                                    </Button>
-                                </Box>  
-                            ))
-                        }
-                                
-                        <Button 
-                            onClick={() => {
-                                const activeElement = document.activeElement as HTMLElement | null;
-                                if (routeTableIdsFields.length < 999999) {
-                                    routeTableIdsAppend({ key: '', value: '' });
-                                    
-                                    routeTableIdsInputValuesRef.current.push({ key: '', value: '' });
-                                        
-                                    setRouteTableIdsInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                                let nextValue: string[];
+                            
+                                if (value.length > 1 && value.includes('')) {
+                                    nextValue = value.filter(v => v !== '');
+                                } else {
+                                    nextValue = value;
                                 }
-                                setTimeout(() => {
-                                    if (activeElement) {
-                                        activeElement.focus();
-                                    }
-                                }, 0);
+                                setValue('route_table_ids', nextValue, { shouldDirty: true });
                             }}
-                            disabled={routeTableIdsFields.length === 999999}
-                            sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
-                        >
-                            Add
-                        </Button>
+                            options={
+                                [
+                                    { id: '', name: 'None' },
+                                    ...(defaultValues?.route_table_ids ? defaultValues.route_table_ids.map((id: any) => ({ id, name: 'init' })) : []),
+                                    ...(refreshResource?.awsRouteTable ?? []).map((entity: any) => (
+                                        { id: entity?.route_table_id || '', name: entity?.tags?.Name || 'No Name' }
+                                    ))
+                                ]
+                                .map((option, index, self) => {
+                                    const hasDuplicate = self.some(
+                                        (o, i) => i !== index && o.id === option.id && o.name !== 'init'
+                                    );
+                                    if (option.name === 'init' && hasDuplicate) { return null; }
+                                    return option;
+                                })
+                                .filter(Boolean)
+                            }
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    marginBottom: '10px',
+                                    // marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
 
                         <Tooltip title="It applies to GatewayLoadBalancer and Interface endpoints, and Interface-type endpoints require at least one subnet to function." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
                             <Box display="flex" alignItems="center">
@@ -1496,100 +1418,59 @@ const AwsVpcEndpointCreateForm = React.memo(({ formId, onDelete, defaultValues, 
                                 <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                     security_group_ids
                                 </Box>
-                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                <RefreshIcon
+                                    style={{ cursor: 'pointer', margin: '3px 0px 0px 10px', verticalAlign: 'middle' }}
+                                    fontSize="small"
+                                    onClick={() => { handleLoadResource('awsSecurityGroup'); }}
+                                    titleAccess="Refresh resources"
+                                />
                             </Box>
                         </Tooltip>
+
+                        <ControlledTextField
+                            name='security_group_ids'
+                            control={control}
+                            type='multi-select'
+                            helperText='This parameter specifies one or more security group IDs to associate with the network interface of the VPC endpoint.'
+                            idPrefix={formId.toString()}
+                            onChange={(e) => {
+                                const value = e.target.value as unknown as string[];
                             
-                        {
-                            securityGroupIdsFields.map((field, index) => (
-                                <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
-                                    <ControlledTextField
-                                        name={`security_group_ids.${index}.key`}
-                                        label='optional'
-                                        control={control}
-                                        onChange={(e) => {
-                                            securityGroupIdsInputValuesRef.current[index].key = e.target.value;
-                                        }}
-                                        onBlur={() => {
-                                            const value = securityGroupIdsInputValuesRef.current[index].key;
-                                        
-                                            handleFieldCommit([
-                                                { index, name: `security_group_ids.${index}.key`, value: value || '', setter: setSecurityGroupIdsInputValues, ref: securityGroupIdsInputValuesRef }
-                                            ], setValue)
-                                        }}
-                                        onKeyDown={(e) => {
-                                            if (e.key === 'Enter' || e.key === 'Escape') {
-                                                e.preventDefault();
-                                                (e.target as HTMLInputElement).blur();
-                                            }
-                                        }}
-                                        helperText={index === securityGroupIdsLastIndex ? `This parameter specifies one or more security group IDs to associate with the network interface of the VPC endpoint. a maximum of 30 items is allowed. (up to ${30 - securityGroupIdsInputValuesRef.current.length} more items can be added)` : undefined}
-                                        idPrefix={formId.toString()}
-                                        sx={{
-                                            '& .MuiFormHelperText-root': {
-                                                marginTop: '10px',
-                                                fontSize: '0.65rem'
-                                            }
-                                        }}
-                                    />
-                                    <Button
-                                        variant="outlined"
-                                        color="error"
-                                        onClick={() => {
-                                            const activeElement = document.activeElement as HTMLElement | null;
-                                                
-                                            if (securityGroupIdsFields.length >= 2) {
-                                                securityGroupIdsRemove(index);
-                                                    
-                                                securityGroupIdsInputValuesRef.current.splice(index, 1);
-                                                    
-                                                setSecurityGroupIdsInputValues((prev) => {
-                                                    const newArr = [...prev];
-                                                    newArr.splice(index, 1);
-                                                    return newArr;
-                                                });
-                                            }
-                                            setTimeout(() => {
-                                                if (activeElement) {
-                                                    activeElement.focus();
-                                                }
-                                            }, 0);
-                                        }}
-                                        disabled={securityGroupIdsFields.length === 1 || (index === 0 && securityGroupIdsFields.length >= 2)}
-                                        sx={{
-                                            marginTop: '10px',
-                                            whiteSpace: 'nowrap',
-                                            height: 'fit-content',
-                                            textTransform: 'none'
-                                        }}
-                                        >
-                                            Remove
-                                    </Button>
-                                </Box>  
-                            ))
-                        }
-                                
-                        <Button 
-                            onClick={() => {
-                                const activeElement = document.activeElement as HTMLElement | null;
-                                if (securityGroupIdsFields.length < 30) {
-                                    securityGroupIdsAppend({ key: '', value: '' });
-                                    
-                                    securityGroupIdsInputValuesRef.current.push({ key: '', value: '' });
-                                        
-                                    setSecurityGroupIdsInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                                let nextValue: string[];
+                            
+                                if (value.length > 1 && value.includes('')) {
+                                    nextValue = value.filter(v => v !== '');
+                                } else {
+                                    nextValue = value;
                                 }
-                                setTimeout(() => {
-                                    if (activeElement) {
-                                        activeElement.focus();
-                                    }
-                                }, 0);
+                                setValue('security_group_ids', nextValue, { shouldDirty: true });
                             }}
-                            disabled={securityGroupIdsFields.length === 30}
-                            sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '20px' }}
-                        >
-                            Add
-                        </Button>
+                            options={
+                                [
+                                    { id: '', name: 'None' },
+                                    ...(defaultValues?.security_group_ids ? defaultValues.security_group_ids.map((id: any) => ({ id, name: 'init' })) : []),
+                                    ...(refreshResource?.awsSecurityGroup ?? []).map((entity: any) => (
+                                        { id: entity?.security_group_id || '', name: entity?.tags?.Name || 'No Name' }
+                                    ))
+                                ]
+                                .map((option, index, self) => {
+                                    const hasDuplicate = self.some(
+                                        (o, i) => i !== index && o.id === option.id && o.name !== 'init'
+                                    );
+                                    if (option.name === 'init' && hasDuplicate) { return null; }
+                                    return option;
+                                })
+                                .filter(Boolean)
+                            }
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    // marginBottom: '10px',
+                                    marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
 
                         {/* form-end-security */}
                         
