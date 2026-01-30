@@ -2,6 +2,7 @@ import React from 'react';
 import { toast } from 'react-toastify';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { Accordion, AccordionSummary, AccordionDetails, Button, Tooltip, Typography, Box } from '@mui/material';
+import RefreshIcon from '@mui/icons-material/Refresh';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import IconButton from '@mui/material/IconButton';
@@ -22,6 +23,7 @@ import { ParsingContext } from '../../context/ParsingContext';
 import { FormattingContext } from '../../context/FormattingContext';
 import { FormFieldHandleContext } from '../../context/FormFieldHandleContext';
 import { AwsResourceFormSliderContext } from '../../context/AwsResourceFormSliderContext';
+import { AwsHandleContext } from '../../context/AwsHandleContext';
 
 import { ControlledTextField } from '../../component/FormFields'
 import InfoDialog from '../../component/InfoDialog';
@@ -38,7 +40,9 @@ const AwsVpcCreateForm = React.memo(({ formId, onDelete, defaultValues, register
         selectedRegion,
 
         stickySideAccoOpen,
-        setStickySideAccoOpen
+        setStickySideAccoOpen,
+
+        refreshResource
     } = React.useContext(GlobalContext);
 
     const { 
@@ -66,6 +70,10 @@ const AwsVpcCreateForm = React.memo(({ formId, onDelete, defaultValues, register
     const {
         isPopupOpen
     } = React.useContext(AwsResourceFormSliderContext);
+
+    const {
+        handleLoadResource
+    } = React.useContext(AwsHandleContext);
 
     {/** Accordion IsOpen */}
     const [baseAccoIsOpen, setBaseAccoIsOpen]         = React.useState<boolean>(false);
@@ -882,23 +890,42 @@ const AwsVpcCreateForm = React.memo(({ formId, onDelete, defaultValues, register
                                 <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                     ipv4_ipam_pool_id
                                 </Box>
-                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                <RefreshIcon
+                                    style={{ cursor: 'pointer', margin: '3px 0px 0px 10px', verticalAlign: 'middle' }}
+                                    fontSize="small"
+                                    onClick={() => { handleLoadResource('awsVpcIpamPool'); }}
+                                    titleAccess="Refresh resources"
+                                />
                             </Box>
                         </Tooltip>
                             
                         <ControlledTextField
                             name='ipv4_ipam_pool_id'
-                            // label='required'
-                            label='optional'
                             control={control}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter' || e.key === 'Escape') {
-                                    e.preventDefault();
-                                    (e.target as HTMLInputElement).blur();
-                                }
-                            }}
+                            type='select'
                             helperText="Specifies the ID of the IPv4 IPAM pool from which the VPC CIDR block will be allocated."
                             idPrefix={formId.toString()}
+                            options={
+                                [
+                                    { id: '', name: 'None' },
+                                    ...(defaultValues?.ipv4_ipam_pool_id ? [{ id: defaultValues.ipv4_ipam_pool_id, name: 'init' }] : []),
+                                    ...(refreshResource?.awsVpcIpamPool ?? []).map((entity: any) => (
+                                        { 
+                                            id: entity?.vpc_ipam_pool_id || '', name: entity?.tags?.Name || 'No Name',
+                                            label: entity?.address_family ?? ''
+                                        }
+                                    ))
+                                ]
+                                .map((option, index, self) => {
+                                    const hasDuplicate = self.some(
+                                        (o, i) => i !== index && o.id === option.id && o.name !== 'init'
+                                    );
+                                    if (option.name === 'init' && hasDuplicate) { return null; }
+                                    return option;
+                                })
+                                .filter(Boolean)
+                                .filter((option: any) => option.label !== 'ipv6')
+                            }
                             sx={{
                                 '& .MuiFormHelperText-root': {
                                     marginTop: '10px',
@@ -971,23 +998,43 @@ const AwsVpcCreateForm = React.memo(({ formId, onDelete, defaultValues, register
                                 <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
                                     ipv6_ipam_pool_id
                                 </Box>
-                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                                <RefreshIcon
+                                    style={{ cursor: 'pointer', margin: '3px 0px 0px 10px', verticalAlign: 'middle' }}
+                                    fontSize="small"
+                                    onClick={() => { handleLoadResource('awsVpcIpamPool'); }}
+                                    titleAccess="Refresh resources"
+                                />
                             </Box>
                         </Tooltip>
                             
                         <ControlledTextField
                             name='ipv6_ipam_pool_id'
-                            // label='required'
-                            label='optional'
                             control={control}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter' || e.key === 'Escape') {
-                                    e.preventDefault();
-                                    (e.target as HTMLInputElement).blur();
-                                }
-                            }}
+                            type='select'
                             helperText="Specifies the IPAM pool ID to be used for allocating an IPv6 CIDR block for the VPC."
                             idPrefix={formId.toString()}
+                            options={
+                                [
+                                    { id: '', name: 'None' },
+                                    ...(defaultValues?.ipv6_ipam_pool_id ? [{ id: defaultValues.ipv6_ipam_pool_id, name: 'init' }] : []),
+                                    ...(refreshResource?.awsVpcIpamPool ?? []).map((entity: any) => (
+                                        { 
+                                            id: entity?.vpc_ipam_pool_id || '',
+                                            name: entity?.tags?.Name || 'No Name',
+                                            label: entity?.address_family ?? ''
+                                        }
+                                    ))
+                                ]
+                                .map((option, index, self) => {
+                                    const hasDuplicate = self.some(
+                                        (o, i) => i !== index && o.id === option.id && o.name !== 'init'
+                                    );
+                                    if (option.name === 'init' && hasDuplicate) { return null; }
+                                    return option;
+                                })
+                                .filter(Boolean)
+                                .filter((option: any) => option.label !== 'ipv4')
+                            }
                             sx={{
                                 '& .MuiFormHelperText-root': {
                                     marginTop: '10px',
