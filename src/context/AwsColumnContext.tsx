@@ -18,7 +18,8 @@ export const AwsColumnContext = React.createContext<AwsColumnContextType>({
     awsVpcPeeringConnectionColumns: [],
     awsEipColumns: [],
     awsVpcIpamPoolColumns: [],
-    awsSecurityGroupColumns: []
+    awsSecurityGroupColumns: [],
+    awsS3BucketColumns: []
 });
 
 export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
@@ -370,6 +371,17 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
 
         'tags'
     ];
+    const awsS3BucketColumns = [
+        'name',
+
+        'bucket',
+        'bucket_prefix',
+        'region',
+        'force_destroy',
+        'object_lock_enabled',
+
+        'tags'
+    ];
 
     // console.log("AwsColumnContext 렌더링됨");
     return (
@@ -389,7 +401,8 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
             awsVpcPeeringConnectionColumns,
             awsEipColumns,
             awsVpcIpamPoolColumns,
-            awsSecurityGroupColumns
+            awsSecurityGroupColumns,
+            awsS3BucketColumns
         }}> 
             {children} 
         </AwsColumnContext.Provider>

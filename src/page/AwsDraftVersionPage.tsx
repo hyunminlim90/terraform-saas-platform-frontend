@@ -528,6 +528,8 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                             :
                                                                             tab === 'awsSecurityGroup' ? item.security_group_id
                                                                             :
+                                                                            tab === 'awsS3Bucket' ? item.s3_bucket_id
+                                                                            :
                                                                             ''
                                                                         })`
                                                                     }
@@ -625,6 +627,11 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                                     tab === 'awsSecurityGroup' ? [
                                                                                         'security_group_id',
                                                                                         'security_group_arn',
+                                                                                    ]
+                                                                                    :
+                                                                                    tab === 'awsS3Bucket' ? [
+                                                                                        's3_bucket_id',
+                                                                                        's3_bucket_arn'
                                                                                     ]
                                                                                     :
                                                                                     []

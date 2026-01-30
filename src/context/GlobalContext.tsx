@@ -62,6 +62,8 @@ export const GlobalContext = React.createContext<GlobalContextType>({
     setAwsCloudVpcIpamPoolCsrfToken: () => {},
     awsCloudSecurityGroupCsrfToken: '',
     setAwsCloudSecurityGroupCsrfToken: () => {},
+    awsCloudS3BucketCsrfToken: '',
+    setAwsCloudS3BucketCsrfToken: () => {},
 
     
 
@@ -164,6 +166,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
     const [awsCloudEipCsrfToken, setAwsCloudEipCsrfToken] = React.useState<string>('');
     const [awsCloudVpcIpamPoolCsrfToken, setAwsCloudVpcIpamPoolCsrfToken] = React.useState<string>('');
     const [awsCloudSecurityGroupCsrfToken, setAwsCloudSecurityGroupCsrfToken] = React.useState<string>('');
+    const [awsCloudS3BucketCsrfToken, setAwsCloudS3BucketCsrfToken] = React.useState<string>('');
 
 
 
@@ -265,6 +268,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                 'java-security-group.opentofu.click:2996',
                 '/api/v1/auth/csrf-token'
             );
+            csrfTokenFetchApi (
+                'java-s3-bucket.opentofu.click:2995',
+                '/api/v1/auth/csrf-token'
+            );
         } 
     }, [location]);
 
@@ -340,6 +347,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             'java-security-group.opentofu.click:2996',
             '/api/v1/auth/csrf-token'
         );
+        csrfTokenFetchApi (
+            'java-s3-bucket.opentofu.click:2995',
+            '/api/v1/auth/csrf-token'
+        );
 
         loginStatusFetchApi();
     }, []);
@@ -366,6 +377,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             setAwsCloudEipCsrfToken('');
             setAwsCloudVpcIpamPoolCsrfToken('');
             setAwsCloudSecurityGroupCsrfToken('');
+            setAwsCloudS3BucketCsrfToken('');
         }
     }, [isLoggedInRef]); 
 
@@ -513,6 +525,12 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                     fetchDomain: 'java-security-group.opentofu.click:2996',
                     fetchUrl: 'aws_security_group',
                     csrf: awsCloudSecurityGroupCsrfToken
+                };
+            case 'awsS3Bucket':
+                return {
+                    fetchDomain: 'java-s3-bucket.opentofu.click:2995',
+                    fetchUrl: 'aws_s3_bucket',
+                    csrf: awsCloudS3BucketCsrfToken
                 };
 
 
@@ -723,6 +741,9 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                         case 'java-security-group.opentofu.click:2996':
                             setAwsCloudSecurityGroupCsrfToken(csrfToken);
                             return;
+                        case 'java-s3-bucket.opentofu.click:2995':
+                            setAwsCloudS3BucketCsrfToken(csrfToken);
+                            return;
 
                             
                         default:
@@ -799,6 +820,8 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             setAwsCloudVpcIpamPoolCsrfToken,
             awsCloudSecurityGroupCsrfToken,
             setAwsCloudSecurityGroupCsrfToken,
+            awsCloudS3BucketCsrfToken,
+            setAwsCloudS3BucketCsrfToken,
 
             
 

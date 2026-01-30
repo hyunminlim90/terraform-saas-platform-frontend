@@ -121,7 +121,9 @@ const AwsResourceDeletePage: React.FC = () => {
         awsVpcPeeringConnection: 'vpc_peering_connection_id',
         awsEip: 'eip_id',
         awsVpcIpamPool: 'vpc_ipam_pool_id',
-        awsSecurityGroup: 'security_group_id'
+        awsSecurityGroup: 'security_group_id',
+        awsS3Bucket: 's3_bucket_id'
+        
         
     };
 
@@ -452,11 +454,20 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                 </>
                                                             )
                                                             :
-                                                            tab === 'awsSecurityGroup' && (
+                                                            tab === 'awsSecurityGroup' ? (
                                                                 <>
                                                                     <td>{String(filteredResourceItems.findIndex(i => i.security_group_id === item.security_group_id) + 1).padStart(3, '0')}</td>
                                                                     <td>{item.tags?.Name || ''}</td>
                                                                     <td>ID: {item.security_group_id || ''}</td>
+                                                                    {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
+                                                                </>
+                                                            )
+                                                            :
+                                                            tab === 'awsS3Bucket' && (
+                                                                <>
+                                                                    <td>{String(filteredResourceItems.findIndex(i => i.s3_bucket_id === item.s3_bucket_id) + 1).padStart(3, '0')}</td>
+                                                                    <td>{item.tags?.Name || ''}</td>
+                                                                    <td>ID: {item.s3_bucket_id || ''}</td>
                                                                     {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                 </>
                                                             )
@@ -679,10 +690,18 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                         </>
                                                                     )
                                                                     :
-                                                                    tab === 'awsSecurityGroup' && (
+                                                                    tab === 'awsSecurityGroup' ? (
                                                                         <>
                                                                             <td>{item.tags?.Name || ''}</td>
                                                                             <td>ID: {item.security_group_id || ''}</td>
+                                                                            {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
+                                                                        </>
+                                                                    )
+                                                                    :
+                                                                    tab === 'awsS3Bucket' && (
+                                                                        <>
+                                                                            <td>{item.tags?.Name || ''}</td>
+                                                                            <td>ID: {item.s3_bucket_id || ''}</td>
                                                                             {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                         </>
                                                                     )

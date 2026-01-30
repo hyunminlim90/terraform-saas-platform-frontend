@@ -25,6 +25,7 @@ import AwsVpcPeeringConnectionCreateForm from '../aws/aws_vpc_peering_connection
 import AwsEipCreateForm from '../aws/aws_eip/AwsEipCreateForm';
 import AwsVpcIpamPoolCreateForm from '../aws/aws_vpc_ipam_pool/AwsVpcIpamPoolCreateForm';
 import AwsSecurityGroupCreateForm from '../aws/aws_security_group/AwsSecurityGroupCreateForm';
+import AwsS3BucketCreateForm from '../aws/aws_s3_bucket/AwsS3BucketCreateForm';
 
 
 
@@ -316,8 +317,24 @@ const AwsResourceFormSlider: React.FC = () => {
                                 />
                             )
                             :
-                            tab === 'awsSecurityGroup' && (
+                            tab === 'awsSecurityGroup' ? (
                                 <AwsSecurityGroupCreateForm
+                                    formId={key}
+                                    onDelete={() => handleDelete(key)}
+                                    defaultValues={formDefaultValuesMap?.[key]}
+                                    registerGetValues={(getFormValues) => {
+                                        if (getFormValuesRef.current) {
+                                            getFormValuesRef.current[key] = getFormValues;
+                                        } else {
+                                            console.error('There is no input value for the resource creation form.');
+                                        }
+                                    }}
+                                    onRendered={handleFormRendered}
+                                />
+                            )
+                            :
+                            tab === 'awsS3Bucket' && (
+                                <AwsS3BucketCreateForm
                                     formId={key}
                                     onDelete={() => handleDelete(key)}
                                     defaultValues={formDefaultValuesMap?.[key]}
