@@ -1006,7 +1006,11 @@ const AwsRouteCreateForm = React.memo(({ formId, onDelete, defaultValues, regist
                                                     { id: '', name: 'None' },
                                                     ...(defaultValues?.vpc_endpoint_id ? [{ id: defaultValues.vpc_endpoint_id, name: 'init' }] : []),
                                                     ...(refreshResource?.awsVpcEndpoint ?? []).map((entity: any) => (
-                                                        { id: entity?.vpc_endpoint_id || '', name: entity?.tags?.Name || 'No Name' }
+                                                        { 
+                                                            id: entity?.vpc_endpoint_id || '',
+                                                            name: entity?.tags?.Name || 'No Name',
+                                                            label: entity?.vpc_endpoint_type ?? ''
+                                                        }
                                                     ))
                                                 ]
                                                 .map((option, index, self) => {
@@ -1017,6 +1021,7 @@ const AwsRouteCreateForm = React.memo(({ formId, onDelete, defaultValues, regist
                                                     return option;
                                                 })
                                                 .filter(Boolean)
+                                                .filter((option: any) => option.label === 'Gateway' || option.name === 'None')
                                             }
                                             sx={{
                                                 '& .MuiFormHelperText-root': {
