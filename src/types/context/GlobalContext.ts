@@ -90,6 +90,9 @@ export type GlobalContextType = {
     awsCloudS3BucketCsrfToken: string;
     setAwsCloudS3BucketCsrfToken: React.Dispatch<React.SetStateAction<string>>;
 
+    awsCloudEc2ManagedPrefixListCsrfToken: string;
+    setAwsCloudEc2ManagedPrefixListCsrfToken: React.Dispatch<React.SetStateAction<string>>;
+
     
 
     startTokenExpirationTimer: (expiresIn: number) => void;

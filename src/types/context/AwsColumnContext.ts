@@ -20,4 +20,5 @@ export interface AwsColumnContextType {
     awsVpcIpamPoolColumns: string[];
     awsSecurityGroupColumns: string[];
     awsS3BucketColumns: string[];
+    awsEc2ManagedPrefixListColumns: string[];
 }

@@ -68,6 +68,7 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMod
         { value: 'awsVpcPeeringConnection', label: 'aws_vpc_peering_connection' },
         { value: 'awsVpnConnection', label: 'aws_vpn_connection' },
         { value: 'awsVpcEndpoint', label: 'aws_vpc_endpoint' },
+        { value: 'awsEc2ManagedPrefixList', label: 'aws_ec2_managed_prefix_list' },
         { value: 'awsSecurityGroup', label: 'aws_security_group' },
         { value: 'awsSecurityGroupRule', label: 'aws_security_group_rule' },
         { value: 'awsGlobalacceleratorAccelerator', label: 'aws_globalaccelerator_accelerator' },

@@ -64,6 +64,8 @@ export const GlobalContext = React.createContext<GlobalContextType>({
     setAwsCloudSecurityGroupCsrfToken: () => {},
     awsCloudS3BucketCsrfToken: '',
     setAwsCloudS3BucketCsrfToken: () => {},
+    awsCloudEc2ManagedPrefixListCsrfToken: '',
+    setAwsCloudEc2ManagedPrefixListCsrfToken: () => {},
 
     
 
@@ -167,6 +169,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
     const [awsCloudVpcIpamPoolCsrfToken, setAwsCloudVpcIpamPoolCsrfToken] = React.useState<string>('');
     const [awsCloudSecurityGroupCsrfToken, setAwsCloudSecurityGroupCsrfToken] = React.useState<string>('');
     const [awsCloudS3BucketCsrfToken, setAwsCloudS3BucketCsrfToken] = React.useState<string>('');
+    const [awsCloudEc2ManagedPrefixListCsrfToken, setAwsCloudEc2ManagedPrefixListCsrfToken] = React.useState<string>('');
 
 
 
@@ -272,6 +275,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                 'java-s3-bucket.opentofu.click:2995',
                 '/api/v1/auth/csrf-token'
             );
+            csrfTokenFetchApi (
+                'java-ec2-managed-prefix-list.opentofu.click:2994',
+                '/api/v1/auth/csrf-token'
+            );
         } 
     }, [location]);
 
@@ -351,6 +358,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             'java-s3-bucket.opentofu.click:2995',
             '/api/v1/auth/csrf-token'
         );
+        csrfTokenFetchApi (
+            'java-ec2-managed-prefix-list.opentofu.click:2994',
+            '/api/v1/auth/csrf-token'
+        );
 
         loginStatusFetchApi();
     }, []);
@@ -378,6 +389,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             setAwsCloudVpcIpamPoolCsrfToken('');
             setAwsCloudSecurityGroupCsrfToken('');
             setAwsCloudS3BucketCsrfToken('');
+            setAwsCloudEc2ManagedPrefixListCsrfToken('');
         }
     }, [isLoggedInRef]); 
 
@@ -531,6 +543,12 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                     fetchDomain: 'java-s3-bucket.opentofu.click:2995',
                     fetchUrl: 'aws_s3_bucket',
                     csrf: awsCloudS3BucketCsrfToken
+                };
+            case 'awsEc2ManagedPrefixList':
+                return {
+                    fetchDomain: 'java-ec2-managed-prefix-list.opentofu.click:2994',
+                    fetchUrl: 'aws_ec2_managed_prefix_list',
+                    csrf: awsCloudEc2ManagedPrefixListCsrfToken
                 };
 
 
@@ -744,6 +762,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                         case 'java-s3-bucket.opentofu.click:2995':
                             setAwsCloudS3BucketCsrfToken(csrfToken);
                             return;
+                        case 'java-ec2-managed-prefix-list.opentofu.click:2994':
+                            setAwsCloudEc2ManagedPrefixListCsrfToken(csrfToken);
+                            return;
+                            
 
                             
                         default:
@@ -822,6 +844,8 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             setAwsCloudSecurityGroupCsrfToken,
             awsCloudS3BucketCsrfToken,
             setAwsCloudS3BucketCsrfToken,
+            awsCloudEc2ManagedPrefixListCsrfToken,
+            setAwsCloudEc2ManagedPrefixListCsrfToken,
 
             
 

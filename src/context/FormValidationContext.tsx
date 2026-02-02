@@ -71,18 +71,18 @@ export const FormValidationProvider = ({ children }: FormValidationProviderProps
         let filtered = safe;
     
         if (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(filtered)) {
-            toast.error('이메일에는 한글을 입력할 수 없습니다.', toastOptions.message);
+            toast.error('Korean characters are not allowed in email addresses.', toastOptions.message);
         }
     
         if (/\s/.test(filtered)) {
-            toast.error('이메일에는 공백을 입력할 수 없습니다.', toastOptions.message);
+            toast.error('Email addresses cannot contain spaces.', toastOptions.message);
         }
     
         filtered = filtered.replace(/[ㄱ-ㅎㅏ-ㅣ가-힣]/g, '').replace(/\s/g, '');
     
         const invalidChars = /[^a-zA-Z0-9@._%+-]/g;
         if (invalidChars.test(filtered)) {
-            toast.error('이메일에는 영문, 숫자, 특수문자(@._%+-)만 입력 가능합니다.', toastOptions.message);
+            toast.error('Only letters, numbers, and special characters (@._%+-) are allowed in email addresses.', toastOptions.message);
         }
     
         filtered = filtered.replace(invalidChars, '');
@@ -106,7 +106,7 @@ export const FormValidationProvider = ({ children }: FormValidationProviderProps
             filtered = filtered.replace(/[^a-zA-Z0-9!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/g, '');
     
             if (filtered.length > 16) {
-                toast.error('비밀번호는 최대 16자까지 입력할 수 있습니다.', toastOptions.message);
+                toast.error('The password can be up to 16 characters long.', toastOptions.message);
                 return;
             }
     
@@ -121,16 +121,16 @@ export const FormValidationProvider = ({ children }: FormValidationProviderProps
             }
     
             if (original !== filtered) {
-                toast.error('비밀번호에는 영문자, 숫자, 특수문자만 사용할 수 있습니다.', toastOptions.message);
+                toast.error('Only letters, numbers, and special characters are allowed in passwords.', toastOptions.message);
             }
 
             if (type === 'confirmPassword') {
                 if (filtered && authPassword) {
                     const isMatch = filtered === authPassword;
                     if (isMatch && !isPasswordMatch) {
-                        toast.success('비밀번호가 일치합니다.', toastOptions.message);
+                        toast.success('Passwords match.', toastOptions.message);
                     } else if (!isMatch && isPasswordMatch) {
-                        toast.error('비밀번호가 일치하지 않습니다.', toastOptions.message);
+                        toast.error('Passwords do not match.', toastOptions.message);
                     }
                     setIsPasswordMatch(isMatch);
                 } else {
@@ -146,12 +146,12 @@ export const FormValidationProvider = ({ children }: FormValidationProviderProps
         const numericOnly = value.replace(/[^0-9]/g, '');
     
         if (value !== numericOnly) {
-            toast.error('인증 코드는 숫자만 입력할 수 있습니다.', toastOptions.message);
+            toast.error('Only numbers are allowed for the verification code.', toastOptions.message);
             return;
         }
     
         if (numericOnly.length > 6) {
-            toast.error('인증 코드는 최대 6자리까지 입력할 수 있습니다.', toastOptions.message);
+            toast.error('The verification code can be up to 6 digits long.', toastOptions.message);
             return;
         }
     

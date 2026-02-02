@@ -75,7 +75,7 @@ const SignUpPage: React.FC = () => {
             setEmailCodeTimerActive(false);
             setEmailVerificationCode('');
             if (emailCodeTimerActive) {
-                toast.error('인증 시간이 만료되었습니다. 다시 시도해주세요.', toastOptions.message);
+                toast.error('Your verification has expired. Please try again.', toastOptions.message);
             }
         }
     
@@ -87,22 +87,22 @@ const SignUpPage: React.FC = () => {
         e.preventDefault();
     
         if (!authEmail || !authPassword || !confirmPassword) {
-            toast.error('모든 항목을 입력해주세요.', toastOptions.message);
+            toast.error('Please fill in all required fields.', toastOptions.message);
             return;
         }
 
         if (!isValidEmail(authEmail)) {
-            toast.error('올바른 이메일 형식을 입력해주세요.', toastOptions.message);
+            toast.error('Please enter a valid email address.', toastOptions.message);
             return;
         }
     
         if (!isValidPassword(authPassword)) {
-            toast.error('비밀번호는 최소 8자 이상이며, 영문자와 특수문자를 포함해야 합니다.', toastOptions.message);
+            toast.error('The password must be at least 8 characters long and include letters and special characters.', toastOptions.message);
             return;
         }
     
         if (authPassword !== confirmPassword) {
-            toast.error('비밀번호가 일치하지 않습니다.', toastOptions.message);
+            toast.error('Passwords do not match.', toastOptions.message);
             return;
         }
 
@@ -130,7 +130,7 @@ const SignUpPage: React.FC = () => {
                 authEmail
             );
         } catch (error) {
-            toast.error('인증 메일 전송에 실패했습니다. 다시 시도해주세요.', toastOptions.message);
+            toast.error('Failed to send the verification email. Please try again.', toastOptions.message);
             setShowVerificationInput(false);
             setIsEmailLocked(false);
             setEmailCodeTimerActive(false);
@@ -152,11 +152,11 @@ const SignUpPage: React.FC = () => {
     return (
         <div className="signup-page-group">
             <div className="signup-page-content">
-                <h1>📝 회원가입</h1>
+                <h1>Register</h1>
                 <form onSubmit={handleSubmit}>
                     <input
                         type="text"
-                        placeholder="이메일 주소"
+                        placeholder="Email Address"
                         value={authEmail}
                         onChange={(e) => handleEmailChange(e.target.value)}
                         required
@@ -170,7 +170,7 @@ const SignUpPage: React.FC = () => {
                                 onClick={handleSendVerification}
                                 className="verify-button"
                             >
-                                인증 메일 보내기
+                                Send Verification Email
                             </button>
                         )
                     }
@@ -181,8 +181,8 @@ const SignUpPage: React.FC = () => {
                                     type="text"
                                     placeholder={
                                         emailCodeTimerActive
-                                            ? `남은 시간: ${Math.floor(timer / 60)}:${(timer % 60).toString().padStart(2, '0')}`
-                                            : '인증 코드 입력'
+                                            ? `Remaining Time: ${Math.floor(timer / 60)}:${(timer % 60).toString().padStart(2, '0')}`
+                                            : 'Enter Verification Code'
                                     }
                                     value={verificationCode}
                                     onChange={(e) => handleVerificationCodeChange(e.target.value)}
@@ -194,16 +194,16 @@ const SignUpPage: React.FC = () => {
                                             type="button"
                                             onClick={() => {
                                                 if (verificationCode === emailVerificationCode) {
-                                                    toast.success('이메일 인증이 완료되었습니다!', toastOptions.message);
+                                                    toast.success('Your email has been successfully verified!', toastOptions.message);
                                                     setIsVerified(true);
                                                     setEmailCodeTimerActive(false);
                                                 } else {
-                                                    toast.error('인증 코드가 올바르지 않습니다.', toastOptions.message);
+                                                    toast.error('The verification code is invalid.', toastOptions.message);
                                                 }
                                             }}
                                             className="verify-button"
                                         >
-                                            인증하기
+                                            Verify
                                         </button>
                                     ) : (
                                         <button
@@ -212,7 +212,7 @@ const SignUpPage: React.FC = () => {
                                             className="verify-button"
                                             style={{ backgroundColor: '#999' }}
                                         >
-                                            이메일 다시 입력하기
+                                            Re-enter Email Address
                                         </button>
                                     )
                                 }
@@ -221,7 +221,7 @@ const SignUpPage: React.FC = () => {
                     }
                     <input
                         type="password"
-                        placeholder="비밀번호 (숫자, 특수문자 포함)"
+                        placeholder="Password"
                         value={authPassword}
                         onChange={(e) => handlePasswordChange(authSetPassword, e.target.value, 'password')}
                         className={isPasswordValid ? 'valid-password' : ''}
@@ -229,15 +229,15 @@ const SignUpPage: React.FC = () => {
                     />
                     <input
                         type="password"
-                        placeholder="비밀번호 확인"
+                        placeholder="Confirm Password"
                         value={confirmPassword}
                         onChange={(e) => handlePasswordChange(setConfirmPassword, e.target.value, 'confirmPassword')}
                         className={isPasswordMatch ? 'valid-password' : ''}
                         required
                     />
-                    <button type="submit">가입하기</button>
+                    <button type="submit">Sign Up</button>
                 </form>
-                <a href="/" className="signup-page-link">홈으로 돌아가기</a>
+                <a href="/" className="signup-page-link">Return to Home</a>
             </div>
         </div>
     );

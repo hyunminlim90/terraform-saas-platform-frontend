@@ -19,7 +19,8 @@ export const AwsColumnContext = React.createContext<AwsColumnContextType>({
     awsEipColumns: [],
     awsVpcIpamPoolColumns: [],
     awsSecurityGroupColumns: [],
-    awsS3BucketColumns: []
+    awsS3BucketColumns: [],
+    awsEc2ManagedPrefixListColumns: []
 });
 
 export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
@@ -382,6 +383,18 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
 
         'tags'
     ];
+    const awsEc2ManagedPrefixListColumns = [
+        'name',
+
+        'address_family',
+        'ec2_managed_prefix_list_name',
+        'region',
+        'max_entries',
+        'cidr',
+        'description',
+
+        'tags'
+    ];
 
     // console.log("AwsColumnContext 렌더링됨");
     return (
@@ -402,7 +415,8 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
             awsEipColumns,
             awsVpcIpamPoolColumns,
             awsSecurityGroupColumns,
-            awsS3BucketColumns
+            awsS3BucketColumns,
+            awsEc2ManagedPrefixListColumns
         }}> 
             {children} 
         </AwsColumnContext.Provider>

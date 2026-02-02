@@ -164,8 +164,12 @@ export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSlide
                     security_group_id: createOnlyValue,
                 }
                 :
-                tab === 'awsS3Bucket' && {
+                tab === 'awsS3Bucket' ? {
                     s3_bucket_id: createOnlyValue,
+                }
+                :
+                tab === 'awsEc2ManagedPrefixList' && {
+                    ec2_managed_prefix_list_id: createOnlyValue,
                 }
             )
         };

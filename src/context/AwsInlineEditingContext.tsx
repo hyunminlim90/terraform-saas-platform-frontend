@@ -217,6 +217,9 @@ export const AwsInlineEditingProvider = ({ children }: AwsInlineEditingProviderP
         'egress_prefix_list_ids',
         'egress_security_groups',
 
+        'cidr',
+        'description',
+
         /** 공통부 */
         'tags'
     ];

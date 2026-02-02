@@ -1031,6 +1031,10 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                             'java-s3-bucket.opentofu.click:2995',
                             '/api/v1/auth/csrf-token'
                         );
+                        csrfTokenFetchApi (
+                            'java-ec2-managed-prefix-list.opentofu.click:2994',
+                            '/api/v1/auth/csrf-token'
+                        );
                         
                     }
                 } else {
