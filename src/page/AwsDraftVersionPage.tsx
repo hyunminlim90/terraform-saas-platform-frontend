@@ -530,6 +530,8 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                             :
                                                                             tab === 'awsS3Bucket' ? item.s3_bucket_id
                                                                             :
+                                                                            tab === 'awsEc2ManagedPrefixList' ? item.ec2_managed_prefix_list_id
+                                                                            :
                                                                             ''
                                                                         })`
                                                                     }
@@ -632,6 +634,10 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                                     tab === 'awsS3Bucket' ? [
                                                                                         's3_bucket_id',
                                                                                         's3_bucket_arn'
+                                                                                    ]
+                                                                                    :
+                                                                                    tab === 'awsEc2ManagedPrefixList' ? [
+                                                                                        'ec2_managed_prefix_list_id',
                                                                                     ]
                                                                                     :
                                                                                     []

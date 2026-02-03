@@ -122,7 +122,8 @@ const AwsResourceDeletePage: React.FC = () => {
         awsEip: 'eip_id',
         awsVpcIpamPool: 'vpc_ipam_pool_id',
         awsSecurityGroup: 'security_group_id',
-        awsS3Bucket: 's3_bucket_id'
+        awsS3Bucket: 's3_bucket_id',
+        awsEc2ManagedPrefixList: 'ec2_managed_prefix_list_id'
         
         
     };
@@ -463,11 +464,20 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                 </>
                                                             )
                                                             :
-                                                            tab === 'awsS3Bucket' && (
+                                                            tab === 'awsS3Bucket' ? (
                                                                 <>
                                                                     <td>{String(filteredResourceItems.findIndex(i => i.s3_bucket_id === item.s3_bucket_id) + 1).padStart(3, '0')}</td>
                                                                     <td>{item.tags?.Name || ''}</td>
                                                                     <td>ID: {item.s3_bucket_id || ''}</td>
+                                                                    {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
+                                                                </>
+                                                            )
+                                                            :
+                                                            tab === 'awsEc2ManagedPrefixList' && (
+                                                                <>
+                                                                    <td>{String(filteredResourceItems.findIndex(i => i.ec2_managed_prefix_list_id === item.ec2_managed_prefix_list_id) + 1).padStart(3, '0')}</td>
+                                                                    <td>{item.tags?.Name || ''}</td>
+                                                                    <td>ID: {item.ec2_managed_prefix_list_id || ''}</td>
                                                                     {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                 </>
                                                             )
@@ -698,10 +708,18 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                         </>
                                                                     )
                                                                     :
-                                                                    tab === 'awsS3Bucket' && (
+                                                                    tab === 'awsS3Bucket' ? (
                                                                         <>
                                                                             <td>{item.tags?.Name || ''}</td>
                                                                             <td>ID: {item.s3_bucket_id || ''}</td>
+                                                                            {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
+                                                                        </>
+                                                                    )
+                                                                    :
+                                                                    tab === 'awsEc2ManagedPrefixList' && (
+                                                                        <>
+                                                                            <td>{item.tags?.Name || ''}</td>
+                                                                            <td>ID: {item.ec2_managed_prefix_list_id || ''}</td>
                                                                             {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                         </>
                                                                     )

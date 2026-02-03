@@ -119,7 +119,9 @@ const AwsEc2ManagedPrefixListCreateForm = React.memo(({ formId, onDelete, defaul
 
             /** Transform useFieldArray data and conditionally export values (default or actual values) */
 
-            
+            cidr: filterKeepEmpty(serializeKeyParams(formData?.cidr)),
+            description: filterKeepEmpty(serializeKeyParams(formData?.description)),
+
 
 
             tags: isDuplicateMode || tagsSwitchValues ?
@@ -158,7 +160,10 @@ const AwsEc2ManagedPrefixListCreateForm = React.memo(({ formId, onDelete, defaul
 
             /** Transform into {...}[] format, validate whether the parameter for switchValues is empty, and assign an appropriate value to switchValues. */
 
-            
+            cidr: parseKeyValueParams(formData?.cidr),
+            description: parseKeyValueParams(formData?.description),
+
+
 
             /** Convert to boolean value (due to a library issue) */
 
@@ -205,7 +210,53 @@ const AwsEc2ManagedPrefixListCreateForm = React.memo(({ formId, onDelete, defaul
 
     /** Declaration section - useFieldArray, LastIndex, useRef, useState, SwitchValues, ConditionalFields */
 
-    
+    const { 
+        fields: cidrFields,
+        append: cidrAppend,
+        remove: cidrRemove
+    } = useFieldArray({
+        control,
+        name: 'cidr'
+    });
+        
+    const cidrLastIndex      = cidrFields.length - 1;
+    const cidrInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.cidr || [{ key: '', value: '' }]);
+    const [cidrInputValues, setCidrInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.cidr || [{ key: '', value: '' }]);
+
+    // const cidrConditionalFields = (formData: any) => {
+    //     return cidrSwitchValues ? 
+    //         [
+    //             ...formData.cidr.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
+    //                 field: '', name: `cidr.${index}.key`, type: 'manual', message: 'value is required.', accoSetter: setEntriesAccoIsOpen
+    //             }))
+    //         ]
+    //         :
+    //         []
+    // }
+
+    const { 
+        fields: descriptionFields,
+        append: descriptionAppend,
+        remove: descriptionRemove
+    } = useFieldArray({
+        control,
+        name: 'description'
+    });
+        
+    const descriptionLastIndex      = descriptionFields.length - 1;
+    const descriptionInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.description || [{ key: '', value: '' }]);
+    const [descriptionInputValues, setDescriptionInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.description || [{ key: '', value: '' }]);
+
+    // const descriptionConditionalFields = (formData: any) => {
+    //     return descriptionSwitchValues ? 
+    //         [
+    //             ...formData.description.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
+    //                 field: '', name: `description.${index}.key`, type: 'manual', message: 'value is required.', accoSetter: setEntriesAccoIsOpen
+    //             }))
+    //         ]
+    //         :
+    //         []
+    // }
 
 
     /** form-end-usefieldarray */
@@ -262,7 +313,9 @@ const AwsEc2ManagedPrefixListCreateForm = React.memo(({ formId, onDelete, defaul
             [
                 /** Validation Checklist for Required Fields Using Falsy Value Checks */
 
-                
+                { field: formData.max_entries, name: 'max_entries', type: 'manual', message: 'value is required.', accoSetter: setBaseAccoIsOpen },
+
+
 
             ],
             setError, clearErrors, setFocus
@@ -273,7 +326,10 @@ const AwsEc2ManagedPrefixListCreateForm = React.memo(({ formId, onDelete, defaul
             [
                 /** Validation Checklist for Conditionally Required Fields Using Falsy Checks */
 
-                
+                // ...cidrConditionalFields(formData),
+                // ...descriptionConditionalFields(formData),
+
+
 
                 /** Declaration of conditional validation fields for interdependent parameters: ConditionalFields (Configuration) */
 
@@ -447,7 +503,7 @@ const AwsEc2ManagedPrefixListCreateForm = React.memo(({ formId, onDelete, defaul
                 isPopupOpen && 
 
                     <InfoDialog
-                        title="Notice: ECS Task Definition"
+                        title="Notice: Managed Prefix List"
                         description={
                             <>
                                 The following arguments are not supported by the Describe API.<br />
@@ -470,245 +526,554 @@ const AwsEc2ManagedPrefixListCreateForm = React.memo(({ formId, onDelete, defaul
             } */}
 
             {/** ✨ id 파라미터가 테라폼 독점 식별 값이 아닌 경우 <form>..</form> 태그만 사용한다. */}
-            {
-                location.pathname === '/aws/resource/create' ?
-                    (
-                        <>
-                            <form onSubmit={handleSubmit(handleFormSubmit, handleFormInvalid)} className="aws-resource-create-page-accordion-wrapper">
 
-                                {/** Declaration section - Accordion */}
+            <form onSubmit={handleSubmit(handleFormSubmit, handleFormInvalid)} className="aws-resource-create-page-accordion-wrapper">
 
-                                <Accordion expanded={baseAccoIsOpen} onChange={() => setBaseAccoIsOpen((prev) => !prev)} ref={baseAccoRef}>
+                {/** Declaration section - Accordion */}
 
-                                    <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
-                                        <Box sx={{ width: '100%', textAlign: 'center' }}>
-                                            <Typography sx={{ fontWeight: 'bold' }}>Default Settings</Typography>
-                                        </Box>
-                                    </AccordionSummary>
+                <Accordion expanded={baseAccoIsOpen} onChange={() => setBaseAccoIsOpen((prev) => !prev)} ref={baseAccoRef}>
 
-                                    <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
+                    <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
+                        <Box sx={{ width: '100%', textAlign: 'center' }}>
+                            <Typography sx={{ fontWeight: 'bold' }}>Default Settings</Typography>
+                        </Box>
+                    </AccordionSummary>
 
-                                        <Tooltip title="Defaults to the Region set in the provider configuration." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
-                                            <Box display="flex" alignItems="center">
-                                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
-                                                    region
-                                                </Box>
-                                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
-                                            </Box>
-                                        </Tooltip>                    
+                    <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
 
-                                        <ControlledTextField
-                                            name='region'
-                                            label='optional'
-                                            control={control}
-                                            onKeyDown={(e) => {
-                                                if (e.key === 'Enter' || e.key === 'Escape') {
-                                                    e.preventDefault();
-                                                    (e.target as HTMLInputElement).blur();
-                                                }
-                                            }}
-                                            helperText="Region where this resource will be managed."
-                                            idPrefix={formId.toString()}
-                                            sx={{
-                                                '& .MuiFormHelperText-root': {
-                                                    marginTop: '10px',
-                                                    marginBottom: '10px',
-                                                    fontSize: '0.65rem'
-                                                }
-                                            }}
-                                        />
+                        <Tooltip title="Changing this value forces the resource to be recreated." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    address_family
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
+                            
+                        <ControlledTextField
+                            name='address_family'
+                            // label='required'
+                            label='optional'
+                            control={control}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }}
+                            helperText="The address_family field is required and determines whether the prefix list uses IPv4 or IPv6."
+                            idPrefix={formId.toString()}
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    marginBottom: '10px',
+                                    // marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
 
-                                        <Tooltip title="Specify a map of tags to assign to the resource." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
-                                            <Box display="flex" alignItems="center">
-                                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
-                                                    tags
-                                                </Box>
-                                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
-                                            </Box>
-                                        </Tooltip>
+                        <Tooltip title="The name must not start with com.amazonaws." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    ec2_managed_prefix_list_name
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
+                            
+                        <ControlledTextField
+                            name='ec2_managed_prefix_list_name'
+                            // label='required'
+                            label='optional'
+                            control={control}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }}
+                            helperText="The name field is required and specifies the name of this resource."
+                            idPrefix={formId.toString()}
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    marginBottom: '10px',
+                                    // marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
 
-                                        <ControlledTextField
-                                            name='tags_for_trigger'
-                                            label='Tag setting'
-                                            control={control}
-                                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                                                setTagsSwitchValues(e.target.checked);
-                                            }}
-                                            type='switch'
-                                            idPrefix={formId.toString()}
-                                            sx={{
-                                                '& .MuiFormHelperText-root': {
-                                                    marginTop: '10px',
-                                                    fontSize: '0.65rem'
-                                                }
-                                            }}
-                                        />
+                        <Tooltip title="This value determines the capacity limit of the prefix list." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    max_entries
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
+                            
+                        <ControlledTextField
+                            name='max_entries'
+                            label='required'
+                            // label='optional'
+                            control={control}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }}
+                            helperText="The max_entries field is required and defines the maximum number of entries allowed in this prefix list."
+                            idPrefix={formId.toString()}
+                            type="number"
+                            htmlInputProps={{ 
+                                min: 0, 
+                                max: 1000,
+                                onWheel: (e) => e.currentTarget.blur(),
+                                onKeyDown: (e) => {
+                                    if (['-', 'e', '+'].includes(e.key)) {
+                                        e.preventDefault();
+                                    }
+                                    if (e.key === 'Enter' || e.key === 'Escape') {
+                                        e.preventDefault();
+                                        (e.target as HTMLInputElement).blur();
+                                    }
+                                }
+                            }}
+                            rules={{
+                                min: {
+                                    value: 0,
+                                    message: 'The minimum value is 0.',
+                                },
+                                max: {
+                                    value: 1000,
+                                    message: 'The maximum value is 1000 entries.'
+                                }
+                            }}
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    marginBottom: '10px',
+                                    // marginBottom: '20px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
 
-                                        {
-                                            tagsSwitchValues ? (
-                                                <>
-                                                    {
-                                                        tagsFields.map((field, index) => (
-                                                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
-                                                                <ControlledTextField
-                                                                    name={`tags.${index}.key`}
-                                                                    label='required'
-                                                                    control={control}
-                                                                    onChange={(e) => {
-                                                                        tagsInputValuesRef.current[index].key = e.target.value;
-                                                                    }}
-                                                                    onBlur={() => {
-                                                                        const value = tagsInputValuesRef.current[index].key;
+                        <Tooltip title="Defaults to the Region set in the provider configuration." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    region
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>                    
 
-                                                                        handleFieldCommit([
-                                                                            { index, name: `tags.${index}.key`, value: value || '', setter: setTagsInputValues, ref: tagsInputValuesRef }
-                                                                        ], setValue)
-                                                                    }}
-                                                                    onKeyDown={(e) => {
-                                                                        if (e.key === 'Enter' || e.key === 'Escape') {
-                                                                            e.preventDefault();
-                                                                            (e.target as HTMLInputElement).blur();
-                                                                        }
-                                                                    }}
-                                                                    helperText={index === tagsLastIndex ? 'Tags with matching keys override provider-level default_tags.' : undefined}
-                                                                    idPrefix={formId.toString()}
-                                                                    sx={{
-                                                                        '& .MuiFormHelperText-root': {
-                                                                            marginTop: '10px',
-                                                                            fontSize: '0.65rem'
-                                                                        }
-                                                                    }}
-                                                                />
-                                                                <ControlledTextField
-                                                                    name={`tags.${index}.value`}
-                                                                    label='optional'
-                                                                    control={control}
-                                                                    onKeyDown={(e) => {
-                                                                        if (e.key === 'Enter' || e.key === 'Escape') {
-                                                                            e.preventDefault();
-                                                                            (e.target as HTMLInputElement).blur();
-                                                                        }
-                                                                    }}
-                                                                    helperText={index === tagsLastIndex ? `(Up to ${50 - tagsInputValuesRef.current.length} can be added)` : undefined}
-                                                                    idPrefix={formId.toString()}
-                                                                    sx={{
-                                                                        '& .MuiFormHelperText-root': {
-                                                                            marginTop: '10px',
-                                                                            fontSize: '0.65rem'
-                                                                        }
-                                                                    }}
-                                                                />
-                                                                <Button
-                                                                    variant="outlined"
-                                                                    color="error"
-                                                                    onClick={() => {
-                                                                        const activeElement = document.activeElement as HTMLElement | null;
+                        <ControlledTextField
+                            name='region'
+                            label='optional'
+                            control={control}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                    e.preventDefault();
+                                    (e.target as HTMLInputElement).blur();
+                                }
+                            }}
+                            helperText="Region where this resource will be managed."
+                            idPrefix={formId.toString()}
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    marginBottom: '10px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
 
-                                                                        if (tagsFields.length >= 2) {
-                                                                            tagsRemove(index);
+                        <Tooltip title="Specify a map of tags to assign to the resource." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    tags
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
 
-                                                                            tagsInputValuesRef.current.splice(index, 1);
+                        <ControlledTextField
+                            name='tags_for_trigger'
+                            label='Tag setting'
+                            control={control}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                                setTagsSwitchValues(e.target.checked);
+                            }}
+                            type='switch'
+                            idPrefix={formId.toString()}
+                            sx={{
+                                '& .MuiFormHelperText-root': {
+                                    marginTop: '10px',
+                                    fontSize: '0.65rem'
+                                }
+                            }}
+                        />
 
-                                                                            setTagsInputValues((prev) => {
-                                                                                const newArr = [...prev];
-                                                                                newArr.splice(index, 1);
-                                                                                return newArr;
-                                                                            });
-                                                                        }
-                                                                        setTimeout(() => {
-                                                                            if (activeElement) {
-                                                                                activeElement.focus();
-                                                                            }
-                                                                        }, 0);
-                                                                    }}
-                                                                    disabled={tagsFields.length === 1 || (index === 0 && tagsFields.length >= 2)}
-                                                                    sx={{
-                                                                        marginTop: '10px',
-                                                                        whiteSpace: 'nowrap',
-                                                                        height: 'fit-content',
-                                                                        textTransform: 'none'
-                                                                    }}
-                                                                    >
-                                                                        Remove
-                                                                </Button>
-                                                            </Box>
-                                                        ))
-                                                    }
-                                                
-                                                    <Button 
-                                                        onClick={() => {
-                                                            const activeElement = document.activeElement as HTMLElement | null;
+                        {
+                            tagsSwitchValues ? (
+                                <>
+                                    {
+                                        tagsFields.map((field, index) => (
+                                            <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                                <ControlledTextField
+                                                    name={`tags.${index}.key`}
+                                                    label='required'
+                                                    control={control}
+                                                    onChange={(e) => {
+                                                        tagsInputValuesRef.current[index].key = e.target.value;
+                                                    }}
+                                                    onBlur={() => {
+                                                        const value = tagsInputValuesRef.current[index].key;
 
-                                                            const len = tagsFields.length;
+                                                        handleFieldCommit([
+                                                            { index, name: `tags.${index}.key`, value: value || '', setter: setTagsInputValues, ref: tagsInputValuesRef }
+                                                        ], setValue)
+                                                    }}
+                                                    onKeyDown={(e) => {
+                                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                                            e.preventDefault();
+                                                            (e.target as HTMLInputElement).blur();
+                                                        }
+                                                    }}
+                                                    helperText={index === tagsLastIndex ? 'Tags with matching keys override provider-level default_tags.' : undefined}
+                                                    idPrefix={formId.toString()}
+                                                    sx={{
+                                                        '& .MuiFormHelperText-root': {
+                                                            marginTop: '10px',
+                                                            fontSize: '0.65rem'
+                                                        }
+                                                    }}
+                                                />
+                                                <ControlledTextField
+                                                    name={`tags.${index}.value`}
+                                                    label='optional'
+                                                    control={control}
+                                                    onKeyDown={(e) => {
+                                                        if (e.key === 'Enter' || e.key === 'Escape') {
+                                                            e.preventDefault();
+                                                            (e.target as HTMLInputElement).blur();
+                                                        }
+                                                    }}
+                                                    helperText={index === tagsLastIndex ? `(Up to ${50 - tagsInputValuesRef.current.length} can be added)` : undefined}
+                                                    idPrefix={formId.toString()}
+                                                    sx={{
+                                                        '& .MuiFormHelperText-root': {
+                                                            marginTop: '10px',
+                                                            fontSize: '0.65rem'
+                                                        }
+                                                    }}
+                                                />
+                                                <Button
+                                                    variant="outlined"
+                                                    color="error"
+                                                    onClick={() => {
+                                                        const activeElement = document.activeElement as HTMLElement | null;
 
-                                                            if (len <= 49) {
-                                                                tagsAppend({ key: '', value: '' });
+                                                        if (tagsFields.length >= 2) {
+                                                            tagsRemove(index);
 
-                                                                tagsInputValuesRef.current.push({ key: '', value: '' });
-                                                                
-                                                                setTagsInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                                                            tagsInputValuesRef.current.splice(index, 1);
+
+                                                            setTagsInputValues((prev) => {
+                                                                const newArr = [...prev];
+                                                                newArr.splice(index, 1);
+                                                                return newArr;
+                                                            });
+                                                        }
+                                                        setTimeout(() => {
+                                                            if (activeElement) {
+                                                                activeElement.focus();
                                                             }
-                                                            setTimeout(() => {
-                                                                if (activeElement) {
-                                                                    activeElement.focus();
-                                                                }
-                                                            }, 0);
-                                                        }}
-                                                        disabled={tagsFields.length >= 50 }
-                                                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '20px' }}
+                                                        }, 0);
+                                                    }}
+                                                    disabled={tagsFields.length === 1 || (index === 0 && tagsFields.length >= 2)}
+                                                    sx={{
+                                                        marginTop: '10px',
+                                                        whiteSpace: 'nowrap',
+                                                        height: 'fit-content',
+                                                        textTransform: 'none'
+                                                    }}
                                                     >
-                                                        Add
-                                                    </Button>
-                                                </>
-                                            )
-                                            :
-                                            <Box></Box>
-                                        }
-
-                                        {/* form-end-default */}
-
-                                    </AccordionDetails>
-                                </Accordion>
-
-                                <Accordion expanded={entriesAccoIsOpen} onChange={() => setEntriesAccoIsOpen((prev) => !prev)} ref={entriesAccoRef}>
-                                                    
-                                    <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
-                                        <Box sx={{ width: '100%', textAlign: 'center' }}>
-                                            <Typography sx={{ fontWeight: 'bold' }}>Entries Settings</Typography>
-                                        </Box>
-                                    </AccordionSummary>
-
-                                    <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
-
-
-
-
-
-                                        {/* form-end-entries */}
-                                        
-                                    </AccordionDetails>
-                                </Accordion>
-
-                                {/*
+                                                        Remove
+                                                </Button>
+                                            </Box>
+                                        ))
+                                    }
                                 
-                                    파라미터 스펙
+                                    <Button 
+                                        onClick={() => {
+                                            const activeElement = document.activeElement as HTMLElement | null;
 
+                                            const len = tagsFields.length;
+
+                                            if (len <= 49) {
+                                                tagsAppend({ key: '', value: '' });
+
+                                                tagsInputValuesRef.current.push({ key: '', value: '' });
+                                                
+                                                setTagsInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                                            }
+                                            setTimeout(() => {
+                                                if (activeElement) {
+                                                    activeElement.focus();
+                                                }
+                                            }, 0);
+                                        }}
+                                        disabled={tagsFields.length >= 50 }
+                                        sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '20px' }}
+                                    >
+                                        Add
+                                    </Button>
+                                </>
+                            )
+                            :
+                            <Box></Box>
+                        }
+
+                        {/* form-end-default */}
+
+                    </AccordionDetails>
+                </Accordion>
+
+                <Accordion expanded={entriesAccoIsOpen} onChange={() => setEntriesAccoIsOpen((prev) => !prev)} ref={entriesAccoRef}>
                                     
+                    <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ padding: '10px 30px 10px 30px' }}>
+                        <Box sx={{ width: '100%', textAlign: 'center' }}>
+                            <Typography sx={{ fontWeight: 'bold' }}>Entries Settings</Typography>
+                        </Box>
+                    </AccordionSummary>
 
-                                    아코디언 목록
+                    <AccordionDetails sx={{ display: 'grid', gap: '20px' }}>
 
-                                */}
+                        <Tooltip title="This value defines the IP address range associated with the entry." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    cidr
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
+                            
+                        {
+                            cidrFields.map((field, index) => (
+                                <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                    <ControlledTextField
+                                        name={`cidr.${index}.key`}
+                                        label='optional'
+                                        control={control}
+                                        onChange={(e) => {
+                                            cidrInputValuesRef.current[index].key = e.target.value;
+                                        }}
+                                        onBlur={() => {
+                                            const value = cidrInputValuesRef.current[index].key;
+                                        
+                                            handleFieldCommit([
+                                                { index, name: `cidr.${index}.key`, value: value || '', setter: setCidrInputValues, ref: cidrInputValuesRef }
+                                            ], setValue)
+                                        }}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                                e.preventDefault();
+                                                (e.target as HTMLInputElement).blur();
+                                            }
+                                        }}
+                                        helperText={index === cidrLastIndex ? `The CIDR block must be specified for this entry. a maximum of 1000 items is allowed. (up to ${1000 - cidrInputValuesRef.current.length} more items can be added)` : undefined}
+                                        idPrefix={formId.toString()}
+                                        sx={{
+                                            '& .MuiFormHelperText-root': {
+                                                marginTop: '10px',
+                                                fontSize: '0.65rem'
+                                            }
+                                        }}
+                                    />
+                                    <Button
+                                        variant="outlined"
+                                        color="error"
+                                        onClick={() => {
+                                            const activeElement = document.activeElement as HTMLElement | null;
+                                                
+                                            if (cidrFields.length >= 2) {
+                                                cidrRemove(index);
+                                                    
+                                                cidrInputValuesRef.current.splice(index, 1);
+                                                    
+                                                setCidrInputValues((prev) => {
+                                                    const newArr = [...prev];
+                                                    newArr.splice(index, 1);
+                                                    return newArr;
+                                                });
+                                            }
+                                            setTimeout(() => {
+                                                if (activeElement) {
+                                                    activeElement.focus();
+                                                }
+                                            }, 0);
+                                        }}
+                                        disabled={cidrFields.length === 1 || (index === 0 && cidrFields.length >= 2)}
+                                        sx={{
+                                            marginTop: '10px',
+                                            whiteSpace: 'nowrap',
+                                            height: 'fit-content',
+                                            textTransform: 'none'
+                                        }}
+                                        >
+                                            Remove
+                                    </Button>
+                                </Box>  
+                            ))
+                        }
+                                
+                        <Button 
+                            onClick={() => {
+                                const activeElement = document.activeElement as HTMLElement | null;
+                                if (cidrFields.length < 1000) {
+                                    cidrAppend({ key: '', value: '' });
+                                    
+                                    cidrInputValuesRef.current.push({ key: '', value: '' });
+                                        
+                                    setCidrInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                                }
+                                setTimeout(() => {
+                                    if (activeElement) {
+                                        activeElement.focus();
+                                    }
+                                }, 0);
+                            }}
+                            disabled={cidrFields.length === 1000}
+                            sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '10px' }}
+                        >
+                            Add
+                        </Button>
 
-                                <div style={{ display: 'flex', gap: 25, marginTop: 16, justifyContent: 'center' }}>
-                                    <Button type="submit" variant="outlined" aria-label="save form" sx={{ textTransform: 'none', minWidth: 80 }}>Save</Button>
-                                    <Button variant="outlined" color="error" onClick={handleFormDelete} sx={{ textTransform: 'none', minWidth: 80 }}>Delete</Button>
-                                </div>
-                            </form>
-                        </>
-                    )
-                    :
-                    ('🚫 ECS Task Definition resources support creation only.')
-            }
+                        <Tooltip title="Due to API limitations, updating only the description requires temporarily removing and re-adding the entry." slotProps={{ tooltip: { sx: { maxWidth: '700px', whiteSpace: 'normal' }}}}>
+                            <Box display="flex" alignItems="center">
+                                <Box component="span" sx={{ fontWeight: '400', padding: '0px 10px' }}>
+                                    description
+                                </Box>
+                                <InfoOutlinedIcon sx={{ fontSize: '16px', marginLeft: '10px', verticalAlign: 'middle' }} />
+                            </Box>
+                        </Tooltip>
+                            
+                        {
+                            descriptionFields.map((field, index) => (
+                                <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
+                                    <ControlledTextField
+                                        name={`description.${index}.key`}
+                                        label='optional'
+                                        control={control}
+                                        onChange={(e) => {
+                                            descriptionInputValuesRef.current[index].key = e.target.value;
+                                        }}
+                                        onBlur={() => {
+                                            const value = descriptionInputValuesRef.current[index].key;
+                                        
+                                            handleFieldCommit([
+                                                { index, name: `description.${index}.key`, value: value || '', setter: setDescriptionInputValues, ref: descriptionInputValuesRef }
+                                            ], setValue)
+                                        }}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter' || e.key === 'Escape') {
+                                                e.preventDefault();
+                                                (e.target as HTMLInputElement).blur();
+                                            }
+                                        }}
+                                        helperText={index === descriptionLastIndex ? `The description specifies optional descriptive text for this entry. a maximum of 1000 items is allowed. (up to ${1000 - descriptionInputValuesRef.current.length} more items can be added)` : undefined}
+                                        idPrefix={formId.toString()}
+                                        sx={{
+                                            '& .MuiFormHelperText-root': {
+                                                marginTop: '10px',
+                                                fontSize: '0.65rem'
+                                            }
+                                        }}
+                                    />
+                                    <Button
+                                        variant="outlined"
+                                        color="error"
+                                        onClick={() => {
+                                            const activeElement = document.activeElement as HTMLElement | null;
+                                                
+                                            if (descriptionFields.length >= 2) {
+                                                descriptionRemove(index);
+                                                    
+                                                descriptionInputValuesRef.current.splice(index, 1);
+                                                    
+                                                setDescriptionInputValues((prev) => {
+                                                    const newArr = [...prev];
+                                                    newArr.splice(index, 1);
+                                                    return newArr;
+                                                });
+                                            }
+                                            setTimeout(() => {
+                                                if (activeElement) {
+                                                    activeElement.focus();
+                                                }
+                                            }, 0);
+                                        }}
+                                        disabled={descriptionFields.length === 1 || (index === 0 && descriptionFields.length >= 2)}
+                                        sx={{
+                                            marginTop: '10px',
+                                            whiteSpace: 'nowrap',
+                                            height: 'fit-content',
+                                            textTransform: 'none'
+                                        }}
+                                        >
+                                            Remove
+                                    </Button>
+                                </Box>  
+                            ))
+                        }
+                                
+                        <Button 
+                            onClick={() => {
+                                const activeElement = document.activeElement as HTMLElement | null;
+                                if (descriptionFields.length < 1000) {
+                                    descriptionAppend({ key: '', value: '' });
+                                    
+                                    descriptionInputValuesRef.current.push({ key: '', value: '' });
+                                        
+                                    setDescriptionInputValues((prev) => [ ...prev, { key: '', value: '' } ]);
+                                }
+                                setTimeout(() => {
+                                    if (activeElement) {
+                                        activeElement.focus();
+                                    }
+                                }, 0);
+                            }}
+                            disabled={descriptionFields.length === 1000}
+                            sx={{ backgroundColor: '#f0f7ff', '&:hover': { backgroundColor: '#ebf3ff' }, textTransform: 'none', marginBottom: '20px' }}
+                        >
+                            Add
+                        </Button>
+
+                        {/* form-end-entries */}
+                        
+                    </AccordionDetails>
+                </Accordion>
+
+                {/*
+                
+                    파라미터 스펙
+
+                    
+
+                    아코디언 목록
+
+                */}
+
+                <div style={{ display: 'flex', gap: 25, marginTop: 16, justifyContent: 'center' }}>
+                    <Button type="submit" variant="outlined" aria-label="save form" sx={{ textTransform: 'none', minWidth: 80 }}>Save</Button>
+                    <Button variant="outlined" color="error" onClick={handleFormDelete} sx={{ textTransform: 'none', minWidth: 80 }}>Delete</Button>
+                </div>
+            </form>
 
         </>
     );
