@@ -314,6 +314,8 @@ const AwsEc2ManagedPrefixListCreateForm = React.memo(({ formId, onDelete, defaul
                 /** Validation Checklist for Required Fields Using Falsy Value Checks */
 
                 { field: formData.max_entries, name: 'max_entries', type: 'manual', message: 'value is required.', accoSetter: setBaseAccoIsOpen },
+                { field: formData.ec2_managed_prefix_list_name, name: 'ec2_managed_prefix_list_name', type: 'manual', message: 'value is required.', accoSetter: setBaseAccoIsOpen },
+                { field: formData.address_family, name: 'address_family', type: 'manual', message: 'value is required.', accoSetter: setBaseAccoIsOpen },
 
 
 
@@ -552,8 +554,8 @@ const AwsEc2ManagedPrefixListCreateForm = React.memo(({ formId, onDelete, defaul
                             
                         <ControlledTextField
                             name='address_family'
-                            // label='required'
-                            label='optional'
+                            label='required'
+                            // label='optional'
                             control={control}
                             onKeyDown={(e) => {
                                 if (e.key === 'Enter' || e.key === 'Escape') {
@@ -584,8 +586,8 @@ const AwsEc2ManagedPrefixListCreateForm = React.memo(({ formId, onDelete, defaul
                             
                         <ControlledTextField
                             name='ec2_managed_prefix_list_name'
-                            // label='required'
-                            label='optional'
+                            label='required'
+                            // label='optional'
                             control={control}
                             onKeyDown={(e) => {
                                 if (e.key === 'Enter' || e.key === 'Escape') {
