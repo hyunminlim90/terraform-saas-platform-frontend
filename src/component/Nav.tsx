@@ -196,7 +196,7 @@ const Nav: React.FC = () => {
      * 로그아웃 API 호출 템플릿
      */
     const logoutFetchApi = () => {
-        fetch("https://java-sso.opentofu.click:1443/api/v1/auth/logout", {
+        fetch("https://java-sso.opentofu.click:443/api/v1/auth/logout", {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'

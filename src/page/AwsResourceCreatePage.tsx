@@ -54,7 +54,7 @@ const AwsResourceCreatePage: React.FC = () => {
 
     React.useEffect(() => {
         loadStsTokensFetchApi(
-            'java-sts.opentofu.click:2443',
+            'java.opentofu.click:443',
             '/api/v1/request/aws-accounts',
             authEmail
         );

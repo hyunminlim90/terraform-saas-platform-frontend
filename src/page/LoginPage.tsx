@@ -106,7 +106,7 @@ const LoginPage: React.FC = () => {
         setTab('');
         
         await loginFetchApi(
-            'java-sso.opentofu.click:1443',
+            'java-sso.opentofu.click:443',
             '/api/v1/auth/login',
             authEmail,
             authPassword

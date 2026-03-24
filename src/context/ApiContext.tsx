@@ -3,7 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
 
 import { ApiProviderProps, ApiContextType } from '../types/context/ApiContext';
-import { Token } from '../types/context/GlobalContext';
+import { Token, ApiConfig } from '../types/context/GlobalContext';
 
 import { ToastContext } from '../context/ToastContext';
 import { GlobalContext } from '../context/GlobalContext';
@@ -62,7 +62,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
         authUserIndexRef,
         tofuCmdRef,
 
-        awsCloudStsCsrfToken,
+        awsCloudCsrfToken,
 
         startTokenExpirationTimer,
 
@@ -78,8 +78,6 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
 
         setDraftVersion,
 
-        resolveResourceApiConfig,
-
         setShowSaveModal
     } = React.useContext(GlobalContext);
 
@@ -87,6 +85,70 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
 
     const handleLoginSuccess = (expiresIn: number) => {
         startTokenExpirationTimer(expiresIn);
+    };
+
+    const resolveResourceApiConfig = (resourceType: string): ApiConfig => {
+        switch (resourceType) {
+
+            /** api 호출 메타 정보 맵핑 */
+
+            case 'awsVpc':
+                return { fetchUrl: 'aws_vpc' };
+
+            case 'awsSubnet':
+                return { fetchUrl: 'aws_subnet' };
+
+            case 'awsRoute':
+                return { fetchUrl: 'aws_route' };
+
+            case 'awsNatGateway':
+                return { fetchUrl: 'aws_nat_gateway' };
+
+            case 'awsEc2TransitGateway':
+                return { fetchUrl: 'aws_ec2_transit_gateway' };
+
+            case 'awsEc2TransitGatewayVpcAttachment':
+                return { fetchUrl: 'aws_ec2_transit_gateway_vpc_attachment' };
+
+            case 'awsVpnConnection':
+                return { fetchUrl: 'aws_vpn_connection' };
+
+            case 'awsVpcEndpoint':
+                return { fetchUrl: 'aws_vpc_endpoint' };
+
+            case 'awsSecurityGroupRule':
+                return { fetchUrl: 'aws_security_group_rule' };
+
+            case 'awsGlobalacceleratorAccelerator':
+                return { fetchUrl: 'aws_globalaccelerator_accelerator' };
+
+            case 'awsGlobalacceleratorEndpointGroup':
+                return { fetchUrl: 'aws_globalaccelerator_endpoint_group' };
+
+            case 'awsRouteTable':
+                return { fetchUrl: 'aws_route_table' };
+
+            case 'awsVpcPeeringConnection':
+                return { fetchUrl: 'aws_vpc_peering_connection' };
+
+            case 'awsEip':
+                return { fetchUrl: 'aws_eip' };
+
+            case 'awsVpcIpamPool':
+                return { fetchUrl: 'aws_vpc_ipam_pool' };
+
+            case 'awsSecurityGroup':
+                return { fetchUrl: 'aws_security_group' };
+
+            case 'awsS3Bucket':
+                return { fetchUrl: 'aws_s3_bucket' };
+
+            case 'awsEc2ManagedPrefixList':
+                return { fetchUrl: 'aws_ec2_managed_prefix_list' };
+
+            default:
+                throw new Error(`Unsupported resource type: ${resourceType}`);
+        }
     };
 
     /**
@@ -134,11 +196,11 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     response1
                 ] = await Promise.all([
                     // response1
-                    fetch(`https://${config.fetchDomain}/api/v1/request/aws-resources/duplicate-draft/${config.fetchUrl}`, {
+                    fetch(`https://java.opentofu.click:443/api/v1/request/aws-resources/duplicate-draft/${config.fetchUrl}`, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
-                            'X-XSRF-TOKEN': config.csrf
+                            'X-XSRF-TOKEN': awsCloudCsrfToken
                         },
                         body: JSON.stringify({
                             'token': matchedToken,
@@ -213,11 +275,11 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     response1
                 ] = await Promise.all([
                     // response1
-                    fetch(`https://${config.fetchDomain}/api/v1/request/aws-resources/delete-draft/${config.fetchUrl}`, {
+                    fetch(`https://java.opentofu.click:443/api/v1/request/aws-resources/delete-draft/${config.fetchUrl}`, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
-                            'X-XSRF-TOKEN': config.csrf
+                            'X-XSRF-TOKEN': awsCloudCsrfToken
                         },
                         body: JSON.stringify({
                             'token': matchedToken,
@@ -290,11 +352,11 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             try {
                 const config = resolveResourceApiConfig(tab);
                 
-                const response1 = await fetch(`https://${config.fetchDomain}/api/v1/request/aws-resources/issue-unique-id/${config.fetchUrl}`, {
+                const response1 = await fetch(`https://java.opentofu.click:443/api/v1/request/aws-resources/issue-unique-id/${config.fetchUrl}`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'X-XSRF-TOKEN': config.csrf
+                        'X-XSRF-TOKEN': awsCloudCsrfToken
                     },
                     body: JSON.stringify({
                         'token': matchedToken
@@ -307,17 +369,17 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     console.log('data: ', data)
                     emitterUniqueIdRef.current = data.result;                    
                     if (emitterUniqueIdRef.current) {
-                        connectStream(config.fetchDomain, emitterUniqueIdRef.current);
+                        connectStream('java.opentofu.click:443', emitterUniqueIdRef.current);
                     }
                 } else {
                     console.log(`유니크 아이디를 발급받지 못했습니다.`);
                 }
 
-                const response2 = await fetch(`https://${config.fetchDomain}/api/v1/request/aws-resources/exec-tofu-${cmd}/${config.fetchUrl}`, {
+                const response2 = await fetch(`https://java.opentofu.click:443/api/v1/request/aws-resources/exec-tofu-${cmd}/${config.fetchUrl}`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'X-XSRF-TOKEN': config.csrf
+                        'X-XSRF-TOKEN': awsCloudCsrfToken
                     },
                     body: JSON.stringify({
                         'token': matchedToken,
@@ -387,11 +449,11 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     response1
                 ] = await Promise.all([
                     // response1
-                    fetch(`https://${config.fetchDomain}/api/v1/request/aws-resources/load-draft-version/${config.fetchUrl}`, {
+                    fetch(`https://java.opentofu.click:443/api/v1/request/aws-resources/load-draft-version/${config.fetchUrl}`, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
-                            'X-XSRF-TOKEN': config.csrf
+                            'X-XSRF-TOKEN': awsCloudCsrfToken
                         },
                         body: JSON.stringify({
                             'token': matchedToken,
@@ -487,11 +549,11 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     response1
                 ] = await Promise.all([
                     // response1
-                    fetch(`https://${config.fetchDomain}/api/v1/request/aws-resources/save-resource/${config.fetchUrl}`, {
+                    fetch(`https://java.opentofu.click:443/api/v1/request/aws-resources/save-resource/${config.fetchUrl}`, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
-                            'X-XSRF-TOKEN': config.csrf
+                            'X-XSRF-TOKEN': awsCloudCsrfToken
                         },
                         body: JSON.stringify({
                             'token': matchedToken,
@@ -567,11 +629,11 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     response1
                 ] = await Promise.all([
                     // response1
-                    fetch(`https://${config.fetchDomain}/api/v1/request/aws-resources/load-resource/${config.fetchUrl}`, {
+                    fetch(`https://java.opentofu.click:443/api/v1/request/aws-resources/load-resource/${config.fetchUrl}`, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
-                            'X-XSRF-TOKEN': config.csrf
+                            'X-XSRF-TOKEN': awsCloudCsrfToken
                         },
                         body: JSON.stringify({
                             'token': matchedToken,
@@ -652,7 +714,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
-                            'X-XSRF-TOKEN': awsCloudStsCsrfToken
+                            'X-XSRF-TOKEN': awsCloudCsrfToken
                         },
                         body: JSON.stringify({
                             "account_id": accountId
@@ -725,7 +787,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'X-XSRF-TOKEN': awsCloudStsCsrfToken
+                        'X-XSRF-TOKEN': awsCloudCsrfToken
                     },
                     body: JSON.stringify({
                         "account_id": token.account_id,
@@ -787,7 +849,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
-                            'X-XSRF-TOKEN': awsCloudStsCsrfToken
+                            'X-XSRF-TOKEN': awsCloudCsrfToken
                         },
                         body: JSON.stringify({
                             "auth_email_id": email
@@ -864,7 +926,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
-                            'X-XSRF-TOKEN': awsCloudStsCsrfToken
+                            'X-XSRF-TOKEN': awsCloudCsrfToken
                         },
                         body: JSON.stringify({
                             "auth_email_id": email,
@@ -960,79 +1022,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                         /** 로그인 시 CSRF 토큰 호출 api */
 
                         csrfTokenFetchApi(
-                            'java-sts.opentofu.click:2443',
-                            '/api/v1/auth/csrf-token'
-                        );
-                        csrfTokenFetchApi (
-                            'java-vpc.opentofu.click:1024',
-                            '/api/v1/auth/csrf-token'
-                        );
-                        csrfTokenFetchApi (
-                            'java-subnet.opentofu.click:1025',
-                            '/api/v1/auth/csrf-token'
-                        );
-                        csrfTokenFetchApi (
-                            'java-route.opentofu.click:1026',
-                            '/api/v1/auth/csrf-token'
-                        );
-                        csrfTokenFetchApi (
-                            'java-nat-gateway.opentofu.click:1027',
-                            '/api/v1/auth/csrf-token'
-                        );
-                        csrfTokenFetchApi (
-                            'java-ec2-transit-gateway.opentofu.click:1028',
-                            '/api/v1/auth/csrf-token'
-                        );
-                        csrfTokenFetchApi (
-                            'java-ec2-transit-gateway-vpc-attachment.opentofu.click:1029',
-                            '/api/v1/auth/csrf-token'
-                        );
-                        csrfTokenFetchApi (
-                            'java-vpn-connection.opentofu.click:1030',
-                            '/api/v1/auth/csrf-token'
-                        );
-                        csrfTokenFetchApi (
-                            'java-vpc-endpoint.opentofu.click:1031',
-                            '/api/v1/auth/csrf-token'
-                        );
-                        csrfTokenFetchApi (
-                            'java-security-group-rule.opentofu.click:1032',
-                            '/api/v1/auth/csrf-token'
-                        );
-                        csrfTokenFetchApi (
-                            'java-globalaccelerator-accelerator.opentofu.click:1033',
-                            '/api/v1/auth/csrf-token'
-                        );
-                        csrfTokenFetchApi (
-                            'java-globalaccelerator-endpoint-group.opentofu.click:1034',
-                            '/api/v1/auth/csrf-token'
-                        );
-                        csrfTokenFetchApi (
-                            'java-route-table.opentofu.click:3000',
-                            '/api/v1/auth/csrf-token'
-                        );
-                        csrfTokenFetchApi (
-                            'java-vpc-peering-connection.opentofu.click:2999',
-                            '/api/v1/auth/csrf-token'
-                        );
-                        csrfTokenFetchApi (
-                            'java-eip.opentofu.click:2998',
-                            '/api/v1/auth/csrf-token'
-                        );
-                        csrfTokenFetchApi (
-                            'java-vpc-ipam-pool.opentofu.click:2997',
-                            '/api/v1/auth/csrf-token'
-                        );
-                        csrfTokenFetchApi (
-                            'java-security-group.opentofu.click:2996',
-                            '/api/v1/auth/csrf-token'
-                        );
-                        csrfTokenFetchApi (
-                            'java-s3-bucket.opentofu.click:2995',
-                            '/api/v1/auth/csrf-token'
-                        );
-                        csrfTokenFetchApi (
-                            'java-ec2-managed-prefix-list.opentofu.click:2994',
+                            'java.opentofu.click:443',
                             '/api/v1/auth/csrf-token'
                         );
                         

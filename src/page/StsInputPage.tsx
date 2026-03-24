@@ -47,7 +47,7 @@ const StsInputPage: React.FC = () => {
     const handleSubmit = async () => {
         setIsLoading(true);
         await addStsTokenFetchApi(
-            'java-sts.opentofu.click:2443',
+            'java.opentofu.click:443',
             '/api/v1/register/temporary-credential',
             authEmail,
             accessKey,

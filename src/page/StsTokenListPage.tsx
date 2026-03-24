@@ -33,7 +33,7 @@ const StsTokenListPage: React.FC = () => {
 
     React.useEffect(() => {
         loadStsTokensFetchApi(
-            'java-sts.opentofu.click:2443',
+            'java.opentofu.click:443',
             '/api/v1/request/aws-accounts',
             authEmail
         );
@@ -44,13 +44,13 @@ const StsTokenListPage: React.FC = () => {
         setIsLoading(true);
 
         await autoClearFetchApi(
-            'java-sts.opentofu.click:2443',
+            'java.opentofu.click:443',
             '/api/v1/request/aws-accounts/auto-clear/parallel',
             tokens
         );
 
         await loadStsTokensFetchApi(
-            'java-sts.opentofu.click:2443',
+            'java.opentofu.click:443',
             '/api/v1/request/aws-accounts',
             authEmail
         );
@@ -65,12 +65,12 @@ const StsTokenListPage: React.FC = () => {
         const handleConfirm = async (closeToast: () => void) => {
             try {
                 await deleteTokenFetchApi(
-                    'java-sts.opentofu.click:2443',
+                    'java.opentofu.click:443',
                     '/api/v1/request/aws-account/delete',
                     accountId
                 );
                 loadStsTokensFetchApi(
-                    'java-sts.opentofu.click:2443',
+                    'java.opentofu.click:443',
                     '/api/v1/request/aws-accounts',
                     authEmail
                 );

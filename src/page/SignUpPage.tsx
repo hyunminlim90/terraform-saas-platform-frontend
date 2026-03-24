@@ -109,7 +109,7 @@ const SignUpPage: React.FC = () => {
         setIsLoading(true);
 
         await signupFetchApi(
-            'java-sso.opentofu.click:1443',
+            'java-sso.opentofu.click:443',
             '/api/v1/auth/sign-up',
             authEmail,
             authPassword
@@ -125,7 +125,7 @@ const SignUpPage: React.FC = () => {
         setTimer(180);
         try {
             await validationCodeFetchApi(
-                'java-sso.opentofu.click:1443',
+                'java-sso.opentofu.click:443',
                 '/api/v1/auth/email/send-validation-code',
                 authEmail
             );

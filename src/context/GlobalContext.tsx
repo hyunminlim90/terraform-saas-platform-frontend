@@ -3,7 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { ToastOptions } from 'react-toastify';
 
-import { GlobalProviderProps, GlobalContextType, Token, ApiConfig } from '../types/context/GlobalContext';
+import { GlobalProviderProps, GlobalContextType, Token } from '../types/context/GlobalContext';
 import { ToastType } from '../types/context/ToastContext'
 
 export const GlobalContext = React.createContext<GlobalContextType>({
@@ -28,46 +28,8 @@ export const GlobalContext = React.createContext<GlobalContextType>({
 
     /** CSRF 토큰 공유 */
 
-    awsCloudStsCsrfToken: '',
-    setAwsCloudStsCsrfToken: () => {},
-    awsCloudVpcCsrfToken: '',
-    setAwsCloudVpcCsrfToken: () => {},
-    awsCloudSubnetCsrfToken: '',
-    setAwsCloudSubnetCsrfToken: () => {},
-    awsCloudRouteCsrfToken: '',
-    setAwsCloudRouteCsrfToken: () => {},
-    awsCloudNatGatewayCsrfToken: '',
-    setAwsCloudNatGatewayCsrfToken: () => {},
-    awsCloudEc2TransitGatewayCsrfToken: '',
-    setAwsCloudEc2TransitGatewayCsrfToken: () => {},
-    awsCloudEc2TransitGatewayVpcAttachmentCsrfToken: '',
-    setAwsCloudEc2TransitGatewayVpcAttachmentCsrfToken: () => {},
-    awsCloudVpnConnectionCsrfToken: '',
-    setAwsCloudVpnConnectionCsrfToken: () => {},
-    awsCloudVpcEndpointCsrfToken: '',
-    setAwsCloudVpcEndpointCsrfToken: () => {},
-    awsCloudSecurityGroupRuleCsrfToken: '',
-    setAwsCloudSecurityGroupRuleCsrfToken: () => {},
-    awsCloudGlobalacceleratorAcceleratorCsrfToken: '',
-    setAwsCloudGlobalacceleratorAcceleratorCsrfToken: () => {},
-    awsCloudGlobalacceleratorEndpointGroupCsrfToken: '',
-    setAwsCloudGlobalacceleratorEndpointGroupCsrfToken: () => {},
-    awsCloudRouteTableCsrfToken: '',
-    setAwsCloudRouteTableCsrfToken: () => {},
-    awsCloudVpcPeeringConnectionCsrfToken: '',
-    setAwsCloudVpcPeeringConnectionCsrfToken: () => {},
-    awsCloudEipCsrfToken: '',
-    setAwsCloudEipCsrfToken: () => {},
-    awsCloudVpcIpamPoolCsrfToken: '',
-    setAwsCloudVpcIpamPoolCsrfToken: () => {},
-    awsCloudSecurityGroupCsrfToken: '',
-    setAwsCloudSecurityGroupCsrfToken: () => {},
-    awsCloudS3BucketCsrfToken: '',
-    setAwsCloudS3BucketCsrfToken: () => {},
-    awsCloudEc2ManagedPrefixListCsrfToken: '',
-    setAwsCloudEc2ManagedPrefixListCsrfToken: () => {},
-
-    
+    awsCloudCsrfToken: '',
+    setAwsCloudCsrfToken: () => {},
 
     startTokenExpirationTimer: (expiresIn: number) => {},
 
@@ -102,8 +64,6 @@ export const GlobalContext = React.createContext<GlobalContextType>({
 
     tab: '',
     setTab: () => {},
-
-    resolveResourceApiConfig: () => { throw new Error("Context not initialized"); },
 
     regions: [],
 
@@ -151,28 +111,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
 
     /** CSRF 토큰 저장 */
 
-    const [awsCloudStsCsrfToken, setAwsCloudStsCsrfToken] = React.useState<string>('');
-    const [awsCloudVpcCsrfToken, setAwsCloudVpcCsrfToken] = React.useState<string>('');
-    const [awsCloudSubnetCsrfToken, setAwsCloudSubnetCsrfToken] = React.useState<string>('');
-    const [awsCloudRouteCsrfToken, setAwsCloudRouteCsrfToken] = React.useState<string>('');
-    const [awsCloudNatGatewayCsrfToken, setAwsCloudNatGatewayCsrfToken] = React.useState<string>('');
-    const [awsCloudEc2TransitGatewayCsrfToken, setAwsCloudEc2TransitGatewayCsrfToken] = React.useState<string>('');
-    const [awsCloudEc2TransitGatewayVpcAttachmentCsrfToken, setAwsCloudEc2TransitGatewayVpcAttachmentCsrfToken] = React.useState<string>('');
-    const [awsCloudVpnConnectionCsrfToken, setAwsCloudVpnConnectionCsrfToken] = React.useState<string>('');
-    const [awsCloudVpcEndpointCsrfToken, setAwsCloudVpcEndpointCsrfToken] = React.useState<string>('');
-    const [awsCloudSecurityGroupRuleCsrfToken, setAwsCloudSecurityGroupRuleCsrfToken] = React.useState<string>('');
-    const [awsCloudGlobalacceleratorAcceleratorCsrfToken, setAwsCloudGlobalacceleratorAcceleratorCsrfToken] = React.useState<string>('');
-    const [awsCloudGlobalacceleratorEndpointGroupCsrfToken, setAwsCloudGlobalacceleratorEndpointGroupCsrfToken] = React.useState<string>('');
-    const [awsCloudRouteTableCsrfToken, setAwsCloudRouteTableCsrfToken] = React.useState<string>('');
-    const [awsCloudVpcPeeringConnectionCsrfToken, setAwsCloudVpcPeeringConnectionCsrfToken] = React.useState<string>('');
-    const [awsCloudEipCsrfToken, setAwsCloudEipCsrfToken] = React.useState<string>('');
-    const [awsCloudVpcIpamPoolCsrfToken, setAwsCloudVpcIpamPoolCsrfToken] = React.useState<string>('');
-    const [awsCloudSecurityGroupCsrfToken, setAwsCloudSecurityGroupCsrfToken] = React.useState<string>('');
-    const [awsCloudS3BucketCsrfToken, setAwsCloudS3BucketCsrfToken] = React.useState<string>('');
-    const [awsCloudEc2ManagedPrefixListCsrfToken, setAwsCloudEc2ManagedPrefixListCsrfToken] = React.useState<string>('');
-
-
-
+    const [awsCloudCsrfToken, setAwsCloudCsrfToken]       = React.useState<string>('');
     const [resource, setResource]                         = React.useState<Record<string, any> | null>(null);
     const [refreshResource, setRefreshResource]           = React.useState<Record<string, any> | null>(null);
     const [resourcesToDelete, setResourcesToDelete]       = React.useState<Record<string, any>[] | null>(null);
@@ -204,79 +143,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             /** 페이지 변경 시 CSRF 토큰 api 호출 */
 
             csrfTokenFetchApi (
-                'java-sts.opentofu.click:2443',
-                '/api/v1/auth/csrf-token'
-            );
-            csrfTokenFetchApi (
-                'java-vpc.opentofu.click:1024',
-                '/api/v1/auth/csrf-token'
-            );
-            csrfTokenFetchApi (
-                'java-subnet.opentofu.click:1025',
-                '/api/v1/auth/csrf-token'
-            );
-            csrfTokenFetchApi (
-                'java-route.opentofu.click:1026',
-                '/api/v1/auth/csrf-token'
-            );
-            csrfTokenFetchApi (
-                'java-nat-gateway.opentofu.click:1027',
-                '/api/v1/auth/csrf-token'
-            );
-            csrfTokenFetchApi (
-                'java-ec2-transit-gateway.opentofu.click:1028',
-                '/api/v1/auth/csrf-token'
-            );
-            csrfTokenFetchApi (
-                'java-ec2-transit-gateway-vpc-attachment.opentofu.click:1029',
-                '/api/v1/auth/csrf-token'
-            );
-            csrfTokenFetchApi (
-                'java-vpn-connection.opentofu.click:1030',
-                '/api/v1/auth/csrf-token'
-            );
-            csrfTokenFetchApi (
-                'java-vpc-endpoint.opentofu.click:1031',
-                '/api/v1/auth/csrf-token'
-            );
-            csrfTokenFetchApi (
-                'java-security-group-rule.opentofu.click:1032',
-                '/api/v1/auth/csrf-token'
-            );
-            csrfTokenFetchApi (
-                'java-globalaccelerator-accelerator.opentofu.click:1033',
-                '/api/v1/auth/csrf-token'
-            );
-            csrfTokenFetchApi (
-                'java-globalaccelerator-endpoint-group.opentofu.click:1034',
-                '/api/v1/auth/csrf-token'
-            );
-            csrfTokenFetchApi (
-                'java-route-table.opentofu.click:3000',
-                '/api/v1/auth/csrf-token'
-            );
-            csrfTokenFetchApi (
-                'java-vpc-peering-connection.opentofu.click:2999',
-                '/api/v1/auth/csrf-token'
-            );
-            csrfTokenFetchApi (
-                'java-eip.opentofu.click:2998',
-                '/api/v1/auth/csrf-token'
-            );
-            csrfTokenFetchApi (
-                'java-vpc-ipam-pool.opentofu.click:2997',
-                '/api/v1/auth/csrf-token'
-            );
-            csrfTokenFetchApi (
-                'java-security-group.opentofu.click:2996',
-                '/api/v1/auth/csrf-token'
-            );
-            csrfTokenFetchApi (
-                'java-s3-bucket.opentofu.click:2995',
-                '/api/v1/auth/csrf-token'
-            );
-            csrfTokenFetchApi (
-                'java-ec2-managed-prefix-list.opentofu.click:2994',
+                'java.opentofu.click:443',
                 '/api/v1/auth/csrf-token'
             );
         } 
@@ -287,79 +154,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
         /** 컴포넌트 마운트 시 CSRF 토큰 api 호출 */
 
         csrfTokenFetchApi (
-            'java-sts.opentofu.click:2443',
-            '/api/v1/auth/csrf-token'
-        );
-        csrfTokenFetchApi (
-            'java-vpc.opentofu.click:1024',
-            '/api/v1/auth/csrf-token'
-        );
-        csrfTokenFetchApi (
-            'java-subnet.opentofu.click:1025',
-            '/api/v1/auth/csrf-token'
-        );
-        csrfTokenFetchApi (
-            'java-route.opentofu.click:1026',
-            '/api/v1/auth/csrf-token'
-        );
-        csrfTokenFetchApi (
-            'java-nat-gateway.opentofu.click:1027',
-            '/api/v1/auth/csrf-token'
-        );
-        csrfTokenFetchApi (
-            'java-ec2-transit-gateway.opentofu.click:1028',
-            '/api/v1/auth/csrf-token'
-        );
-        csrfTokenFetchApi (
-            'java-ec2-transit-gateway-vpc-attachment.opentofu.click:1029',
-            '/api/v1/auth/csrf-token'
-        );
-        csrfTokenFetchApi (
-            'java-vpn-connection.opentofu.click:1030',
-            '/api/v1/auth/csrf-token'
-        );
-        csrfTokenFetchApi (
-            'java-vpc-endpoint.opentofu.click:1031',
-            '/api/v1/auth/csrf-token'
-        );
-        csrfTokenFetchApi (
-            'java-security-group-rule.opentofu.click:1032',
-            '/api/v1/auth/csrf-token'
-        );
-        csrfTokenFetchApi (
-            'java-globalaccelerator-accelerator.opentofu.click:1033',
-            '/api/v1/auth/csrf-token'
-        );
-        csrfTokenFetchApi (
-            'java-globalaccelerator-endpoint-group.opentofu.click:1034',
-            '/api/v1/auth/csrf-token'
-        );
-        csrfTokenFetchApi (
-            'java-route-table.opentofu.click:3000',
-            '/api/v1/auth/csrf-token'
-        );
-        csrfTokenFetchApi (
-            'java-vpc-peering-connection.opentofu.click:2999',
-            '/api/v1/auth/csrf-token'
-        );
-        csrfTokenFetchApi (
-            'java-eip.opentofu.click:2998',
-            '/api/v1/auth/csrf-token'
-        );
-        csrfTokenFetchApi (
-            'java-vpc-ipam-pool.opentofu.click:2997',
-            '/api/v1/auth/csrf-token'
-        );
-        csrfTokenFetchApi (
-            'java-security-group.opentofu.click:2996',
-            '/api/v1/auth/csrf-token'
-        );
-        csrfTokenFetchApi (
-            'java-s3-bucket.opentofu.click:2995',
-            '/api/v1/auth/csrf-token'
-        );
-        csrfTokenFetchApi (
-            'java-ec2-managed-prefix-list.opentofu.click:2994',
+            'java.opentofu.click:443',
             '/api/v1/auth/csrf-token'
         );
 
@@ -371,25 +166,8 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
 
             /** 로그아웃 시 CSRF 토큰 초기화 */
 
-            setAwsCloudStsCsrfToken('');
-            setAwsCloudVpcCsrfToken('');
-            setAwsCloudSubnetCsrfToken('');
-            setAwsCloudRouteCsrfToken('');
-            setAwsCloudNatGatewayCsrfToken('');
-            setAwsCloudEc2TransitGatewayCsrfToken('');
-            setAwsCloudEc2TransitGatewayVpcAttachmentCsrfToken('');
-            setAwsCloudVpnConnectionCsrfToken('');
-            setAwsCloudVpcEndpointCsrfToken('');
-            setAwsCloudSecurityGroupRuleCsrfToken('');
-            setAwsCloudGlobalacceleratorAcceleratorCsrfToken('');
-            setAwsCloudGlobalacceleratorEndpointGroupCsrfToken('');
-            setAwsCloudRouteTableCsrfToken('');
-            setAwsCloudVpcPeeringConnectionCsrfToken('');
-            setAwsCloudEipCsrfToken('');
-            setAwsCloudVpcIpamPoolCsrfToken('');
-            setAwsCloudSecurityGroupCsrfToken('');
-            setAwsCloudS3BucketCsrfToken('');
-            setAwsCloudEc2ManagedPrefixListCsrfToken('');
+            setAwsCloudCsrfToken('');
+            
         }
     }, [isLoggedInRef]); 
 
@@ -435,126 +213,6 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
         );
 
         setTimerId(newTimerId);
-    };
-
-    const resolveResourceApiConfig = (resourceType: string): ApiConfig => {
-        switch (resourceType) {
-
-            /** api 호출 메타 정보 맵핑 */
-
-            case 'awsVpc':
-                return {
-                    fetchDomain: 'java-vpc.opentofu.click:1024',
-                    fetchUrl: 'aws_vpc',
-                    csrf: awsCloudVpcCsrfToken
-                };
-            case 'awsSubnet':
-                return {
-                    fetchDomain: 'java-subnet.opentofu.click:1025',
-                    fetchUrl: 'aws_subnet',
-                    csrf: awsCloudSubnetCsrfToken
-                };
-            case 'awsRoute':
-                return {
-                    fetchDomain: 'java-route.opentofu.click:1026',
-                    fetchUrl: 'aws_route',
-                    csrf: awsCloudRouteCsrfToken
-                };
-            case 'awsNatGateway':
-                return {
-                    fetchDomain: 'java-nat-gateway.opentofu.click:1027',
-                    fetchUrl: 'aws_nat_gateway',
-                    csrf: awsCloudNatGatewayCsrfToken
-                };
-            case 'awsEc2TransitGateway':
-                return {
-                    fetchDomain: 'java-ec2-transit-gateway.opentofu.click:1028',
-                    fetchUrl: 'aws_ec2_transit_gateway',
-                    csrf: awsCloudEc2TransitGatewayCsrfToken
-                };
-            case 'awsEc2TransitGatewayVpcAttachment':
-                return {
-                    fetchDomain: 'java-ec2-transit-gateway-vpc-attachment.opentofu.click:1029',
-                    fetchUrl: 'aws_ec2_transit_gateway_vpc_attachment',
-                    csrf: awsCloudEc2TransitGatewayVpcAttachmentCsrfToken
-                };
-            case 'awsVpnConnection':
-                return {
-                    fetchDomain: 'java-vpn-connection.opentofu.click:1030',
-                    fetchUrl: 'aws_vpn_connection',
-                    csrf: awsCloudVpnConnectionCsrfToken
-                };
-            case 'awsVpcEndpoint':
-                return {
-                    fetchDomain: 'java-vpc-endpoint.opentofu.click:1031',
-                    fetchUrl: 'aws_vpc_endpoint',
-                    csrf: awsCloudVpcEndpointCsrfToken
-                };
-            case 'awsSecurityGroupRule':
-                return {
-                    fetchDomain: 'java-security-group-rule.opentofu.click:1032',
-                    fetchUrl: 'aws_security_group_rule',
-                    csrf: awsCloudSecurityGroupRuleCsrfToken
-                };
-            case 'awsGlobalacceleratorAccelerator':
-                return {
-                    fetchDomain: 'java-globalaccelerator-accelerator.opentofu.click:1033',
-                    fetchUrl: 'aws_globalaccelerator_accelerator',
-                    csrf: awsCloudGlobalacceleratorAcceleratorCsrfToken
-                };
-            case 'awsGlobalacceleratorEndpointGroup':
-                return {
-                    fetchDomain: 'java-globalaccelerator-endpoint-group.opentofu.click:1034',
-                    fetchUrl: 'aws_globalaccelerator_endpoint_group',
-                    csrf: awsCloudGlobalacceleratorEndpointGroupCsrfToken
-                };
-            case 'awsRouteTable':
-                return {
-                    fetchDomain: 'java-route-table.opentofu.click:3000',
-                    fetchUrl: 'aws_route_table',
-                    csrf: awsCloudRouteTableCsrfToken
-                };
-            case 'awsVpcPeeringConnection':
-                return {
-                    fetchDomain: 'java-vpc-peering-connection.opentofu.click:2999',
-                    fetchUrl: 'aws_vpc_peering_connection',
-                    csrf: awsCloudVpcPeeringConnectionCsrfToken
-                };
-            case 'awsEip':
-                return {
-                    fetchDomain: 'java-eip.opentofu.click:2998',
-                    fetchUrl: 'aws_eip',
-                    csrf: awsCloudEipCsrfToken
-                };
-            case 'awsVpcIpamPool':
-                return {
-                    fetchDomain: 'java-vpc-ipam-pool.opentofu.click:2997',
-                    fetchUrl: 'aws_vpc_ipam_pool',
-                    csrf: awsCloudVpcIpamPoolCsrfToken
-                };
-            case 'awsSecurityGroup':
-                return {
-                    fetchDomain: 'java-security-group.opentofu.click:2996',
-                    fetchUrl: 'aws_security_group',
-                    csrf: awsCloudSecurityGroupCsrfToken
-                };
-            case 'awsS3Bucket':
-                return {
-                    fetchDomain: 'java-s3-bucket.opentofu.click:2995',
-                    fetchUrl: 'aws_s3_bucket',
-                    csrf: awsCloudS3BucketCsrfToken
-                };
-            case 'awsEc2ManagedPrefixList':
-                return {
-                    fetchDomain: 'java-ec2-managed-prefix-list.opentofu.click:2994',
-                    fetchUrl: 'aws_ec2_managed_prefix_list',
-                    csrf: awsCloudEc2ManagedPrefixListCsrfToken
-                };
-
-
-            default:
-                throw new Error(`Unsupported resource type: ${resourceType}`);
-        }
     };
 
     const toBoolean = (value: string): boolean => {
@@ -610,7 +268,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
 
         authCheckedRef.current = false;
 
-        fetch("https://java-sso.opentofu.click:1443/api/v1/auth/login-check", {
+        fetch("https://java-sso.opentofu.click:443/api/v1/auth/login-check", {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -708,65 +366,9 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
 
                         /** api 호출 응답 헤더에서 가져온 CSRF 토큰 저장 */
 
-                        case 'java-sts.opentofu.click:2443':
-                            setAwsCloudStsCsrfToken(csrfToken);
+                        case 'java.opentofu.click:443':
+                            setAwsCloudCsrfToken(csrfToken);
                             return;
-                        case 'java-vpc.opentofu.click:1024':
-                            setAwsCloudVpcCsrfToken(csrfToken);
-                            return;
-                        case 'java-subnet.opentofu.click:1025':
-                            setAwsCloudSubnetCsrfToken(csrfToken);
-                            return;
-                        case 'java-route.opentofu.click:1026':
-                            setAwsCloudRouteCsrfToken(csrfToken);
-                            return;
-                        case 'java-nat-gateway.opentofu.click:1027':
-                            setAwsCloudNatGatewayCsrfToken(csrfToken);
-                            return;
-                        case 'java-ec2-transit-gateway.opentofu.click:1028':
-                            setAwsCloudEc2TransitGatewayCsrfToken(csrfToken);
-                            return;
-                        case 'java-ec2-transit-gateway-vpc-attachment.opentofu.click:1029':
-                            setAwsCloudEc2TransitGatewayVpcAttachmentCsrfToken(csrfToken);
-                            return;
-                        case 'java-vpn-connection.opentofu.click:1030':
-                            setAwsCloudVpnConnectionCsrfToken(csrfToken);
-                            return;
-                        case 'java-vpc-endpoint.opentofu.click:1031':
-                            setAwsCloudVpcEndpointCsrfToken(csrfToken);
-                            return;
-                        case 'java-security-group-rule.opentofu.click:1032':
-                            setAwsCloudSecurityGroupRuleCsrfToken(csrfToken);
-                            return;
-                        case 'java-globalaccelerator-accelerator.opentofu.click:1033':
-                            setAwsCloudGlobalacceleratorAcceleratorCsrfToken(csrfToken);
-                            return;
-                        case 'java-globalaccelerator-endpoint-group.opentofu.click:1034':
-                            setAwsCloudGlobalacceleratorEndpointGroupCsrfToken(csrfToken);
-                            return;
-                        case 'java-route-table.opentofu.click:3000':
-                            setAwsCloudRouteTableCsrfToken(csrfToken);
-                            return;
-                        case 'java-vpc-peering-connection.opentofu.click:2999':
-                            setAwsCloudVpcPeeringConnectionCsrfToken(csrfToken);
-                            return;
-                        case 'java-eip.opentofu.click:2998':
-                            setAwsCloudEipCsrfToken(csrfToken);
-                            return;
-                        case 'java-vpc-ipam-pool.opentofu.click:2997':
-                            setAwsCloudVpcIpamPoolCsrfToken(csrfToken);
-                            return;
-                        case 'java-security-group.opentofu.click:2996':
-                            setAwsCloudSecurityGroupCsrfToken(csrfToken);
-                            return;
-                        case 'java-s3-bucket.opentofu.click:2995':
-                            setAwsCloudS3BucketCsrfToken(csrfToken);
-                            return;
-                        case 'java-ec2-managed-prefix-list.opentofu.click:2994':
-                            setAwsCloudEc2ManagedPrefixListCsrfToken(csrfToken);
-                            return;
-                            
-
                             
                         default:
                             return;
@@ -808,46 +410,8 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
 
             /** Context Value */
 
-            awsCloudStsCsrfToken,
-            setAwsCloudStsCsrfToken,
-            awsCloudVpcCsrfToken,
-            setAwsCloudVpcCsrfToken,
-            awsCloudSubnetCsrfToken,
-            setAwsCloudSubnetCsrfToken,
-            awsCloudRouteCsrfToken,
-            setAwsCloudRouteCsrfToken,
-            awsCloudNatGatewayCsrfToken,
-            setAwsCloudNatGatewayCsrfToken,
-            awsCloudEc2TransitGatewayCsrfToken,
-            setAwsCloudEc2TransitGatewayCsrfToken,
-            awsCloudEc2TransitGatewayVpcAttachmentCsrfToken,
-            setAwsCloudEc2TransitGatewayVpcAttachmentCsrfToken,
-            awsCloudVpnConnectionCsrfToken,
-            setAwsCloudVpnConnectionCsrfToken,
-            awsCloudVpcEndpointCsrfToken,
-            setAwsCloudVpcEndpointCsrfToken,
-            awsCloudSecurityGroupRuleCsrfToken,
-            setAwsCloudSecurityGroupRuleCsrfToken,
-            awsCloudGlobalacceleratorAcceleratorCsrfToken,
-            setAwsCloudGlobalacceleratorAcceleratorCsrfToken,
-            awsCloudGlobalacceleratorEndpointGroupCsrfToken,
-            setAwsCloudGlobalacceleratorEndpointGroupCsrfToken,
-            awsCloudRouteTableCsrfToken,
-            setAwsCloudRouteTableCsrfToken,
-            awsCloudVpcPeeringConnectionCsrfToken,
-            setAwsCloudVpcPeeringConnectionCsrfToken,
-            awsCloudEipCsrfToken,
-            setAwsCloudEipCsrfToken,
-            awsCloudVpcIpamPoolCsrfToken,
-            setAwsCloudVpcIpamPoolCsrfToken,
-            awsCloudSecurityGroupCsrfToken,
-            setAwsCloudSecurityGroupCsrfToken,
-            awsCloudS3BucketCsrfToken,
-            setAwsCloudS3BucketCsrfToken,
-            awsCloudEc2ManagedPrefixListCsrfToken,
-            setAwsCloudEc2ManagedPrefixListCsrfToken,
-
-            
+            awsCloudCsrfToken,
+            setAwsCloudCsrfToken,
 
             startTokenExpirationTimer,
 
@@ -882,8 +446,6 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
 
             tab,
             setTab,
-
-            resolveResourceApiConfig,
 
             regions,
 

@@ -100,76 +100,25 @@ export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSlide
 
             ...(
 
-                tab === 'awsVpc' ? {
-                    vpc_id: createOnlyValue,
-                }
-                :
-                tab === 'awsSubnet' ? {
-                    subnet_id: createOnlyValue,
-                }
-                :
-                tab === 'awsRoute' ? {
-                    route_id: createOnlyValue,
-                }
-                :
-                tab === 'awsNatGateway' ? {
-                    nat_gateway_id: createOnlyValue,
-                }
-                :
-                tab === 'awsEc2TransitGateway' ? {
-                    ec2_transit_gateway_id: createOnlyValue,
-                }
-                :
-                tab === 'awsEc2TransitGatewayVpcAttachment' ? {
-                    ec2_transit_gateway_vpc_attachment_id: createOnlyValue,
-                }
-                :
-                tab === 'awsVpnConnection' ? {
-                    vpn_connection_id: createOnlyValue,
-                }
-                :
-                tab === 'awsVpcEndpoint' ? {
-                    vpc_endpoint_id: createOnlyValue,
-                }
-                :
-                tab === 'awsSecurityGroupRule' ? {
-                    security_group_rule_id: createOnlyValue,
-                }
-                :
-                tab === 'awsGlobalacceleratorAccelerator' ? {
-                    globalaccelerator_accelerator_id: createOnlyValue,
-                }
-                :
-                tab === 'awsGlobalacceleratorEndpointGroup' ? {
-                    globalaccelerator_endpoint_group_id: createOnlyValue,
-                }
-                :
-                tab === 'awsRouteTable' ? {
-                    route_table_id: createOnlyValue,
-                }
-                :
-                tab === 'awsVpcPeeringConnection' ? {
-                    vpc_peering_connection_id: createOnlyValue,
-                }
-                :
-                tab === 'awsEip' ? {
-                    eip_id: createOnlyValue,
-                }
-                :
-                tab === 'awsVpcIpamPool' ? {
-                    vpc_ipam_pool_id: createOnlyValue,
-                }
-                :
-                tab === 'awsSecurityGroup' ? {
-                    security_group_id: createOnlyValue,
-                }
-                :
-                tab === 'awsS3Bucket' ? {
-                    s3_bucket_id: createOnlyValue,
-                }
-                :
+                tab === 'awsVpc' ? { vpc_id: createOnlyValue } :
+                tab === 'awsSubnet' ? { subnet_id: createOnlyValue } :
+                tab === 'awsRoute' ? { route_id: createOnlyValue } :
+                tab === 'awsNatGateway' ? { nat_gateway_id: createOnlyValue } :
+                tab === 'awsEc2TransitGateway' ? { ec2_transit_gateway_id: createOnlyValue } :
+                tab === 'awsEc2TransitGatewayVpcAttachment' ? { ec2_transit_gateway_vpc_attachment_id: createOnlyValue } :
+                tab === 'awsVpnConnection' ? { vpn_connection_id: createOnlyValue } :
+                tab === 'awsVpcEndpoint' ? { vpc_endpoint_id: createOnlyValue } :
+                tab === 'awsSecurityGroupRule' ? { security_group_rule_id: createOnlyValue } :
+                tab === 'awsGlobalacceleratorAccelerator' ? { globalaccelerator_accelerator_id: createOnlyValue } :
+                tab === 'awsGlobalacceleratorEndpointGroup' ? { globalaccelerator_endpoint_group_id: createOnlyValue } :
+                tab === 'awsRouteTable' ? { route_table_id: createOnlyValue } :
+                tab === 'awsVpcPeeringConnection' ? { vpc_peering_connection_id: createOnlyValue } :
+                tab === 'awsEip' ? { eip_id: createOnlyValue } :
+                tab === 'awsVpcIpamPool' ? { vpc_ipam_pool_id: createOnlyValue } :
+                tab === 'awsSecurityGroup' ? { security_group_id: createOnlyValue } :
+                tab === 'awsS3Bucket' ? { s3_bucket_id: createOnlyValue } :
                 tab === 'awsEc2ManagedPrefixList' && {
-                    ec2_managed_prefix_list_id: createOnlyValue,
+                    ec2_managed_prefix_list_id: createOnlyValue 
                 }
             )
         };

@@ -36,64 +36,8 @@ export type GlobalContextType = {
 
     /** CSRF 토큰 공유 타입 */
 
-    awsCloudStsCsrfToken: string;
-    setAwsCloudStsCsrfToken: React.Dispatch<React.SetStateAction<string>>;
-
-    awsCloudVpcCsrfToken: string;
-    setAwsCloudVpcCsrfToken: React.Dispatch<React.SetStateAction<string>>;
-
-    awsCloudSubnetCsrfToken: string;
-    setAwsCloudSubnetCsrfToken: React.Dispatch<React.SetStateAction<string>>;
-
-    awsCloudRouteCsrfToken: string;
-    setAwsCloudRouteCsrfToken: React.Dispatch<React.SetStateAction<string>>;
-
-    awsCloudNatGatewayCsrfToken: string;
-    setAwsCloudNatGatewayCsrfToken: React.Dispatch<React.SetStateAction<string>>;
-
-    awsCloudEc2TransitGatewayCsrfToken: string;
-    setAwsCloudEc2TransitGatewayCsrfToken: React.Dispatch<React.SetStateAction<string>>;
-
-    awsCloudEc2TransitGatewayVpcAttachmentCsrfToken: string;
-    setAwsCloudEc2TransitGatewayVpcAttachmentCsrfToken: React.Dispatch<React.SetStateAction<string>>;
-
-    awsCloudVpnConnectionCsrfToken: string;
-    setAwsCloudVpnConnectionCsrfToken: React.Dispatch<React.SetStateAction<string>>;
-
-    awsCloudVpcEndpointCsrfToken: string;
-    setAwsCloudVpcEndpointCsrfToken: React.Dispatch<React.SetStateAction<string>>;
-
-    awsCloudSecurityGroupRuleCsrfToken: string;
-    setAwsCloudSecurityGroupRuleCsrfToken: React.Dispatch<React.SetStateAction<string>>;
-
-    awsCloudGlobalacceleratorAcceleratorCsrfToken: string;
-    setAwsCloudGlobalacceleratorAcceleratorCsrfToken: React.Dispatch<React.SetStateAction<string>>;
-
-    awsCloudGlobalacceleratorEndpointGroupCsrfToken: string;
-    setAwsCloudGlobalacceleratorEndpointGroupCsrfToken: React.Dispatch<React.SetStateAction<string>>;
-
-    awsCloudRouteTableCsrfToken: string;
-    setAwsCloudRouteTableCsrfToken: React.Dispatch<React.SetStateAction<string>>;
-
-    awsCloudVpcPeeringConnectionCsrfToken: string;
-    setAwsCloudVpcPeeringConnectionCsrfToken: React.Dispatch<React.SetStateAction<string>>;
-
-    awsCloudEipCsrfToken: string;
-    setAwsCloudEipCsrfToken: React.Dispatch<React.SetStateAction<string>>;
-
-    awsCloudVpcIpamPoolCsrfToken: string;
-    setAwsCloudVpcIpamPoolCsrfToken: React.Dispatch<React.SetStateAction<string>>;
-
-    awsCloudSecurityGroupCsrfToken: string;
-    setAwsCloudSecurityGroupCsrfToken: React.Dispatch<React.SetStateAction<string>>;
-
-    awsCloudS3BucketCsrfToken: string;
-    setAwsCloudS3BucketCsrfToken: React.Dispatch<React.SetStateAction<string>>;
-
-    awsCloudEc2ManagedPrefixListCsrfToken: string;
-    setAwsCloudEc2ManagedPrefixListCsrfToken: React.Dispatch<React.SetStateAction<string>>;
-
-    
+    awsCloudCsrfToken: string;
+    setAwsCloudCsrfToken: React.Dispatch<React.SetStateAction<string>>;
 
     startTokenExpirationTimer: (expiresIn: number) => void;
 
@@ -129,8 +73,6 @@ export type GlobalContextType = {
     tab: string;
     setTab: React.Dispatch<React.SetStateAction<string | ''>>;
 
-    resolveResourceApiConfig: (resourceType: string) => ApiConfig;
-
     regions: string[];
 
     showSaveModal: boolean;
@@ -152,7 +94,5 @@ export interface Token {
 }
 
 export type ApiConfig = {
-    fetchDomain: string;
     fetchUrl: string;
-    csrf: string;
 };
