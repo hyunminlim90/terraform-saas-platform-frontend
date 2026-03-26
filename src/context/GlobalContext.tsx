@@ -138,14 +138,14 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             location.pathname !== '/signup'
         ) {
             
-            loginStatusFetchApi();
+            // loginStatusFetchApi();
 
             /** 페이지 변경 시 CSRF 토큰 api 호출 */
 
-            csrfTokenFetchApi (
-                'java.opentofu.click:443',
-                '/api/v1/auth/csrf-token'
-            );
+            // csrfTokenFetchApi (
+            //     'java.opentofu.click:443',
+            //     '/api/v1/auth/csrf-token'
+            // );
         } 
     }, [location]);
 
@@ -361,7 +361,7 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
             if (response.ok) {
                 const csrfToken = response.headers.get('X-CSRF-TOKEN');
                 if (csrfToken) {
-                    console.log(`The CSRF token has been successfully retrieved. (from ${fetchDomain}${fetchUrl})`);
+                    // console.log(`The CSRF token has been successfully retrieved. (from ${fetchDomain}${fetchUrl})`);
                     switch (fetchDomain) {
 
                         /** api 호출 응답 헤더에서 가져온 CSRF 토큰 저장 */
@@ -374,10 +374,10 @@ export const GlobalProvider = ({ children }: GlobalProviderProps) => {
                             return;
                     };
                 } else {
-                    console.log(`CSRF token cannot be found in the response header. (from ${fetchDomain}${fetchUrl})`);
+                    // console.log(`CSRF token cannot be found in the response header. (from ${fetchDomain}${fetchUrl})`);
                 }
             } else {
-                console.log(`Failed to retrieve the CSRF token. (from ${fetchDomain}${fetchUrl})`);
+                // console.log(`Failed to retrieve the CSRF token. (from ${fetchDomain}${fetchUrl})`);
             }
         })
         .catch((error) => {

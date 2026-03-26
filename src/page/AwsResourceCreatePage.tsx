@@ -85,11 +85,11 @@ const AwsResourceCreatePage: React.FC = () => {
         if (!createFormDataMap) { return; }
         
         const valuesArray = Object.values(createFormDataMap);
-        console.log(valuesArray);
+        // console.log(valuesArray);
     }, [createFormDataMap]);
 
     React.useEffect(() => {
-        console.log(resource);
+        // console.log(resource);
     }, [resource]);
 
     // console.log("AwsResourceCreatePage 렌더링됨");

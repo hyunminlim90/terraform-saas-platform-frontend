@@ -71,6 +71,8 @@ export const AwsHandleProvider = ({ children }: AwsHandleProviderProps) => {
             navigate('/aws/resource/delete');
         } else if (page === 'create') {
             navigate('/aws/resource/create');
+        } else if (page === 'token-list') {
+            navigate('/sts/token-list');
         }
     };
 

@@ -213,7 +213,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 ]);
                 if (response1.ok) {
                     const data = await response1.json()
-                    console.log('data: ', data)
+                    // console.log('data: ', data)
                     if (data.result === 'Operation succeeded') {
                         toast.success(`The records duplication has been successfully executed.`, toastOptions.message);
                         setShowSaveModal(false);
@@ -222,7 +222,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     }
                 } else {
                     const data = await response1.json()
-                    console.log(data);
+                    // console.log(data);
                 }
             } catch (error) {
                 // console.log(`에러 발생: ${error || '알 수 없는 오류'}. 다시 시도해 주세요.`);
@@ -292,11 +292,11 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 ]);
                 if (response1.ok) {
                     const data = response1.json()
-                    console.log('data: ', data)
+                    // console.log('data: ', data)
                     toast.success(`[${tab}]   ›   ${resourceSaveName} version deleted successfully.`, toastOptions.message);
                 } else {
                     const data = response1.json()
-                    console.log(data);
+                    // console.log(data);
                     toast.error(`[${tab}]   ›   ${resourceSaveName} version deletion failed. Please try again.`, toastOptions.message);
                 }
             } catch (error) {
@@ -366,13 +366,13 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
 
                 if (response1.ok) {
                     const data = await response1.json();
-                    console.log('data: ', data)
+                    // console.log('data: ', data)
                     emitterUniqueIdRef.current = data.result;                    
                     if (emitterUniqueIdRef.current) {
                         connectStream('java.opentofu.click:443', emitterUniqueIdRef.current);
                     }
                 } else {
-                    console.log(`유니크 아이디를 발급받지 못했습니다.`);
+                    // console.log(`유니크 아이디를 발급받지 못했습니다.`);
                 }
 
                 const response2 = await fetch(`https://java.opentofu.click:443/api/v1/request/aws-resources/exec-tofu-${cmd}/${config.fetchUrl}`, {
@@ -392,12 +392,38 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     credentials: 'include'
                 })
 
+                if (response2.status === 429) {
+                    try {
+                        const data = await response2.clone().json();
+                        console.error('429 body:', data);
+                
+                        if (data.result === 'exec_tofu_apply_semaphore_queue_is_full') {
+                            toast.info('Apply 요청이 많습니다. 잠시 후 다시 시도해주세요.', toastOptions.message);
+                        } else if (data.result === 'exec_tofu_plan_semaphore_queue_is_full') {
+                            toast.info('Plan 요청이 많습니다. 잠시 후 다시 시도해주세요.', toastOptions.message);
+                        } else if (data.result === 'exec_tofu_destroy_semaphore_queue_is_full') {
+                            toast.info('Destroy 요청이 많습니다. 잠시 후 다시 시도해주세요.', toastOptions.message);
+                        } else if (data.result === 'exec_tofu_plan_destroy_semaphore_queue_is_full') {
+                            toast.info('Plan Destroy 요청이 많습니다. 잠시 후 다시 시도해주세요.', toastOptions.message);
+                        } else {
+                            toast.error('The server is currently handling a high volume of requests. Please try again shortly.', toastOptions.message);
+                        }
+                
+                    } catch (e) {
+                        console.error('Failed to read 429 response body:', e);
+                        toast.error('The server is busy. Please try again shortly.', toastOptions.message);
+                    }
+                
+                    handleCloseLogViewer();
+                    return; // 👈 중요 (기존 else 안 타게)
+                }
+
                 if (response2.ok) {
                     const data = await response2.json();
-                    console.log('data: ', data)
+                    // console.log('data: ', data)
                 } else {
                     const data = await response2.json();
-                    console.log(data);
+                    // console.log(data);
                     toast.error('An error occurred. Please use the refresh button in the sidebar and try again 😊', toastOptions.message);
                     handleCloseLogViewer();
                 }
@@ -463,9 +489,52 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                         credentials: 'include'
                     })
                 ]);
+
+                if (response1.status === 403) {
+                    try {
+                        const data = await response1.clone().json();
+                        // console.error('403 body:', data);
+        
+                        if (data.result === 'general_utils_validate_allowed_email_id_unauthorized_email') {
+                            toast.error(
+                                <div style={{ display: "flex", alignItems: "center", gap: "8px", paddingRight: "24px" }}>
+                                    <span>사이트 이용을 위해 신청서를 작성해주세요.</span>
+                                    <a
+                                        href="https://forms.gle/kbzNo53bYnz2NNxx6"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        style={{
+                                            display: "inline-flex",
+                                            alignItems: "center",
+                                            padding: "4px 8px",
+                                            background: "#4f46e5",
+                                            color: "#fff",
+                                            borderRadius: "6px",
+                                            textDecoration: "none",
+                                            fontSize: "12px"
+                                        }}
+                                    >
+                                        작성하기
+                                    </a>
+                                </div>,
+                                toastOptions.message
+                            );
+                        } else if (data.result === 'is_authorized_for_write') {
+                            toast.error('쓰기 권한이 없습니다.', toastOptions.message);
+                        } else {
+                            toast.error(data.result ?? 'Forbidden', toastOptions.message);
+                        }
+                    } catch (e) {
+                        // console.error('Failed to read 403 response body:', e);
+                        toast.error('접근이 거부되었습니다.', toastOptions.message);
+                    }
+        
+                    return;
+                }
+
                 if (response1.ok) {
                     const data = await response1.json()
-                    console.log('data: ', data)
+                    // console.log('data: ', data)
                     const groupedByResourceSaveName = data.result.reduce((acc: any, item:any) => {
                         const key = item.resource_save_name;
                     
@@ -481,7 +550,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     toast.success(`data has been successfully loaded.`, toastOptions.message);
                 } else {
                     const data = await response1.json()
-                    console.log(data)
+                    // console.log(data)
                     toast.error(`Failed to load data. Please try again.`, toastOptions.message);
                     setDraftVersion({});
                     setTab('');
@@ -513,12 +582,12 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
     ) => {
         try {
 
-            console.log("matchedToken: ", matchedToken)
-            console.log("regionCode: ", regionCode)
-            console.log("authUserIndex: ", authUserIndex)
-            console.log("tab: ", tab)
-            console.log("resourceSaveName: ", resourceSaveName)
-            console.log("resource: ", resource)
+            // console.log("matchedToken: ", matchedToken)
+            // console.log("regionCode: ", regionCode)
+            // console.log("authUserIndex: ", authUserIndex)
+            // console.log("tab: ", tab)
+            // console.log("resourceSaveName: ", resourceSaveName)
+            // console.log("resource: ", resource)
 
             await saveResourceTask1 (
                 matchedToken,
@@ -565,14 +634,57 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                         credentials: 'include'
                     })
                 ]);
+
+                if (response1.status === 403) {
+                    try {
+                        const data = await response1.clone().json();
+                        // console.error('403 body:', data);
+        
+                        if (data.result === 'general_utils_validate_allowed_email_id_unauthorized_email') {
+                            toast.error(
+                                <div style={{ display: "flex", alignItems: "center", gap: "8px", paddingRight: "24px" }}>
+                                    <span>사이트 이용을 위해 신청서를 작성해주세요.</span>
+                                    <a
+                                        href="https://forms.gle/kbzNo53bYnz2NNxx6"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        style={{
+                                            display: "inline-flex",
+                                            alignItems: "center",
+                                            padding: "4px 8px",
+                                            background: "#4f46e5",
+                                            color: "#fff",
+                                            borderRadius: "6px",
+                                            textDecoration: "none",
+                                            fontSize: "12px"
+                                        }}
+                                    >
+                                        작성하기
+                                    </a>
+                                </div>,
+                                toastOptions.message
+                            );
+                        } else if (data.result === 'is_authorized_for_write') {
+                            toast.error('쓰기 권한이 없습니다.', toastOptions.message);
+                        } else {
+                            toast.error(data.result ?? 'Forbidden', toastOptions.message);
+                        }
+                    } catch (e) {
+                        // console.error('Failed to read 403 response body:', e);
+                        toast.error('접근이 거부되었습니다.', toastOptions.message);
+                    }
+        
+                    return;
+                }        
+
                 if (response1.ok) {
                     const data = await response1.json()
-                    console.log('data: ', data)
+                    // console.log('data: ', data)
                     setShowSaveModal(false);
                     toast.success(`Data has been successfully saved.`, toastOptions.message);
                 } else {
                     const data = await response1.json()
-                    console.log(data);
+                    // console.log(data);
                     if (data.result === 'exists_resource_save_name_result_exists') {
                         toast.error(`Name already exists. Please try again with a different name.`, toastOptions.message);
                     } else {
@@ -643,6 +755,49 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                         credentials: 'include'
                     })
                 ]);
+
+                if (response1.status === 403) {
+                    try {
+                        const data = await response1.clone().json();
+                        // console.error('403 body:', data);
+                
+                        if (data.result === 'general_utils_validate_allowed_email_id_unauthorized_email') {
+                            toast.error(
+                                <div style={{ display: "flex", alignItems: "center", gap: "8px", paddingRight: "24px" }}>
+                                    <span>사이트 이용을 위해 신청서를 작성해주세요.</span>
+                                    <a
+                                        href="https://forms.gle/kbzNo53bYnz2NNxx6"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        style={{
+                                            display: "inline-flex",
+                                            alignItems: "center",
+                                            padding: "4px 8px",
+                                            background: "#4f46e5",
+                                            color: "#fff",
+                                            borderRadius: "6px",
+                                            textDecoration: "none",
+                                            fontSize: "12px"
+                                        }}
+                                    >
+                                        작성하기
+                                    </a>
+                                </div>,
+                                toastOptions.message
+                            );
+                        } else if (data.result === 'is_authorized_for_write') {
+                            toast.error('쓰기 권한이 없습니다.', toastOptions.message);
+                        } else {
+                            toast.error(data.result ?? 'Forbidden', toastOptions.message);
+                        }
+                    } catch (e) {
+                        // console.error('Failed to read 403 response body:', e);
+                        toast.error('접근이 거부되었습니다.', toastOptions.message);
+                    }
+                
+                    return;
+                }
+
                 if (response1.ok) {
                     const data = await response1.json();
                     if (isManualRefresh) {
@@ -722,6 +877,49 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                         credentials: 'include'
                     })
                 ]);
+
+                if (response1.status === 403) {
+                    try {
+                        const data = await response1.clone().json();
+                        // console.error('403 body:', data);
+        
+                        if (data.result === 'general_utils_validate_allowed_email_id_unauthorized_email') {
+                            toast.error(
+                                <div style={{ display: "flex", alignItems: "center", gap: "8px", paddingRight: "24px" }}>
+                                    <span>사이트 이용을 위해 신청서를 작성해주세요.</span>
+                                    <a
+                                        href="https://forms.gle/kbzNo53bYnz2NNxx6"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        style={{
+                                            display: "inline-flex",
+                                            alignItems: "center",
+                                            padding: "4px 8px",
+                                            background: "#4f46e5",
+                                            color: "#fff",
+                                            borderRadius: "6px",
+                                            textDecoration: "none",
+                                            fontSize: "12px"
+                                        }}
+                                    >
+                                        작성하기
+                                    </a>
+                                </div>,
+                                toastOptions.message
+                            );
+                        } else if (data.result === 'is_authorized_for_write') {
+                            toast.error('쓰기 권한이 없습니다.', toastOptions.message);
+                        } else {
+                            toast.error(data.result ?? 'Forbidden', toastOptions.message);
+                        }
+                    } catch (e) {
+                        // console.error('Failed to read 403 response body:', e);
+                        toast.error('접근이 거부되었습니다.', toastOptions.message);
+                    }
+        
+                    return;
+                }
+
                 if (response1.ok) {
                     toast.success(`🎉 ${accountId.split(',')[0]} has been successfully deleted.`, toastOptions.message);
                 } else {
@@ -764,6 +962,52 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 const response = await autoClearTask1(fetchDomain, fetchUrl, tokens[0]);
                 responses.push(response);
             }
+
+            if (responses.some((res) => res.status === 403)) {
+                for (const res of responses) {
+                    if (res.status === 403) {
+                        try {
+                            const data = await res.clone().json();
+                            // console.error('403 body:', data);
+            
+                            if (data.result === 'general_utils_validate_allowed_email_id_unauthorized_email') {
+                                toast.error(
+                                    <div style={{ display: "flex", alignItems: "center", gap: "8px", paddingRight: "24px" }}>
+                                        <span>사이트 이용을 위해 신청서를 작성해주세요.</span>
+                                        <a
+                                            href="https://forms.gle/kbzNo53bYnz2NNxx6"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            style={{
+                                                display: "inline-flex",
+                                                alignItems: "center",
+                                                padding: "4px 8px",
+                                                background: "#4f46e5",
+                                                color: "#fff",
+                                                borderRadius: "6px",
+                                                textDecoration: "none",
+                                                fontSize: "12px"
+                                            }}
+                                        >
+                                            작성하기
+                                        </a>
+                                    </div>,
+                                    toastOptions.message
+                                );
+                            } else if (data.result === 'is_authorized_for_write') {
+                                toast.error('쓰기 권한이 없습니다.', toastOptions.message);
+                            } else {
+                                toast.error(data.result ?? 'Forbidden', toastOptions.message);
+                            }
+                        } catch (e) {
+                            // console.error('Failed to read 403 response body:', e);
+                            toast.error('접근이 거부되었습니다.', toastOptions.message);
+                        }
+                    }
+                }
+                return;
+            }
+
             const allSuccess = responses.every((res) => { return res.ok; });
             if (allSuccess) {
                 toast.success(`🎉 The validation of all accounts has been completed.`, toastOptions.message);
@@ -862,8 +1106,12 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     .then((data) => {
                         setTokens(data.AwsAccountList);
                     })
+                } else if (response1.status === 403) {
+
+                    toast.info(`Unable to load the list due to high request volume. Please refresh and try again.`, toastOptions.message);
+
                 } else if (response1.status === 500) {
-                    console.log(`임시 자격 증명이 존재하지 않습니다.`);
+                    // console.log(`임시 자격 증명이 존재하지 않습니다.`);
                     setTokens([]);
                 } else {
                     setTokens([]);
@@ -1006,7 +1254,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 ]);
                 if (response1.ok) {
                     const data = await response1.json();
-                    console.log('data: ', data)
+                    // console.log('data: ', data)
                     if (data.isLoggedIn) {
                         authUserIndexRef.current = data.userIndex;
                         authSetEmail(data.email);
@@ -1029,7 +1277,7 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                     }
                 } else {
                     const data = await response1.json();
-                    console.log('data: ', data)
+                    // console.log('data: ', data)
                     if (!data.isEmail) {
                         toast.error(`The email address does not exist. Please try again.`, toastOptions.message);
                     } else if (!data.isPassword) {
@@ -1095,12 +1343,12 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 if (response1.ok) {
                     setEmailCodeTimerActive(true)
                     const data = await response1.json();
-                    console.log('data: ', data)
+                    // console.log('data: ', data)
                     setEmailVerificationCode(data.validationCode);
                     toast.success(`The verification email has been sent to ${email}.`, toastOptions.message);
                 } else if (response1.status === 500) {
                     const data = await response1.json();
-                    console.log('data: ', data)
+                    // console.log('data: ', data)
                     toast.error("Please try again. The email address format is invalid.", toastOptions.message);
                 } else {
                     toast.error("Please try again. Please resend the verification code.", toastOptions.message);
@@ -1167,15 +1415,19 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
                 ]);
                 if (response1.ok) {
                     const data = await response1.json();
-                    console.log('data: ', data)
+                    // console.log('data: ', data)
                     if (data.isRegistered) {
-                        toast.success(`🎉 ${email.split('@')[0]}, your registration has been successfully completed.`, toastOptions.message);
+                        toast.success(`🎉 ${email}, your registration has been successfully completed.`, toastOptions.message);
                         navigate('/login');
-                        authSetEmail(authEmail.split('@')[0]);
+                        authSetEmail(authEmail);
                     }
+                } else if (response1.status === 409) {
+
+                    toast.error('This email address is already registered.', toastOptions.message);
+            
                 } else {
                     const data = await response1.json();
-                    console.log('data: ', data)
+                    // console.log('data: ', data)
                     if (data.isEmail) {
                         toast.error(`Registration failed. Please try again.`, toastOptions.message);
                     }

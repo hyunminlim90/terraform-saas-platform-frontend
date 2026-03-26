@@ -1,5 +1,6 @@
 import React from 'react';
 import { toast } from 'react-toastify';
+import RefreshIcon from '@mui/icons-material/Refresh';
 
 import '../css/sts-token-list-page.css';
 import '../css/nav.css';
@@ -8,8 +9,13 @@ import { LoadingContext } from '../context/LoadingContext';
 import { ApiContext } from '../context/ApiContext';
 import { GlobalContext } from '../context/GlobalContext';
 import { ToastContext } from '../context/ToastContext';
+import { AwsHandleContext } from '../context/AwsHandleContext';
 
 const StsTokenListPage: React.FC = () => {
+
+    const {
+        handlePageRefresh
+    } = React.useContext(AwsHandleContext);
 
     const {
         toastOptions
@@ -108,7 +114,19 @@ const StsTokenListPage: React.FC = () => {
     // console.log("StsTokenListPage 렌더링됨");
     return (
         <div className="sts-token-list-container">
-            <h2>🔍 Credentials List</h2>
+            <div style={{ textAlign: 'center', marginBottom: '30px' }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }} >
+                    
+                    <h2 style={{ margin: 0 }}>🔍 Credentials List</h2>
+
+                    <RefreshIcon
+                        style={{ cursor: 'pointer' }}
+                        fontSize="small"
+                        onClick={() => handlePageRefresh('token-list')}
+                        titleAccess="새로고침"
+                    />
+                </div>
+            </div>
             {
                 tokens.length === 0 ? (
                     <p className='sts-token-list-empty-p'>No registered tokens found.</p>

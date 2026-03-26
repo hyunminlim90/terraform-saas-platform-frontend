@@ -252,7 +252,7 @@ const AwsDraftVersionPage: React.FC = () => {
     React.useEffect(() => {
         draftVersionJson?.map((item, idx) => {
             const result = omitKeys(item, []);
-            console.log("JSON payload: ", result);
+            // console.log("JSON payload: ", result);
     
             return result;
         });

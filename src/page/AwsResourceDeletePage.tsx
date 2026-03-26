@@ -218,11 +218,11 @@ const AwsResourceDeletePage: React.FC = () => {
     };
 
     React.useEffect(() => {
-        console.log(resource);
+        // console.log(resource);
     }, [resource]);
 
     React.useEffect(() => {
-        console.log(resourcesToDelete);
+        // console.log(resourcesToDelete);
     }, [resourcesToDelete]);
 
     // console.log("AwsResourceDeletePage 렌더링됨");

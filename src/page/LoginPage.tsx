@@ -26,8 +26,10 @@ const LoginPage: React.FC = () => {
     const {
         xssSafeInput,
         isValidLoginId,
+        isValidEmail,
         isValidPassword,
 
+        handleEmailChange,
         handlePasswordChange
     } = React.useContext(FormValidationContext);
 
@@ -87,7 +89,7 @@ const LoginPage: React.FC = () => {
             return;
         }
     
-        if (!isValidLoginId(authEmail)) {
+        if (!isValidEmail(authEmail)) {
             toast.error('The ID format is invalid.', toastOptions.message);
             return;
         }
@@ -122,10 +124,10 @@ const LoginPage: React.FC = () => {
                     <input
                         id='login-page-content-email-id'
                         type="text"
-                        className={isValidLoginId(authEmail) ? 'valid-id' : ''}
-                        placeholder="Enter part before @ only :)"
+                        className={isValidEmail(authEmail) ? 'valid-id' : ''}
+                        placeholder="Enter your email :)"
                         value={authEmail}
-                        onChange={handleLoginIdChange}
+                        onChange={(e) => handleEmailChange(e.target.value)}
                         required
                     />
                     <input
