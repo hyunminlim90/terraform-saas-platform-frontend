@@ -500,15 +500,6 @@ const AwsVpcCreateForm = React.memo(({ formId, onDelete, defaultValues, register
                             <li>ipv6_ipam_pool_id</li>
                         </ul>
 
-                        <h3 style={{ fontSize: "14px", color: "#333", fontFamily: "Verdana", marginBottom: "8px" }}>
-                            Advanced Settings
-                        </h3>
-                        <ul style={{ paddingLeft: "20px", marginBottom: "30px", fontSize: "14px", color: "#444", fontFamily: "Verdana" }}>
-                            <li>enable_dns_hostnames (Planned)</li>
-                            <li>enable_dns_support (Planned)</li>
-                            <li>enable_network_address_usage_metrics</li>
-                        </ul>
-
                         <p style={{ fontSize: "13px", color: "#555", fontFamily: "Verdana", marginTop:"40px", marginBottom: "20px" }}>
                             Ensure that unintended issues do not occur ✅
                         </p>
