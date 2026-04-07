@@ -27,6 +27,7 @@ import AwsVpcIpamPoolCreateForm from '../aws/aws_vpc_ipam_pool/AwsVpcIpamPoolCre
 import AwsSecurityGroupCreateForm from '../aws/aws_security_group/AwsSecurityGroupCreateForm';
 import AwsS3BucketCreateForm from '../aws/aws_s3_bucket/AwsS3BucketCreateForm';
 import AwsEc2ManagedPrefixListCreateForm from '../aws/aws_ec2_managed_prefix_list/AwsEc2ManagedPrefixListCreateForm';
+import AwsInstanceCreateForm from '../aws/aws_instance/AwsInstanceCreateForm';
 
 
 
@@ -350,8 +351,24 @@ const AwsResourceFormSlider: React.FC = () => {
                                 />
                             )
                             :
-                            tab === 'awsEc2ManagedPrefixList' && (
+                            tab === 'awsEc2ManagedPrefixList' ? (
                                 <AwsEc2ManagedPrefixListCreateForm
+                                    formId={key}
+                                    onDelete={() => handleDelete(key)}
+                                    defaultValues={formDefaultValuesMap?.[key]}
+                                    registerGetValues={(getFormValues) => {
+                                        if (getFormValuesRef.current) {
+                                            getFormValuesRef.current[key] = getFormValues;
+                                        } else {
+                                            console.error('There is no input value for the resource creation form.');
+                                        }
+                                    }}
+                                    onRendered={handleFormRendered}
+                                />
+                            )
+                            :
+                            tab === 'awsInstance' && (
+                                <AwsInstanceCreateForm
                                     formId={key}
                                     onDelete={() => handleDelete(key)}
                                     defaultValues={formDefaultValuesMap?.[key]}

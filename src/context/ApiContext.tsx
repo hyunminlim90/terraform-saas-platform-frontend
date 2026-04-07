@@ -145,6 +145,9 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
 
             case 'awsEc2ManagedPrefixList':
                 return { fetchUrl: 'aws_ec2_managed_prefix_list' };
+                
+            case 'awsInstance':
+                return { fetchUrl: 'aws_instance' };
 
             default:
                 throw new Error(`Unsupported resource type: ${resourceType}`);

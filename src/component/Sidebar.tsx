@@ -74,7 +74,7 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMod
         { value: 'awsGlobalacceleratorAccelerator', label: 'aws_globalaccelerator_accelerator' },
         { value: 'awsGlobalacceleratorEndpointGroup', label: 'aws_globalaccelerator_endpoint_group' },
         { value: 'awsS3Bucket', label: 'aws_s3_bucket' },
-        
+        { value: 'awsInstance', label: 'aws_instance' },
 
 
     ];

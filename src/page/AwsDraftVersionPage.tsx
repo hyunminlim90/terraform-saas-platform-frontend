@@ -532,6 +532,8 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                             :
                                                                             tab === 'awsEc2ManagedPrefixList' ? item.ec2_managed_prefix_list_id
                                                                             :
+                                                                            tab === 'awsInstance' ? item.instance_id
+                                                                            :
                                                                             ''
                                                                         })`
                                                                     }
@@ -638,6 +640,11 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                                     :
                                                                                     tab === 'awsEc2ManagedPrefixList' ? [
                                                                                         'ec2_managed_prefix_list_id',
+                                                                                    ]
+                                                                                    :
+                                                                                    tab === 'awsInstance' ? [
+                                                                                        'instance_id',
+                                                                                        'instance_arn'
                                                                                     ]
                                                                                     :
                                                                                     []

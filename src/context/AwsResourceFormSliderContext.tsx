@@ -117,8 +117,9 @@ export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSlide
                 tab === 'awsVpcIpamPool' ? { vpc_ipam_pool_id: createOnlyValue } :
                 tab === 'awsSecurityGroup' ? { security_group_id: createOnlyValue } :
                 tab === 'awsS3Bucket' ? { s3_bucket_id: createOnlyValue } :
-                tab === 'awsEc2ManagedPrefixList' && {
-                    ec2_managed_prefix_list_id: createOnlyValue 
+                tab === 'awsEc2ManagedPrefixList' ? { ec2_managed_prefix_list_id: createOnlyValue } : 
+                tab === 'awsInstance' && {
+                    instance_id: createOnlyValue,
                 }
             )
         };

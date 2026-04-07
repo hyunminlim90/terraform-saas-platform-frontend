@@ -123,7 +123,8 @@ const AwsResourceDeletePage: React.FC = () => {
         awsVpcIpamPool: 'vpc_ipam_pool_id',
         awsSecurityGroup: 'security_group_id',
         awsS3Bucket: 's3_bucket_id',
-        awsEc2ManagedPrefixList: 'ec2_managed_prefix_list_id'
+        awsEc2ManagedPrefixList: 'ec2_managed_prefix_list_id',
+        awsInstance: 'instance_id'
         
         
     };
@@ -473,11 +474,20 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                 </>
                                                             )
                                                             :
-                                                            tab === 'awsEc2ManagedPrefixList' && (
+                                                            tab === 'awsEc2ManagedPrefixList' ? (
                                                                 <>
                                                                     <td>{String(filteredResourceItems.findIndex(i => i.ec2_managed_prefix_list_id === item.ec2_managed_prefix_list_id) + 1).padStart(3, '0')}</td>
                                                                     <td>{item.tags?.Name || ''}</td>
                                                                     <td>ID: {item.ec2_managed_prefix_list_id || ''}</td>
+                                                                    {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
+                                                                </>
+                                                            )
+                                                            :
+                                                            tab === 'awsInstance' && (
+                                                                <>
+                                                                    <td>{String(filteredResourceItems.findIndex(i => i.instance_id === item.instance_id) + 1).padStart(3, '0')}</td>
+                                                                    <td>{item.tags?.Name || ''}</td>
+                                                                    <td>ID: {item.instance_id || ''}</td>
                                                                     {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                 </>
                                                             )
@@ -716,10 +726,18 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                         </>
                                                                     )
                                                                     :
-                                                                    tab === 'awsEc2ManagedPrefixList' && (
+                                                                    tab === 'awsEc2ManagedPrefixList' ? (
                                                                         <>
                                                                             <td>{item.tags?.Name || ''}</td>
                                                                             <td>ID: {item.ec2_managed_prefix_list_id || ''}</td>
+                                                                            {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
+                                                                        </>
+                                                                    )
+                                                                    :
+                                                                    tab === 'awsInstance' && (
+                                                                        <>
+                                                                            <td>{item.tags?.Name || ''}</td>
+                                                                            <td>ID: {item.instance_id || ''}</td>
                                                                             {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                         </>
                                                                     )
