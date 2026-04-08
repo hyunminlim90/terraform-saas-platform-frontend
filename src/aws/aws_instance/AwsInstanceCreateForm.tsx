@@ -131,8 +131,6 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                 serializeArrayToParams(formData?.volume_tags) : {},
             ipv6_addresses: filterParams(serializeKeyParams(formData?.ipv6_addresses)),
             secondary_private_ips: filterParams(serializeKeyParams(formData?.secondary_private_ips)),
-            vpc_security_group_ids: filterParams(serializeKeyParams(formData?.vpc_security_group_ids)),
-            security_groups: filterParams(serializeKeyParams(formData?.security_groups)),
             ebs_dev_device_name: filterKeepEmpty(serializeKeyParams(formData?.ebs_dev_device_name)),
             ebs_dev_kms_key_id: filterKeepEmpty(serializeKeyParams(formData?.ebs_dev_kms_key_id)),
             ebs_dev_snapshot_id: filterKeepEmpty(serializeKeyParams(formData?.ebs_dev_snapshot_id)),
@@ -199,8 +197,6 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
             volume_tags_for_trigger: safeArray(formData?.volume_tags).some((value: any) => isMeaningfulValue(value)),
             ipv6_addresses: parseKeyValueParams(formData?.ipv6_addresses),
             secondary_private_ips: parseKeyValueParams(formData?.secondary_private_ips),
-            vpc_security_group_ids: parseKeyValueParams(formData?.vpc_security_group_ids),
-            security_groups: parseKeyValueParams(formData?.security_groups),
             ebs_dev_device_name: parseKeyValueParams(formData?.ebs_dev_device_name),
             ebs_dev_kms_key_id: parseKeyValueParams(formData?.ebs_dev_kms_key_id),
             ebs_dev_snapshot_id: parseKeyValueParams(formData?.ebs_dev_snapshot_id),
@@ -443,54 +439,6 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
     //         [
     //             ...formData.secondary_private_ips.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
     //                 field: '', name: `secondary_private_ips.${index}.key`, type: 'manual', message: 'value is required.', accoSetter: setNetworkAccoIsOpen
-    //             }))
-    //         ]
-    //         :
-    //         []
-    // }
-
-    const { 
-        fields: vpcSecurityGroupIdsFields,
-        append: vpcSecurityGroupIdsAppend,
-        remove: vpcSecurityGroupIdsRemove
-    } = useFieldArray({
-        control,
-        name: 'vpc_security_group_ids'
-    });
-        
-    const vpcSecurityGroupIdsLastIndex      = vpcSecurityGroupIdsFields.length - 1;
-    const vpcSecurityGroupIdsInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.vpc_security_group_ids || [{ key: '', value: '' }]);
-    const [vpcSecurityGroupIdsInputValues, setVpcSecurityGroupIdsInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.vpc_security_group_ids || [{ key: '', value: '' }]);
-
-    // const vpcSecurityGroupIdsConditionalFields = (formData: any) => {
-    //     return vpcSecurityGroupIdsSwitchValues ? 
-    //         [
-    //             ...formData.vpc_security_group_ids.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
-    //                 field: '', name: `vpc_security_group_ids.${index}.key`, type: 'manual', message: 'value is required.', accoSetter: setSecurityAccoIsOpen
-    //             }))
-    //         ]
-    //         :
-    //         []
-    // }
-
-    const { 
-        fields: securityGroupsFields,
-        append: securityGroupsAppend,
-        remove: securityGroupsRemove
-    } = useFieldArray({
-        control,
-        name: 'security_groups'
-    });
-        
-    const securityGroupsLastIndex      = securityGroupsFields.length - 1;
-    const securityGroupsInputValuesRef = React.useRef<{ key: string; value: string }[]>(defaultFormValues.security_groups || [{ key: '', value: '' }]);
-    const [securityGroupsInputValues, setSecurityGroupsInputValues] = React.useState<{ key: string; value: string }[]>(defaultFormValues.security_groups || [{ key: '', value: '' }]);
-
-    // const securityGroupsConditionalFields = (formData: any) => {
-    //     return securityGroupsSwitchValues ? 
-    //         [
-    //             ...formData.security_groups.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
-    //                 field: '', name: `security_groups.${index}.key`, type: 'manual', message: 'value is required.', accoSetter: setSecurityAccoIsOpen
     //             }))
     //         ]
     //         :
@@ -1109,8 +1057,6 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                 // ...volumeTagsConditionalFields(formData),
                 // ...ipv6AddressesConditionalFields(formData),
                 // ...secondaryPrivateIpsConditionalFields(formData),
-                // ...vpcSecurityGroupIdsConditionalFields(formData),
-                // ...securityGroupsConditionalFields(formData),
                 // ...ebsDevDeviceNameConditionalFields(formData),
                 // ...ebsDevKmsKeyIdConditionalFields(formData),
                 // ...ebsDevSnapshotIdConditionalFields(formData),
@@ -2387,7 +2333,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                                 <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
                                     <ControlledTextField
                                         name={`secondary_subnet_id.${index}.key`}
-                                        label='optional'
+                                        label='required'
                                         control={control}
                                         onChange={(e) => {
                                             secondarySubnetIdInputValuesRef.current[index].key = e.target.value;
@@ -2587,7 +2533,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                                 <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
                                     <ControlledTextField
                                         name={`network_card_index.${index}.key`}
-                                        label='optional'
+                                        label='required'
                                         control={control}
                                         onChange={(e) => {
                                             networkCardIndexInputValuesRef.current[index].key = e.target.value;
@@ -4972,7 +4918,7 @@ const AwsInstanceCreateForm = React.memo(({ formId, onDelete, defaultValues, reg
                                 <Box key={field.id} display="flex" alignItems="flex-start" gap={2}>
                                     <ControlledTextField
                                         name={`ebs_dev_device_name.${index}.key`}
-                                        label='optional'
+                                        label='required'
                                         control={control}
                                         onChange={(e) => {
                                             ebsDevDeviceNameInputValuesRef.current[index].key = e.target.value;
