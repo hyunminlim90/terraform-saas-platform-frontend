@@ -22,4 +22,5 @@ export interface AwsColumnContextType {
     awsS3BucketColumns: string[];
     awsEc2ManagedPrefixListColumns: string[];
     awsInstanceColumns: string[];
+    awsInternetGatewayColumns: string[];
 }

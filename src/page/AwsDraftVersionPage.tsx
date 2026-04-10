@@ -534,6 +534,8 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                             :
                                                                             tab === 'awsInstance' ? item.instance_id
                                                                             :
+                                                                            tab === 'awsInternetGateway' ? item.internet_gateway_id
+                                                                            :
                                                                             ''
                                                                         })`
                                                                     }
@@ -645,6 +647,10 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                                     tab === 'awsInstance' ? [
                                                                                         'instance_id',
                                                                                         'instance_arn'
+                                                                                    ]
+                                                                                    :
+                                                                                    tab === 'awsInternetGateway' ? [
+                                                                                        'internet_gateway_id',
                                                                                     ]
                                                                                     :
                                                                                     []

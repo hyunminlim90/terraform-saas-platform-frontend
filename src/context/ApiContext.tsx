@@ -149,6 +149,9 @@ export const ApiProvider = ({ children }: ApiProviderProps) => {
             case 'awsInstance':
                 return { fetchUrl: 'aws_instance' };
 
+            case 'awsInternetGateway':
+                return { fetchUrl: 'aws_internet_gateway' };
+
             default:
                 throw new Error(`Unsupported resource type: ${resourceType}`);
         }

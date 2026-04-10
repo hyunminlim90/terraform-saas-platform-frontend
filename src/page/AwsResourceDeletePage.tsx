@@ -124,7 +124,8 @@ const AwsResourceDeletePage: React.FC = () => {
         awsSecurityGroup: 'security_group_id',
         awsS3Bucket: 's3_bucket_id',
         awsEc2ManagedPrefixList: 'ec2_managed_prefix_list_id',
-        awsInstance: 'instance_id'
+        awsInstance: 'instance_id',
+        awsInternetGateway: 'internet_gateway_id'
         
         
     };
@@ -483,11 +484,20 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                 </>
                                                             )
                                                             :
-                                                            tab === 'awsInstance' && (
+                                                            tab === 'awsInstance' ? (
                                                                 <>
                                                                     <td>{String(filteredResourceItems.findIndex(i => i.instance_id === item.instance_id) + 1).padStart(3, '0')}</td>
                                                                     <td>{item.tags?.Name || ''}</td>
                                                                     <td>ID: {item.instance_id || ''}</td>
+                                                                    {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
+                                                                </>
+                                                            )
+                                                            :
+                                                            tab === 'awsInternetGateway' && (
+                                                                <>
+                                                                    <td>{String(filteredResourceItems.findIndex(i => i.internet_gateway_id === item.internet_gateway_id) + 1).padStart(3, '0')}</td>
+                                                                    <td>{item.tags?.Name || ''}</td>
+                                                                    <td>ID: {item.internet_gateway_id || ''}</td>
                                                                     {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                 </>
                                                             )
@@ -734,10 +744,18 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                         </>
                                                                     )
                                                                     :
-                                                                    tab === 'awsInstance' && (
+                                                                    tab === 'awsInstance' ? (
                                                                         <>
                                                                             <td>{item.tags?.Name || ''}</td>
                                                                             <td>ID: {item.instance_id || ''}</td>
+                                                                            {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
+                                                                        </>
+                                                                    )
+                                                                    :
+                                                                    tab === 'awsInternetGateway' && (
+                                                                        <>
+                                                                            <td>{item.tags?.Name || ''}</td>
+                                                                            <td>ID: {item.internet_gateway_id || ''}</td>
                                                                             {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                         </>
                                                                     )

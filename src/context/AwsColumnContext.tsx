@@ -21,7 +21,8 @@ export const AwsColumnContext = React.createContext<AwsColumnContextType>({
     awsSecurityGroupColumns: [],
     awsS3BucketColumns: [],
     awsEc2ManagedPrefixListColumns: [],
-    awsInstanceColumns: []
+    awsInstanceColumns: [],
+    awsInternetGatewayColumns: []
 });
 
 export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
@@ -488,6 +489,14 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
         'tags'
     ];
 
+    const awsInternetGatewayColumns = [
+        'name',
+
+        'vpc_id',
+        
+        'tags'
+    ];
+
     // console.log("AwsColumnContext 렌더링됨");
     return (
         <AwsColumnContext.Provider value={{
@@ -509,7 +518,8 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
             awsSecurityGroupColumns,
             awsS3BucketColumns,
             awsEc2ManagedPrefixListColumns,
-            awsInstanceColumns
+            awsInstanceColumns,
+            awsInternetGatewayColumns
         }}> 
             {children} 
         </AwsColumnContext.Provider>
