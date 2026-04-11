@@ -562,6 +562,7 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                                 'region',
                                                                                 'id',
                                                                                 'name',
+                                                                                'module_name',
                                                                                 'created_at',
                                                                                 'updated_at',
                                                                                 'version',
