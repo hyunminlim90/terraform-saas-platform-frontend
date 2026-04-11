@@ -119,9 +119,6 @@ const AwsRouteTableAssociationCreateForm = React.memo(({ formId, onDelete, defau
 
             
 
-
-            tags: isDuplicateMode || tagsSwitchValues ?
-                serializeArrayToParams(formData?.tags) : {}
         };
     };
 
@@ -161,9 +158,7 @@ const AwsRouteTableAssociationCreateForm = React.memo(({ formId, onDelete, defau
             /** Convert to boolean value (due to a library issue) */
 
             
-
-            tags: parseObjectToParams(formData?.tags),
-            tags_for_trigger: safeArray(formData?.tags).some((value: any) => isMeaningfulValue(value))
+            
         };
     };
 
@@ -204,32 +199,21 @@ const AwsRouteTableAssociationCreateForm = React.memo(({ formId, onDelete, defau
 
     /** form-end-usefieldarray */
 
-    const { 
-        fields: tagsFields,
-        append: tagsAppend,
-        remove: tagsRemove
-    } = useFieldArray({
-        control,
-        name: 'tags'
-    });
-
-    const tagsLastIndex                           = tagsFields.length - 1;
-    const tagsInputValuesRef                      = React.useRef<{ key: string; value: string }[]>(defaultFormValues.tags || [{ key: '', value: '' }]);
-    const [tagsInputValues, setTagsInputValues]   = React.useState<{ key: string; value: string }[]>(defaultFormValues.tags || [{ key: '', value: '' }]);
-    const [tagsSwitchValues, setTagsSwitchValues] = React.useState<boolean>(defaultFormValues?.tags_for_trigger || false);
-
-    const tagsConditionalFields = (formData: any) => {
-        return tagsSwitchValues ? 
-            [
-                ...formData.tags.map((item: any, index: number) => item.key === '' ? index : -1).filter((index: number) => index !== -1).map((index: number) => ({
-                    field: '', name: `tags.${index}.key`, type: 'manual', message: 'key is required.', accoSetter: setBaseAccoIsOpen
-                }))
-            ]
-            :
-            []
-    }
+    
 
     /** Declaration of conditional validation fields for interdependent parameters: ConditionalFields (Logic) */
+
+    const subnetIdGatewayIdConditionalFields = (formData: any) => {
+
+        if (formData.subnet_id.trim() === '' && formData.gateway_id.trim() === '') {
+            return [
+                { field: '', name: 'subnet_id', type: 'manual', message: 'One of subnet_id or gateway_id must be specified.', accoSetter: setBaseAccoIsOpen },
+                { field: '', name: 'gateway_id', type: 'manual', message: 'One of subnet_id or gateway_id must be specified.', accoSetter: setBaseAccoIsOpen }
+            ]
+        }
+        return [];
+    }
+
 
 
     React.useEffect(() => {
@@ -256,7 +240,7 @@ const AwsRouteTableAssociationCreateForm = React.memo(({ formId, onDelete, defau
             [
                 /** Validation Checklist for Required Fields Using Falsy Value Checks */
 
-                
+                { field: formData.route_table_id, name: 'route_table_id', type: 'manual', message: 'value is required.', accoSetter: setBaseAccoIsOpen },
 
             ],
             setError, clearErrors, setFocus
@@ -271,8 +255,9 @@ const AwsRouteTableAssociationCreateForm = React.memo(({ formId, onDelete, defau
 
                 /** Declaration of conditional validation fields for interdependent parameters: ConditionalFields (Configuration) */
 
+                ...subnetIdGatewayIdConditionalFields(formData),
 
-                ...tagsConditionalFields(formData)
+
             ],
             setError, clearErrors, setFocus
         )
