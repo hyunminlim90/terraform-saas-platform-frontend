@@ -22,7 +22,8 @@ export const AwsColumnContext = React.createContext<AwsColumnContextType>({
     awsS3BucketColumns: [],
     awsEc2ManagedPrefixListColumns: [],
     awsInstanceColumns: [],
-    awsInternetGatewayColumns: []
+    awsInternetGatewayColumns: [],
+    awsRouteTableAssociationColumns: []
 });
 
 export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
@@ -497,6 +498,14 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
         'tags'
     ];
 
+    const awsRouteTableAssociationColumns = [
+        'name',
+        
+        'gateway_id',
+        'route_table_id',
+        'subnet_id',
+    ];
+
     // console.log("AwsColumnContext 렌더링됨");
     return (
         <AwsColumnContext.Provider value={{
@@ -519,7 +528,8 @@ export const AwsColumnProvider = ({ children }: AwsColumnProviderProps) => {
             awsS3BucketColumns,
             awsEc2ManagedPrefixListColumns,
             awsInstanceColumns,
-            awsInternetGatewayColumns
+            awsInternetGatewayColumns,
+            awsRouteTableAssociationColumns
         }}> 
             {children} 
         </AwsColumnContext.Provider>

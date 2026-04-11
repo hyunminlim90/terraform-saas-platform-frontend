@@ -125,7 +125,8 @@ const AwsResourceDeletePage: React.FC = () => {
         awsS3Bucket: 's3_bucket_id',
         awsEc2ManagedPrefixList: 'ec2_managed_prefix_list_id',
         awsInstance: 'instance_id',
-        awsInternetGateway: 'internet_gateway_id'
+        awsInternetGateway: 'internet_gateway_id',
+        awsRouteTableAssociation: 'route_table_association_id'
         
         
     };
@@ -493,11 +494,20 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                 </>
                                                             )
                                                             :
-                                                            tab === 'awsInternetGateway' && (
+                                                            tab === 'awsInternetGateway' ? (
                                                                 <>
                                                                     <td>{String(filteredResourceItems.findIndex(i => i.internet_gateway_id === item.internet_gateway_id) + 1).padStart(3, '0')}</td>
                                                                     <td>{item.tags?.Name || ''}</td>
                                                                     <td>ID: {item.internet_gateway_id || ''}</td>
+                                                                    {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
+                                                                </>
+                                                            )
+                                                            :
+                                                            tab === 'awsRouteTableAssociation' && (
+                                                                <>
+                                                                    <td>{String(filteredResourceItems.findIndex(i => i.route_table_association_id === item.route_table_association_id) + 1).padStart(3, '0')}</td>
+                                                                    <td>{item.tags?.Name || ''}</td>
+                                                                    <td>ID: {item.route_table_association_id || ''}</td>
                                                                     {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                 </>
                                                             )
@@ -752,10 +762,18 @@ const AwsResourceDeletePage: React.FC = () => {
                                                                         </>
                                                                     )
                                                                     :
-                                                                    tab === 'awsInternetGateway' && (
+                                                                    tab === 'awsInternetGateway' ? (
                                                                         <>
                                                                             <td>{item.tags?.Name || ''}</td>
                                                                             <td>ID: {item.internet_gateway_id || ''}</td>
+                                                                            {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
+                                                                        </>
+                                                                    )
+                                                                    :
+                                                                    tab === 'awsRouteTableAssociation' && (
+                                                                        <>
+                                                                            <td>{item.tags?.Name || ''}</td>
+                                                                            <td>ID: {item.route_table_association_id || ''}</td>
                                                                             {/* <td>family: {item.family || ''}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;revision: {item.task_arn.split(":").pop() || ''}</td> */}
                                                                         </>
                                                                     )

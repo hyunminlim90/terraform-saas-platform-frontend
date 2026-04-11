@@ -61,6 +61,7 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMod
         { value: 'awsSubnet', label: 'aws_subnet' },
         { value: 'awsInternetGateway', label: 'aws_internet_gateway' },
         { value: 'awsRouteTable', label: 'aws_route_table' },
+        { value: 'awsRouteTableAssociation', label: 'aws_route_table_association' },
         { value: 'awsRoute', label: 'aws_route' },
         { value: 'awsEip', label: 'aws_eip' },
         { value: 'awsNatGateway', label: 'aws_nat_gateway' },
@@ -76,6 +77,7 @@ const Sidebar: React.FC<{ page: string, onAddForm?: () => void; setViewUpdateMod
         { value: 'awsGlobalacceleratorEndpointGroup', label: 'aws_globalaccelerator_endpoint_group' },
         { value: 'awsS3Bucket', label: 'aws_s3_bucket' },
         { value: 'awsInstance', label: 'aws_instance' },
+        
 
 
     ];

@@ -536,6 +536,8 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                             :
                                                                             tab === 'awsInternetGateway' ? item.internet_gateway_id
                                                                             :
+                                                                            tab === 'awsRouteTableAssociation' ? item.route_table_association_id
+                                                                            :
                                                                             ''
                                                                         })`
                                                                     }
@@ -651,6 +653,10 @@ const AwsDraftVersionPage: React.FC = () => {
                                                                                     :
                                                                                     tab === 'awsInternetGateway' ? [
                                                                                         'internet_gateway_id',
+                                                                                    ]
+                                                                                    :
+                                                                                    tab === 'awsRouteTableAssociation' ? [
+                                                                                        'route_table_association_id',
                                                                                     ]
                                                                                     :
                                                                                     []

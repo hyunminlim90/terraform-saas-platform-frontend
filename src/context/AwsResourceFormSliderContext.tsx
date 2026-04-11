@@ -119,8 +119,9 @@ export const AwsResourceFormSliderProvider = ({ children }: AwsResourceFormSlide
                 tab === 'awsS3Bucket' ? { s3_bucket_id: createOnlyValue } :
                 tab === 'awsEc2ManagedPrefixList' ? { ec2_managed_prefix_list_id: createOnlyValue } : 
                 tab === 'awsInstance' ? { instance_id: createOnlyValue } :
-                tab === 'awsInternetGateway' && {
-                    internet_gateway_id: createOnlyValue,
+                tab === 'awsInternetGateway' ? { internet_gateway_id: createOnlyValue } :
+                tab === 'awsRouteTableAssociation' && {
+                    route_table_association_id: createOnlyValue,
                 }
             )
         };
